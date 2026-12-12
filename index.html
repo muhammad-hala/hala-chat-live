@@ -2613,7 +2613,91 @@
     $("sheetCoins").textContent = fmt(coins);
     if($("shopCoins")) $("shopCoins").textContent = fmt(coins);
     if($("statCoins")) $("statCoins").textContent = fmt(coins);
+    scheduleAccountSave();
   }
+
+  /* ---------- حفظ الرصيد والاسم على خادم حلا شات ----------
+     الرصيد كان يرجع للرقم الافتراضي كل ما سكّرت التطبيق وفتحته،
+     لأنه كان عايش بالذاكرة بس. هلأ بينقرأ من الخادم أول ما يفتح
+     التطبيق، وكل شحن أو صرف بينحفظ عليه فوراً، فبتلاقي نفس رصيدك
+     لما ترجع. الخادم لازم يخزّن الحالة تخزين دائم:
+       GET  /account/state?id=1   -> { ok:true, coins, name }
+       POST /account/state {id, coins, name} -> { ok:true, coins, name }
+     إذا الخادم ما رد، بنعيد المحاولة وبنحتفظ بتغييراتك محلياً
+     لحد ما يرجع، بدون ما نكتب فوق رصيدك المحفوظ بالرقم الافتراضي. */
+  var ACCOUNT_API = "https://hala-chat-server-production.up.railway.app";
+  var accountReady = false;        // نجح أول قراءة من الخادم
+  var accountDirty = false;        // في تغيير لسا ما انحفظ
+  var accountSaveTimer = null;
+  var lastSyncedCoins = null;      // آخر رصيد معروف عند الخادم
+  var lastSyncedName = null;
+  function accountChanged(){ return coins !== lastSyncedCoins || ME !== lastSyncedName; }
+  function scheduleAccountSave(){
+    if(lastSyncedCoins === null) return;   // لسا ما بلّشنا القراءة الأولى
+    if(!accountChanged()) return;
+    accountDirty = true;
+    if(!accountReady) return;              // بينحفظ أول ما تخلص القراءة
+    clearTimeout(accountSaveTimer);
+    accountSaveTimer = setTimeout(function(){ saveAccountNow(false); }, 500);
+  }
+  function saveAccountNow(keepalive){
+    if(!accountReady || !accountChanged()) return;
+    var payload = { id: (typeof myId !== "undefined" ? myId : 1), coins: coins, name: ME };
+    try{
+      fetch(ACCOUNT_API + "/account/state", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        keepalive: !!keepalive
+      }).then(function(r){
+        if(!r.ok) throw new Error("save failed");
+        lastSyncedCoins = payload.coins;
+        lastSyncedName = payload.name;
+        accountDirty = accountChanged();
+        if(accountDirty) scheduleAccountSave();
+      }).catch(function(){
+        accountDirty = true;
+        clearTimeout(accountSaveTimer);
+        accountSaveTimer = setTimeout(function(){ saveAccountNow(false); }, 15000);
+      });
+    }catch(e){ accountDirty = true; }
+  }
+  function loadAccountState(){
+    if(lastSyncedCoins === null){ lastSyncedCoins = coins; lastSyncedName = ME; }
+    var id = (typeof myId !== "undefined" ? myId : 1);
+    fetch(ACCOUNT_API + "/account/state?id=" + encodeURIComponent(id))
+      .then(function(r){ if(!r.ok) throw new Error("load failed"); return r.json(); })
+      .then(function(data){
+        var state = (data && data.state) ? data.state : data;
+        /* إذا شحنت أو غيّرت اسمك قبل ما يرد الخادم، تغييرك هو اللي بيضل */
+        if(state && !accountChanged()){
+          if(typeof state.coins === "number" && isFinite(state.coins)) coins = Math.max(0, Math.floor(state.coins));
+          if(typeof state.name === "string" && state.name.trim() && state.name.trim() !== ME){
+            var oldName = ME;
+            ME = state.name.trim().slice(0, 24);
+            if(typeof userIds !== "undefined"){ userIds[ME] = myId; delete userIds[oldName]; }
+            if(typeof applyMyIdentity === "function") applyMyIdentity();
+            if(typeof renderRooms === "function" && typeof currentCat === "function") renderRooms(currentCat());
+          }
+          lastSyncedCoins = coins;
+          lastSyncedName = ME;
+        }
+        accountReady = true;
+        updateCoins();
+        scheduleAccountSave();   // بيحفظ تغييرك إذا صار قبل ما يرد الخادم، وبينشئ حسابك أول مرة
+        if(!accountChanged() && (!state || typeof state.coins !== "number")){
+          /* أول مرة: ما في رصيد محفوظ بعد، فبنثبّت الرصيد الحالي عند الخادم */
+          lastSyncedCoins = null; lastSyncedName = null;
+          accountDirty = true;
+          saveAccountNow(false);
+        }
+      })
+      .catch(function(){ setTimeout(loadAccountState, 20000); });
+  }
+  window.addEventListener("pagehide", function(){ saveAccountNow(true); });
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "hidden") saveAccountNow(true);
+  });
 
   /* ---------- Sound engine ---------- */
   function ensureAudio(){
@@ -5330,6 +5414,7 @@
     if(typeof renderConvs === "function") renderConvs();
     if(typeof renderNotifications === "function") renderNotifications();
     var nameInp2 = $("myNameInput"); if(nameInp2) nameInp2.value = ME;
+    scheduleAccountSave();   // الاسم الجديد بينحفظ مع الرصيد على الخادم
     toast("صار اسمك «" + ME + "» ✓"); sndGift();
     if(currentRoom) sysMsg("✏️ غيّرت اسمك لـ«" + ME + "»");
   }
@@ -6803,6 +6888,7 @@
   renderAgencies();
   renderAgents();
   renderChargeLog();
+  loadAccountState();   // رصيدك واسمك المحفوظين على الخادم، بدل الرقم الافتراضي
 
   /* ============================================================
      LIVE SERVER — Railway (Socket.IO)
