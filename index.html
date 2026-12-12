@@ -2972,7 +2972,8 @@
 
   /* ---------- Super admin & sound state ---------- */
   var ME = "محمد";
-  var myPhoto = null;            // صورة البروفايل (data URL) — جلسة حالية
+  var myPhoto = null;            // صورة البروفايل (data URL) — بتنحفظ على حسابك بالخادم
+  var myPhotoTouched = false;    // غيّرت صورتك بهالجلسة قبل ما يرد الخادم؟
   var pendingRoomCover = null;   // صورة غرفة جديدة قبل إنشائها
   var soundOn = false;          // speaker / TTS / effects enabled by user tap
   var monitorOn = false;        // hear own mic through speakers
@@ -3062,22 +3063,25 @@
     scheduleAccountSave();
   }
 
-  /* ---------- حفظ الرصيد والاسم على خادم حلا شات ----------
-     الرصيد كان يرجع للرقم الافتراضي كل ما سكّرت التطبيق وفتحته،
-     لأنه كان عايش بالذاكرة بس. هلأ بينقرأ من الخادم أول ما يفتح
-     التطبيق، وكل شحن أو صرف بينحفظ عليه فوراً، فبتلاقي نفس رصيدك
-     لما ترجع. الخادم لازم يخزّن الحالة تخزين دائم:
-       GET  /account/state?id=1   -> { ok:true, coins, name }
-       POST /account/state {id, coins, name} -> { ok:true, coins, name }
+  /* ---------- حفظ الرصيد والاسم والصورة على خادم حلا شات ----------
+     الرصيد والصورة كانوا يرجعوا للافتراضي كل ما سكّرت التطبيق وفتحته،
+     لأنهم كانوا عايشين بالذاكرة بس (الصورة ما كانت تنبعت للخادم أبداً).
+     هلأ بينقرأوا من الخادم أول ما يفتح التطبيق، وكل شحن أو صرف أو
+     تغيير اسم أو صورة بينحفظ عليه فوراً، فبتلاقيهم متل ما تركتهم لما
+     ترجع. الخادم لازم يخزّن الحالة تخزين دائم ويرجّع الصورة متل ما هي:
+       GET  /account/state?id=1   -> { ok:true, coins, name, photo }
+       POST /account/state {id, coins, name, photo} -> { ok:true, coins, name, photo }
      إذا الخادم ما رد، بنعيد المحاولة وبنحتفظ بتغييراتك محلياً
-     لحد ما يرجع، بدون ما نكتب فوق رصيدك المحفوظ بالرقم الافتراضي. */
+     لحد ما يرجع، بدون ما نكتب فوق حسابك المحفوظ بالقيم الافتراضية. */
   var ACCOUNT_API = "https://hala-chat-server-production.up.railway.app";
   var accountReady = false;        // نجح أول قراءة من الخادم
   var accountDirty = false;        // في تغيير لسا ما انحفظ
   var accountSaveTimer = null;
   var lastSyncedCoins = null;      // آخر رصيد معروف عند الخادم
   var lastSyncedName = null;
-  function accountChanged(){ return coins !== lastSyncedCoins || ME !== lastSyncedName; }
+  var lastSyncedPhoto = null;      // آخر صورة بروفايل معروفة عند الخادم
+  function accountChanged(){ return coins !== lastSyncedCoins || ME !== lastSyncedName || myPhoto !== lastSyncedPhoto; }
+  function photoSavable(u){ return u === null || (typeof validImgDataUrl === "function" && validImgDataUrl(u)); }
   function scheduleAccountSave(){
     if(lastSyncedCoins === null) return;   // لسا ما بلّشنا القراءة الأولى
     if(!accountChanged()) return;
@@ -3088,20 +3092,41 @@
   }
   function saveAccountNow(keepalive){
     if(!accountReady || !accountChanged()) return;
-    var payload = { id: (typeof myId !== "undefined" ? myId : 1), coins: coins, name: ME };
-    try{
-      fetch(ACCOUNT_API + "/account/state", {
+    var payload = { id: (typeof myId !== "undefined" ? myId : 1), coins: coins, name: ME,
+                    photo: photoSavable(myPhoto) ? myPhoto : lastSyncedPhoto };
+    var body = JSON.stringify(payload);
+    function attempt(useKeepalive){
+      return fetch(ACCOUNT_API + "/account/state", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        keepalive: !!keepalive
+        body: body,
+        keepalive: !!useKeepalive
       }).then(function(r){
         if(!r.ok) throw new Error("save failed");
+        return r.json().catch(function(){ return null; });
+      }).then(function(data){
         lastSyncedCoins = payload.coins;
         lastSyncedName = payload.name;
-        accountDirty = accountChanged();
-        if(accountDirty) scheduleAccountSave();
-      }).catch(function(){
+        /* الصورة بتنعد محفوظة بس إذا الخادم رجّعها متل ما انبعتت؛
+           إذا لسا ما بيخزّنها، بنضل نعيد المحاولة لحد ما تتفعّل عنده */
+        if(!payload.photo || (data && data.photo === payload.photo)){
+          lastSyncedPhoto = payload.photo;
+          accountDirty = accountChanged();
+          if(accountDirty) scheduleAccountSave();
+        } else {
+          accountDirty = true;
+          clearTimeout(accountSaveTimer);
+          accountSaveTimer = setTimeout(function(){ saveAccountNow(false); }, 30000);
+        }
+      });
+    }
+    try{
+      attempt(keepalive).catch(function(){
+        /* طلب keepalive إله حد حجم صغير بالمتصفح والصورة ممكن تتجاوزه */
+        if(keepalive && body.length > 60000){
+          attempt(false).catch(function(){ accountDirty = true; });
+          return;
+        }
         accountDirty = true;
         clearTimeout(accountSaveTimer);
         accountSaveTimer = setTimeout(function(){ saveAccountNow(false); }, 15000);
@@ -3109,12 +3134,19 @@
     }catch(e){ accountDirty = true; }
   }
   function loadAccountState(){
-    if(lastSyncedCoins === null){ lastSyncedCoins = coins; lastSyncedName = ME; }
+    if(lastSyncedCoins === null){ lastSyncedCoins = coins; lastSyncedName = ME; lastSyncedPhoto = myPhoto; }
     var id = (typeof myId !== "undefined" ? myId : 1);
     fetch(ACCOUNT_API + "/account/state?id=" + encodeURIComponent(id))
       .then(function(r){ if(!r.ok) throw new Error("load failed"); return r.json(); })
       .then(function(data){
         var state = (data && data.state) ? data.state : data;
+        /* صورتك المحفوظة بترجع متل ما هي، إلا إذا غيّرتها بهالجلسة قبل ما يرد الخادم */
+        if(state && !myPhotoTouched && typeof state.photo === "string" && photoSavable(state.photo) && state.photo !== myPhoto){
+          myPhoto = state.photo;
+          lastSyncedPhoto = state.photo;
+          if(typeof applyMyIdentity === "function") applyMyIdentity();
+          if(typeof renderRooms === "function" && typeof currentCat === "function") renderRooms(currentCat());
+        }
         /* إذا شحنت أو غيّرت اسمك قبل ما يرد الخادم، تغييرك هو اللي بيضل */
         if(state && !accountChanged()){
           if(typeof state.coins === "number" && isFinite(state.coins)) coins = Math.max(0, Math.floor(state.coins));
@@ -3127,13 +3159,14 @@
           }
           lastSyncedCoins = coins;
           lastSyncedName = ME;
+          lastSyncedPhoto = myPhoto;
         }
         accountReady = true;
         updateCoins();
         scheduleAccountSave();   // بيحفظ تغييرك إذا صار قبل ما يرد الخادم، وبينشئ حسابك أول مرة
         if(!accountChanged() && (!state || typeof state.coins !== "number")){
-          /* أول مرة: ما في رصيد محفوظ بعد، فبنثبّت الرصيد الحالي عند الخادم */
-          lastSyncedCoins = null; lastSyncedName = null;
+          /* أول مرة: ما في حساب محفوظ بعد، فبنثبّت رصيدك واسمك وصورتك عند الخادم */
+          lastSyncedCoins = null; lastSyncedName = null; lastSyncedPhoto = null;
           accountDirty = true;
           saveAccountNow(false);
         }
@@ -5820,6 +5853,7 @@
     var env = $("envMsg");
     if(env && env.value.indexOf("مغلف أحمر من ") === 0) env.value = "مغلف أحمر من " + ME + " — بالتوفيق للكل! 🧧";
     if(currentRoom) renderSeats();
+    scheduleAccountSave();   // صورتك واسمك بينحفظوا على حسابك، فما بيتغيروا لما تطلع وترجع
   }
   function renameMe(raw){
     var newName = (raw || "").trim().replace(/\s+/g, " ").slice(0, 24);
@@ -5875,20 +5909,20 @@
   if(profilePhotoInput) profilePhotoInput.addEventListener("change", function(){
     var f = this.files && this.files[0]; this.value = "";
     readImageFile(f, 256, 0.85, function(url){
-      myPhoto = url; applyMyIdentity(); renderRooms(currentCat());
-      toast("تغيّرت صورة بروفايلك 📷"); sndGift();
+      myPhoto = url; myPhotoTouched = true; applyMyIdentity(); renderRooms(currentCat());
+      toast("تغيّرت صورة بروفايلك وانحفظت على حسابك 📷✓"); sndGift();
       if(currentRoom) sysMsg("📷 حدّثت صورة بروفايلك");
     });
   });
   var removePhotoBtn = $("removePhotoBtn");
   if(removePhotoBtn) removePhotoBtn.addEventListener("click", function(){
-    myPhoto = null; applyMyIdentity(); renderRooms(currentCat());
-    toast("انشالت صورة البروفايل");
+    myPhoto = null; myPhotoTouched = true; applyMyIdentity(); renderRooms(currentCat());
+    toast("انشالت صورة البروفايل وانحفظ التغيير ✓");
   });
   /* صور بروفايل جاهزة: بتشتغل فوراً حتى لو منتقي صور الجهاز محجوب بالمتصفح */
   function setMyPhoto(url){
-    myPhoto = url; applyMyIdentity(); renderRooms(currentCat());
-    toast("تغيّرت صورة بروفايلك 📷"); sndGift();
+    myPhoto = url; myPhotoTouched = true; applyMyIdentity(); renderRooms(currentCat());
+    toast("تغيّرت صورة بروفايلك وانحفظت على حسابك 📷✓"); sndGift();
     if(currentRoom) sysMsg("📷 حدّثت صورة بروفايلك");
   }
   function presetAvatarDataUrl(emoji, g){
@@ -7637,19 +7671,21 @@
     var f = this.files && this.files[0]; this.value = "";
     if(!f) return;
     var animated = /image\/(gif|webp)/.test(f.type) || /\.(gif|webp)$/i.test(f.name || "");
-    if(animated && f.size < 800000){
+    /* الحد هاد بيخلي الصورة المتحركة تنحفظ على حسابك وترجع متل ما هي */
+    if(animated && f.size < 650000){
       var reader = new FileReader();
       reader.onload = function(){
-        myPhoto = reader.result; applyMyIdentity(); renderRooms(currentCat()); renderEditProfile();
-        toast("تغيّرت صورتك الرمزية المتحركة 📷✨"); sndGift();
+        myPhoto = reader.result; myPhotoTouched = true; applyMyIdentity(); renderRooms(currentCat()); renderEditProfile();
+        toast("تغيّرت صورتك الرمزية المتحركة وانحفظت على حسابك 📷✨✓"); sndGift();
       };
       reader.onerror = function(){ toast("ما قدرنا نقرأ هالصورة — جرّب صورة تانية"); sndError(); };
       reader.readAsDataURL(f);
       return;
     }
+    if(animated) toast("الصورة المتحركة كبيرة، رح تنحفظ كصورة ثابتة لحتى تضل على حسابك 🖼️");
     readImageFile(f, 256, 0.85, function(url){
-      myPhoto = url; applyMyIdentity(); renderRooms(currentCat()); renderEditProfile();
-      toast("تغيّرت صورتك الرمزية 📷"); sndGift();
+      myPhoto = url; myPhotoTouched = true; applyMyIdentity(); renderRooms(currentCat()); renderEditProfile();
+      toast("تغيّرت صورتك الرمزية وانحفظت على حسابك 📷✓"); sndGift();
     });
   });
   var albumInput = $("albumInput");
@@ -8087,7 +8123,7 @@
   renderAgencies();
   renderAgents();
   renderChargeLog();
-  loadAccountState();   // رصيدك واسمك المحفوظين على الخادم، بدل الرقم الافتراضي
+  loadAccountState();   // رصيدك واسمك وصورتك المحفوظين على الخادم، بدل الافتراضي
 
   /* ============================================================
      LIVE SERVER — Railway (Socket.IO)
