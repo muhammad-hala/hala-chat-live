@@ -3816,6 +3816,79 @@
     .leader-row .rank50-pts{ font-size:16.5px; }
     body.rooms-open .room-card h3{ font-size:16.5px; }
   }
+
+  /* ============================================================
+     عرض التلفون كامل من الحافة للحافة: بلا عمود رفيع بالنص
+     وبلا فراغات جانبية كبيرة. الهيكل والبطاقات والصفوف
+     والشريط السفلي بياخدوا كل عرض الشاشة المتاح (حشوة جانبية
+     12px بس)، والخطوط والأيقونات أكبر. الحصر بعرض أقصى
+     للكمبيوتر بس (مؤشر دقيق وشاشة عريضة).
+     ============================================================ */
+  html,body{ width:100%; max-width:100%; overflow-x:hidden; }
+  .lobby,.portal-page,.room-view,#pageAdmin.portal-page{
+    width:100%; max-width:none; margin-inline:0;
+  }
+  .lobby{ padding-inline:12px; }
+  .portal-page{ padding-inline:12px; }
+  .bottom-nav{ left:10px; right:10px; width:auto; max-width:none; margin-inline:0; }
+  .bnav-btn{ font-size:13px; min-height:56px; }
+  .bnav-btn .bn-ic{ font-size:25px; }
+  .bnav-create{ flex:0 0 68px; width:68px; }
+  .bnav-create .bn-plus{ width:54px; height:54px; }
+  @media (min-width:1024px) and (pointer:fine){
+    .lobby,.room-view{ max-width:1060px; margin-inline:auto; }
+    .portal-page{ max-width:920px; margin-inline:auto; }
+    #pageAdmin.portal-page{ max-width:1260px; }
+    .bottom-nav{ max-width:1040px; margin-inline:auto; }
+  }
+
+  /* بروفايلي: بطاقة عريضة وصفوف كبيرة بملء العرض */
+  .me-hero{ margin-inline:-12px; padding:22px 18px 20px; }
+  .me-ava{ width:92px; height:92px; font-size:38px; }
+  .me-name{ font-size:24px; }
+  .me-sub{ font-size:13.5px; }
+  .me-gear{ width:48px; height:48px; font-size:22px; }
+  .me-stats{ margin-top:20px; }
+  .me-stats b{ font-size:23px; }
+  .me-stats span{ font-size:13px; }
+  .me-cards{ grid-template-columns:1fr 1fr; gap:12px; margin-top:18px; }
+  .wallet-card,.vip-me-card{ padding:16px; border-radius:22px; }
+  .wallet-card b,.vip-me-card b{ font-size:18px; }
+  .wallet-card span,.vip-me-card span{ font-size:13px; }
+  .wallet-card .wc-bal{ font-size:18px; overflow-wrap:anywhere; }
+  .me-menu{ padding:10px; }
+  .me-menu-item{ font-size:15px; padding:15px 4px 13px; }
+  .me-menu-item .mm-ic{ width:56px; height:56px; border-radius:18px; font-size:28px; }
+  .me-list{ padding:8px 10px; }
+  .me-row{ padding:16px 8px; font-size:17px; min-height:4.3rem; gap:13px; }
+  .me-row .mr-ic{ width:46px; height:46px; border-radius:15px; font-size:23px; }
+  .me-row .mr-sub{ font-size:13px; }
+  .me-row .mr-end{ font-size:14px; }
+
+  /* صفوف الإعدادات والقوائم بنفس الحجم الكبير */
+  .set-card{ padding:8px 12px; }
+  .set-row{ padding:17px 6px; font-size:17px; min-height:4.1rem; gap:13px; }
+  .set-row .sr-ic{ width:44px; height:44px; border-radius:14px; font-size:22px; }
+  .page-head h2{ font-size:23px; }
+  .page-back{ width:48px; height:48px; font-size:21px; }
+  .sec-title{ font-size:20px; }
+
+  /* اللوبي: بطاقات غرف كبيرة بعمودين بملء العرض */
+  .rooms{ gap:12px; }
+  body.rooms-open .room-card h3{ font-size:19px; }
+  body.rooms-open .room-card .host{ font-size:14px; }
+  body.rooms-open .room-card .rc-meta .m{ font-size:15px; }
+
+  /* الترتيب والمتجر والغرفة: خطوط وأيقونات أكبر */
+  .leader-row{ padding:15px 13px; }
+  .leader-row .rank50-name{ font-size:18.5px; }
+  .leader-row .rank50-pts{ font-size:19px; }
+  .leader-row .rank50-ava{ width:56px; height:56px; }
+  .cup50-tab{ font-size:16.5px; min-height:3.7rem; }
+  .seat .sname{ font-size:13.5px; max-width:88px; }
+  .pkg .p-coins{ font-size:18px; }
+  .pkg .p-price{ font-size:13px; }
+  .gift-grid{ gap:10px; }
 </style>
 </head>
 <body>
@@ -17297,7 +17370,7 @@
 
     /* Offline shell for the installed app. The service worker must sit at the
        site root (sw.js next to index.html) on the live host; sw.js ships at
-       the source root (data:application/javascript;base64,Lyog2K3ZhNinINi02KfYqiDigJQgc2VydmljZSB3b3JrZXIgZm9yIHRoZSBpbnN0YWxsZWQgcGhvbmUgYXBwIChQV0EpLgogICBUaGlzIGZpbGUgc2hpcHMgYXQgdGhlIHNpdGUgUk9PVCBhcyAvc3cuanMgKG5leHQgdG8gaW5kZXguaHRtbCkgYW5kIG11c3QKICAgYmUgcHVibGlzaGVkIHRoZXJlIG9uIHRoZSBsaXZlIGhvc3QgKEdpdEh1YiBQYWdlcyByZXBvIHJvb3QpLCBiZWNhdXNlIGEKICAgc2VydmljZSB3b3JrZXIgY2FuIG9ubHkgY29udHJvbCBwYWdlcyBhdCBvciBiZWxvdyBpdHMgb3duIHBhdGguCiAgIFRoZSBwYWdlIHJlZ2lzdGVycyAic3cuanMiIGZyb20gdGhlIHJvb3Qgd2hlbiBzZXJ2ZWQgZnJvbSBnaXRodWIuaW8uCiAgIGFzc2V0cy9zdy5qcyBpcyBhbiBpZGVudGljYWwgY29weSDigJQga2VlcCBib3RoIGluIHN5bmMsIGFuZCBidW1wIENBQ0hFCiAgIG9uIGV2ZXJ5IHJlbGVhc2Ugc28gbm8gcGhvbmUga2VlcHMgc2VydmluZyBhbiBvbGQgdmVyc2lvbi4gKi8KdmFyIENBQ0hFID0gImhhbGEtY2hhdC12My1waG9uZWZpdCI7CnZhciBDT1JFID0gWwogICIuL2Fzc2V0cy9pY29uLTE5Mi5wbmciLAogICIuL2Fzc2V0cy9pY29uLTUxMi5wbmciLAogICIuL2Fzc2V0cy9pY29uLW1hc2thYmxlLTUxMi5wbmciLAogICIuL2Fzc2V0cy9hcHBsZS10b3VjaC1pY29uLnBuZyIsCiAgIi4vYXNzZXRzL21hbmlmZXN0LndlYm1hbmlmZXN0IgpdOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjKSB7CiAgICAgIC8qIGNhY2hlOiJyZWxvYWQiIOKAlCBuZXZlciBwcmVjYWNoZSBmcm9tIHRoZSBicm93c2VyIEhUVFAgY2FjaGUgKi8KICAgICAgcmV0dXJuIFByb21pc2UuYWxsKENPUkUubWFwKGZ1bmN0aW9uICh1KSB7CiAgICAgICAgcmV0dXJuIGMuYWRkKG5ldyBSZXF1ZXN0KHUsIHsgY2FjaGU6ICJyZWxvYWQiIH0pKS5jYXRjaChmdW5jdGlvbiAoKSB7fSk7CiAgICAgIH0pKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5za2lwV2FpdGluZygpOyB9KQogICAgICAuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5za2lwV2FpdGluZygpOyB9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpLnRoZW4oZnVuY3Rpb24gKGtleXMpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKGtleXMubWFwKGZ1bmN0aW9uIChrKSB7CiAgICAgICAgcmV0dXJuIGsgPT09IENBQ0hFID8gbnVsbCA6IGNhY2hlcy5kZWxldGUoayk7CiAgICAgIH0pKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7IH0pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImZldGNoIiwgZnVuY3Rpb24gKGUpIHsKICB2YXIgcmVxID0gZS5yZXF1ZXN0OwogIGlmIChyZXEubWV0aG9kICE9PSAiR0VUIikgcmV0dXJuOwogIHZhciB1cmwgPSBuZXcgVVJMKHJlcS51cmwpOwogIC8qIExpdmUgc2VydmVyIC8gc29ja2V0cyAvIGZvbnRzOiBhbHdheXMgc3RyYWlnaHQgdG8gdGhlIG5ldHdvcmsuICovCiAgaWYgKHVybC5vcmlnaW4gIT09IHNlbGYubG9jYXRpb24ub3JpZ2luKSByZXR1cm47CgogIHZhciBpc1BhZ2UgPSByZXEubW9kZSA9PT0gIm5hdmlnYXRlIiB8fAogICAgdXJsLnBhdGhuYW1lID09PSAiLyIgfHwgL1wvaW5kZXhcLmh0bWwkLy50ZXN0KHVybC5wYXRobmFtZSkgfHwKICAgIC9cLyQvLnRlc3QodXJsLnBhdGhuYW1lKTsKCiAgLyogUGFnZSBsb2FkczogbmV0d29yayBmaXJzdCwgYnlwYXNzaW5nIHRoZSBIVFRQIGNhY2hlIHRvbywgc28gYSBuZXcKICAgICByZWxlYXNlIGlzIG5ldmVyIG1hc2tlZCBieSBhIHNhdmVkIG9sZCBpbmRleC5odG1sLiBUaGUgZnJlc2ggY29weSBpcwogICAgIGtlcHQgb25seSBhcyBhbiBvZmZsaW5lIGZhbGxiYWNrLiAqLwogIGlmIChpc1BhZ2UpIHsKICAgIGUucmVzcG9uZFdpdGgoCiAgICAgIGZldGNoKHJlcS51cmwsIHsgY2FjaGU6ICJuby1zdG9yZSIsIGNyZWRlbnRpYWxzOiAic2FtZS1vcmlnaW4iIH0pLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsgYy5wdXQoIi4vaW5kZXguaHRtbCIsIGNvcHkpOyB9KTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIHJlczsKICAgICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgewogICAgICAgIHJldHVybiBjYWNoZXMubWF0Y2goIi4vaW5kZXguaHRtbCIpLnRoZW4oZnVuY3Rpb24gKGhpdCkgewogICAgICAgICAgcmV0dXJuIGhpdCB8fCBjYWNoZXMubWF0Y2goIi4vIik7CiAgICAgICAgfSk7CiAgICAgIH0pCiAgICApOwogICAgcmV0dXJuOwogIH0KCiAgLyogU2FtZS1vcmlnaW4gYXNzZXRzIChpY29ucywgbWFuaWZlc3QsIGltYWdlcyk6IGNhY2hlIGZpcnN0LCB0aGVuCiAgICAgbmV0d29yayAoYW5kIHJlbWVtYmVyIGl0KS4gVGhlIGNhY2hlIG5hbWUgaXMgYnVtcGVkIGV2ZXJ5IHJlbGVhc2UsCiAgICAgc28gc3RhbGUgYXNzZXRzIGFyZSBwdXJnZWQgb24gYWN0aXZhdGUuICovCiAgZS5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKGhpdCkgewogICAgICBpZiAoaGl0KSByZXR1cm4gaGl0OwogICAgICByZXR1cm4gZmV0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgewogICAgICAgICAgdmFyIGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjKSB7IGMucHV0KHJlcSwgY29weSk7IH0pOwogICAgICAgIH0KICAgICAgICByZXR1cm4gcmVzOwogICAgICB9KTsKICAgIH0pCiAgKTsKfSk7Cg== is an identical copy) to publish there. Only attempted on the live GitHub Pages host
+       the source root (data:application/javascript;base64,Lyog2K3ZhNinINi02KfYqiDigJQgc2VydmljZSB3b3JrZXIgZm9yIHRoZSBpbnN0YWxsZWQgcGhvbmUgYXBwIChQV0EpLgogICBUaGlzIGZpbGUgc2hpcHMgYXQgdGhlIHNpdGUgUk9PVCBhcyAvc3cuanMgKG5leHQgdG8gaW5kZXguaHRtbCkgYW5kIG11c3QKICAgYmUgcHVibGlzaGVkIHRoZXJlIG9uIHRoZSBsaXZlIGhvc3QgKEdpdEh1YiBQYWdlcyByZXBvIHJvb3QpLCBiZWNhdXNlIGEKICAgc2VydmljZSB3b3JrZXIgY2FuIG9ubHkgY29udHJvbCBwYWdlcyBhdCBvciBiZWxvdyBpdHMgb3duIHBhdGguCiAgIFRoZSBwYWdlIHJlZ2lzdGVycyAic3cuanMiIGZyb20gdGhlIHJvb3Qgd2hlbiBzZXJ2ZWQgZnJvbSBnaXRodWIuaW8uCiAgIGFzc2V0cy9zdy5qcyBpcyBhbiBpZGVudGljYWwgY29weSDigJQga2VlcCBib3RoIGluIHN5bmMsIGFuZCBidW1wIENBQ0hFCiAgIG9uIGV2ZXJ5IHJlbGVhc2Ugc28gbm8gcGhvbmUga2VlcHMgc2VydmluZyBhbiBvbGQgdmVyc2lvbi4gKi8KdmFyIENBQ0hFID0gImhhbGEtY2hhdC12NC1mdWxsd2lkdGgiOwp2YXIgQ09SRSA9IFsKICAiLi9hc3NldHMvaWNvbi0xOTIucG5nIiwKICAiLi9hc3NldHMvaWNvbi01MTIucG5nIiwKICAiLi9hc3NldHMvaWNvbi1tYXNrYWJsZS01MTIucG5nIiwKICAiLi9hc3NldHMvYXBwbGUtdG91Y2gtaWNvbi5wbmciLAogICIuL2Fzc2V0cy9tYW5pZmVzdC53ZWJtYW5pZmVzdCIKXTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiaW5zdGFsbCIsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgewogICAgICAvKiBjYWNoZToicmVsb2FkIiDigJQgbmV2ZXIgcHJlY2FjaGUgZnJvbSB0aGUgYnJvd3NlciBIVFRQIGNhY2hlICovCiAgICAgIHJldHVybiBQcm9taXNlLmFsbChDT1JFLm1hcChmdW5jdGlvbiAodSkgewogICAgICAgIHJldHVybiBjLmFkZChuZXcgUmVxdWVzdCh1LCB7IGNhY2hlOiAicmVsb2FkIiB9KSkuY2F0Y2goZnVuY3Rpb24gKCkge30pOwogICAgICB9KSk7CiAgICB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHNlbGYuc2tpcFdhaXRpbmcoKTsgfSkKICAgICAgLmNhdGNoKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHNlbGYuc2tpcFdhaXRpbmcoKTsgfSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLmtleXMoKS50aGVuKGZ1bmN0aW9uIChrZXlzKSB7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbChrZXlzLm1hcChmdW5jdGlvbiAoaykgewogICAgICAgIHJldHVybiBrID09PSBDQUNIRSA/IG51bGwgOiBjYWNoZXMuZGVsZXRlKGspOwogICAgICB9KSk7CiAgICB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHNlbGYuY2xpZW50cy5jbGFpbSgpOyB9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJmZXRjaCIsIGZ1bmN0aW9uIChlKSB7CiAgdmFyIHJlcSA9IGUucmVxdWVzdDsKICBpZiAocmVxLm1ldGhvZCAhPT0gIkdFVCIpIHJldHVybjsKICB2YXIgdXJsID0gbmV3IFVSTChyZXEudXJsKTsKICAvKiBMaXZlIHNlcnZlciAvIHNvY2tldHMgLyBmb250czogYWx3YXlzIHN0cmFpZ2h0IHRvIHRoZSBuZXR3b3JrLiAqLwogIGlmICh1cmwub3JpZ2luICE9PSBzZWxmLmxvY2F0aW9uLm9yaWdpbikgcmV0dXJuOwoKICB2YXIgaXNQYWdlID0gcmVxLm1vZGUgPT09ICJuYXZpZ2F0ZSIgfHwKICAgIHVybC5wYXRobmFtZSA9PT0gIi8iIHx8IC9cL2luZGV4XC5odG1sJC8udGVzdCh1cmwucGF0aG5hbWUpIHx8CiAgICAvXC8kLy50ZXN0KHVybC5wYXRobmFtZSk7CgogIC8qIFBhZ2UgbG9hZHM6IG5ldHdvcmsgZmlyc3QsIGJ5cGFzc2luZyB0aGUgSFRUUCBjYWNoZSB0b28sIHNvIGEgbmV3CiAgICAgcmVsZWFzZSBpcyBuZXZlciBtYXNrZWQgYnkgYSBzYXZlZCBvbGQgaW5kZXguaHRtbC4gVGhlIGZyZXNoIGNvcHkgaXMKICAgICBrZXB0IG9ubHkgYXMgYW4gb2ZmbGluZSBmYWxsYmFjay4gKi8KICBpZiAoaXNQYWdlKSB7CiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBmZXRjaChyZXEudXJsLCB7IGNhY2hlOiAibm8tc3RvcmUiLCBjcmVkZW50aWFsczogInNhbWUtb3JpZ2luIiB9KS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgewogICAgICAgICAgdmFyIGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjKSB7IGMucHV0KCIuL2luZGV4Lmh0bWwiLCBjb3B5KTsgfSk7CiAgICAgICAgfQogICAgICAgIHJldHVybiByZXM7CiAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsKICAgICAgICByZXR1cm4gY2FjaGVzLm1hdGNoKCIuL2luZGV4Lmh0bWwiKS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgICAgIHJldHVybiBoaXQgfHwgY2FjaGVzLm1hdGNoKCIuLyIpOwogICAgICAgIH0pOwogICAgICB9KQogICAgKTsKICAgIHJldHVybjsKICB9CgogIC8qIFNhbWUtb3JpZ2luIGFzc2V0cyAoaWNvbnMsIG1hbmlmZXN0LCBpbWFnZXMpOiBjYWNoZSBmaXJzdCwgdGhlbgogICAgIG5ldHdvcmsgKGFuZCByZW1lbWJlciBpdCkuIFRoZSBjYWNoZSBuYW1lIGlzIGJ1bXBlZCBldmVyeSByZWxlYXNlLAogICAgIHNvIHN0YWxlIGFzc2V0cyBhcmUgcHVyZ2VkIG9uIGFjdGl2YXRlLiAqLwogIGUucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMubWF0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgaWYgKGhpdCkgcmV0dXJuIGhpdDsKICAgICAgcmV0dXJuIGZldGNoKHJlcSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIHsKICAgICAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgeyBjLnB1dChyZXEsIGNvcHkpOyB9KTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIHJlczsKICAgICAgfSk7CiAgICB9KQogICk7Cn0pOwo= is an identical copy) to publish there. Only attempted on the live GitHub Pages host
        so preview iframes stay clean. */
     if("serviceWorker" in navigator && /\.github\.io$/i.test(location.hostname)){
       var hadController = !!navigator.serviceWorker.controller;
