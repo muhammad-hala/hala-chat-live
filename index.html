@@ -10564,14 +10564,14 @@
   }
   function adminAgentsHTML(){
     return '<div class="portal-card"><h3>💳 إدارة وكلاء الشحن</h3>' +
-      '<p class="hint">الوكلاء المعتمدون ببوابة العملات #coins — فعّل أو وقّف أي وكيل وعدّل عمولته. كود دخول كل وكيل: HALA- وبعده رمز الوكيل.</p>' +
+      '<p class="hint">الوكلاء المعتمدون ببوابة العملات #coins — فعّل أو وقّف أي وكيل وعدّل عمولته. كود دخول كل وكيل سرّي وبيتحقق منه الخادم، وما بيظهر بالتطبيق أبداً.</p>' +
       AGENTS.map(function(a){
         return '<div class="portal-row" data-agent="' + a.id + '">' +
           '<div class="agent-ava" style="background:' + avaColor(a.owner) + '">' + esc(a.owner.charAt(0)) + "</div>" +
           '<div class="pr-main"><div class="pr-name">' + esc(a.name) +
             (a.online ? ' <span class="status-chip">متصل</span>' : ' <span class="status-chip bad">موقّف</span>') + "</div>" +
           '<div class="pr-sub">الوكيل: ' + esc(a.owner) + " · ⭐ " + a.rating + " · " + fmt(a.deals) + " عملية · " + esc(a.rate) +
-            " · العمولة: " + a.commission + "% · كود الدخول: HALA-" + a.id.toUpperCase() + "</div></div>" +
+            " · العمولة: " + a.commission + "%</div></div>" +
           '<div class="pr-acts"><input class="portal-input" data-field="commission" type="number" value="' + a.commission + '" min="0" max="90" aria-label="نسبة العمولة" />' +
           '<button class="mini-btn good" data-act="agent-commission">حفظ العمولة %</button>' +
           '<button class="mini-btn ' + (a.online ? "danger" : "good") + '" data-act="agent-online">' + (a.online ? "إيقاف الوكيل" : "تفعيل الوكيل") + "</button>" +
@@ -10631,7 +10631,7 @@
         '<div class="portal-form"><select class="portal-select" id="portalAgentSel" aria-label="حساب الوكيل">' + opts + "</select>" +
         '<input class="portal-input" id="portalCode" type="text" placeholder="كود دخول الوكيل" aria-label="كود دخول الوكيل" style="direction:ltr;text-align:center" />' +
         '<button class="btn-primary" data-act="portal-login" style="flex:0 0 auto;padding:10px 26px;min-height:2.8rem">دخول البوابة 🪙</button></div>' +
-        '<p class="hint" id="portalCodeHint" style="margin-top:10px">' + (first ? "كود تجريبي للوكيل المختار: <b style='direction:ltr;display:inline-block'>HALA-" + first.id.toUpperCase() + "</b>" : "كل الوكلاء موقّفين حالياً من لوحة الإدارة.") + "</p></div>" +
+        '<p class="hint" id="portalCodeHint" style="margin-top:10px">' + (first ? "كود دخول الوكيل سرّي وبيتحقق منه الخادم — ما بيظهر بالتطبيق." : "كل الوكلاء موقّفين حالياً من لوحة الإدارة.") + "</p></div>" +
         '<div class="portal-card"><h3>💳 وكلاء الشحن المعتمدون</h3>' +
         AGENTS.map(function(a){
           return '<div class="portal-row"><div class="agent-ava" style="background:' + avaColor(a.owner) + '">' + esc(a.owner.charAt(0)) + "</div>" +
@@ -11071,7 +11071,7 @@
         var newAgent = { id: "ag" + Date.now(), name: agName, owner: agOwner, rate: agRate, rating: 5.0, deals: 0, online: true, commission: 10 };
         AGENTS.push(newAgent); selPkg[newAgent.id] = 1;
         renderAgents(); logAdmin("إضافة وكيل " + agName);
-        afterAdminChange("انضاف الوكيل «" + agName + "» — كود دخوله HALA-" + newAgent.id.toUpperCase() + " 💳"); sndGift(); return;
+        afterAdminChange("انضاف الوكيل «" + agName + "» — عيّن كود دخوله السرّي من الخادم 💳"); sndGift(); return;
       }
       /* الإعدادات */
       if(act === "welcome-save"){
@@ -11120,7 +11120,7 @@
     coinsPageBody.addEventListener("change", function(e){
       if(e.target.id === "portalAgentSel"){
         var hint = $("portalCodeHint");
-        if(hint) hint.innerHTML = "كود تجريبي للوكيل المختار: <b style='direction:ltr;display:inline-block'>HALA-" + e.target.value.toUpperCase() + "</b>";
+        if(hint) hint.textContent = "كود دخول الوكيل سرّي وبيتحقق منه الخادم — ما بيظهر بالتطبيق.";
       }
     });
     coinsPageBody.addEventListener("click", function(e){
@@ -11128,16 +11128,30 @@
       var act = b.dataset.act;
       if(act === "portal-login"){
         var sel = $("portalAgentSel");
-        var code = ($("portalCode").value || "").trim().toUpperCase();
+        var code = ($("portalCode").value || "").trim();
         var agent = AGENTS.filter(function(a){ return a.id === sel.value; })[0];
         if(!agent){ toast("اختر حساب وكيل أولاً"); sndError(); return; }
         if(!agent.online){ toast("هالوكيل موقّف من لوحة الإدارة"); sndError(); return; }
-        if(code !== "HALA-" + agent.id.toUpperCase()){
-          toast("كود الدخول غلط — تأكد منه وحاول مرة تانية 🔐"); sndError(); return;
+        if(code.length < 6){
+          toast("حط كود دخول الوكيل السرّي — التحقق بيصير عند الخادم 🔐"); sndError(); return;
         }
-        portalAgentId = agent.id;
-        renderCoinsPage();
-        toast("أهلاً " + agent.owner + " — دخلت بوابة العملات 🪙"); sndGift();
+        /* كود الوكيل سرّي لكل وكيل وبيتحقق منه الخادم بس — ما في أي كود
+           مدمج أو معروض بالتطبيق */
+        fetch(HALA_SERVER + "/topup/agent-login", {
+          method:"POST",
+          headers:authHeaders({ "Content-Type":"application/json" }),
+          body:JSON.stringify({ agentId:agent.id, code:code })
+        }).then(function(r){ return r.ok ? r.json() : null; }).then(function(data){
+          if(data && data.ok !== false){
+            portalAgentId = agent.id;
+            renderCoinsPage();
+            toast("أهلاً " + agent.owner + " — دخلت بوابة العملات 🪙"); sndGift();
+          } else {
+            toast("الخادم ما قبل كود الدخول — تأكد منه أو تواصل مع الإدارة 🔐"); sndError();
+          }
+        }).catch(function(){
+          toast("تعذّر التحقق من الكود عند الخادم — جرّب مرة تانية 🔐"); sndError();
+        });
         return;
       }
       if(act === "portal-logout"){
@@ -17839,6 +17853,1115 @@
       }, 0);
     }, true);
   })();
+
+  /* ============================================================
+     نظام شحن العملات الرسمي — Hala Chat Live
+     · باقات رسمية باليورو مع بونص واضح، وطلب شحن بالآيدي مع
+       تأكيد اسم المستلم قبل الإرسال.
+     · الطلب بيمرّ: بانتظار الاعتماد ← معتمد / مرفوض، والعملات
+       ما بتنضاف إلا بعد اعتماد الإدارة أو وكيل معتمد.
+     · بوابة الوكيل #coins: رصيد وكيل، عمولة بدرجات 5/8/10٪،
+       شحن بالآيدي، سجل عمليات برقم عملية فريد، وحدود يومية.
+     · الخادم: POST /topup/request · GET /topup/requests ·
+       POST /topup/approve (مالك/وكيل). بلا توكن أو إذا الخادم
+       ما رد، الطلب بينحفظ على الجهاز وبيتعلّم هيك بوضوح.
+     · الدفع الحقيقي قيد التفعيل: العملات افتراضية داخل التطبيق
+       فقط، وما في نجاح دفع وهمي أبداً.
+     ============================================================ */
+  (function(){
+    var TOPUP_PACKAGES = [
+      { id:"eur1",   priceEur:1,   baseCoins:1000,   coins:1000 },
+      { id:"eur5",   priceEur:5,   baseCoins:5000,   coins:5500 },
+      { id:"eur10",  priceEur:10,  baseCoins:10000,  coins:11500 },
+      { id:"eur25",  priceEur:25,  baseCoins:25000,  coins:30000 },
+      { id:"eur50",  priceEur:50,  baseCoins:50000,  coins:62500 },
+      { id:"eur100", priceEur:100, baseCoins:100000, coins:130000 }
+    ];
+    TOPUP_PACKAGES.forEach(function(p){
+      p.bonusCoins = p.coins - p.baseCoins;
+      p.bonusPct = Math.round(p.bonusCoins / p.baseCoins * 100);
+    });
+    var TOPUP_FEE_EUR = 0;                 /* رسوم الدفع الحالية: صفر، وبتنعرض لحالها */
+    var AGENT_DAILY_LIMIT = 650000;        /* حد الشحن اليومي للوكيل بالعملات */
+    var USER_DAILY_LIMIT = 260000;         /* حد الاستلام اليومي للمستخدم بالعملات */
+    var COMMISSION_TIERS = [
+      { minVolume:0,      pct:5,  label:"برونزي" },
+      { minVolume:100000, pct:8,  label:"فضي" },
+      { minVolume:500000, pct:10, label:"ذهبي" }
+    ];
+    var STORE_KEY = "hala-topup-v1";
+    var store = { requests:[], txs:[], agentBalance:{}, agentCommission:{}, seq:0 };
+    try{
+      var rawStore = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+      if(rawStore && typeof rawStore === "object"){
+        if(Array.isArray(rawStore.requests)) store.requests = rawStore.requests;
+        if(Array.isArray(rawStore.txs)) store.txs = rawStore.txs;
+        if(rawStore.agentBalance) store.agentBalance = rawStore.agentBalance;
+        if(rawStore.agentCommission) store.agentCommission = rawStore.agentCommission;
+        store.seq = Number(rawStore.seq) || 0;
+      }
+    }catch(e){}
+    /* رصيد افتتاحي للوكلاء المعتمدين الحاليين حتى يقدروا يعتمدوا طلبات؛
+       الإدارة بتزوّد رصيد أي وكيل من بوابة العملات #coins */
+    ["ag1","ag2","ag3"].forEach(function(id){
+      if(store.agentBalance[id] == null) store.agentBalance[id] = 500000;
+    });
+    function saveStore(){
+      try{
+        localStorage.setItem(STORE_KEY, JSON.stringify({
+          requests:store.requests.slice(-300), txs:store.txs.slice(-300),
+          agentBalance:store.agentBalance, agentCommission:store.agentCommission,
+          seq:store.seq
+        }));
+      }catch(e){}
+    }
+    saveStore();
+
+    function pkgById(id){
+      return TOPUP_PACKAGES.filter(function(p){ return p.id === id; })[0] || TOPUP_PACKAGES[1];
+    }
+    function agentById(id){
+      return (typeof AGENTS !== "undefined" ? AGENTS : []).filter(function(a){ return a.id === id; })[0] || null;
+    }
+    function myTopupId(){
+      return Number((typeof serverAccountId === "function" ? serverAccountId() : 0) || myAccountId || 0);
+    }
+    function todayKey(ts){
+      var d = new Date(ts || Date.now());
+      return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+    }
+    function nextOpNumber(){
+      store.seq = (store.seq || 0) + 1;
+      var d = new Date();
+      var ymd = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+      var op = "HC-" + ymd + "-" + String(store.seq).padStart(4, "0") + "-" +
+        Math.random().toString(36).slice(2, 5).toUpperCase();
+      saveStore();
+      return op;
+    }
+    function eur(v){ return "€" + Number(v || 0).toFixed(2); }
+    function statusChip(st){
+      if(st === "approved") return '<span class="topup-chip ok">✅ معتمد</span>';
+      if(st === "rejected") return '<span class="topup-chip bad">❌ مرفوض</span>';
+      return '<span class="topup-chip wait">⏳ بانتظار الاعتماد</span>';
+    }
+    function agentVolume(agentId){
+      return store.txs.filter(function(t){ return t.kind === "charge" && t.agentId === agentId; })
+        .reduce(function(s, t){ return s + (t.coins || 0); }, 0);
+    }
+    function tierFor(agentId){
+      var vol = agentVolume(agentId), tier = COMMISSION_TIERS[0], next = null;
+      COMMISSION_TIERS.forEach(function(t, i){
+        if(vol >= t.minVolume){ tier = t; next = COMMISSION_TIERS[i + 1] || null; }
+      });
+      return { tier:tier, next:next, volume:vol };
+    }
+    function agentToday(agentId){
+      var tk = todayKey();
+      return store.txs.filter(function(t){
+        return t.kind === "charge" && t.agentId === agentId && todayKey(t.ts) === tk;
+      }).reduce(function(s, t){ return s + (t.coins || 0); }, 0);
+    }
+    function recipientToday(recipientId, includePending){
+      var tk = todayKey();
+      return store.requests.filter(function(r){
+        return Number(r.recipientId) === Number(recipientId) && todayKey(r.ts) === tk &&
+          (r.status === "approved" || (includePending && r.status === "pending"));
+      }).reduce(function(s, r){ return s + (r.coins || 0); }, 0);
+    }
+    function agentBalance(agentId){
+      return Number(store.agentBalance[agentId] || 0);
+    }
+    function lookupLocalName(id){
+      id = Number(id);
+      if(!id) return null;
+      if(id === myTopupId() || id === Number(myAccountId)) return { name:ME, verified:true };
+      var names = Object.keys(typeof userIds !== "undefined" ? userIds : {});
+      for(var i = 0; i < names.length; i++)
+        if(Number(userIds[names[i]]) === id) return { name:names[i], verified:true };
+      return null;
+    }
+    function lookupServerName(id){
+      return fetch(HALA_SERVER + "/account/state?id=" + encodeURIComponent(id),
+        { headers:authHeaders({}) })
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(data){
+          var st = data && data.state ? data.state : data;
+          var nm = st && typeof st.name === "string" ? st.name.trim() : "";
+          return nm ? { name:nm.slice(0, 24), verified:true } : null;
+        }).catch(function(){ return null; });
+    }
+
+    /* ---------- مزامنة الخادم (طلبات الشحن) ---------- */
+    var lastFetchAt = 0;
+    function apiCreateRequest(req){
+      if(typeof myAuthToken === "undefined" || !myAuthToken) return Promise.resolve(false);
+      return fetch(HALA_SERVER + "/topup/request", {
+        method:"POST",
+        headers:authHeaders({ "Content-Type":"application/json" }),
+        body:JSON.stringify({
+          opNumber:req.op, packageId:req.packageId, priceEur:req.priceEur,
+          coins:req.coins, baseCoins:req.baseCoins, bonusCoins:req.bonusCoins,
+          feeEur:req.feeEur, totalEur:req.totalEur,
+          recipientId:req.recipientId, recipientName:req.recipientName,
+          channel:req.channel, agentId:req.agentId, paymentMethod:req.paymentMethod,
+          note:req.note || ""
+        })
+      }).then(function(r){ return r.ok ? r.json() : null; }).then(function(data){
+        if(!data) return false;
+        var sr = data.request || data;
+        if(sr && (sr.id || sr.requestId)) req.serverId = sr.id || sr.requestId;
+        if(sr && sr.opNumber) req.serverOp = sr.opNumber;
+        if(sr && sr.status) req.status = sr.status;
+        req.synced = true;
+        saveStore();
+        return true;
+      }).catch(function(){ return false; });
+    }
+    function apiApproveRequest(req, action, reason){
+      if(typeof myAuthToken === "undefined" || !myAuthToken || !req.synced)
+        return Promise.resolve({ ok:true, local:true });
+      return fetch(HALA_SERVER + "/topup/approve", {
+        method:"POST",
+        headers:authHeaders({ "Content-Type":"application/json" }),
+        body:JSON.stringify({
+          requestId:req.serverId || req.op, opNumber:req.op,
+          action:action, agentId:req.agentId || null, reason:reason || ""
+        })
+      }).then(function(r){ return r.ok ? r.json() : null; }).then(function(data){
+        if(!data) return { ok:false };
+        var sr = data.request || data;
+        return { ok:true, status:sr && sr.status, balance:(data.balance != null ? data.balance : data.coins) };
+      }).catch(function(){ return { ok:false }; });
+    }
+    function fetchServerRequests(force){
+      if(typeof myAuthToken === "undefined" || !myAuthToken) return Promise.resolve(false);
+      if(!force && Date.now() - lastFetchAt < 15000) return Promise.resolve(false);
+      lastFetchAt = Date.now();
+      return fetch(HALA_SERVER + "/topup/requests", { headers:authHeaders({}) })
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(data){
+          if(!data) return false;
+          var list = Array.isArray(data) ? data : (data.requests || []);
+          var changed = false;
+          list.forEach(function(sr){
+            if(!sr) return;
+            var local = store.requests.filter(function(r){
+              return (sr.id && String(r.serverId) === String(sr.id)) ||
+                     (sr.opNumber && r.op === sr.opNumber);
+            })[0];
+            if(local){
+              if(sr.status && local.status !== sr.status){
+                var wasPending = local.status === "pending";
+                local.status = sr.status;
+                if(sr.reason) local.reason = sr.reason;
+                local.synced = true;
+                if(wasPending && sr.status === "approved" && !local.credited){
+                  local.credited = true; /* الخادم أضاف العملات — ما منضيفها مرتين */
+                  recordTx(local, null, "server", true);
+                  if(Number(local.recipientId) === myTopupId()){
+                    addNotification("🪙 انعتمد طلب الشحن", "طلبك " + local.op + " انعتمد وانضافت " +
+                      fmt(local.coins) + " عملة لحسابك.", "🪙", "agents");
+                    if(typeof loadAccountState === "function") loadAccountState(true);
+                  }
+                }
+                changed = true;
+              }
+            } else if(sr.opNumber || sr.id){
+              store.requests.push({
+                op:sr.opNumber || ("HC-SRV-" + sr.id), serverId:sr.id || null, synced:true,
+                ts:sr.createdAt ? Date.parse(sr.createdAt) || Date.now() : Date.now(),
+                packageId:sr.packageId || "", priceEur:Number(sr.priceEur) || 0,
+                coins:Number(sr.coins) || 0, baseCoins:Number(sr.baseCoins) || 0,
+                bonusCoins:Number(sr.bonusCoins) || 0, feeEur:Number(sr.feeEur) || 0,
+                totalEur:Number(sr.totalEur) || Number(sr.priceEur) || 0,
+                recipientId:Number(sr.recipientId) || 0, recipientName:sr.recipientName || "",
+                nameVerified:true, channel:sr.agentId ? "agent" : "admin",
+                agentId:sr.agentId || null, agentName:sr.agentName || "",
+                paymentMethod:sr.paymentMethod || "", note:sr.note || "",
+                requesterId:Number(sr.requesterId) || 0, requesterName:sr.requesterName || "",
+                status:sr.status || "pending", reason:sr.reason || "",
+                credited:sr.status === "approved"
+              });
+              changed = true;
+            }
+          });
+          if(changed){ saveStore(); renderTopupDynamic();
+            var pc = document.getElementById("pageCoins");
+            if(pc && !pc.classList.contains("hidden")) renderCoinsPage(); }
+          return true;
+        }).catch(function(){ return false; });
+    }
+
+    /* ---------- تسجيل عملية + اعتماد ---------- */
+    function recordTx(req, agent, source, skipBalance){
+      var existing = store.txs.filter(function(t){ return t.op === req.op && t.kind === "charge"; })[0];
+      if(existing) return existing; /* رقم العملية فريد — ما بتنحسب مرتين */
+      var agentId = agent ? agent.id : (req.agentId || null);
+      var tier = agentId ? tierFor(agentId).tier : null;
+      var commissionPct = tier ? tier.pct : 0;
+      var commissionCoins = Math.floor((req.coins || 0) * commissionPct / 100);
+      var tx = {
+        kind:"charge", op:req.op, ts:Date.now(), coins:req.coins,
+        priceEur:req.priceEur, feeEur:req.feeEur || 0,
+        recipientId:req.recipientId, recipientName:req.recipientName,
+        agentId:agentId, agentName:agent ? agent.name : (req.agentName || "إدارة حلا شات"),
+        commissionPct:commissionPct, commissionCoins:commissionCoins,
+        source:source || "local"
+      };
+      store.txs.push(tx);
+      if(agentId && !skipBalance){
+        store.agentBalance[agentId] = agentBalance(agentId) - req.coins;
+        store.agentCommission[agentId] = Number(store.agentCommission[agentId] || 0) + commissionCoins;
+        var ag = agentById(agentId);
+        if(ag) ag.deals = (ag.deals || 0) + 1;
+      }
+      saveStore();
+      return tx;
+    }
+    function creditRecipient(req){
+      if(Number(req.recipientId) === myTopupId() || req.recipientName === ME){
+        coins += req.coins;
+        updateCoins();
+      } else if(typeof grantCoinsTo === "function"){
+        grantCoinsTo(req.recipientName, req.coins);
+      }
+      chargeLog.push(fmt(req.coins) + " عملة — شحن رسمي " + req.op + " لـ" +
+        req.recipientName + " (ID: " + req.recipientId + ") مقابل " + eur(req.totalEur));
+      if(typeof renderChargeLog === "function") renderChargeLog();
+    }
+    function checkApproveLimits(req, agent){
+      if(agent){
+        if(agentBalance(agent.id) < req.coins)
+          return "رصيد الوكيل ما بيكفي: المتاح " + fmt(agentBalance(agent.id)) +
+            " عملة والمطلوب " + fmt(req.coins) + " — زوّد رصيد الوكيل من بوابة العملات.";
+        if(agentToday(agent.id) + req.coins > AGENT_DAILY_LIMIT)
+          return "تجاوز حد الشحن اليومي للوكيل (" + fmt(AGENT_DAILY_LIMIT) + " عملة): شحن اليوم " +
+            fmt(agentToday(agent.id)) + " عملة.";
+      }
+      if(recipientToday(req.recipientId, false) + req.coins > USER_DAILY_LIMIT)
+        return "تجاوز حد الاستلام اليومي للمستخدم (" + fmt(USER_DAILY_LIMIT) + " عملة).";
+      return null;
+    }
+    function decideRequest(req, action, reason, viaAgent){
+      if(!req || req.status !== "pending"){
+        toast("هالطلب مو بانتظار الاعتماد أصلاً"); return Promise.resolve(false);
+      }
+      var agent = viaAgent || (req.agentId ? agentById(req.agentId) : null);
+      if(action === "approve"){
+        var err = checkApproveLimits(req, agent);
+        if(err){ toast(err); sndError(); return Promise.resolve(false); }
+      }
+      return apiApproveRequest(req, action, reason).then(function(res){
+        if(!res.ok){
+          toast("الخادم ما رد على الاعتماد — الطلب ضل بانتظار الاعتماد، جرّب مرة تانية");
+          sndError();
+          return false;
+        }
+        req.status = action === "approve" ? "approved" : "rejected";
+        req.reason = reason || "";
+        req.decidedAt = Date.now();
+        req.decidedBy = agent ? agent.name : "إدارة حلا شات";
+        if(action === "approve" && !req.credited){
+          req.credited = true;
+          recordTx(req, agent, res.local ? "local" : "server", false);
+          var bal = Number(res.balance);
+          if(isFinite(bal) && bal >= 0 && Number(req.recipientId) === myTopupId()){
+            coins = bal; updateCoins();
+            chargeLog.push(fmt(req.coins) + " عملة — شحن رسمي " + req.op + " مقابل " + eur(req.totalEur));
+            if(typeof renderChargeLog === "function") renderChargeLog();
+          } else {
+            creditRecipient(req);
+          }
+          addNotification("🪙 انعتمد طلب الشحن", "طلب " + req.op + ": انضافت " + fmt(req.coins) +
+            " عملة لحساب " + req.recipientName + " (ID: " + req.recipientId + ").", "🪙", "agents");
+          toast("✅ انعتمد الطلب " + req.op + " وانضافت " + fmt(req.coins) + " عملة لـ" + req.recipientName);
+          sndGift();
+        } else {
+          addNotification("🪙 طلب الشحن انرفض", "طلب " + req.op + " انرفض" +
+            (reason ? ": " + reason : "") + ". ما انخصم ولا انضاف شي.", "🪙", "agents");
+          toast("❌ انرفض الطلب " + req.op + (reason ? " — " + reason : ""));
+        }
+        saveStore();
+        renderTopupDynamic();
+        renderCoinsPage();
+        return true;
+      });
+    }
+
+    /* ---------- ستايل نظام الشحن ---------- */
+    var style = document.createElement("style");
+    style.textContent =
+      ".topup-hero{border-radius:24px;padding:20px 18px;color:#fff;margin-bottom:12px;" +
+      "background:linear-gradient(140deg,#451a03,#b45309 55%,#f59e0b);box-shadow:var(--shadow)}" +
+      ".topup-hero h3{margin:0 0 6px;font-size:20px;font-weight:900}" +
+      ".topup-hero p{margin:0;font-size:13.5px;line-height:1.9;opacity:.95}" +
+      ".topup-alert{background:#fff7ed;border:1.5px solid #f59e0b;color:#7c2d12;border-radius:16px;" +
+      "padding:12px 14px;font-size:13.5px;font-weight:800;line-height:1.9;margin-bottom:12px}" +
+      "@media (prefers-color-scheme:dark){.topup-alert{background:#3a2403;color:#fde68a;border-color:#b45309}}" +
+      ".topup-card{background:var(--card);border:1px solid var(--line);border-radius:20px;" +
+      "padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}" +
+      ".topup-card h3{margin:0 0 10px;font-size:16.5px;font-weight:900;color:var(--ink)}" +
+      ".topup-card p,.topup-card li{font-size:13.5px;line-height:1.95;color:var(--ink2)}" +
+      ".topup-card ol{margin:0;padding-inline-start:20px}" +
+      ".topup-pkgs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}" +
+      "@media (min-width:640px){.topup-pkgs{grid-template-columns:repeat(3,1fr)}}" +
+      ".topup-pkg{background:var(--card2);border:2px solid var(--line);border-radius:18px;" +
+      "padding:14px 8px;text-align:center;min-height:0;color:var(--ink)}" +
+      ".topup-pkg.sel{border-color:var(--gold);background:linear-gradient(180deg,#fdf3d7,var(--card2));" +
+      "box-shadow:0 10px 24px rgba(245,166,35,.3)}" +
+      "@media (prefers-color-scheme:dark){.topup-pkg.sel{background:linear-gradient(180deg,#3a2c07,var(--card2))}}" +
+      ".topup-pkg .tp-coins{font-size:19px;font-weight:900}" +
+      ".topup-pkg .tp-price{font-size:15px;font-weight:900;color:var(--brand);margin-top:3px}" +
+      ".topup-pkg .tp-bonus{font-size:11.5px;font-weight:900;color:var(--green);margin-top:3px;line-height:1.6}" +
+      ".topup-form{display:grid;grid-template-columns:1fr;gap:10px}" +
+      "@media (min-width:640px){.topup-form{grid-template-columns:1fr 1fr}}" +
+      ".topup-field label{display:block;font-size:13px;font-weight:900;color:var(--ink);margin-bottom:6px}" +
+      ".topup-input,.topup-select,.topup-textarea{width:100%;border:1.5px solid var(--line);" +
+      "border-radius:12px;background:var(--card2);padding:11px 12px;font-size:15px;font-weight:700;" +
+      "color:var(--ink);outline:none;min-height:2.9rem;font-family:inherit}" +
+      ".topup-input:focus,.topup-select:focus,.topup-textarea:focus{border-color:var(--brand)}" +
+      ".topup-namebox{background:var(--card2);border:1px solid var(--line);border-radius:14px;" +
+      "padding:11px 13px;font-size:13.5px;line-height:1.9;color:var(--ink);font-weight:700}" +
+      ".topup-confirm{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;font-weight:800;" +
+      "color:var(--ink);line-height:1.8;cursor:pointer}" +
+      ".topup-confirm input{width:21px;height:21px;flex:0 0 auto;margin-top:2px;accent-color:var(--brand)}" +
+      ".topup-summary{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}" +
+      ".topup-summary .ts-row{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;" +
+      "font-weight:800;color:var(--ink2);padding:3px 0}" +
+      ".topup-summary .ts-row b{color:var(--ink)}" +
+      ".topup-summary .ts-total{border-top:1px dashed var(--line);margin-top:6px;padding-top:8px;font-size:15px}" +
+      ".topup-chip{display:inline-flex;font-size:11.5px;font-weight:900;padding:3px 10px;border-radius:999px;white-space:nowrap}" +
+      ".topup-chip.ok{background:#dcf5e8;color:#047857}.topup-chip.bad{background:#fde8e8;color:#b91c1c}" +
+      ".topup-chip.wait{background:#fef3c7;color:#92400e}" +
+      "@media (prefers-color-scheme:dark){.topup-chip.ok{background:#0d2f23;color:#6ee7b7}" +
+      ".topup-chip.bad{background:#3a1620;color:#fca5a5}.topup-chip.wait{background:#3a2c07;color:#ffd97a}}" +
+      ".topup-req{border:1px solid var(--line);background:var(--card2);border-radius:16px;" +
+      "padding:12px 13px;margin-bottom:9px;font-size:13px;line-height:1.9;color:var(--ink2)}" +
+      ".topup-req b{color:var(--ink)}" +
+      ".topup-req .tr-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}" +
+      ".topup-req .tr-op{font-weight:900;color:var(--ink);direction:ltr;unicode-bidi:embed}" +
+      ".topup-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;align-items:center}" +
+      ".topup-acts .topup-input{flex:1;min-width:140px;min-height:2.6rem;font-size:13.5px}" +
+      ".topup-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:10px}" +
+      "@media (min-width:640px){.topup-stats{grid-template-columns:repeat(4,1fr)}}" +
+      ".topup-stat{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}" +
+      ".topup-stat b{display:block;font-size:17px;color:var(--ink);overflow-wrap:anywhere}" +
+      ".topup-stat span{font-size:11.5px;font-weight:800;color:var(--ink2);line-height:1.6}" +
+      ".topup-agent{display:flex;align-items:center;gap:11px;border:1px solid var(--line);" +
+      "background:var(--card2);border-radius:16px;padding:11px 12px;margin-bottom:9px;flex-wrap:wrap}" +
+      ".topup-agent .ta-main{flex:1;min-width:170px}" +
+      ".topup-note{font-size:12.5px;color:var(--ink2);line-height:1.85;margin-top:8px}";
+    document.head.appendChild(style);
+
+    /* ---------- صفحة شحن العملات الرسمية (قسم الوكلاء سابقاً) ---------- */
+    var form = {
+      packageId:"eur5", recipientId:"", recipientName:"", nameVerified:false,
+      manualName:"", confirmed:false, channel:"agent", agentId:null,
+      paymentMethod:"agent_cash", note:"", submitting:false
+    };
+    var viewAgents = document.getElementById("viewAgents");
+    var pageBuilt = false;
+    function paymentLabel(v){
+      return v === "transfer" ? "تحويل بنكي / حوالة" :
+             v === "card" ? "بطاقة (قيد التفعيل)" : "نقداً عند الوكيل";
+    }
+    function buildTopupPage(){
+      if(!viewAgents || pageBuilt) return;
+      pageBuilt = true;
+      viewAgents.innerHTML =
+        '<div class="page-head"><button class="page-back" type="button" aria-label="رجوع">›</button>' +
+        '<h2>💳 شحن العملات الرسمي</h2><span style="width:44px"></span></div>' +
+        '<div class="topup-hero"><h3>🪙 صفحة شحن العملات الرسمية</h3>' +
+        '<p>اشحن عملات حلا شات بالباقات الرسمية عن طريق الإدارة أو وكيل شحن معتمد. ' +
+        'رصيدك الحالي: <b id="topupMyCoins">—</b> عملة · آيديك: <b id="topupMyId">—</b></p></div>' +
+        '<div class="topup-alert">🟡 <b>الدفع الحقيقي قيد التفعيل:</b> العملات افتراضية داخل حلا شات فقط. ' +
+        'ما في دفع بالبطاقة شغال حالياً وما بينخصم منك شي من التطبيق — بتبعت طلب شحن، وبيتعتمد من الإدارة أو وكيل معتمد ' +
+        'بعد التحقق، وبعدها بس بتنضاف العملات لحسابك. أي شحن من برّا هالصفحة أو من وكيل غير معتمد مو رسمي.</div>' +
+
+        '<section class="topup-card"><h3>📦 ١) اختر باقة الشحن الرسمية</h3>' +
+        '<div class="topup-pkgs" id="topupPkgs"></div>' +
+        '<p class="topup-note">البونص بينضاف فوق العملات الأساسية وبيبين كنسبة واضحة بكل باقة. ' +
+        'رسوم الدفع بتنعرض لحالها بالملخص قبل الإرسال وما بتنخصم من عملاتك.</p></section>' +
+
+        '<section class="topup-card"><h3>🧾 ٢) لمين الشحن وكيف؟</h3>' +
+        '<div class="topup-form">' +
+        '<div class="topup-field"><label for="topupRecipientId">آيدي المستلم</label>' +
+        '<input class="topup-input" id="topupRecipientId" type="number" min="1" inputmode="numeric" ' +
+        'placeholder="مثال: 1" aria-label="آيدي المستلم" /></div>' +
+        '<div class="topup-field"><label for="topupChannel">جهة الاعتماد</label>' +
+        '<select class="topup-select" id="topupChannel" aria-label="جهة اعتماد الشحن"></select></div>' +
+        '<div class="topup-field"><label for="topupPayment">طريقة الدفع المتفق عليها</label>' +
+        '<select class="topup-select" id="topupPayment" aria-label="طريقة الدفع">' +
+        '<option value="agent_cash">نقداً عند الوكيل المعتمد</option>' +
+        '<option value="transfer">تحويل بنكي / حوالة</option>' +
+        '<option value="card" disabled>بطاقة بنكية — الدفع الحقيقي قيد التفعيل</option>' +
+        '</select></div>' +
+        '<div class="topup-field"><label for="topupNote">ملاحظة / رقم الحوالة (اختياري)</label>' +
+        '<input class="topup-input" id="topupNote" type="text" maxlength="80" ' +
+        'placeholder="رقم الحوالة أو أي تفاصيل بتساعد بالتحقق" aria-label="ملاحظة الطلب" /></div>' +
+        '</div>' +
+        '<div class="topup-namebox" id="topupNameBox" style="margin-top:12px"></div>' +
+        '<label class="topup-confirm" style="margin-top:12px">' +
+        '<input type="checkbox" id="topupConfirm" />' +
+        '<span>أكّدت آيدي المستلم واسمه والباقة، وبعرف إن العملات بتنضاف بس بعد اعتماد الطلب، ' +
+        'وإن الدفع الحقيقي قيد التفعيل والعملات افتراضية داخل التطبيق فقط.</span></label>' +
+        '<div class="topup-summary" id="topupSummary" style="margin-top:12px"></div>' +
+        '<button class="btn-primary" type="button" id="topupSubmit" ' +
+        'style="width:100%;margin-top:12px;min-height:3.3rem">📨 إرسال طلب الشحن للاعتماد</button>' +
+        '<p class="topup-note">إرسال الطلب ما بيخصم ولا بيضيف شي فوراً. بيوصلك إشعار بس ينعتمد أو ينرفض، ' +
+        'وكل طلب إلو رقم عملية فريد بتتابعه فيه.</p></section>' +
+
+        '<section class="topup-card" id="topupPendingCard" style="display:none">' +
+        '<h3>🛡️ طلبات بانتظار الاعتماد — الإدارة</h3><div id="topupPending"></div></section>' +
+
+        '<section class="topup-card"><h3>🧾 طلباتي وعملياتي</h3><div id="topupMine"></div></section>' +
+
+        '<section class="topup-card"><h3>💳 وكلاء الشحن المعتمدون</h3><div id="topupAgents"></div>' +
+        '<p class="topup-note">الوكيل المعتمد بيظهر هون بس، وعمولته بدرجات رسمية: 5٪ ثم 8٪ ثم 10٪ حسب حجم شحنه. ' +
+        'حد الشحن اليومي للوكيل ' + fmt(AGENT_DAILY_LIMIT) + ' عملة، وحد الاستلام اليومي للمستخدم ' +
+        fmt(USER_DAILY_LIMIT) + ' عملة.</p></section>' +
+
+        '<section class="topup-card"><h3>📜 قواعد الشحن الرسمية</h3><ol>' +
+        '<li>الشحن الرسمي بس عن طريق هالصفحة بالتطبيق أو وكيل شحن معتمد ظاهر فيها. أي شخص تاني بيعرض شحن مو رسمي والإدارة مو مسؤولة عنه.</li>' +
+        '<li>كل طلب إلو رقم عملية فريد، والعملات بتنضاف مرة وحدة بس بعد الاعتماد — ما في احتساب مرتين لنفس الطلب.</li>' +
+        '<li>سعر الباقة ورسوم الدفع بينعرضوا منفصلين قبل الإرسال، والبونص بينحسب فوق العملات الأساسية.</li>' +
+        '<li>تأكد من آيدي المستلم واسمه قبل الإرسال: الشحن اللي بيروح لآيدي غلط بطلبك ما بيترجع بعد الاعتماد.</li>' +
+        '<li>ما في استرداد بعد استخدام العملات بالهدايا أو المتجر أو الألعاب. إذا انرفض الطلب ما بينخصم ولا بينضاف شي.</li>' +
+        '<li>العملات افتراضية داخل حلا شات فقط وما بتتحول لفلوس حقيقية، والدفع الحقيقي قيد التفعيل حتى إشعار رسمي.</li>' +
+        '<li>يمنع التلاعب بالطلبات أو الحسابات الوهمية، ويحق للإدارة رفض أي طلب مشبوه ومراجعة العمليات عند الاشتباه.</li>' +
+        '</ol></section>';
+
+      viewAgents.addEventListener("click", function(e){
+        var pk = e.target.closest ? e.target.closest("[data-topup-pkg]") : null;
+        if(pk){ form.packageId = pk.getAttribute("data-topup-pkg"); renderTopupDynamic(); return; }
+        if(e.target.closest && e.target.closest("#topupSubmit")){ submitRequest(); return; }
+        if(e.target.closest && e.target.closest("#topupVerifyName")){ verifyRecipient(); return; }
+        var ap = e.target.closest ? e.target.closest("[data-topup-approve]") : null;
+        if(ap){ decideByOp(ap.getAttribute("data-topup-approve"), "approve"); return; }
+        var rj = e.target.closest ? e.target.closest("[data-topup-reject]") : null;
+        if(rj){ decideByOp(rj.getAttribute("data-topup-reject"), "reject"); return; }
+        var pick = e.target.closest ? e.target.closest("[data-topup-pick-agent]") : null;
+        if(pick){
+          form.channel = "agent";
+          form.agentId = pick.getAttribute("data-topup-pick-agent");
+          renderTopupDynamic();
+          var sel = document.getElementById("topupChannel");
+          if(sel) sel.scrollIntoView({ behavior:"smooth", block:"center" });
+        }
+      });
+      viewAgents.addEventListener("input", function(e){
+        if(e.target.id === "topupRecipientId"){
+          form.recipientId = e.target.value;
+          form.confirmed = false;
+          var cb = document.getElementById("topupConfirm");
+          if(cb) cb.checked = false;
+          var local = lookupLocalName(e.target.value);
+          form.recipientName = local ? local.name : "";
+          form.nameVerified = !!(local && local.verified);
+          renderNameBox(); renderSummary();
+        } else if(e.target.id === "topupManualName"){
+          form.manualName = e.target.value;
+          form.recipientName = e.target.value.trim();
+          form.nameVerified = false;
+          renderSummary();
+        } else if(e.target.id === "topupNote"){
+          form.note = e.target.value;
+        }
+      });
+      viewAgents.addEventListener("change", function(e){
+        if(e.target.id === "topupChannel"){
+          if(e.target.value === "admin"){ form.channel = "admin"; form.agentId = null; }
+          else { form.channel = "agent"; form.agentId = e.target.value; }
+          renderSummary();
+        } else if(e.target.id === "topupPayment"){
+          form.paymentMethod = e.target.value;
+          renderSummary();
+        } else if(e.target.id === "topupConfirm"){
+          form.confirmed = !!e.target.checked;
+        }
+      });
+    }
+    function renderNameBox(){
+      var box = document.getElementById("topupNameBox");
+      if(!box) return;
+      var id = Number(form.recipientId);
+      if(!id){
+        box.innerHTML = "👤 حط آيدي المستلم وبيظهر اسمه هون للتأكيد قبل إرسال الطلب.";
+        return;
+      }
+      if(form.nameVerified && form.recipientName){
+        box.innerHTML = "✅ المستلم: <b>" + esc(form.recipientName) + "</b> · ID: <b>" + id +
+          "</b> — تأكد إن هاد هو الحساب الصح قبل ما تأكّد تحت.";
+        return;
+      }
+      box.innerHTML = "⚠️ ما قدرنا نوثّق اسم الآيدي <b>" + id + "</b> من التطبيق. " +
+        "اكتب اسم المستلم متل ما هو بحسابه، والوكيل/الإدارة بيتحققوا منه قبل الاعتماد:" +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">' +
+        '<input class="topup-input" id="topupManualName" type="text" maxlength="24" ' +
+        'placeholder="اسم المستلم" aria-label="اسم المستلم" style="flex:1;min-width:150px" value="' +
+        esc(form.manualName || "") + '" />' +
+        '<button class="mini-btn good" type="button" id="topupVerifyName" ' +
+        'style="min-height:2.9rem;padding:8px 16px">تحقق من الخادم</button></div>';
+    }
+    function verifyRecipient(){
+      var id = Number(form.recipientId);
+      if(!id){ toast("حط آيدي المستلم أولاً"); return; }
+      toast("عم نتحقق من اسم الآيدي " + id + "…");
+      lookupServerName(id).then(function(found){
+        if(found){
+          form.recipientName = found.name;
+          form.nameVerified = true;
+          form.manualName = "";
+          renderNameBox(); renderSummary();
+          toast("✅ المستلم: " + found.name + " (ID: " + id + ")");
+        } else {
+          toast("الخادم ما وثّق هالآيدي — اكتب اسم المستلم والوكيل بيتحقق قبل الاعتماد");
+        }
+      });
+    }
+    function renderSummary(){
+      var box = document.getElementById("topupSummary");
+      if(!box) return;
+      var p = pkgById(form.packageId);
+      var total = p.priceEur + TOPUP_FEE_EUR;
+      var agent = form.channel === "agent" ? agentById(form.agentId) : null;
+      box.innerHTML =
+        '<div class="ts-row"><span>الباقة</span><b>' + eur(p.priceEur) + ' ← 🪙 ' + fmt(p.coins) + ' عملة</b></div>' +
+        '<div class="ts-row"><span>العملات الأساسية</span><b>' + fmt(p.baseCoins) + '</b></div>' +
+        '<div class="ts-row"><span>البونص</span><b>+' + fmt(p.bonusCoins) + ' عملة (' + p.bonusPct + '٪)</b></div>' +
+        '<div class="ts-row"><span>سعر الباقة</span><b>' + eur(p.priceEur) + '</b></div>' +
+        '<div class="ts-row"><span>رسوم الدفع (منفصلة)</span><b>' + eur(TOPUP_FEE_EUR) + '</b></div>' +
+        '<div class="ts-row ts-total"><span>المجموع المتفق عليه</span><b>' + eur(total) + '</b></div>' +
+        '<div class="ts-row"><span>المستلم</span><b>' +
+          (form.recipientName ? esc(form.recipientName) : "—") +
+          (form.recipientId ? " · ID: " + esc(String(form.recipientId)) : "") +
+          (form.recipientName && !form.nameVerified ? " (غير موثّق)" : "") + '</b></div>' +
+        '<div class="ts-row"><span>جهة الاعتماد</span><b>' +
+          (agent ? esc(agent.name) + " — " + esc(agent.owner) : "إدارة حلا شات") + '</b></div>' +
+        '<div class="ts-row"><span>طريقة الدفع</span><b>' + paymentLabel(form.paymentMethod) + '</b></div>' +
+        '<div class="ts-row"><span>الحالة بعد الإرسال</span><b>⏳ بانتظار الاعتماد — ما بينضاف شي فوراً</b></div>';
+    }
+    function requestHTML(r, showActions){
+      var d = new Date(r.ts || Date.now());
+      var html = '<div class="topup-req"><div class="tr-head"><span class="tr-op">' + esc(r.op) + '</span>' +
+        statusChip(r.status) +
+        (r.synced ? '<span class="topup-chip ok">مزامن مع الخادم ✓</span>'
+                  : '<span class="topup-chip wait">محفوظ على الجهاز</span>') +
+        '</div>🪙 <b>' + fmt(r.coins) + ' عملة</b> مقابل <b>' + eur(r.totalEur) + '</b>' +
+        ' (باقة ' + eur(r.priceEur) + ' + رسوم ' + eur(r.feeEur || 0) + ')' +
+        (r.bonusCoins ? ' · منها بونص <b>+' + fmt(r.bonusCoins) + '</b>' : '') +
+        '<br>المستلم: <b>' + esc(r.recipientName || "—") + '</b> · ID: <b>' + r.recipientId + '</b>' +
+        (r.nameVerified ? '' : ' · <b>الاسم غير موثّق — تحقق قبل الاعتماد</b>') +
+        '<br>جهة الاعتماد: <b>' + esc(r.agentName || "إدارة حلا شات") + '</b> · الدفع: ' +
+        paymentLabel(r.paymentMethod) +
+        (r.note ? '<br>ملاحظة: ' + esc(r.note) : '') +
+        '<br>' + d.toLocaleDateString("ar") + ' ' +
+        d.toLocaleTimeString("ar", { hour:"2-digit", minute:"2-digit" }) +
+        (r.status === "rejected" && r.reason ? '<br>سبب الرفض: <b>' + esc(r.reason) + '</b>' : '') +
+        (r.status === "approved" && r.decidedBy ? '<br>اعتمده: <b>' + esc(r.decidedBy) + '</b>' : '');
+      if(showActions && r.status === "pending"){
+        html += '<div class="topup-acts">' +
+          '<input class="topup-input" type="text" maxlength="80" placeholder="سبب الرفض (اختياري)" ' +
+          'aria-label="سبب الرفض" id="topupReason-' + esc(r.op) + '" />' +
+          '<button class="mini-btn good" type="button" data-topup-approve="' + esc(r.op) +
+          '" style="min-height:2.6rem;padding:8px 16px">✅ اعتماد وإضافة العملات</button>' +
+          '<button class="mini-btn danger" type="button" data-topup-reject="' + esc(r.op) +
+          '" style="min-height:2.6rem;padding:8px 16px">❌ رفض</button></div>';
+      }
+      return html + '</div>';
+    }
+    function renderTopupDynamic(){
+      if(!pageBuilt) return;
+      var mc = document.getElementById("topupMyCoins");
+      if(mc) mc.textContent = fmt(coins);
+      var mi = document.getElementById("topupMyId");
+      if(mi) mi.textContent = myTopupId() || "—";
+      var pkgs = document.getElementById("topupPkgs");
+      if(pkgs) pkgs.innerHTML = TOPUP_PACKAGES.map(function(p){
+        return '<button class="topup-pkg' + (form.packageId === p.id ? " sel" : "") +
+          '" type="button" data-topup-pkg="' + p.id + '" aria-pressed="' +
+          (form.packageId === p.id) + '">' +
+          '<div class="tp-coins">🪙 ' + fmt(p.coins) + '</div>' +
+          '<div class="tp-price">' + eur(p.priceEur) + '</div>' +
+          '<div class="tp-bonus">' + (p.bonusCoins
+            ? fmt(p.baseCoins) + " + بونص " + fmt(p.bonusCoins) + " (" + p.bonusPct + "٪)"
+            : "بدون بونص") + '</div></button>';
+      }).join("");
+      var ch = document.getElementById("topupChannel");
+      if(ch){
+        var agents = (typeof AGENTS !== "undefined" ? AGENTS : []);
+        if(!form.agentId){
+          var firstOnline = agents.filter(function(a){ return a.online; })[0];
+          if(firstOnline) form.agentId = firstOnline.id;
+        }
+        ch.innerHTML = agents.map(function(a){
+          return '<option value="' + a.id + '"' + (a.online ? "" : " disabled") + '>' +
+            esc(a.name) + " — " + esc(a.owner) + (a.online ? " (وكيل معتمد ✓)" : " (موقّف)") + '</option>';
+        }).join("") + '<option value="admin">إدارة حلا شات مباشرة</option>';
+        ch.value = form.channel === "admin" ? "admin" : (form.agentId || "admin");
+        if(ch.value === "admin" && form.channel !== "admin" && form.agentId) ch.value = form.agentId;
+      }
+      renderNameBox();
+      renderSummary();
+      var pendingCard = document.getElementById("topupPendingCard");
+      var pendingBox = document.getElementById("topupPending");
+      if(pendingCard && pendingBox){
+        var pending = store.requests.filter(function(r){ return r.status === "pending"; });
+        var showPending = (typeof isOwner === "function" && isOwner()) && pending.length > 0;
+        pendingCard.style.display = showPending ? "" : "none";
+        if(showPending) pendingBox.innerHTML = pending.slice().reverse()
+          .map(function(r){ return requestHTML(r, true); }).join("");
+      }
+      var mine = document.getElementById("topupMine");
+      if(mine){
+        var myId = myTopupId();
+        var myReqs = store.requests.filter(function(r){
+          return Number(r.requesterId) === myId || Number(r.recipientId) === myId;
+        }).slice().reverse();
+        var myTxs = store.txs.filter(function(t){
+          return t.kind === "charge" && Number(t.recipientId) === myId;
+        }).slice().reverse();
+        var html = "";
+        if(myReqs.length) html += myReqs.slice(0, 20).map(function(r){ return requestHTML(r, false); }).join("");
+        if(myTxs.length){
+          html += '<h3 style="margin-top:14px">🗒️ عمليات الشحن المعتمدة</h3>' + myTxs.slice(0, 20).map(function(t){
+            var d = new Date(t.ts || Date.now());
+            return '<div class="topup-req"><div class="tr-head"><span class="tr-op">' + esc(t.op) +
+              '</span><span class="topup-chip ok">✅ عملية معتمدة</span></div>' +
+              '🪙 <b>+' + fmt(t.coins) + ' عملة</b> مقابل <b>' + eur(t.priceEur) + '</b>' +
+              ' · عن طريق <b>' + esc(t.agentName || "إدارة حلا شات") + '</b><br>' +
+              d.toLocaleDateString("ar") + ' ' +
+              d.toLocaleTimeString("ar", { hour:"2-digit", minute:"2-digit" }) + '</div>';
+          }).join("");
+        }
+        mine.innerHTML = html || '<p>لسا ما عندك طلبات شحن — اختر باقة فوق وابعت أول طلب، وبيظهر هون برقم عمليته وحالته.</p>';
+      }
+      var agentsBox = document.getElementById("topupAgents");
+      if(agentsBox){
+        agentsBox.innerHTML = (typeof AGENTS !== "undefined" ? AGENTS : []).map(function(a){
+          var t = tierFor(a.id);
+          var available = a.online && agentBalance(a.id) >= TOPUP_PACKAGES[0].coins;
+          return '<div class="topup-agent"><div class="agent-ava" style="background:' + avaColor(a.owner) +
+            '">' + esc(a.owner.charAt(0)) + '</div><div class="ta-main">' +
+            '<div style="font-weight:900;font-size:15px;color:var(--ink)">' + esc(a.name) +
+            ' <span class="tag">وكيل معتمد ✓</span></div>' +
+            '<div style="font-size:12.5px;color:var(--ink2);line-height:1.8">الوكيل: ' + esc(a.owner) +
+            ' · ⭐ ' + a.rating + ' · ' + fmt(a.deals || 0) + ' عملية · عمولة ' + t.tier.pct +
+            '٪ (درجة ' + t.tier.label + ') · ' +
+            (a.online ? '<span style="color:var(--green);font-weight:900">متصل</span>'
+                      : '<span style="color:var(--ink3);font-weight:900">غير متصل</span>') +
+            (available ? ' · متاح للشحن' : ' · الشحن عنده مو متاح حالياً') + '</div></div>' +
+            (a.online ? '<button class="mini-btn good" type="button" data-topup-pick-agent="' + a.id +
+              '" style="min-height:2.6rem;padding:8px 16px">اشحن عنده</button>' : '') + '</div>';
+        }).join("") || '<p>ما في وكلاء معتمدين حالياً — ابعت طلبك لإدارة حلا شات مباشرة.</p>';
+      }
+    }
+    function decideByOp(op, action){
+      var req = store.requests.filter(function(r){ return r.op === op; })[0];
+      if(!req) return;
+      var reasonEl = document.getElementById("topupReason-" + op) ||
+                     document.getElementById("portalReason-" + op);
+      decideRequest(req, action, reasonEl ? reasonEl.value.trim() : "", null);
+    }
+    function submitRequest(){
+      if(form.submitting) return;
+      var p = pkgById(form.packageId);
+      var recipientId = Number(form.recipientId);
+      if(!recipientId || recipientId < 1){
+        toast("حط آيدي المستلم أولاً"); sndError(); return;
+      }
+      var name = (form.recipientName || form.manualName || "").trim();
+      if(!name){
+        toast("اكتب اسم المستلم أو تحقق منه حتى تأكّد الطلب"); sndError(); return;
+      }
+      if(!form.confirmed){
+        toast("أكّد الآيدي والاسم والباقة من مربع التأكيد أولاً"); sndError(); return;
+      }
+      var agent = form.channel === "agent" ? agentById(form.agentId) : null;
+      if(form.channel === "agent" && (!agent || !agent.online)){
+        toast("اختر وكيل معتمد متصل أو ابعت الطلب للإدارة"); sndError(); return;
+      }
+      if(recipientToday(recipientId, true) + p.coins > USER_DAILY_LIMIT){
+        toast("هالطلب بيتجاوز حد الاستلام اليومي للمستخدم (" + fmt(USER_DAILY_LIMIT) +
+          " عملة) — جرّب باقة أصغر أو بكرا"); sndError(); return;
+      }
+      var dup = store.requests.filter(function(r){
+        return r.status === "pending" && Number(r.recipientId) === recipientId &&
+          r.packageId === p.id && (r.agentId || null) === (agent ? agent.id : null) &&
+          Date.now() - r.ts < 60000;
+      })[0];
+      if(dup){
+        toast("عندك طلب مشابه بانتظار الاعتماد أصلاً: " + dup.op); return;
+      }
+      form.submitting = true;
+      var btn = document.getElementById("topupSubmit");
+      if(btn){ btn.disabled = true; btn.textContent = "⏳ عم نبعت الطلب…"; }
+      var req = {
+        op:nextOpNumber(), ts:Date.now(), packageId:p.id, priceEur:p.priceEur,
+        coins:p.coins, baseCoins:p.baseCoins, bonusCoins:p.bonusCoins,
+        feeEur:TOPUP_FEE_EUR, totalEur:p.priceEur + TOPUP_FEE_EUR,
+        recipientId:recipientId, recipientName:name, nameVerified:!!form.nameVerified,
+        channel:form.channel, agentId:agent ? agent.id : null,
+        agentName:agent ? agent.name : "إدارة حلا شات",
+        paymentMethod:form.paymentMethod, note:(form.note || "").trim(),
+        requesterId:myTopupId(), requesterName:ME,
+        status:"pending", reason:"", synced:false, credited:false
+      };
+      store.requests.push(req);
+      saveStore();
+      apiCreateRequest(req).then(function(synced){
+        form.submitting = false;
+        if(btn){ btn.disabled = false; btn.textContent = "📨 إرسال طلب الشحن للاعتماد"; }
+        renderTopupDynamic();
+        addNotification("🧾 طلب شحن بانتظار الاعتماد", "طلبك " + req.op + " (" + fmt(req.coins) +
+          " عملة لـ" + name + ") بانتظار اعتماد " + req.agentName + ".", "🧾", "agents");
+        toast(synced
+          ? "📨 انبعت طلب الشحن " + req.op + " للخادم — بانتظار الاعتماد، وما انضاف شي بعد"
+          : "📨 انحفظ طلب الشحن " + req.op + " على جهازك — بانتظار الاعتماد، وما انضاف شي بعد");
+        sndGift();
+        fetchServerRequests(true);
+      });
+    }
+
+    /* ---------- بوابة الوكيل #coins المطوّرة ---------- */
+    var portalForm = { recipientId:"", recipientName:"", nameVerified:false,
+                       manualName:"", confirmed:false, packageId:"eur5" };
+    function portalPendingHTML(agent){
+      var pending = store.requests.filter(function(r){
+        return r.status === "pending" && r.agentId === agent.id;
+      }).slice().reverse();
+      if(!pending.length)
+        return '<p class="hint">ما في طلبات شحن بانتظار اعتمادك حالياً. الطلبات اللي بيبعتوها المستخدمين لعندك بتظهر هون.</p>';
+      return pending.map(function(r){
+        var d = new Date(r.ts || Date.now());
+        return '<div class="topup-req"><div class="tr-head"><span class="tr-op">' + esc(r.op) + '</span>' +
+          statusChip(r.status) +
+          (r.synced ? '<span class="topup-chip ok">مزامن مع الخادم ✓</span>'
+                    : '<span class="topup-chip wait">محفوظ على الجهاز</span>') + '</div>' +
+          '🪙 <b>' + fmt(r.coins) + ' عملة</b> مقابل <b>' + eur(r.totalEur) + '</b>' +
+          ' (باقة ' + eur(r.priceEur) + ' + رسوم ' + eur(r.feeEur || 0) + ')' +
+          '<br>المستلم: <b>' + esc(r.recipientName || "—") + '</b> · ID: <b>' + r.recipientId + '</b>' +
+          (r.nameVerified ? '' : ' · <b>الاسم غير موثّق — تحقق قبل الاعتماد</b>') +
+          '<br>طالب الشحن: <b>' + esc(r.requesterName || "—") + '</b> · الدفع: ' + paymentLabel(r.paymentMethod) +
+          (r.note ? '<br>ملاحظة: ' + esc(r.note) : '') +
+          '<br>' + d.toLocaleDateString("ar") + ' ' +
+          d.toLocaleTimeString("ar", { hour:"2-digit", minute:"2-digit" }) +
+          '<div class="topup-acts">' +
+          '<input class="topup-input" type="text" maxlength="80" placeholder="سبب الرفض (اختياري)" ' +
+          'aria-label="سبب الرفض" id="portalReason-' + esc(r.op) + '" />' +
+          '<button class="mini-btn good" type="button" data-topup-approve="' + esc(r.op) +
+          '" style="min-height:2.6rem;padding:8px 16px">✅ اعتماد وإضافة العملات</button>' +
+          '<button class="mini-btn danger" type="button" data-topup-reject="' + esc(r.op) +
+          '" style="min-height:2.6rem;padding:8px 16px">❌ رفض</button></div></div>';
+      }).join("");
+    }
+    function portalHistoryHTML(agent){
+      var mine = store.txs.filter(function(t){
+        return t.agentId === agent.id && (t.kind === "charge" || t.kind === "refill");
+      }).slice().reverse();
+      if(!mine.length)
+        return '<p class="hint">لسا ما في عمليات مسجلة إلك — أول اعتماد أو شحن مباشر بينسجل هون برقم عملية فريد.</p>';
+      return mine.slice(0, 30).map(function(t){
+        var d = new Date(t.ts || Date.now());
+        if(t.kind === "refill"){
+          return '<div class="topup-req"><div class="tr-head"><span class="tr-op">' + esc(t.op) +
+            '</span><span class="topup-chip ok">🏦 تزويد رصيد وكيل</span></div>' +
+            'انضاف لرصيدك <b>+' + fmt(t.coins) + ' عملة</b> من الإدارة<br>' +
+            d.toLocaleDateString("ar") + ' ' +
+            d.toLocaleTimeString("ar", { hour:"2-digit", minute:"2-digit" }) + '</div>';
+        }
+        return '<div class="topup-req"><div class="tr-head"><span class="tr-op">' + esc(t.op) +
+          '</span><span class="topup-chip ok">✅ عملية معتمدة</span></div>' +
+          '🪙 <b>' + fmt(t.coins) + ' عملة</b> ← <b>' + esc(t.recipientName) + '</b> (ID: ' +
+          t.recipientId + ') مقابل <b>' + eur(t.priceEur) + '</b>' +
+          '<br>عمولتك ' + t.commissionPct + '٪: <b>' + fmt(t.commissionCoins) + ' عملة</b> · ' +
+          (t.source === "server" ? "محسوبة بالخادم ✓" : "مسجلة على الجهاز") + '<br>' +
+          d.toLocaleDateString("ar") + ' ' +
+          d.toLocaleTimeString("ar", { hour:"2-digit", minute:"2-digit" }) + '</div>';
+      }).join("");
+    }
+    function renderPortalNameBox(){
+      var box = document.getElementById("portalNameBox");
+      if(!box) return;
+      var id = Number(portalForm.recipientId);
+      if(!id){ box.innerHTML = "👤 حط آيدي المستخدم وبيظهر اسمه هون للتأكيد قبل الشحن."; return; }
+      if(portalForm.nameVerified && portalForm.recipientName){
+        box.innerHTML = "✅ المستلم: <b>" + esc(portalForm.recipientName) + "</b> · ID: <b>" + id +
+          "</b> — تأكد إنه الحساب الصح.";
+        return;
+      }
+      box.innerHTML = "⚠️ ما قدرنا نوثّق اسم الآيدي <b>" + id + "</b>. اكتب اسم المستلم وتحقق منه قبل الشحن:" +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px">' +
+        '<input class="topup-input" id="portalManualName" type="text" maxlength="24" ' +
+        'placeholder="اسم المستلم" aria-label="اسم المستلم" style="flex:1;min-width:150px" value="' +
+        esc(portalForm.manualName || "") + '" />' +
+        '<button class="mini-btn good" type="button" data-topup-act="portal-verify" ' +
+        'style="min-height:2.9rem;padding:8px 16px">تحقق من الخادم</button></div>';
+    }
+    var _renderCoinsPageTopup = renderCoinsPage;
+    renderCoinsPage = function(){
+      var body = document.getElementById("coinsPageBody");
+      if(!body) return;
+      if(!isOwner() && !adminAuthed){ body.innerHTML = portalLockedHTML(); return; }
+      var agent = portalAgent();
+      if(!agent){
+        var opts = AGENTS.map(function(a){
+          var t = tierFor(a.id);
+          return '<option value="' + a.id + '"' + (a.online ? "" : " disabled") + '>' +
+            esc(a.name) + " — " + esc(a.owner) + (a.online ? "" : " (موقّف)") + '</option>';
+        }).join("");
+        var first = AGENTS.filter(function(a){ return a.online; })[0];
+        body.innerHTML =
+          '<div class="topup-alert">🟡 <b>الدفع الحقيقي قيد التفعيل:</b> العملات افتراضية داخل حلا شات فقط، ' +
+          'والشحن الرسمي بس عن طريق التطبيق أو وكيل معتمد، وكل عملية برقم فريد وما بتنحسب مرتين.</div>' +
+          '<div class="portal-card"><h3>🔐 تسجيل دخول الوكيل</h3>' +
+          '<p class="hint">اختر حساب الوكيل وحط كود الدخول تبعه لتدخل بوابة العملات: رصيدك وعمولتك وطلبات الاعتماد وسجل عملياتك.</p>' +
+          '<div class="portal-form"><select class="portal-select" id="portalAgentSel" aria-label="حساب الوكيل">' + opts + '</select>' +
+          '<input class="portal-input" id="portalCode" type="text" placeholder="كود دخول الوكيل" aria-label="كود دخول الوكيل" style="direction:ltr;text-align:center" />' +
+          '<button class="btn-primary" data-act="portal-login" style="flex:0 0 auto;padding:10px 26px;min-height:2.8rem">دخول البوابة 🪙</button></div>' +
+          '<p class="hint" id="portalCodeHint" style="margin-top:10px">' +
+          (first ? "كود دخول الوكيل سرّي لكل وكيل وبيتحقق منه الخادم — ما بيظهر بالتطبيق أبداً."
+                 : "كل الوكلاء موقّفين حالياً من لوحة الإدارة.") + '</p>' +
+          '<div style="margin-top:10px"><button class="mini-btn warn" type="button" ' +
+          'data-topup-act="portal-admin-enter" style="min-height:2.8rem;padding:8px 16px">' +
+          '🛡️ دخول إداري كوكيل (سوبر أدمن)</button></div></div>' +
+          '<div class="portal-card"><h3>💳 وكلاء الشحن المعتمدون ودرجات العمولة</h3>' +
+          AGENTS.map(function(a){
+            var t = tierFor(a.id);
+            return '<div class="portal-row"><div class="agent-ava" style="background:' + avaColor(a.owner) +
+              '">' + esc(a.owner.charAt(0)) + '</div><div class="pr-main"><div class="pr-name">' +
+              esc(a.name) + (a.online ? ' <span class="status-chip">متصل</span>'
+                                       : ' <span class="status-chip bad">موقّف</span>') + '</div>' +
+              '<div class="pr-sub">الوكيل: ' + esc(a.owner) + ' · ⭐ ' + a.rating + ' · ' +
+              fmt(a.deals || 0) + ' عملية · رصيد الوكيل: <b>' + fmt(agentBalance(a.id)) +
+              ' عملة</b> · عمولة ' + t.tier.pct + '٪ (درجة ' + t.tier.label + ')</div></div></div>';
+          }).join("") +
+          '<p class="hint" style="margin-top:10px">درجات العمولة الرسمية: 5٪ حتى ' + fmt(100000) +
+          ' عملة شحن متراكمة، 8٪ حتى ' + fmt(500000) + '، و10٪ بعدها. حد الشحن اليومي للوكيل ' +
+          fmt(AGENT_DAILY_LIMIT) + ' عملة.</p></div>';
+        fetchServerRequests(false);
+        return;
+      }
+      var t = tierFor(agent.id);
+      var today = agentToday(agent.id);
+      var remaining = Math.max(0, AGENT_DAILY_LIMIT - today);
+      var commissionTotal = Number(store.agentCommission[agent.id] || 0);
+      var pkgOpts = TOPUP_PACKAGES.map(function(p){
+        return '<option value="' + p.id + '"' + (portalForm.packageId === p.id ? " selected" : "") +
+          '>🪙 ' + fmt(p.coins) + ' عملة مقابل ' + eur(p.priceEur) +
+          (p.bonusCoins ? " (بونص +" + fmt(p.bonusCoins) + " · " + p.bonusPct + "٪)" : "") + '</option>';
+      }).join("");
+      body.innerHTML =
+        '<div class="topup-alert">🟡 <b>الدفع الحقيقي قيد التفعيل:</b> العملات افتراضية داخل التطبيق فقط. ' +
+        'اعتمد بس الطلبات اللي تحققت من دفعها واسم مستلمها، وكل عملية برقم فريد وما بتنحسب مرتين.</div>' +
+        '<div class="portal-card"><h3>👋 أهلاً ' + esc(agent.owner) + ' — ' + esc(agent.name) + '</h3>' +
+        '<p class="hint">وكيل شحن معتمد ✓ · عمولتك الحالية <b>' + t.tier.pct + '٪</b> (درجة ' +
+        t.tier.label + ')' +
+        (t.next ? ' · الدرجة الجاية ' + t.next.pct + '٪ عند ' + fmt(t.next.minVolume) +
+          ' عملة شحن متراكمة (حالياً ' + fmt(t.volume) + ')' : ' · وصلت لأعلى درجة عمولة 👑') + '</p>' +
+        '<div class="topup-stats">' +
+        '<div class="topup-stat"><b>' + fmt(agentBalance(agent.id)) + '</b><span>رصيد الوكيل المتاح للشحن 🪙</span></div>' +
+        '<div class="topup-stat"><b>' + fmt(commissionTotal) + '</b><span>عمولتك المتراكمة (عملات) · ' + t.tier.pct + '٪</span></div>' +
+        '<div class="topup-stat"><b>' + fmt(today) + ' / ' + fmt(AGENT_DAILY_LIMIT) + '</b><span>شحن اليوم من الحد اليومي</span></div>' +
+        '<div class="topup-stat"><b>' + fmt(remaining) + '</b><span>المتبقي من حد اليوم 🪙</span></div>' +
+        '</div>' +
+        '<div class="portal-form"><input class="portal-input" id="portalRefillAmt" type="number" min="1" ' +
+        'placeholder="كمية تزويد رصيد الوكيل" aria-label="كمية تزويد رصيد الوكيل" style="flex:0 0 190px" />' +
+        '<button class="mini-btn good" type="button" data-topup-act="portal-refill" ' +
+        'style="min-height:2.8rem;padding:8px 16px">🏦 تزويد رصيد الوكيل (إدارة)</button>' +
+        '<button class="mini-btn danger" data-act="portal-logout" style="min-height:2.8rem;padding:8px 16px">تسجيل خروج الوكيل</button></div></div>' +
+
+        '<div class="portal-card"><h3>🧾 طلبات شحن بانتظار اعتمادك</h3>' +
+        portalPendingHTML(agent) + '</div>' +
+
+        '<div class="portal-card"><h3>🪙 شحن مباشر لمستخدم بالآيدي</h3>' +
+        '<p class="hint">حط آيدي المستخدم، أكّد اسمه، واختر الباقة الرسمية. الشحن بينخصم من رصيدك كوكيل، ' +
+        'وعمولتك ' + t.tier.pct + '٪ بتنضاف لعمولتك المتراكمة، وكل عملية برقم فريد. ' +
+        'رسوم الدفع ' + eur(TOPUP_FEE_EUR) + ' وبتنعرض منفصلة عن سعر الباقة.</p>' +
+        '<div class="portal-form">' +
+        '<input class="portal-input" id="portalChargeId" type="number" min="1" inputmode="numeric" ' +
+        'placeholder="آيدي المستخدم" aria-label="آيدي المستخدم" style="flex:0 0 150px" value="' +
+        esc(String(portalForm.recipientId || "")) + '" />' +
+        '<select class="portal-select" id="portalChargePkg" aria-label="باقة الشحن">' + pkgOpts + '</select>' +
+        '<button class="btn-primary" type="button" data-topup-act="portal-direct-charge" ' +
+        'style="flex:0 0 auto;padding:10px 24px;min-height:2.8rem">تنفيذ الشحن 💳</button></div>' +
+        '<div class="topup-namebox" id="portalNameBox" style="margin-top:12px"></div>' +
+        '<label class="topup-confirm" style="margin-top:12px">' +
+        '<input type="checkbox" id="portalConfirm"' + (portalForm.confirmed ? " checked" : "") + ' />' +
+        '<span>أكّدت آيدي المستلم واسمه والباقة، وتحققت من الدفع المتفق عليه برّا التطبيق ' +
+        '(الدفع الحقيقي داخل التطبيق قيد التفعيل).</span></label></div>' +
+
+        '<div class="portal-card"><h3>🗒️ سجل عملياتك</h3>' + portalHistoryHTML(agent) + '</div>' +
+
+        '<div class="portal-card"><h3>📜 قواعد الشحن الرسمية</h3>' +
+        '<p class="hint">الشحن الرسمي بس عن طريق التطبيق أو وكيل معتمد · كل عملية برقم فريد وما بتنحسب مرتين · ' +
+        'رسوم الدفع بتنعرض منفصلة عن سعر الباقة · ما في استرداد بعد استخدام العملات بالهدايا · ' +
+        'حدك اليومي ' + fmt(AGENT_DAILY_LIMIT) + ' عملة وحد المستخدم اليومي ' + fmt(USER_DAILY_LIMIT) +
+        ' عملة · العملات افتراضية فقط والدفع الحقيقي قيد التفعيل.</p></div>';
+      renderPortalNameBox();
+      fetchServerRequests(false);
+    };
+    function directCharge(agent){
+      var p = pkgById(portalForm.packageId);
+      var recipientId = Number(portalForm.recipientId);
+      if(!recipientId || recipientId < 1){
+        toast("حط آيدي المستخدم اللي بدك تشحنله"); sndError(); return;
+      }
+      var name = (portalForm.recipientName || portalForm.manualName || "").trim();
+      if(!name){ toast("اكتب اسم المستلم أو تحقق منه قبل الشحن"); sndError(); return; }
+      if(!portalForm.confirmed){
+        toast("أكّد الآيدي والاسم والباقة من مربع التأكيد أولاً"); sndError(); return;
+      }
+      var req = {
+        op:nextOpNumber(), ts:Date.now(), packageId:p.id, priceEur:p.priceEur,
+        coins:p.coins, baseCoins:p.baseCoins, bonusCoins:p.bonusCoins,
+        feeEur:TOPUP_FEE_EUR, totalEur:p.priceEur + TOPUP_FEE_EUR,
+        recipientId:recipientId, recipientName:name, nameVerified:!!portalForm.nameVerified,
+        channel:"agent", agentId:agent.id, agentName:agent.name,
+        paymentMethod:"agent_cash", note:"شحن مباشر من بوابة الوكيل",
+        requesterId:myTopupId(), requesterName:agent.owner,
+        status:"pending", reason:"", synced:false, credited:false
+      };
+      var err = checkApproveLimits(req, agent);
+      if(err){ toast(err); sndError(); return; }
+      store.requests.push(req);
+      saveStore();
+      apiCreateRequest(req).then(function(){
+        decideRequest(req, "approve", "", agent).then(function(ok){
+          if(ok){
+            portalForm.confirmed = false;
+            renderCoinsPage();
+          }
+        });
+      });
+    }
+    var coinsBody = document.getElementById("coinsPageBody");
+    if(coinsBody){
+      coinsBody.addEventListener("input", function(e){
+        if(e.target.id === "portalChargeId"){
+          portalForm.recipientId = e.target.value;
+          portalForm.confirmed = false;
+          var cb = document.getElementById("portalConfirm");
+          if(cb) cb.checked = false;
+          var local = lookupLocalName(e.target.value);
+          portalForm.recipientName = local ? local.name : "";
+          portalForm.nameVerified = !!(local && local.verified);
+          renderPortalNameBox();
+        } else if(e.target.id === "portalManualName"){
+          portalForm.manualName = e.target.value;
+          portalForm.recipientName = e.target.value.trim();
+          portalForm.nameVerified = false;
+        }
+      });
+      coinsBody.addEventListener("change", function(e){
+        if(e.target.id === "portalChargePkg") portalForm.packageId = e.target.value;
+        else if(e.target.id === "portalConfirm") portalForm.confirmed = !!e.target.checked;
+      });
+      coinsBody.addEventListener("click", function(e){
+        var ap = e.target.closest ? e.target.closest("[data-topup-approve]") : null;
+        if(ap){ decideByOp(ap.getAttribute("data-topup-approve"), "approve"); return; }
+        var rj = e.target.closest ? e.target.closest("[data-topup-reject]") : null;
+        if(rj){ decideByOp(rj.getAttribute("data-topup-reject"), "reject"); return; }
+        var b = e.target.closest ? e.target.closest("[data-topup-act]") : null;
+        if(!b) return;
+        var act = b.getAttribute("data-topup-act");
+        var agent = portalAgent();
+        if(act === "portal-admin-enter"){
+          if(!isOwner() && !adminAuthed){ toast("الدخول الإداري للسوبر أدمن بس 🛡️"); sndError(); return; }
+          var selA = document.getElementById("portalAgentSel");
+          var agA = selA ? agentById(selA.value) : null;
+          if(!agA){ toast("اختر حساب وكيل أولاً"); sndError(); return; }
+          if(!agA.online){ toast("هالوكيل موقّف من لوحة الإدارة"); sndError(); return; }
+          portalAgentId = agA.id;
+          renderCoinsPage();
+          toast("🛡️ دخلت بوابة العملات إدارياً كوكيل " + agA.owner);
+          return;
+        }
+        if(act === "portal-verify"){
+          var id = Number(portalForm.recipientId);
+          if(!id){ toast("حط آيدي المستخدم أولاً"); return; }
+          lookupServerName(id).then(function(found){
+            if(found){
+              portalForm.recipientName = found.name;
+              portalForm.nameVerified = true;
+              portalForm.manualName = "";
+              renderPortalNameBox();
+              toast("✅ المستلم: " + found.name + " (ID: " + id + ")");
+            } else toast("الخادم ما وثّق هالآيدي — تحقق من الاسم بنفسك قبل الشحن");
+          });
+        } else if(act === "portal-direct-charge" && agent){
+          directCharge(agent);
+        } else if(act === "portal-refill" && agent){
+          var amt = Math.floor(Number((document.getElementById("portalRefillAmt") || {}).value) || 0);
+          if(amt < 1){ toast("حط كمية تزويد رصيد الوكيل"); sndError(); return; }
+          store.agentBalance[agent.id] = agentBalance(agent.id) + amt;
+          store.txs.push({ kind:"refill", op:nextOpNumber(), ts:Date.now(), coins:amt,
+            agentId:agent.id, agentName:agent.name, source:"local" });
+          saveStore();
+          toast("🏦 انزاد رصيد الوكيل " + agent.owner + " بـ" + fmt(amt) + " عملة — صار " +
+            fmt(agentBalance(agent.id)));
+          sndGift();
+          renderCoinsPage();
+          renderTopupDynamic();
+        }
+      });
+    }
+
+    /* ---------- ربط الصفحة بالتنقّل والمداخل ---------- */
+    var _renderAgentsTopup = renderAgents;
+    renderAgents = function(){
+      buildTopupPage();
+      if(!form.recipientId){
+        form.recipientId = String(myTopupId() || "");
+        var local = lookupLocalName(form.recipientId);
+        if(local){ form.recipientName = local.name; form.nameVerified = true; }
+        var inp = document.getElementById("topupRecipientId");
+        if(inp && !inp.value) inp.value = form.recipientId;
+      }
+      renderTopupDynamic();
+      fetchServerRequests(false);
+    };
+    /* تسميات المداخل: الشحن الرسمي بدل وكلاء الشحن */
+    document.querySelectorAll("#mainNav .nav-tab[data-view='agents']").forEach(function(t){
+      t.textContent = "💳 شحن العملات";
+    });
+    var browseCard = document.querySelector("#viewBrowse [data-nav-go='agents']");
+    if(browseCard){
+      var bb = browseCard.querySelector("b"), bs = browseCard.querySelector("small");
+      if(bb) bb.textContent = "شحن العملات الرسمي";
+      if(bs) bs.textContent = "باقات وطلبات اعتماد";
+    }
+    var meList = document.querySelector(".me-list");
+    if(meList && !document.getElementById("meTopupRow")){
+      var row = document.createElement("button");
+      row.className = "me-row"; row.type = "button"; row.id = "meTopupRow";
+      row.innerHTML = '<span class="mr-ic" style="background:linear-gradient(135deg,#b45309,#facc15)">💳</span>' +
+        '<span>شحن العملات الرسمي<span class="mr-sub" id="meTopupSub">باقات باليورو وطلبات اعتماد — الدفع الحقيقي قيد التفعيل</span></span>' +
+        '<span class="mr-end">‹</span>';
+      row.addEventListener("click", function(){ showView("agents"); });
+      meList.appendChild(row);
+    }
+    var setCard = document.querySelector("#viewSettings .set-card");
+    if(setCard && !document.getElementById("setTopupBtn")){
+      var sb = document.createElement("button");
+      sb.className = "set-row"; sb.type = "button"; sb.id = "setTopupBtn";
+      sb.innerHTML = '<span class="sr-ic" style="background:linear-gradient(135deg,#b45309,#facc15)">💳</span>' +
+        'شحن العملات الرسمي<span class="sr-end">باقات وطلبات ‹</span>';
+      sb.addEventListener("click", function(){ showView("agents"); });
+      setCard.appendChild(sb);
+    }
+    window.HALA_TOPUP = {
+      packages:TOPUP_PACKAGES,
+      requests:function(){ return store.requests.slice(); },
+      transactions:function(){ return store.txs.slice(); },
+      agentBalance:agentBalance, tierFor:tierFor,
+      limits:{ agentDaily:AGENT_DAILY_LIMIT, userDaily:USER_DAILY_LIMIT },
+      refresh:function(){ return fetchServerRequests(true); }
+    };
+  })();
+
+
   liveConnect();
 })();
 </script>
