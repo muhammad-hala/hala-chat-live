@@ -2140,6 +2140,190 @@
   .rank-cross .rank-entry-card{ min-height:6.4rem; }
   .rank-page .rank-tabs{ margin-top:16px; }
   .rank-page .rank-tabs .chip{ flex:1; }
+
+  /* ============================================================
+     فعالية CP الأسبوعية + دخوليات فخمة + لوحة داعمين حمراء/ذهبية
+     تصميم وأسماء خاصة بحلا شات
+     ============================================================ */
+  .event-banners{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  @media (max-width:430px){ .event-banners{ grid-template-columns:1fr; } }
+  .event-banner{
+    position:relative; overflow:hidden; border-radius:22px; padding:15px 16px; color:#fff; text-align:start;
+    display:flex; align-items:center; gap:12px; min-height:5.6rem; width:100%;
+  }
+  .event-banner::after{ content:""; position:absolute; width:130px; height:130px; border-radius:50%; inset-inline-end:-55px; top:-70px; background:rgba(255,255,255,.22); pointer-events:none; }
+  .event-banner:active{ transform:scale(.985); }
+  .eb-cp{ background:radial-gradient(260px 150px at 88% -30px, rgba(255,201,77,.55), transparent 65%),linear-gradient(135deg,#4a0418,#be123c 55%,#ff4d8d); box-shadow:0 16px 34px rgba(190,18,60,.38); }
+  .eb-lux{ background:radial-gradient(260px 150px at 12% -30px, rgba(255,201,77,.5), transparent 65%),linear-gradient(135deg,#1c0733,#5b21b6 58%,#b45309); box-shadow:0 16px 34px rgba(91,33,182,.38); }
+  .event-banner .eb-ic{ font-size:38px; line-height:1; filter:drop-shadow(0 9px 14px rgba(0,0,0,.4)); position:relative; z-index:1; flex:0 0 auto; }
+  .event-banner .eb-txt{ flex:1; min-width:0; position:relative; z-index:1; }
+  .event-banner .eb-txt b{ display:block; font-size:16.5px; font-weight:900; line-height:1.45; }
+  .event-banner .eb-txt span{ display:block; font-size:12px; font-weight:800; line-height:1.65; color:rgba(255,255,255,.88); }
+  .event-banner .eb-go{ position:relative; z-index:1; flex:0 0 auto; font-size:12px; font-weight:900; color:#422006; background:linear-gradient(135deg,#ffe9b8,#ffc94d); border-radius:999px; padding:7px 13px; box-shadow:0 8px 18px rgba(0,0,0,.3); }
+  .event-banner .eb-live{ display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:900; background:rgba(0,0,0,.3); border:1px solid rgba(255,233,184,.6); color:#ffe9b8; border-radius:999px; padding:2px 9px; margin-bottom:4px; }
+  .eb-live i{ width:7px; height:7px; border-radius:50%; background:#ff4d6d; box-shadow:0 0 0 0 rgba(255,77,109,.7); animation:ebPulse 1.4s ease-out infinite; }
+  @keyframes ebPulse{ 0%{ box-shadow:0 0 0 0 rgba(255,77,109,.65); } 100%{ box-shadow:0 0 0 8px rgba(255,77,109,0); } }
+
+  .cp-event-hero{ background:radial-gradient(460px 240px at 88% -50px, rgba(255,201,77,.55), transparent 65%),radial-gradient(380px 260px at 0% 110%, rgba(255,77,141,.45), transparent 65%),linear-gradient(160deg,#3d0314,#9f1239 55%,#e11d63); border:1.5px solid rgba(255,201,77,.55); }
+  .cp-count{ display:flex; gap:7px; margin-top:14px; position:relative; z-index:1; flex-wrap:wrap; }
+  .cp-count .cc{ flex:1; min-width:62px; text-align:center; background:rgba(20,2,10,.42); border:1px solid rgba(255,233,184,.45); border-radius:16px; padding:8px 4px 7px; backdrop-filter:blur(4px); }
+  .cp-count .cc b{ display:block; font-size:21px; font-weight:900; color:#ffe9b8; line-height:1.25; font-variant-numeric:tabular-nums; }
+  .cp-count .cc span{ font-size:11px; font-weight:900; color:rgba(255,255,255,.85); }
+  .cp-event-dates{ margin-top:10px; position:relative; z-index:1; font-size:12.5px; font-weight:900; color:#ffe9b8; }
+  .cp-mine{
+    margin-top:14px; border-radius:22px; padding:16px; color:#fff; position:relative; overflow:hidden;
+    background:linear-gradient(140deg,#500724,#be185d 60%,#ff4d8d); border:1.5px solid rgba(255,201,77,.6);
+    box-shadow:0 16px 36px rgba(190,24,93,.35);
+  }
+  .cp-mine .cm-pair{ display:flex; align-items:center; justify-content:center; gap:14px; margin:8px 0 4px; }
+  .cp-mine .cm-ava{ width:64px; height:64px; border-radius:50%; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:900; color:#fff; border:3px solid #ffc94d; box-shadow:0 0 0 4px rgba(255,201,77,.3),0 12px 24px rgba(0,0,0,.4); background:linear-gradient(135deg,#7b2ff7,#ff4d8d); }
+  .cp-mine .cm-ava img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .cp-mine .cm-heart{ font-size:34px; animation:cmBeat 1.15s ease-in-out infinite; filter:drop-shadow(0 8px 14px rgba(0,0,0,.4)); }
+  @keyframes cmBeat{ 0%,100%{ transform:scale(1); } 30%{ transform:scale(1.22); } }
+  .cp-mine .cm-names{ text-align:center; font-weight:900; font-size:15.5px; }
+  .cp-mine .cm-sub{ text-align:center; font-size:12.5px; font-weight:800; color:rgba(255,255,255,.9); line-height:1.8; }
+  .cp-bar{ height:11px; border-radius:99px; background:rgba(0,0,0,.35); overflow:hidden; margin-top:10px; border:1px solid rgba(255,255,255,.35); }
+  .cp-bar i{ display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#ffc94d,#ff8a3d,#ff4d8d); transition:width .5s ease; }
+  .cp-rewards{ display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-top:12px; }
+  @media (max-width:430px){ .cp-rewards{ grid-template-columns:1fr; } }
+  .cp-reward{ border-radius:18px; padding:13px 12px; color:#fff; text-align:center; border:1.5px solid rgba(255,201,77,.55); }
+  .cp-reward .cr-ic{ font-size:32px; line-height:1.2; filter:drop-shadow(0 8px 12px rgba(0,0,0,.4)); }
+  .cp-reward b{ display:block; font-size:14px; font-weight:900; margin-top:3px; }
+  .cp-reward span{ display:block; font-size:12px; font-weight:800; line-height:1.7; color:rgba(255,255,255,.9); }
+  .cr-1{ background:linear-gradient(160deg,#7c2d12,#b45309 55%,#f59e0b); box-shadow:0 14px 30px rgba(217,119,6,.35); }
+  .cr-2{ background:linear-gradient(160deg,#3d0314,#9f1239 60%,#e11d63); }
+  .cr-3{ background:linear-gradient(160deg,#2a1060,#6d28d9 60%,#c026d3); }
+  .cp-mission{
+    display:flex; align-items:center; gap:11px; margin-bottom:9px; padding:12px 13px; border-radius:18px; color:#fff;
+    background:linear-gradient(135deg,#2b0a1e,#57102e); border:1px solid rgba(255,201,77,.4);
+    box-shadow:0 12px 26px rgba(60,4,25,.35);
+  }
+  .cp-mission .cmis-ic{ font-size:27px; flex:0 0 auto; filter:drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
+  .cp-mission .cmis-body{ flex:1; min-width:0; }
+  .cp-mission b{ font-size:14px; font-weight:900; }
+  .cp-mission .cmis-sub{ font-size:12px; font-weight:800; color:rgba(255,233,184,.92); line-height:1.7; }
+  .cp-mission .cp-bar{ margin-top:6px; height:8px; }
+  .cp-claim{ flex:0 0 auto; font-size:13px; font-weight:900; border-radius:999px; padding:10px 16px; min-height:2.8rem; color:#422006; background:linear-gradient(135deg,#ffe9b8,#ffc94d); box-shadow:0 9px 20px rgba(245,166,35,.45); }
+  .cp-claim:disabled{ background:rgba(255,255,255,.16); color:rgba(255,255,255,.65); box-shadow:none; border:1px solid rgba(255,255,255,.3); }
+  .cp-claim.done{ background:linear-gradient(135deg,#059669,#34d399); color:#fff; }
+  .cp-pair-row{
+    display:flex; align-items:center; gap:11px; margin-bottom:9px; padding:12px 13px; border-radius:19px; color:#fff; cursor:pointer; width:100%; text-align:start;
+    background:linear-gradient(135deg,#3d0314,#7f1d3a 58%,#be185d); border:1.5px solid rgba(255,201,77,.38);
+    box-shadow:0 13px 28px rgba(90,5,35,.35);
+  }
+  .cp-pair-row.top1{ background:linear-gradient(135deg,#7c2d12,#b91c1c 45%,#f59e0b); border-color:#ffc94d; }
+  .cp-pair-row.me-pair{ outline:2.5px solid #ffc94d; outline-offset:1px; }
+  .cpr-rank{ flex:0 0 auto; width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:19px; font-weight:900; color:#422006; background:radial-gradient(circle at 35% 30%,#fff7dd,#ffc94d 58%,#d97706); border:2px solid rgba(255,255,255,.65); box-shadow:0 8px 18px rgba(0,0,0,.4); }
+  .cpr-avas{ display:flex; flex:0 0 auto; }
+  .cpr-ava{ width:44px; height:44px; border-radius:50%; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:900; color:#fff; border:2.5px solid #ffe9b8; }
+  .cpr-ava img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .cpr-ava + .cpr-ava{ margin-inline-start:-13px; }
+  .cpr-body{ flex:1; min-width:0; }
+  .cpr-body b{ font-size:14.5px; font-weight:900; }
+  .cpr-sub{ font-size:12px; font-weight:800; color:rgba(255,233,184,.92); line-height:1.7; }
+  .cpr-pts{ flex:0 0 auto; text-align:center; font-weight:900; color:#ffe9b8; font-size:15px; }
+  .cpr-pts small{ display:block; font-size:10.5px; color:rgba(255,255,255,.85); }
+
+  .rh-luxe{ background:radial-gradient(460px 240px at 88% -50px, rgba(255,201,77,.6), transparent 65%),linear-gradient(160deg,#2b0505,#991b1b 52%,#b45309); border:1.5px solid rgba(255,201,77,.55); }
+  .re-ranks{ background:radial-gradient(220px 130px at 85% -30px, rgba(255,201,77,.55), transparent 65%),linear-gradient(160deg,#2b0505,#991b1b 58%,#d97706); box-shadow:0 14px 30px rgba(153,27,27,.4); }
+  .luxe-board{ margin-top:16px; }
+  .luxe-podium{ display:grid; grid-template-columns:1fr 1.18fr 1fr; gap:9px; align-items:end; }
+  .luxe-card{
+    position:relative; overflow:hidden; border-radius:22px; padding:16px 8px 14px; color:#fff; text-align:center; cursor:pointer; width:100%;
+    background:linear-gradient(170deg,#7f1d1d,#450a0a 72%); border:1.5px solid rgba(255,201,77,.5);
+    box-shadow:0 16px 34px rgba(69,10,10,.45);
+  }
+  .luxe-card::after{ content:""; position:absolute; inset-inline:0; bottom:0; height:44%; background:linear-gradient(180deg,transparent,rgba(245,166,35,.28)); pointer-events:none; }
+  .luxe-card.lc-1{ padding-top:22px; padding-bottom:20px; background:linear-gradient(170deg,#b91c1c,#7c2d12 55%,#92400e); border-color:#ffc94d; box-shadow:0 20px 42px rgba(185,28,28,.5),0 0 30px rgba(255,201,77,.35); }
+  .luxe-card .lc-crown{ font-size:30px; line-height:1.15; filter:drop-shadow(0 8px 12px rgba(0,0,0,.5)); position:relative; z-index:1; }
+  .luxe-card.lc-1 .lc-crown{ font-size:40px; }
+  .luxe-card .lc-ava{ width:62px; height:62px; margin:5px auto 0; border-radius:50%; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:900; color:#fff; border:3px solid #ffc94d; box-shadow:0 0 0 4px rgba(255,201,77,.28),0 12px 24px rgba(0,0,0,.45); position:relative; z-index:1; }
+  .luxe-card.lc-1 .lc-ava{ width:76px; height:76px; font-size:32px; }
+  .luxe-card .lc-ava img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .luxe-card .lc-name{ font-size:14.5px; font-weight:900; margin-top:8px; line-height:1.45; position:relative; z-index:1; overflow-wrap:anywhere; }
+  .luxe-card .lc-place{ display:inline-block; margin-top:5px; font-size:11px; font-weight:900; color:#422006; background:linear-gradient(135deg,#ffe9b8,#ffc94d); border-radius:999px; padding:3px 11px; position:relative; z-index:1; }
+  .luxe-card .lc-val{ font-size:17px; font-weight:900; color:#ffe9b8; margin-top:7px; position:relative; z-index:1; }
+  .luxe-card .lc-val small{ font-size:11px; color:rgba(255,255,255,.88); }
+  .luxe-rows{ margin-top:12px; }
+  .luxe-row{
+    display:flex; align-items:center; gap:11px; width:100%; text-align:start; cursor:pointer; color:#fff;
+    margin-bottom:9px; padding:11px 13px; border-radius:19px;
+    background:linear-gradient(135deg,#450a0a,#7f1d1d 62%,#92400e); border:1px solid rgba(255,201,77,.4);
+    box-shadow:0 12px 26px rgba(69,10,10,.38);
+  }
+  .luxe-row.me-luxe{ outline:2.5px solid #ffc94d; outline-offset:1px; }
+  .luxe-row .lr-rank{ flex:0 0 auto; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:900; color:#422006; background:radial-gradient(circle at 35% 30%,#fff7dd,#ffc94d 58%,#d97706); border:2px solid rgba(255,255,255,.6); box-shadow:0 8px 16px rgba(0,0,0,.4); }
+  .luxe-row .lr-ava{ flex:0 0 auto; width:46px; height:46px; border-radius:50%; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:19px; font-weight:900; color:#fff; border:2.5px solid rgba(255,233,184,.85); }
+  .luxe-row .lr-ava img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .luxe-row .lr-body{ flex:1; min-width:0; }
+  .luxe-row .lr-body b{ font-size:14.5px; font-weight:900; }
+  .luxe-row .lr-sub{ font-size:12px; font-weight:800; color:rgba(255,233,184,.9); line-height:1.65; }
+  .luxe-row .lr-bar{ height:7px; border-radius:99px; background:rgba(0,0,0,.4); overflow:hidden; margin-top:5px; }
+  .luxe-row .lr-bar i{ display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#f59e0b,#ffc94d,#ffe9b8); }
+  .luxe-row .lr-val{ flex:0 0 auto; text-align:center; font-size:15.5px; font-weight:900; color:#ffe9b8; }
+  .luxe-row .lr-val small{ display:block; font-size:10.5px; color:rgba(255,255,255,.85); }
+  @media (max-width:380px){
+    .luxe-podium{ gap:6px; }
+    .luxe-card{ padding:13px 5px 11px; }
+    .luxe-card .lc-name{ font-size:13px; }
+    .luxe-card .lc-val{ font-size:14.5px; }
+  }
+
+  .hs-lux-badge{
+    position:absolute; top:8px; inset-inline-start:8px; z-index:4; font-size:11px; font-weight:900; color:#422006;
+    background:linear-gradient(135deg,#ffe9b8,#ffc94d); border:1px solid #fff3; border-radius:999px; padding:3px 10px;
+    box-shadow:0 8px 18px rgba(0,0,0,.4);
+  }
+  .lux-entry{ position:fixed; inset:0; z-index:145; color:#fff; overflow:hidden;
+    background:radial-gradient(560px 360px at 50% 16%, var(--lux-c2,#ff4d8d) 0%, transparent 62%),linear-gradient(180deg,#16042e 0%,#2a1060 52%,#12062e 100%); }
+  .lux-entry.hidden{ display:none; }
+  .lux-entry::before{ content:""; position:absolute; inset:0; background:radial-gradient(2px 2px at 12% 18%,#fff,transparent 60%),radial-gradient(2.5px 2.5px at 82% 12%,#ffe9b8,transparent 60%),radial-gradient(2px 2px at 64% 30%,#fff,transparent 60%),radial-gradient(2px 2px at 30% 42%,#ffe9b8,transparent 60%),radial-gradient(2.5px 2.5px at 92% 38%,#fff,transparent 60%),radial-gradient(2px 2px at 6% 55%,#fff,transparent 60%); opacity:.85; pointer-events:none; }
+  .lux-top{ position:absolute; top:calc(env(safe-area-inset-top,0px) + 14px); inset-inline:16px; display:flex; align-items:center; gap:10px; z-index:6; }
+  .lux-top .lux-tag{ font-size:12px; font-weight:900; color:#422006; background:linear-gradient(135deg,#ffe9b8,#ffc94d); border-radius:999px; padding:5px 13px; box-shadow:0 9px 20px rgba(0,0,0,.4); }
+  .lux-top .lux-close{ margin-inline-start:auto; width:44px; height:44px; border-radius:50%; background:rgba(10,4,30,.55); border:1px solid rgba(255,255,255,.45); color:#fff; font-size:18px; display:flex; align-items:center; justify-content:center; }
+  .lux-road{ position:absolute; inset-inline:0; top:54%; height:88px; background:linear-gradient(180deg,transparent,rgba(255,201,77,.25),transparent); }
+  .lux-road::after{ content:""; position:absolute; inset-inline:0; top:52%; height:4px; background:repeating-linear-gradient(90deg,rgba(255,255,255,.8) 0 44px,transparent 44px 88px); animation:eaRoad .55s linear infinite; }
+  .lux-vehicle{ position:absolute; top:27%; inset-inline:0; text-align:center; font-size:min(38vw,190px); line-height:1.12; z-index:2;
+    filter:drop-shadow(0 28px 36px rgba(0,0,0,.6)) drop-shadow(0 0 46px var(--lux-c1,#a855f7));
+    animation:luxDrive 7s ease-in-out -2.6s infinite; will-change:transform,opacity; }
+  @keyframes luxDrive{
+    0%{ transform:translateX(72vw) translateY(30px) scale(.74) rotate(3deg); opacity:0; }
+    14%{ opacity:1; }
+    42%{ transform:translateX(0) translateY(-14px) scale(1.1) rotate(-2deg); opacity:1; }
+    60%{ transform:translateX(0) translateY(0) scale(1.14) rotate(0deg); opacity:1; }
+    86%{ opacity:1; }
+    100%{ transform:translateX(-72vw) translateY(-26px) scale(.82) rotate(-4deg); opacity:0; } }
+  .lux-spark{ position:absolute; z-index:3; font-size:25px; opacity:0; animation:luxSpark 3.6s ease-in-out infinite; pointer-events:none; }
+  @keyframes luxSpark{ 0%{ opacity:0; transform:translateY(26px) scale(.55) rotate(0deg); } 35%{ opacity:1; } 70%{ opacity:1; transform:translateY(-64px) scale(1.15) rotate(45deg); } 100%{ opacity:0; transform:translateY(-104px) scale(.7) rotate(80deg); } }
+  .lux-plate{ position:absolute; inset-inline:0; bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 148px); z-index:4; display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; padding:0 20px; transition:bottom .3s ease, transform .3s ease; }
+  .lux-entry.gift-open .lux-plate{ bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 352px); transform:scale(.8); }
+  .lux-ava{ width:84px; height:84px; border-radius:50%; overflow:hidden; border:3.5px solid #ffc94d; box-shadow:0 0 0 4px rgba(255,201,77,.3),0 18px 36px rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; font-size:35px; font-weight:900; background:linear-gradient(135deg,#7b2ff7,#ff4d8d); }
+  .lux-ava img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .lux-name{ font-size:28px; font-weight:900; text-shadow:0 4px 22px rgba(0,0,0,.7); display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .lux-sub{ font-size:14.5px; font-weight:900; color:#ffe9b8; background:rgba(18,6,46,.66); border:1px solid rgba(255,201,77,.6); border-radius:999px; padding:7px 18px; }
+  .lux-bar{
+    position:absolute; inset-inline:0; bottom:0; z-index:7; padding:14px 16px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 14px);
+    background:linear-gradient(180deg,rgba(18,6,46,0),rgba(18,6,46,.92) 34%); }
+  .lux-price-row{ display:flex; align-items:baseline; gap:9px; flex-wrap:wrap; margin-bottom:10px; }
+  .lux-price{ font-size:21px; font-weight:900; color:#ffc94d; }
+  .lux-price small{ font-size:12.5px; color:#ffe9b8; }
+  .lux-bal{ font-size:13px; font-weight:900; color:rgba(255,255,255,.88); }
+  .lux-actions{ display:flex; gap:9px; flex-wrap:wrap; }
+  .lux-actions button{ flex:1; min-width:118px; min-height:3.3rem; border-radius:999px; font-size:15px; font-weight:900; padding:12px 14px; }
+  .lux-buy{ color:#fff; background:linear-gradient(135deg,#ff8a3d,#ff4d8d); box-shadow:0 13px 28px rgba(255,77,141,.45); }
+  .lux-buy.owned{ background:linear-gradient(135deg,#059669,#34d399); box-shadow:0 13px 28px rgba(5,150,105,.4); }
+  .lux-gift{ color:#422006; background:linear-gradient(135deg,#ffe9b8,#ffc94d); box-shadow:0 13px 28px rgba(245,166,35,.4); }
+  .lux-gift-picker{ margin-top:11px; background:rgba(255,255,255,.1); border:1px solid rgba(255,233,184,.45); border-radius:18px; padding:12px; backdrop-filter:blur(6px); }
+  .lux-gift-picker.hidden{ display:none; }
+  .lux-gift-picker b{ font-size:14px; font-weight:900; }
+  .lux-gift-list{ display:flex; flex-wrap:wrap; gap:8px; margin-top:9px; }
+  .lux-gift-list button{ display:inline-flex; align-items:center; gap:7px; min-height:2.7rem; border-radius:999px; padding:7px 13px 7px 8px; font-size:13.5px; font-weight:900; color:#fff; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.35); }
+  .lux-gift-list .lg-ava{ width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:900; }
+  @media (prefers-reduced-motion: reduce){
+    .lux-vehicle,.lux-spark,.cp-mine .cm-heart,.eb-live i{ animation:none !important; }
+    .lux-vehicle{ opacity:1; }
+    .lux-spark{ opacity:.85; }
+  }
 </style>
 </head>
 <body>
@@ -2191,6 +2375,26 @@
       <span class="rb-txt"><b>مكافأة الشحن الشهرية</b><span>اشحن عملاتك عند وكيل معتمد هالشهر وخد مكافآت إضافية على باقتك</span></span>
       <span class="rb-cta">اشحن الآن</span>
     </button>
+    <div class="event-banners" aria-label="فعاليات حلا شات">
+      <button class="event-banner eb-cp" type="button" data-go-view="cp" aria-label="افتح فعالية أسبوع القرب CP">
+        <span class="eb-ic" aria-hidden="true">💞</span>
+        <span class="eb-txt">
+          <span class="eb-live"><i></i>فعالية شغالة هلأ</span>
+          <b>أسبوع القرب · CP</b>
+          <span>اجمعوا نقاط قرب سوا واربحوا مكافآت ودخولية فخمة</span>
+        </span>
+        <span class="eb-go">شارك ‹</span>
+      </button>
+      <button class="event-banner eb-lux" type="button" id="luxEntryBanner" aria-label="افتح الدخوليات الفخمة بالمتجر">
+        <span class="eb-ic" aria-hidden="true">👑</span>
+        <span class="eb-txt">
+          <span class="eb-live"><i></i>جديد بالمتجر</span>
+          <b>دخوليات فخمة</b>
+          <span>معاينة بملء الشاشة، شراء من رصيدك أو إهداء لصديق</span>
+        </span>
+        <span class="eb-go">شوفها ‹</span>
+      </button>
+    </div>
   </div>
 
   <div class="hero">
@@ -2355,10 +2559,10 @@
       <h2>💰 الداعمين</h2>
       <span style="width:44px"></span>
     </div>
-    <section class="rank-hero rh-ranks" aria-label="الترتيب العام">
-      <div class="rh-ic" aria-hidden="true">🌍</div>
-      <h3>الترتيب العام</h3>
-      <p>أقوى الداعمين بكل الغرف، وأفضل الغرف، ونجوم الأسبوع — اضغط على أي اسم لتشوف بروفايله، أو على أي غرفة لتدخلها فوراً.</p>
+    <section class="rank-hero rh-luxe" aria-label="لوحة الشرف الذهبية">
+      <div class="rh-ic" aria-hidden="true">👑</div>
+      <h3>لوحة الشرف الذهبية</h3>
+      <p>أقوى الداعمين بكل الغرف على منصة حمراء وذهبية، وأفضل الغرف، ونجوم الأسبوع — اضغط على أي اسم لتشوف بروفايله، أو على أي غرفة لتدخلها فوراً.</p>
     </section>
     <div class="rank-tabs" id="rankTabs">
       <button class="chip on" data-rank="supporters">💰 أفضل الداعمين</button>
@@ -2389,12 +2593,29 @@
       <h2>💑 أقوى CP</h2>
       <span style="width:44px"></span>
     </div>
-    <section class="rank-hero rh-cp" aria-label="أقوى ارتباطات CP">
+    <section class="rank-hero cp-event-hero" aria-label="فعالية أسبوع القرب CP">
       <div class="rh-ic" aria-hidden="true">💞</div>
-      <h3>أقوى ارتباطات CP</h3>
-      <p>نظام الـCP هو ارتباط بين حسابين: بتكسبوا نقاط قرب سوا من الهدايا والدخول لنفس الغرفة، وكل ما زادت النقاط بيطلع مستواكما وخاتم الـCP.</p>
+      <h3>أسبوع القرب · فعالية CP</h3>
+      <p>أسبوع كامل للقلبين: ادخلوا نفس الغرف، ابعتوا هدايا لبعض، واجمعوا نقاط قرب هالأسبوع لتطلعوا بترتيب الارتباطات وتفتحوا مكافآت الفعالية.</p>
+      <div class="cp-count" id="cpEventCountdown" aria-label="الوقت المتبقي لنهاية الفعالية">
+        <div class="cc"><b id="cpCdD">–</b><span>يوم</span></div>
+        <div class="cc"><b id="cpCdH">–</b><span>ساعة</span></div>
+        <div class="cc"><b id="cpCdM">–</b><span>دقيقة</span></div>
+        <div class="cc"><b id="cpCdS">–</b><span>ثانية</span></div>
+      </div>
+      <div class="cp-event-dates" id="cpEventDates">الفعالية شغالة هالأسبوع</div>
     </section>
-    <div class="sec-title" style="margin-top:20px">💑 ترتيب الارتباطات</div>
+    <div id="cpEventMine"></div>
+    <div class="sec-title" style="margin-top:22px">🎁 جوائز المراكز الأولى</div>
+    <div class="cp-rewards">
+      <div class="cp-reward cr-1"><div class="cr-ic" aria-hidden="true">👑</div><b>المركز الأول</b><span>لقب «قلبان من ذهب» + 5,000 عملة لكل واحد فيكما</span></div>
+      <div class="cp-reward cr-2"><div class="cr-ic" aria-hidden="true">💎</div><b>المركز التاني</b><span>إطار قلبين متوهج + 3,000 عملة لكل واحد فيكما</span></div>
+      <div class="cp-reward cr-3"><div class="cr-ic" aria-hidden="true">🌹</div><b>المركز التالت</b><span>وسام وردة القرب + 1,500 عملة لكل واحد فيكما</span></div>
+    </div>
+    <div class="sec-title" style="margin-top:22px">🎯 مهام الفعالية ومكافآتها</div>
+    <p class="sound-hint" style="margin-top:-6px">نقاط القرب بتزيد بس تدخلوا نفس الغرفة (+15) وبس تبعت هدية لشريكك الـCP. بس توصل أي مهمة لهدفها، اضغط «استلم» وبتنضاف المكافأة لرصيدك المحفوظ فوراً.</p>
+    <div id="cpEventMissions"></div>
+    <div class="sec-title" style="margin-top:20px">💑 ترتيب ارتباطات هالأسبوع</div>
     <div id="cpLeaders"></div>
     <button class="btn-primary" type="button" id="cpMyBtn" style="width:100%;margin-top:14px;min-height:3.3rem">💑 ارتباطي الـCP — من بروفايلي</button>
     <div class="rank-cross" aria-label="صفحات ترتيب تانية">
@@ -3362,6 +3583,36 @@
   </div>
 </div>
 
+<!-- ============ LUXURY ENTRY FULL-SCREEN PREVIEW ============ -->
+<div class="lux-entry hidden" id="luxEntryOverlay" role="dialog" aria-modal="true" aria-label="معاينة دخولية فخمة بملء الشاشة">
+  <div class="lux-top">
+    <span class="lux-tag">👑 معاينة دخولية فخمة</span>
+    <button class="lux-close" id="luxCloseBtn" type="button" aria-label="إغلاق المعاينة">✕</button>
+  </div>
+  <div class="lux-road" aria-hidden="true"></div>
+  <div class="lux-vehicle" id="luxVehicle" aria-hidden="true">🚗</div>
+  <div id="luxSparks" aria-hidden="true"></div>
+  <div class="lux-plate">
+    <div class="lux-ava" id="luxAva">م</div>
+    <div class="lux-name" id="luxName">—</div>
+    <div class="lux-sub" id="luxSub">—</div>
+  </div>
+  <div class="lux-bar">
+    <div class="lux-price-row">
+      <span class="lux-price" id="luxPrice">—</span>
+      <span class="lux-bal" id="luxBal">—</span>
+    </div>
+    <div class="lux-actions">
+      <button class="lux-buy" id="luxBuyBtn" type="button">شراء وتفعيل</button>
+      <button class="lux-gift" id="luxGiftBtn" type="button">🎁 إهداء لصديق</button>
+    </div>
+    <div class="lux-gift-picker hidden" id="luxGiftPicker">
+      <b>لمين بدك تهدي هالدخولية؟ بينخصم سعرها من رصيدك المحفوظ وبتوصله كهدية.</b>
+      <div class="lux-gift-list" id="luxGiftList"></div>
+    </div>
+  </div>
+</div>
+
 <!-- ============ MUSIC / MP3 SHEET ============ -->
 <div class="overlay hidden" id="musicOverlay">
   <div class="sheet">
@@ -4155,6 +4406,7 @@
     renderSeats(); updateMicBtn(); updateClosedUI(); renderRoomCup();
     if(cpPartner && (room.host.name === cpPartner || room.seaters.some(function(s){ return s && s.name === cpPartner; }))){
       cpPoints += 15;
+      if(typeof addCpWeekPoints === "function") addCpWeekPoints(15);
       setTimeout(function(){ sysMsg("💑 شريكك الـCP " + cpPartner + " بنفس الغرفة! +١٥ نقطة قرب — صرتوا " + fmt(cpPoints) + " نقطة"); }, 900);
     }
     sysMsg("دخلت غرفة «" + room.name + "»");
@@ -4573,6 +4825,7 @@
     if(cpPartner && (toName === cpPartner || (toAll && recipients.some(function(r){ return r.name === cpPartner; })))){
       var cpGain = Math.max(10, Math.round(selGift.price / 10));
       cpPoints += cpGain;
+      if(typeof addCpWeekPoints === "function") addCpWeekPoints(cpGain);
       setTimeout(function(){ toast("💑 +" + cpGain + " نقطة قرب مع " + cpPartner + " — صرتوا " + cpLevelObj().name); }, 600);
     }
     renderRoomCup();
@@ -5377,17 +5630,33 @@
       wrap.appendChild(d);
     });
     var cr = $("cpLeaders"); if(!cr) return;
+    var weekPts = (typeof cpWeekPoints !== "undefined") ? cpWeekPoints : Math.min(cpPoints, 860);
     var cps = [
-      { a:ME, b:cpPartner || "—", pts:cpPoints, me:true },
-      { a:"خالد", b:"رنا", pts:5120 }, { a:"أم فادي", b:"أبو فهد", pts:4310 }, { a:"نور", b:"كريم", pts:3650 }
+      { a:ME, b:cpPartner || "لسا بدون شريك", pts:weekPts, me:true },
+      { a:"خالد", b:"رنا", pts:1240 }, { a:"أم فادي", b:"أبو فهد", pts:1085 }, { a:"نور", b:"كريم", pts:940 },
+      { a:"ليث", b:"جنى", pts:720 }, { a:"سامر", b:"ريم", pts:565 }
     ].sort(function(x,y){ return y.pts - x.pts; });
     cr.innerHTML = "";
     cps.forEach(function(c, i){
-      var d = document.createElement("div");
-      d.className = "leader-row" + (c.me ? " me-row" : "");
-      d.innerHTML = '<span class="rank">' + medals[i] + '</span><span style="font-size:24px">💑</span><div style="flex:1;min-width:0"><b style="font-size:14.5px">' + esc(c.a) + ' 💞 ' + esc(c.b) + '</b><div style="font-size:12px;color:var(--ink2)">ارتباط من ' + (c.me ? cpDays : 8 + i * 3) + ' يوم</div></div><b style="color:#db2777">' + fmt(c.pts) + ' نقطة قرب</b>';
+      var d = document.createElement("button");
+      d.type = "button";
+      d.className = "cp-pair-row" + (i === 0 ? " top1" : "") + (c.me ? " me-pair" : "");
+      d.setAttribute("aria-label", "ارتباط " + c.a + " و" + c.b + " — المركز " + (i + 1));
+      var aAva = (c.me && myPhoto) ? '<img src="' + myPhoto + '" alt="" />' : esc(c.a.charAt(0));
+      d.innerHTML =
+        '<span class="cpr-rank">' + (i === 0 ? "👑" : (i + 1)) + '</span>' +
+        '<span class="cpr-avas"><span class="cpr-ava" style="background:' + avaColor(c.a) + '">' + aAva + '</span>' +
+        '<span class="cpr-ava" style="background:' + avaColor(c.b) + '">' + esc(c.b.charAt(0)) + '</span></span>' +
+        '<span class="cpr-body"><b>' + esc(c.a) + (c.me ? " (أنت)" : "") + ' 💞 ' + esc(c.b) + '</b>' +
+        '<span class="cpr-sub" style="display:block">المركز ' + (i + 1) + ' هالأسبوع' + (c.me ? ' · ارتباط من ' + cpDays + ' يوم' : '') + (i === 0 ? ' · متصدرين أسبوع القرب 👑' : '') + '</span></span>' +
+        '<span class="cpr-pts">' + fmt(c.pts) + '<small>نقطة قرب</small></span>';
+      d.addEventListener("click", function(){
+        if(c.me){ showView("profile"); scrollToEl("cpCard"); }
+        else openUserProfile(c.a);
+      });
       cr.appendChild(d);
     });
+    if(typeof renderCpEvent === "function") renderCpEvent();
   }
   function renderCpCard(){
     var card = $("cpCard"); if(!card) return;
@@ -5400,6 +5669,7 @@
         b.textContent = "💌 اطلب CP من " + f.name;
         b.addEventListener("click", function(){
           cpPartner = f.name; cpPoints = 120; cpDays = 0;
+          if(typeof resetCpWeek === "function") resetCpWeek(120);
           renderCpCard(); renderProfileBadges(); if(currentRoom) renderSeats();
           toast("💑 صار " + f.name + " هو الـCP تبعك! بلّشوا جمع نقاط القرب");
           sndGift(); checkBadges();
@@ -5426,6 +5696,7 @@
     if(bb) bb.addEventListener("click", function(){
       var old = cpPartner;
       cpPartner = null; cpPoints = 0; cpDays = 0;
+      if(typeof resetCpWeek === "function") resetCpWeek(0);
       renderCpCard(); renderProfileBadges(); if(currentRoom) renderSeats();
       toast("انفك الارتباط مع " + old);
     });
@@ -6093,26 +6364,67 @@
       var agg = {};
       rooms.forEach(function(r){ (r.supporters || []).forEach(function(s){ agg[s.name] = (agg[s.name] || 0) + s.value; }); });
       agg[ME] = (agg[ME] || 0) + myRoomCupGiven;
-      rows = Object.keys(agg).map(function(n){ return { name:n, val:agg[n], sub:"مجموع دعمه بكل الغرف" }; }).sort(function(a,b){ return b.val - a.val; }).slice(0, 5);
+      rows = Object.keys(agg).map(function(n){ return { name:n, val:agg[n], sub:"مجموع دعمه بكل الغرف" }; }).sort(function(a,b){ return b.val - a.val; }).slice(0, 10);
     } else if(rankMode === "rooms"){
-      rows = rooms.slice().sort(function(a,b){ return (b.cupPoints || 0) - (a.cupPoints || 0); }).slice(0, 5).map(function(r){ return { name:r.name, val:r.cupPoints || 0, sub:"Room ID: " + (r.roomId || r.id) + " · " + fmt(r.listeners) + " مستمع", room:r }; });
+      rows = rooms.slice().sort(function(a,b){ return (b.cupPoints || 0) - (a.cupPoints || 0); }).slice(0, 8).map(function(r){ return { name:r.name, val:r.cupPoints || 0, sub:"Room ID: " + (r.roomId || r.id) + " · " + fmt(r.listeners) + " مستمع", room:r }; });
     } else {
-      var stars = [ { name:"أم فادي", val:9640 }, { name:"كابتن سمير", val:8870 }, { name:ME, val:myCupPoints + 2400, me:true }, { name:"سارة", val:6210 }, { name:"نور", val:5480 } ];
+      var stars = [ { name:"أم فادي", val:9640 }, { name:"كابتن سمير", val:8870 }, { name:ME, val:myCupPoints + 2400, me:true }, { name:"سارة", val:6210 }, { name:"نور", val:5480 }, { name:"خالد", val:4920 }, { name:"ليث", val:4310 } ];
       rows = stars.sort(function(a,b){ return b.val - a.val; }).map(function(s){ return { name:s.name, val:s.val, sub:"نجم الأسبوع · نقاط نشاط وهدايا", me:s.me }; });
     }
-    rows.forEach(function(r, i){
-      var d = document.createElement("div");
-      d.className = "leader-row" + ((r.me || r.name === ME) ? " me-row" : "");
-      d.innerHTML = '<span class="rank">' + medals[i] + '</span><div class="conv-ava" style="background:' + avaColor(r.name) + ';width:42px;height:42px;font-size:17px">' + esc(r.name.charAt(0)) + '</div><div style="flex:1;min-width:0"><b style="font-size:14.5px">' + esc(r.name) + (r.name === ME ? " (أنت)" : "") + '</b><div style="font-size:12px;color:var(--ink2)">' + esc(r.sub) + '</div></div><b style="color:var(--gold)">' + fmt(r.val) + '</b>';
-      if(r.room){
-        d.style.cursor = "pointer";
-        d.addEventListener("click", function(){ enterRoom(r.room, false); });
-      } else {
-        d.style.cursor = "pointer";
-        d.addEventListener("click", function(){ openUserProfile(r.name); });
-      }
-      wrap.appendChild(d);
+    /* لوحة شرف حمراء وذهبية: أول ٣ على منصة، والباقي بطاقات بمراكز وذهبي */
+    var topVal = rows.length ? Math.max(1, rows[0].val) : 1;
+    var unit = rankMode === "rooms" ? "نقطة كأس" : rankMode === "stars" ? "نقطة" : "عملة دعم";
+    function luxeAva(r){
+      if(r.name === ME && myPhoto) return '<img src="' + myPhoto + '" alt="" />';
+      return esc(r.name.charAt(0));
+    }
+    function luxeGo(r){
+      if(r.room) enterRoom(r.room, false);
+      else openUserProfile(r.name);
+    }
+    var board = document.createElement("div");
+    board.className = "luxe-board";
+    if(rows.length >= 3){
+      var podium = document.createElement("div");
+      podium.className = "luxe-podium";
+      [1, 0, 2].forEach(function(idx){
+        var r = rows[idx];
+        var card = document.createElement("button");
+        card.type = "button";
+        card.className = "luxe-card lc-" + (idx + 1) + ((r.me || r.name === ME) ? " me-luxe" : "");
+        card.setAttribute("aria-label", "المركز " + (idx + 1) + ": " + r.name);
+        card.innerHTML =
+          '<div class="lc-crown" aria-hidden="true">' + (idx === 0 ? "👑" : idx === 1 ? "🥈" : "🥉") + '</div>' +
+          '<div class="lc-ava" style="background:' + avaColor(r.name) + '">' + luxeAva(r) + '</div>' +
+          '<div class="lc-name">' + esc(r.name) + (r.name === ME ? " (أنت)" : "") + '</div>' +
+          '<span class="lc-place">المركز ' + (idx + 1) + '</span>' +
+          '<div class="lc-val">🪙 ' + fmt(r.val) + ' <small>' + unit + '</small></div>';
+        card.addEventListener("click", function(){ luxeGo(r); });
+        podium.appendChild(card);
+      });
+      board.appendChild(podium);
+    }
+    var rest = document.createElement("div");
+    rest.className = "luxe-rows";
+    rows.slice(rows.length >= 3 ? 3 : 0).forEach(function(r, k){
+      var i = (rows.length >= 3 ? 3 : 0) + k;
+      var d = document.createElement("button");
+      d.type = "button";
+      d.className = "luxe-row" + ((r.me || r.name === ME) ? " me-luxe" : "");
+      d.setAttribute("aria-label", "المركز " + (i + 1) + ": " + r.name);
+      var pct = Math.max(6, Math.round(r.val / topVal * 100));
+      d.innerHTML =
+        '<span class="lr-rank">' + (i + 1) + '</span>' +
+        '<span class="lr-ava" style="background:' + avaColor(r.name) + '">' + luxeAva(r) + '</span>' +
+        '<span class="lr-body"><b>' + esc(r.name) + (r.name === ME ? " (أنت)" : "") + '</b>' +
+        '<span class="lr-sub" style="display:block">' + esc(r.sub) + '</span>' +
+        '<span class="lr-bar" style="display:block"><i style="width:' + pct + '%"></i></span></span>' +
+        '<span class="lr-val">🪙 ' + fmt(r.val) + '<small>' + unit + '</small></span>';
+      d.addEventListener("click", function(){ luxeGo(r); });
+      rest.appendChild(d);
     });
+    board.appendChild(rest);
+    wrap.appendChild(board);
   }
   var rankTabs = $("rankTabs");
   if(rankTabs) rankTabs.addEventListener("click", function(e){
@@ -8768,7 +9080,8 @@
     ["title","اللقب","🏷️","linear-gradient(135deg,#ea580c,#dc2626)"],
     ["wave","موجة صوتية","🎙️","linear-gradient(135deg,#f59e0b,#ff4d8d)"]
   ];
-  function sp(id,name,price,icon,c1,c2,desc){ return { id:id, name:name, price:price, icon:icon, c1:c1, c2:c2, desc:desc }; }
+  function sp(id,name,price,icon,c1,c2,desc,dur,lux){ return { id:id, name:name, price:price, icon:icon, c1:c1, c2:c2, desc:desc, dur:(dur === undefined ? 1 : dur), lux:!!lux }; }
+  function storeDurLabel(prod){ return prod.dur === 0 ? "ملكية دائمة" : prod.dur + " يوم"; }
   var STORE_PRODUCTS = {
     frame: [
       sp("st_frame_halo","هالة النور الذهبية",10000,"✨","#f59e0b","#fde68a","حلقة ذهبية دوّارة تلمع حول صورتك بكل مكان."),
@@ -8777,6 +9090,11 @@
       sp("st_frame_sapphire","إطار حارس الياقوت",60000,"💎","#2563eb","#facc15","ياقوت أزرق وذهب فاخر — أفخم إطار بالمتجر.")
     ],
     entry: [
+      sp("st_entry_jasmine","موكب الياسمين الملكي",8800,"🌸","#059669","#facc15","موكب ياسمين أبيض وذهبي يرافق دخولك قدام الكل — دخولية فخمة دائمة باسمك وصورتك.",0,true),
+      sp("st_entry_damascus","ليلة دمشقية",15000,"🌙","#312e81","#f59e0b","قمر ذهبي فوق أسطح الشام القديمة، ودخوليتك تلمع متل سهراتها — ملكية دائمة.",0,true),
+      sp("st_entry_phoenix","عنقاء الشام",28000,"🔥","#dc2626","#f59e0b","عنقاء نارية تحلّق فوق الغرفة احتفالاً بدخولك — أفخم دخولية نارية وملكية دائمة.",0,true),
+      sp("st_entry_goldtrain","قطار الذهب",48000,"🚂","#92400e","#facc15","قطار ذهبي فخم يعبر الشاشة بمحطة تحمل اسمك — دخولية الأساطير الدائمة.",0,true),
+      sp("st_entry_lapis","يخت اللازورد",68000,"🛥️","#0c4a6e","#facc15","يخت لازوردي ملكي يرسو بدخوليتك على موج ذهبي — قمة الفخامة وملكية دائمة.",0,true),
       sp("st_entry_jeep","جيب ذهبي",10000,"🚙","#f59e0b","#fde68a","دخولية جيب ذهبي يعبر الشاشة 8 ثوانٍ باسمك وصورتك."),
       sp("st_entry_racer","صاروخ حلا",20000,"🏎️","#7b2ff7","#38bdf8","سيارة سباق بنفسجية تنطلق بدخوليتك قدام الكل."),
       sp("st_entry_deer","غزال السحر",30000,"🦌","#ec4899","#fbcfe8","غزال سحري مزهر يدخل معك بهدوء وفخامة."),
@@ -8895,11 +9213,14 @@
       var prev = document.createElement("button");
       prev.type = "button"; prev.className = "hs-preview";
       prev.setAttribute("aria-label", "معاينة " + prod.name);
-      prev.innerHTML = storePreviewHTML(storeCat, prod, false) + '<span class="hs-play" aria-hidden="true">▶</span>';
-      prev.addEventListener("click", function(){ openStorePreview(storeCat, prod); });
+      prev.innerHTML = storePreviewHTML(storeCat, prod, false) + (prod.lux ? '<span class="hs-lux-badge">👑 فخمة</span>' : "") + '<span class="hs-play" aria-hidden="true">▶</span>';
+      prev.addEventListener("click", function(){
+        if((storeCat === "entry" || storeCat === "entryfx") && typeof openLuxuryEntryPreview === "function") openLuxuryEntryPreview(storeCat, prod);
+        else openStorePreview(storeCat, prod);
+      });
       var ped = document.createElement("div"); ped.className = "hs-pedestal";
       ped.innerHTML = '<div class="hs-name">' + esc(prod.name) + '</div>' +
-        '<div class="hs-price">🪙 ' + fmt(prod.price) + " <small>/ 1 يوم</small></div>";
+        '<div class="hs-price">🪙 ' + fmt(prod.price) + " <small>/ " + storeDurLabel(prod) + "</small></div>";
       var buy = document.createElement("button");
       buy.type = "button";
       buy.className = "hs-buy" + (active ? " active" : owned ? " owned" : "");
@@ -8962,6 +9283,7 @@
     }
     renderMeProfile();
     if(typeof renderProfileBadges === "function") renderProfileBadges();
+    if(typeof persistStoreState === "function") persistStoreState();
   }
   function buyStoreProduct(cat, prod, fromPreview){
     if(storeActive[cat] === prod.id){ toast("«" + prod.name + "» مفعّلة عندك أصلاً ✓"); return; }
@@ -8985,7 +9307,7 @@
     activateStoreProduct(cat, prod);
     updateCoins(); /* بينخصم وبينحفظ الرصيد الجديد على الخادم */
     renderStore(); renderShop();
-    toast("مبروك! اشتريت «" + prod.name + "» بـ" + fmt(prod.price) + " عملة لمدة يوم وتفعّلت على حسابك 🎉");
+    toast("مبروك! اشتريت «" + prod.name + "» بـ" + fmt(prod.price) + " عملة (" + storeDurLabel(prod) + ") وتفعّلت على حسابك وانحفظت 🎉");
     sndGift();
     if(fromPreview) $("storePreviewOverlay").classList.add("hidden");
     if(cat === "entry" || cat === "entryfx") playEntryAnimation(prod.icon, prod.name, prod.c1, prod.c2);
@@ -8995,7 +9317,7 @@
     if($("spTitle")) $("spTitle").textContent = prod.icon + " " + prod.name;
     if($("spStage")) $("spStage").innerHTML = storePreviewHTML(cat, prod, true);
     if($("spDesc")) $("spDesc").textContent = prod.desc;
-    if($("spPrice")) $("spPrice").innerHTML = "🪙 " + fmt(prod.price) + " عملة / 1 يوم · رصيدك: " + fmt(coins);
+    if($("spPrice")) $("spPrice").innerHTML = "🪙 " + fmt(prod.price) + " عملة / " + storeDurLabel(prod) + " · رصيدك: " + fmt(coins);
     var buy = $("spBuyBtn");
     if(buy) buy.textContent = storeActive[cat] === prod.id ? "مفعّلة عندك ✓" : storeOwned[prod.id] ? "تفعيل على حسابي" : "شراء وتفعيل";
     var play = $("spPlayBtn");
@@ -9011,7 +9333,8 @@
   if($("spPlayBtn")) $("spPlayBtn").addEventListener("click", function(){
     if(!spCurrent) return;
     $("storePreviewOverlay").classList.add("hidden");
-    playEntryAnimation(spCurrent.prod.icon, spCurrent.prod.name, spCurrent.prod.c1, spCurrent.prod.c2);
+    if(typeof openLuxuryEntryPreview === "function") openLuxuryEntryPreview(spCurrent.cat, spCurrent.prod);
+    else playEntryAnimation(spCurrent.prod.icon, spCurrent.prod.name, spCurrent.prod.c1, spCurrent.prod.c2);
   });
   if($("hsBagBtn")) $("hsBagBtn").addEventListener("click", function(){
     var box = $("hsBagBox"); if(!box) return;
@@ -9023,6 +9346,283 @@
   if($("hsChargeBtn")) $("hsChargeBtn").addEventListener("click", function(){ showView("agents"); });
   var _renderShopOrig = renderShop;
   renderShop = function(){ _renderShopOrig(); renderStore(); };
+
+  /* ============================================================
+     دخوليات فخمة: معاينة بملء الشاشة + شراء/إهداء من الرصيد المحفوظ
+     ومشتريات المتجر بتنحفظ على الجهاز وترجع بعد إغلاق التطبيق
+     ============================================================ */
+  var STORE_LS_KEY = "hala-chat-store-v1";
+  function persistStoreState(){
+    if(typeof STORE_LS_KEY === "undefined" || !myRole) return;
+    lsWriteJSON(STORE_LS_KEY, { v:1, id:myAccountId, owned:storeOwned, active:storeActive });
+  }
+  (function restoreStoreState(){
+    var saved = lsReadJSON(STORE_LS_KEY);
+    if(!saved || typeof saved !== "object") return;
+    if(saved.id && Number(saved.id) !== Number(myAccountId)) return;
+    var valid = {};
+    STORE_CATS.forEach(function(c){
+      (STORE_PRODUCTS[c[0]] || []).forEach(function(p){ valid[p.id] = c[0]; });
+    });
+    if(saved.owned && typeof saved.owned === "object"){
+      Object.keys(saved.owned).forEach(function(id){ if(valid[id] && saved.owned[id]) storeOwned[id] = true; });
+    }
+    if(saved.active && typeof saved.active === "object"){
+      STORE_CATS.forEach(function(c){
+        var id = saved.active[c[0]];
+        if(id && valid[id] === c[0] && storeOwned[id]) storeActive[c[0]] = id;
+      });
+    }
+    STORE_CATS.forEach(function(c){
+      var id = storeActive[c[0]];
+      if(!id) return;
+      var prod = (STORE_PRODUCTS[c[0]] || []).filter(function(x){ return x.id === id; })[0];
+      if(prod) activateStoreProduct(c[0], prod);
+    });
+  })();
+
+  var luxCurrent = null;
+  function renderLuxBar(){
+    if(!luxCurrent) return;
+    var prod = luxCurrent.prod, cat = luxCurrent.cat;
+    var price = $("luxPrice"), bal = $("luxBal"), buy = $("luxBuyBtn");
+    if(price) price.innerHTML = "🪙 " + fmt(prod.price) + " <small>عملة / " + storeDurLabel(prod) + "</small>";
+    if(bal) bal.textContent = "رصيدك المحفوظ: " + fmt(coins) + " عملة";
+    if(buy){
+      var active = storeActive[cat] === prod.id;
+      buy.textContent = active ? "مفعّلة عندك ✓" : storeOwned[prod.id] ? "تفعيل على حسابي" : "شراء وتفعيل";
+      buy.classList.toggle("owned", active || !!storeOwned[prod.id]);
+    }
+  }
+  function openLuxuryEntryPreview(cat, prod){
+    luxCurrent = { cat:cat, prod:prod };
+    var ov = $("luxEntryOverlay"); if(!ov) return;
+    ov.style.setProperty("--lux-c1", prod.c1);
+    ov.style.setProperty("--lux-c2", prod.c2);
+    if($("luxVehicle")) $("luxVehicle").textContent = prod.icon;
+    if($("luxAva")) $("luxAva").innerHTML = myPhoto ? '<img src="' + myPhoto + '" alt="" />' : esc(ME.charAt(0));
+    if($("luxName")) $("luxName").innerHTML = esc(ME) + adminBadgeHTML() + vipBadgeHTML();
+    if($("luxSub")) $("luxSub").textContent = prod.icon + " " + prod.name + " · ID: " + myId + " · دخل الغرفة 🎙️";
+    var sparks = $("luxSparks");
+    if(sparks){
+      var icons = ["✨","⭐","🎆","💫","🌟","✨","🎇","💫"];
+      sparks.innerHTML = icons.map(function(ic, i){
+        return '<span class="lux-spark" style="inset-inline-start:' + (7 + i * 12) + '%;top:' + (46 + (i % 3) * 10) + '%;animation-delay:' + (i * 0.42) + 's">' + ic + "</span>";
+      }).join("");
+    }
+    var picker = $("luxGiftPicker"); if(picker) picker.classList.add("hidden");
+    ov.classList.remove("gift-open");
+    renderLuxBar();
+    ov.classList.remove("hidden");
+    if(soundOn){ tone(392,0,.16,"triangle",.1); tone(523,.18,.16,"triangle",.1); tone(659,.36,.16,"triangle",.1); tone(784,.54,.3,"triangle",.12); }
+  }
+  function closeLuxuryEntryPreview(){
+    var ov = $("luxEntryOverlay"); if(ov){ ov.classList.add("hidden"); ov.classList.remove("gift-open"); }
+    luxCurrent = null;
+  }
+  if($("luxCloseBtn")) $("luxCloseBtn").addEventListener("click", closeLuxuryEntryPreview);
+  if($("luxBuyBtn")) $("luxBuyBtn").addEventListener("click", function(){
+    if(!luxCurrent) return;
+    var cat = luxCurrent.cat, prod = luxCurrent.prod;
+    if(storeActive[cat] === prod.id){ toast("«" + prod.name + "» مفعّلة عندك أصلاً ✓"); return; }
+    if(!storeOwned[prod.id] && coins < prod.price){
+      toast("رصيدك " + fmt(coins) + " عملة ما بيكفي «" + prod.name + "» (" + fmt(prod.price) + ") — اشحن عند وكيل 💳");
+      sndError(); renderLuxBar(); return;
+    }
+    closeLuxuryEntryPreview();
+    buyStoreProduct(cat, prod, false);
+  });
+  function renderLuxGiftList(){
+    var list = $("luxGiftList"); if(!list || !luxCurrent) return;
+    list.innerHTML = "";
+    var names = FRIENDS.map(function(f){ return f.name; });
+    if(cpPartner && names.indexOf(cpPartner) < 0) names.unshift(cpPartner);
+    names.forEach(function(name){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = '<span class="lg-ava" style="background:' + avaColor(name) + '">' + esc(name.charAt(0)) + "</span>" +
+        esc(name) + (name === cpPartner ? " 💞 الـCP" : "");
+      b.addEventListener("click", function(){
+        if(!luxCurrent) return;
+        var prod = luxCurrent.prod;
+        if(coins < prod.price){
+          toast("رصيدك " + fmt(coins) + " عملة ما بيكفي إهداء «" + prod.name + "» (" + fmt(prod.price) + ") 💳");
+          sndError(); return;
+        }
+        coins -= prod.price;
+        totalSpentCoins += prod.price;
+        updateCoins(); /* بينخصم وبينحفظ الرصيد الجديد فوراً */
+        if(name === cpPartner){ cpPoints += 50; addCpWeekPoints(50); }
+        addNotification("🎁 أهديت دخولية فخمة", "أهديت «" + prod.name + "» إلى " + name + " بـ" + fmt(prod.price) + " عملة.", "👑", "shop");
+        toast("🎁 أهديت «" + prod.name + "» إلى " + name + " بـ" + fmt(prod.price) + " عملة — وصلته كهدية فخمة" + (name === cpPartner ? " و+50 نقطة قرب 💞" : ""));
+        sndGift(); checkBadges(); renderLuxBar(); renderStore();
+        var picker = $("luxGiftPicker"); if(picker) picker.classList.add("hidden");
+        var ov = $("luxEntryOverlay"); if(ov) ov.classList.remove("gift-open");
+      });
+      list.appendChild(b);
+    });
+  }
+  if($("luxGiftBtn")) $("luxGiftBtn").addEventListener("click", function(){
+    var picker = $("luxGiftPicker"); if(!picker) return;
+    renderLuxGiftList();
+    picker.classList.toggle("hidden");
+    var ov = $("luxEntryOverlay");
+    if(ov) ov.classList.toggle("gift-open", !picker.classList.contains("hidden"));
+  });
+  var luxBanner = $("luxEntryBanner");
+  if(luxBanner) luxBanner.addEventListener("click", function(){ storeCat = "entry"; showView("shop"); });
+
+  /* ============================================================
+     فعالية «أسبوع القرب» CP: عدّاد، نقاط أسبوع، مهام ومكافآت
+     الأسبوع من الاثنين للأحد، والتقدم والمكافآت المستلمة بينحفظوا
+     ============================================================ */
+  var CP_EVENT_LS_KEY = "hala-chat-cp-event-v1";
+  var CP_RIVAL_WEEK_PTS = [1240, 1085, 940, 720, 565];
+  var CP_MISSIONS = [
+    { id:"m300", icon:"💗", need:300, rewardCoins:200, title:"اجمعوا 300 نقطة قرب هالأسبوع", reward:"مكافأة 200 عملة لكل واحد فيكما" },
+    { id:"m800", icon:"💞", need:800, rewardCoins:500, title:"اجمعوا 800 نقطة قرب هالأسبوع", reward:"مكافأة 500 عملة لكل واحد فيكما" },
+    { id:"m1500", icon:"👑", need:1500, rewardEntry:"st_entry_jasmine", title:"اجمعوا 1,500 نقطة قرب هالأسبوع", reward:"دخولية «موكب الياسمين الملكي» الفخمة الدائمة هدية" }
+  ];
+  function cpWeekRange(now){
+    var d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var sinceMonday = (d.getDay() + 6) % 7;
+    var start = new Date(d.getFullYear(), d.getMonth(), d.getDate() - sinceMonday);
+    var end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7);
+    return { start:start, end:end, key:start.getFullYear() + "-" + (start.getMonth() + 1) + "-" + start.getDate() };
+  }
+  var cpEventWeekKey = cpWeekRange(new Date()).key;
+  var cpWeekPoints = 0;
+  var cpEventClaimed = {};
+  (function restoreCpEvent(){
+    var saved = lsReadJSON(CP_EVENT_LS_KEY);
+    if(saved && saved.week === cpEventWeekKey && Number(saved.id) === Number(myAccountId)){
+      cpWeekPoints = Math.max(0, Math.floor(Number(saved.weekPoints) || 0));
+      if(saved.claimed && typeof saved.claimed === "object") cpEventClaimed = saved.claimed;
+    } else {
+      cpWeekPoints = (isOwner() && cpPartner) ? 860 : 0;
+    }
+  })();
+  function persistCpEvent(){
+    if(!myRole) return;
+    lsWriteJSON(CP_EVENT_LS_KEY, { v:1, id:myAccountId, week:cpEventWeekKey, weekPoints:cpWeekPoints, claimed:cpEventClaimed });
+  }
+  function addCpWeekPoints(n){
+    if(typeof cpWeekPoints === "undefined" || !cpPartner || !n) return;
+    cpWeekPoints += n;
+    persistCpEvent();
+    renderCpEvent();
+  }
+  function resetCpWeek(points){
+    if(typeof cpWeekPoints === "undefined") return;
+    cpWeekPoints = Math.max(0, Math.floor(points || 0));
+    persistCpEvent();
+    renderCpEvent();
+  }
+  function cpEventRank(){
+    var rank = 1;
+    CP_RIVAL_WEEK_PTS.forEach(function(p){ if(p > cpWeekPoints) rank++; });
+    return rank;
+  }
+  function claimCpMission(m){
+    if(cpEventClaimed[m.id]) return;
+    if(!cpPartner){ toast("بدك شريك CP أولاً لتشارك بالفعالية 💑"); sndError(); return; }
+    if(cpWeekPoints < m.need){
+      toast("لسا بدكم " + fmt(m.need - cpWeekPoints) + " نقطة قرب لتفتحوا هالمكافأة 💞");
+      sndError(); return;
+    }
+    cpEventClaimed[m.id] = true;
+    persistCpEvent();
+    if(m.rewardEntry){
+      var prod = (STORE_PRODUCTS.entry || []).filter(function(x){ return x.id === m.rewardEntry; })[0];
+      if(prod){
+        storeOwned[prod.id] = true;
+        activateStoreProduct("entry", prod);
+        persistStoreState();
+        toast("🎉 مبروك! ربحت دخولية «" + prod.name + "» الفخمة الدائمة من فعالية أسبوع القرب وتفعّلت عندك 👑");
+        playEntryAnimation(prod.icon, prod.name, prod.c1, prod.c2);
+      }
+    } else if(m.rewardCoins){
+      coins += m.rewardCoins;
+      updateCoins(); /* المكافأة بتنضاف وبتنحفظ برصيدك فوراً */
+      toast("🎉 مبروك! استلمت مكافأة أسبوع القرب: +" + fmt(m.rewardCoins) + " عملة انضافت لرصيدك المحفوظ 💞");
+    }
+    sndGift(); checkBadges(); renderCpEvent(); renderAppCup();
+  }
+  function renderCpEvent(){
+    var mine = $("cpEventMine"), missions = $("cpEventMissions");
+    if(!mine || !missions || typeof cpWeekPoints === "undefined") return;
+    if(!cpPartner){
+      mine.innerHTML =
+        '<div class="cp-mine"><div class="cm-names">💑 لسا ما عندك شريك CP</div>' +
+        '<div class="cm-sub">ارتبط بشريك من بروفايلك وبلّشوا جمع نقاط القرب سوا هالأسبوع لتفتحوا مكافآت الفعالية.</div>' +
+        '<button class="btn-primary" type="button" id="cpEventJoinBtn" style="width:100%;margin-top:12px;min-height:3.2rem;background:#fff;color:#9d174d">💌 اختر شريك CP وشارك</button></div>';
+      var join = $("cpEventJoinBtn");
+      if(join) join.addEventListener("click", function(){ showView("profile"); scrollToEl("cpCard"); });
+    } else {
+      var next = CP_MISSIONS.filter(function(m){ return !cpEventClaimed[m.id]; })[0];
+      var pct = next ? Math.min(100, Math.round(cpWeekPoints / next.need * 100)) : 100;
+      mine.innerHTML =
+        '<div class="cp-mine">' +
+        '<div class="cm-pair"><div class="cm-ava">' + (myPhoto ? '<img src="' + myPhoto + '" alt="" />' : esc(ME.charAt(0))) + '</div>' +
+        '<span class="cm-heart" aria-hidden="true">💞</span>' +
+        '<div class="cm-ava" style="background:' + avaColor(cpPartner) + '">' + esc(cpPartner.charAt(0)) + '</div></div>' +
+        '<div class="cm-names">' + esc(ME) + ' 💞 ' + esc(cpPartner) + '</div>' +
+        '<div class="cm-sub">نقاط قرب هالأسبوع: <b>' + fmt(cpWeekPoints) + '</b> · مركزكما بالفعالية: <b>#' + cpEventRank() + '</b> · نقاط الارتباط الكلية: ' + fmt(cpPoints) + '<br>' +
+        (next ? 'المكافأة الجاية عند ' + fmt(next.need) + ' نقطة' + (cpWeekPoints >= next.need ? ' — جاهزة للاستلام تحت 🎁' : ' · بعد ' + fmt(next.need - cpWeekPoints) + ' نقطة') : 'استلمتوا كل مكافآت هالأسبوع 👑 كمّلوا للمركز الأول!') + '</div>' +
+        '<div class="cp-bar"><i style="width:' + pct + '%"></i></div></div>';
+    }
+    missions.innerHTML = "";
+    CP_MISSIONS.forEach(function(m){
+      var done = !!cpEventClaimed[m.id];
+      var ready = !!cpPartner && cpWeekPoints >= m.need && !done;
+      var pct = Math.min(100, Math.round(cpWeekPoints / m.need * 100));
+      var row = document.createElement("div");
+      row.className = "cp-mission";
+      row.innerHTML =
+        '<span class="cmis-ic" aria-hidden="true">' + m.icon + '</span>' +
+        '<span class="cmis-body"><b>' + m.title + '</b>' +
+        '<span class="cmis-sub" style="display:block">' + m.reward + ' · تقدمكما: ' + fmt(Math.min(cpWeekPoints, m.need)) + ' / ' + fmt(m.need) + '</span>' +
+        '<span class="cp-bar" style="display:block"><i style="width:' + pct + '%"></i></span></span>';
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cp-claim" + (done ? " done" : "");
+      btn.textContent = done ? "استلمتها ✓" : ready ? "استلم 🎁" : "لسا";
+      btn.disabled = done || !ready;
+      btn.setAttribute("aria-label", m.title + " — " + m.reward);
+      btn.addEventListener("click", function(){ claimCpMission(m); });
+      row.appendChild(btn);
+      missions.appendChild(row);
+    });
+  }
+  var CP_MONTHS = ["كانون الثاني","شباط","آذار","نيسان","أيار","حزيران","تموز","آب","أيلول","تشرين الأول","تشرين الثاني","كانون الأول"];
+  function cpFmtDate(d){ return d.getDate() + " " + CP_MONTHS[d.getMonth()]; }
+  function tickCpEvent(){
+    var now = new Date();
+    var range = cpWeekRange(now);
+    if(range.key !== cpEventWeekKey){
+      cpEventWeekKey = range.key;
+      cpWeekPoints = 0;
+      cpEventClaimed = {};
+      persistCpEvent();
+      renderCpEvent(); renderAppCup();
+    }
+    var left = Math.max(0, range.end.getTime() - now.getTime());
+    var days = Math.floor(left / 86400000);
+    var hours = Math.floor(left % 86400000 / 3600000);
+    var mins = Math.floor(left % 3600000 / 60000);
+    var secs = Math.floor(left % 60000 / 1000);
+    function pad(n){ return (n < 10 ? "0" : "") + n; }
+    if($("cpCdD")) $("cpCdD").textContent = days;
+    if($("cpCdH")) $("cpCdH").textContent = pad(hours);
+    if($("cpCdM")) $("cpCdM").textContent = pad(mins);
+    if($("cpCdS")) $("cpCdS").textContent = pad(secs);
+    var lastDay = new Date(range.end.getTime() - 86400000);
+    if($("cpEventDates")) $("cpEventDates").textContent = "📅 من الاثنين " + cpFmtDate(range.start) + " للأحد " + cpFmtDate(lastDay) + " · بتخلص بنهاية يوم الأحد";
+  }
+  persistCpEvent();
+  renderCpEvent();
+  tickCpEvent();
+  setInterval(tickCpEvent, 1000);
 
   /* ----- View switching: settings / edit profile / lobby-only blocks ----- */
   var _showViewPrev = showView;
