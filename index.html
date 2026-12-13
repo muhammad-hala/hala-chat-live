@@ -3889,6 +3889,193 @@
   .pkg .p-coins{ font-size:18px; }
   .pkg .p-price{ font-size:13px; }
   .gift-grid{ gap:10px; }
+
+  /* ============================================================
+     مقياس قراءة أكبر على التلفون: كل شي أقرب وأوضح —
+     خط أساسي 18-19، صفوف بروفايل عالية بأيقونات كبيرة،
+     هيرو ومحفظة وVIP أكبر، بطاقات غرف وأرقام أوضح،
+     شريط سفلي أطول، مقاعد وشات وترتيب أكبر.
+     عدد الصفوف الظاهرة أقل والتمرير بيكمل — بلا زوم وبلا قصّ،
+     والعرض الكامل من الحافة للحافة بيضل متل ما هو.
+     ============================================================ */
+  @media (max-width:900px), (pointer:coarse) and (max-width:1200px){
+    :root{ --nav-h:76px; }
+    html{ font-size:18px; }
+    body{ font-size:18.5px; line-height:1.55; }
+    input,select,textarea{ font-size:17px !important; }
+    button{ min-height:2.6rem; }
+
+    /* عناوين الصفحات والأقسام */
+    .page-head h2{ font-size:26px; }
+    .page-back{ width:54px; height:54px; font-size:24px; }
+    .sec-title{ font-size:22px; }
+    .chip{ font-size:16.5px; padding:10px 19px; min-height:2.9rem; }
+    .region-chip{ font-size:15.5px; padding:9px 17px; min-height:2.8rem; }
+    .btn-primary,.btn-ghost{ font-size:17.5px; min-height:3.7rem; padding:15px 22px; }
+    .sheet h3{ font-size:21px; }
+    .sheet .bal{ font-size:15.5px; }
+    .modal h3{ font-size:21px; }
+    .modal p{ font-size:16px; }
+    .modal label{ font-size:15.5px; }
+
+    /* بروفايلي: هيرو كبير بينقرأ من بعيد */
+    .me-hero{ padding:26px 18px 24px; }
+    .me-top{ gap:15px; }
+    .me-ava{ width:110px; height:110px; font-size:46px; border-width:4px; }
+    .me-name{ font-size:28px; line-height:1.25; }
+    .me-sub{ font-size:15px; margin-top:7px; gap:8px; }
+    .me-gear{ width:54px; height:54px; font-size:25px; }
+    .me-stats{ margin-top:24px; gap:8px; }
+    .me-stats b{ font-size:24px; }
+    .me-stats span{ font-size:15px; }
+    .me-cards{ gap:13px; margin-top:20px; }
+    .wallet-card,.vip-me-card{ padding:19px 17px; border-radius:24px; }
+    .wallet-card .wc-ic,.vip-me-card .wc-ic{ font-size:40px; }
+    .wallet-card b,.vip-me-card b{ font-size:20px; margin-top:5px; }
+    .wallet-card span,.vip-me-card span{ font-size:15px; line-height:1.6; }
+    .wallet-card .wc-bal{ font-size:21px; }
+    .me-menu{ padding:12px; margin-top:18px; }
+    .me-menu-item{ font-size:16.5px; padding:17px 4px 15px; gap:7px; }
+    .me-menu-item .mm-ic{ width:62px; height:62px; border-radius:20px; font-size:31px; }
+    .mm-badge{ font-size:12px; min-width:22px; height:22px; }
+
+    /* صفوف البروفايل والإعدادات: عنوان 20، شرح 15.5، ارتفاع 78، أيقونة 54 */
+    .me-list{ padding:10px 12px; margin-top:14px; }
+    .me-row{ padding:15px 8px; font-size:20px; min-height:78px; gap:15px; line-height:1.4; }
+    .me-row > span:nth-child(2){ min-width:0; }
+    .me-row .mr-ic{ width:54px; height:54px; border-radius:17px; font-size:27px; }
+    .me-row .mr-sub{ font-size:15.5px; margin-top:3px; line-height:1.5; }
+    .me-row .mr-end{ font-size:15.5px; white-space:nowrap; }
+    .set-card{ padding:10px 14px; }
+    .set-row{ padding:15px 6px; font-size:19.5px; min-height:76px; gap:15px; }
+    .set-row .sr-ic{ width:50px; height:50px; border-radius:16px; font-size:25px; }
+    .set-row .sr-end{ font-size:15.5px; }
+    .set-panel{ font-size:16px; }
+    .logout-btn{ font-size:18.5px; padding:19px; min-height:4rem; }
+    .lang-opt{ font-size:17px; padding:14px 10px; min-height:3.4rem; }
+    .fav-room{ padding:14px; }
+    .fav-room .fr-name{ font-size:17.5px; }
+    .fav-room .fr-sub{ font-size:14.5px; }
+    .fav-heart{ width:50px; height:50px; font-size:23px; }
+
+    /* اللوبي: هيرو كؤوس وبطاقات غرف بأسماء وأرقام كبيرة */
+    .lh-brand{ font-size:24.5px; }
+    .lh-live{ font-size:12.5px; padding:4px 10px; max-width:158px; }
+    .lh-coins{ font-size:15px; padding:8px 11px; }
+    .lh-icon{ width:44px; height:44px; font-size:20px; }
+    .lobby-hero .pod .pod-name{ font-size:17px; }
+    .lobby-hero .pod .pod-pts{ font-size:15px; }
+    .lobby-hero .pod .pod-top{ font-size:19px; }
+    .lobby-hero .pod.p1 .pod-top{ font-size:24px; }
+    .lobby-hero .pod .pod-base{ font-size:20px; }
+    .cp-wide-banner{ height:122px; }
+    .cp-wide-banner b{ font-size:clamp(23px,6.6vw,30px); }
+    .cp-wide-banner small{ font-size:13.5px; }
+    .cp-wide-banner .cwb-go{ font-size:14px; padding:7px 17px; }
+    body.rooms-open .lobby-tab{ font-size:22px; }
+    body.rooms-open .room-card h3{ font-size:20px; line-height:1.4; }
+    body.rooms-open .room-card .host{ font-size:15.5px; margin-top:3px; }
+    body.rooms-open .room-card .rc-top > div:not(.room-cover){ bottom:52px; }
+    body.rooms-open .room-card .rc-meta{ bottom:13px; gap:7px; }
+    body.rooms-open .room-card .rc-meta .m{ font-size:18px; }
+    body.rooms-open .room-card .faces .f{ width:29px; height:29px; font-size:13px; margin-inline-start:-9px; }
+    body.rooms-open .room-card .faces .f:first-child{ margin-inline-start:0; }
+    body.rooms-open .rc-rank{ font-size:16.5px; }
+    .room-card h3{ font-size:19px; }
+    .room-card .host{ font-size:15px; }
+    .room-card .rc-meta{ font-size:15px; }
+    .topbar .who .name{ font-size:21px; }
+    .topbar .who .hi{ font-size:15px; }
+    .coins{ font-size:17px; padding:9px 15px; }
+    .hero h1{ font-size:27px; }
+    .hero p{ font-size:16.5px; }
+
+    /* الشريط السفلي: ارتفاع 76، أسماء 15، أيقونات 30 */
+    .bottom-nav{ min-height:76px; padding:8px 8px; }
+    .bnav-btn{ font-size:15px; min-height:60px; gap:2px; font-weight:800; }
+    .bnav-btn .bn-ic{ font-size:30px; line-height:1.1; }
+    .bnav-create{ flex:0 0 72px; width:72px; }
+    .bnav-create .bn-plus{ width:58px; height:58px; margin-top:-24px; font-size:31px; }
+    .lobby{ padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + var(--nav-h) + 46px); }
+    body.browsing-room .lobby{ padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + var(--nav-h) + 118px); }
+    .cup50-mybar{ bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 96px); font-size:17.5px; padding:15px 17px; }
+    .cup50-mybar .rank50-pts{ font-size:21px; }
+
+    /* الغرفة: مقاعد وأسماء وشات وشريط ذهبي أكبر */
+    .room-head h2{ font-size:19px; }
+    .room-head .rh-sub{ font-size:14.5px; }
+    .icon-btn{ width:48px; height:48px; }
+    .seat .ring{ width:min(76px,19vw); height:min(76px,19vw); }
+    .seats.layout-big .seat .ring{ width:min(62px,15.5vw); height:min(62px,15.5vw); }
+    .host-seat .ring{ width:min(104px,27vw); height:min(104px,27vw); }
+    .seat .ava{ font-size:27px; }
+    .host-seat .ava{ font-size:36px; }
+    .seat .sname,.seats.layout-big .seat .sname{ font-size:15.5px; max-width:96px; }
+    .seat.empty .sname{ font-size:14.5px; }
+    .chat{ gap:9px; padding:11px 14px 5px; }
+    .msg{ font-size:16.5px; line-height:1.65; padding:11px 15px; }
+    .msg.sys{ font-size:14px; }
+    .gold-bar .bar-btn{ font-size:12.5px; min-height:60px; }
+    .gold-bar .bar-btn .bb-ic{ width:min(54px,13vw); height:min(54px,13vw); font-size:24px; }
+    .gold-bar .bar-btn.gift .bb-ic{ width:min(70px,17vw); height:min(70px,17vw); font-size:32px; }
+
+    /* الترتيب والكؤوس: صفوف أطول وأرقام أوضح */
+    .cup50-tab{ font-size:18px; min-height:4rem; }
+    .cup50-tab small{ font-size:12.5px; }
+    .cup50-panel .sec-title{ font-size:22px; }
+    .rank-page .rank-tabs .chip{ font-size:16.5px; min-height:3.5rem; }
+    .leader-row{ padding:17px 14px; gap:13px; margin-bottom:12px; }
+    .leader-row .rank50-num{ font-size:26px; width:46px; min-width:46px; }
+    .leader-row .rank50-ava{ width:60px; height:60px; font-size:24px; }
+    .leader-row .rank50-name{ font-size:20px; }
+    .leader-row .rank50-sub{ font-size:14.5px; }
+    .leader-row .rank50-pts{ font-size:21px; }
+    .leader-row .rank50-pts small{ font-size:12.5px; }
+    .luxe-row,.cp-pair-row,.vx-row{ padding:16px 14px; gap:13px; margin-bottom:12px; }
+    .luxe-row .lr-ava,.vx-ava{ width:58px; height:58px; font-size:23px; }
+    .cpr-ava{ width:56px; height:56px; font-size:22px; }
+    .luxe-row .lr-body b,.cpr-body b,.vx-body b{ font-size:18.5px; }
+    .luxe-row .lr-sub,.cpr-sub,.vx-body small{ font-size:14.5px; }
+    .luxe-row .lr-val,.cpr-pts,.vx-val{ font-size:19.5px; }
+    .luxe-card .lc-name{ font-size:18px; }
+    .luxe-card .lc-val{ font-size:21px; }
+    .vx-pod .vp-name{ font-size:17.5px; }
+    .vx-pod .vp-val{ font-size:18.5px; }
+
+    /* الرسائل والهدايا والشحن */
+    .conv-item{ padding:14px 12px; }
+    .conv-ava{ width:56px; height:56px; font-size:22px; }
+    .thread-ava{ width:50px; height:50px; font-size:20px; }
+    .conv-item .ci-name{ font-size:17.5px; }
+    .conv-item .ci-last{ font-size:15px; }
+    .thread-name{ font-size:18px; }
+    .thread-sub{ font-size:14px; }
+    .dm{ font-size:16.5px; padding:11px 15px; }
+    .gift-item .gname{ font-size:15px; }
+    .gift-item .gprice{ font-size:14px; }
+    .gift-item svg{ width:50px; height:50px; }
+    .pkg{ padding:15px 8px; }
+    .pkg .p-coins{ font-size:20px; }
+    .pkg .p-price{ font-size:15px; }
+    .pkg .p-bonus{ font-size:13px; }
+    .profile-name{ font-size:24px; }
+    .profile-bio{ font-size:16.5px; }
+    .stat b{ font-size:20px; }
+    .stat span{ font-size:13.5px; }
+  }
+  @media (max-width:380px){
+    .me-ava{ width:96px; height:96px; font-size:40px; }
+    .me-name{ font-size:25px; }
+    .me-row{ font-size:19px; }
+    .me-row .mr-ic{ width:50px; height:50px; font-size:25px; }
+    .leader-row .rank50-num{ width:40px; min-width:40px; font-size:23px; }
+    .leader-row .rank50-ava{ width:54px; height:54px; }
+    .leader-row .rank50-pts{ font-size:19px; }
+    body.rooms-open .room-card h3{ font-size:18.5px; }
+    body.rooms-open .room-card .rc-meta .m{ font-size:16.5px; }
+    .bnav-btn{ font-size:14px; }
+    .bnav-btn .bn-ic{ font-size:27px; }
+  }
 </style>
 </head>
 <body>
