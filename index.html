@@ -3372,7 +3372,7 @@
   var identityName = "ضيف";
   function validSavedIdentity(o){
     if(!o) return false;
-    if(o.role === "owner") return Number(o.id) === OWNER_ID;
+    if(o.role === "owner") return Number(o.id) >= 1;   // آيدي السوبر أدمن اللي اختاره بنفسه بيضل ثابت، مو بس 1
     if(o.role === "member") return Number(o.id) > 1 && typeof o.name === "string" && o.name.trim().length >= 2;
     return false;
   }
@@ -3432,6 +3432,45 @@
   var voiceAudioUrl = null;     // تسجيل صوتي مسجل من المستخدم (ذاكرة الجلسة)
   var mediaRecorder = null, recChunks = [], recStream = null, recTimer = null;
   rooms.forEach(function(r, i){ r.cupPoints = 4200 - i * 480 + r.listeners; });
+
+  /* ---------- غرف المستخدمين المنشأة: بتنحفظ على الجهاز وبتضل باللوبي ----------
+     أي مستخدم (محمد أو حساب جديد) بينشئ غرفة، غرفته بتنحفظ فوراً وبتظهر
+     بأعلى اللوبي بعد ما يطلع منها ويرجع، وحتى بعد إغلاق التطبيق وفتحه،
+     وبنفس Room ID وكلمة السر والصورة اللي عيّنها. */
+  var MY_ROOMS_LS_KEY = "hala-chat-my-rooms-v1";
+  function saveMyRooms(){
+    try{
+      var list = rooms.filter(function(r){ return r.mine; }).map(function(r){
+        return { id:r.id, roomId:r.roomId || null, name:r.name, cat:r.cat, mood:r.mood || "fun",
+                 hot:!!r.hot, cover:(typeof r.cover === "string" && r.cover.length < 400000) ? r.cover : null,
+                 passcode:r.passcode || "", cupPoints:r.cupPoints || 0, closed:!!r.closed,
+                 giftsEnabled:r.giftsEnabled !== false, country:r.country || "سوريا", flag:r.flag || "🇸🇾",
+                 ownerId:r.ownerId || 0, ownerName:(r.host && r.host.name) || ME, createdAt:r.createdAt || r.id };
+      });
+      lsWriteJSON(MY_ROOMS_LS_KEY, list);
+    }catch(e){}
+  }
+  (function restoreMyRooms(){
+    var saved = lsReadJSON(MY_ROOMS_LS_KEY);
+    if(!saved || !Array.isArray(saved)) return;
+    saved.slice().sort(function(a,b){ return (a.createdAt||a.id||0) - (b.createdAt||b.id||0); }).forEach(function(rec){
+      if(!rec || typeof rec.name !== "string" || !rec.name.trim() || !CATS[rec.cat]) return;
+      if(rooms.some(function(r){ return r.id === rec.id; })) return;
+      rooms.unshift({
+        id:rec.id, roomId:rec.roomId || null, name:rec.name, cat:rec.cat,
+        mood:rec.mood || "fun", hot:!!rec.hot, listeners:1, mine:true,
+        ownerId:rec.ownerId || 0, createdAt:rec.createdAt || rec.id,
+        host:person(rec.ownerName || ME, 8),
+        cover:rec.cover || null, passcode:rec.passcode || "",
+        cupPoints:rec.cupPoints || 0, closed:!!rec.closed,
+        giftsEnabled:rec.giftsEnabled !== false,
+        country:rec.country || "سوريا", flag:rec.flag || "🇸🇾",
+        seaters:[null,null,null,null,null,null,null,null],
+        locked:[false,false,false,false,false,false,false,false],
+        banned:[], supporters:[{ name:rec.ownerName || ME, value:0 }]
+      });
+    });
+  })();
   var CP_LEVELS = [
     { lvl:1, name:"تعارف", need:0, ring:"🤍", next:500 },
     { lvl:2, name:"أصدقاء مقربين", need:500, ring:"💛", next:1500 },
@@ -3847,8 +3886,13 @@
   }
   function renderRooms(cat){
     var wrap = $("rooms"); wrap.innerHTML = "";
-    var _list = rooms.filter(function(r){ return (cat==="all" || r.cat===cat) && (moodFilter==="all" || r.mood===moodFilter) && (typeof regionFilter === "undefined" || regionFilter === "all" || (r.country || "سوريا") === regionFilter); });
-    if(typeof lobbyMode !== "undefined" && lobbyMode === "hot") _list.sort(function(a,b){ return b.listeners - a.listeners; });
+    var _list = rooms.filter(function(r){ return r.mine || ((cat==="all" || r.cat===cat) && (moodFilter==="all" || r.mood===moodFilter) && (typeof regionFilter === "undefined" || regionFilter === "all" || (r.country || "سوريا") === regionFilter)); });
+    /* الغرف المنشأة على هالجهاز دايماً بأعلى اللوبي حتى يلاقيها صاحبها فوراً بعد الخروج،
+       وما بتنزل تحت الغرف الرائجة ولا بتختفي بسبب فلتر تصنيف/مزاج/منطقة */
+    var _mine = _list.filter(function(r){ return r.mine; }).sort(function(a,b){ return (b.createdAt||b.id) - (a.createdAt||a.id); });
+    var _rest = _list.filter(function(r){ return !r.mine; });
+    if(typeof lobbyMode !== "undefined" && lobbyMode === "hot") _rest.sort(function(a,b){ return b.listeners - a.listeners; });
+    _list = _mine.concat(_rest);
     var _rankById = {};
     rooms.slice().sort(function(a,b){ return b.listeners - a.listeners; }).slice(0,3).forEach(function(r,i){ _rankById[r.id] = i + 1; });
     _list.forEach(function(r){
@@ -3863,7 +3907,7 @@
           (_rankById[r.id] ? '<span class="rc-rank r' + _rankById[r.id] + '">TOP ' + _rankById[r.id] + '</span>' : '') +
           '<span class="rc-flag">' + (r.flag || "🇸🇾") + ' ' + esc(r.country || "سوريا") + '</span>' +
           '<div style="flex:1;min-width:0"><h3>'+esc(r.name)+'</h3><div class="host">المضيف: '+esc(r.host.name)+'</div></div>' +
-          (r.closed ? '<span class="tag" style="background:#fde8e8;color:#b91c1c">🔒 مغلقة</span>' : r.passcode ? '<span class="tag" style="background:#fef3c7;color:#92400e">🔑 بكلمة سر</span>' : (r.hot ? '<span class="tag hot">رائجة</span>' : '<span class="tag">'+CATS[r.cat]+'</span>')) +
+          (r.mine ? '<span class="tag hot">' + ((!r.ownerId || r.ownerId === myAccountId) ? '👑 غرفتي' : '🎙️ غرفة محفوظة') + '</span>' : r.closed ? '<span class="tag" style="background:#fde8e8;color:#b91c1c">🔒 مغلقة</span>' : r.passcode ? '<span class="tag" style="background:#fef3c7;color:#92400e">🔑 بكلمة سر</span>' : (r.hot ? '<span class="tag hot">رائجة</span>' : '<span class="tag">'+CATS[r.cat]+'</span>')) +
         '</div>' +
         '<div class="rc-meta"><span class="faces">'+faces+'</span>' +
           '<span class="tag mood-tag">'+MOODS[r.mood]+'</span>' +
@@ -3983,6 +4027,7 @@
       currentRoom.seaters[mySeat] = null;
     }
     currentRoom = null; mySeat = -1;
+    if(typeof saveMyRooms === "function") saveMyRooms();
     $("roomView").classList.add("hidden");
     $("giftOverlay").classList.add("hidden");
     $("lobby").classList.remove("hidden");
@@ -4717,26 +4762,30 @@
   $("createGo").addEventListener("click", function(){
     var name = $("newRoomName").value.trim();
     if(!name){ toast("اكتب اسم الغرفة أولاً"); return; }
+    var newRoomId = 900000 + Math.floor(Math.random() * 8999) + 1;
+    while(rooms.some(function(r){ return r.roomId === newRoomId; })) newRoomId++;
     var room = {
       id: Date.now(), name: name, cat: $("newRoomCat").value, mood: "fun", hot:false, listeners: 1,
+      mine:true, ownerId:myAccountId || 0, createdAt:Date.now(), country:"سوريا", flag:"🇸🇾",
       host: { name:ME, lvl:8, color:"#7c3aed", muted:false, speaking:false },
       cover: pendingRoomCover || null,
       seaters: [null,null,null,null,null,null,null,null],
       locked: [false,false,false,false,false,false,false,false],
       banned: [], closed: false, giftsEnabled: true,
-      roomId: 900000 + Math.floor(Math.random() * 8999) + 1,
+      roomId: newRoomId,
       passcode: ($("newRoomPass") ? $("newRoomPass").value.trim() : ""),
       cupPoints: 0,
       supporters: [{ name:ME, value:0 }]
     };
     rooms.unshift(room);
+    saveMyRooms();   // بتنحفظ فوراً: بتضل باللوبي بعد الخروج وبعد إعادة فتح التطبيق
     $("createModal").classList.add("hidden");
     $("newRoomName").value = "";
     if($("newRoomPass")) $("newRoomPass").value = "";
     pendingRoomCover = null;
     if(typeof refreshNewCoverUI === "function") refreshNewCoverUI();
     enterRoom(room, true);
-    toast("انعملت غرفتك! أنت المضيف 👑");
+    toast("انعملت غرفتك وانحفظت 👑 بتلاقيها بأعلى اللوبي بعد ما تطلع");
   });
 
   /* ---------- Moods ---------- */
@@ -4775,7 +4824,30 @@
   var myId = myAccountId || 0;
   var userIds = { "محمد":1, "أم فادي":2, "خالد":3, "سارة":4, "كابتن سمير":5, "نور":6, "د. هبة":7, "يوسف":8, "ليان":9, "عمر":10, "رنا":11, "زياد":12, "مريم":13, "هيا":14, "ليث":15, "فرح":16 };
   if(myRole === "member"){ userIds[ME] = myId; }
-  else if(isOwner() && ME !== "محمد"){ userIds[ME] = myId; delete userIds["محمد"]; }   // اسم محمد المحفوظ على جهازه
+  else if(isOwner()){ userIds[ME] = myId; if(ME !== "محمد") delete userIds["محمد"]; }   // آيدي السوبر أدمن المختار بيضل ثابت
+  /* الآيديات المعيّنة لأي حساب بتنحفظ على الجهاز وما بتتغير لحالها بعد إعادة الفتح */
+  var USER_IDS_LS_KEY = "hala-chat-user-ids-v1";
+  (function restoreUserIds(){
+    var saved = lsReadJSON(USER_IDS_LS_KEY);
+    if(!saved || typeof saved !== "object") return;
+    Object.keys(saved).forEach(function(n){
+      var v = Number(saved[n]);
+      if(n !== ME && v >= 1) userIds[n] = v;   // آيدي حسابي من هويتي المحفوظة، مو من هون
+    });
+  })();
+  function saveUserIdOverrides(){ lsWriteJSON(USER_IDS_LS_KEY, userIds); }
+  /* تغيير آيدي حسابي: بينحفظ بالهوية وبحساب الجهاز وبينزرع عند الخادم بالآيدي الجديد
+     بنفس الرصيد والاسم والصورة، فما بيرجع للقديم ولا بيتغير لحاله أبداً */
+  function setMyAccountId(v){
+    myId = v; myAccountId = v; userIds[ME] = v;
+    if(myRole) lsWriteJSON(IDENTITY_LS_KEY, { v:2, role:myRole, id:myAccountId, name:ME, createdAt:Date.now() });
+    saveUserIdOverrides();
+    accountUpdatedAt = Date.now(); sessionChangedAt = accountUpdatedAt;
+    persistLocalAccount();
+    lastSyncedCoins = null; lastSyncedName = null; lastSyncedPhoto = null;
+    accountDirty = true;
+    saveAccountNow(false);
+  }
   function getUserId(name){
     if(name === ME) return myId;
     if(userIds[name]) return userIds[name];
@@ -5052,7 +5124,7 @@
     $("topVip").innerHTML = vipBadgeHTML() + cpBadgeHTML();
     var ava = $("profileAva");
     ava.style.borderColor = vipTier === "royal" ? "#db2777" : vipTier === "gold" ? "#f59e0b" : "";
-    var tc = $("topIdChip"); if(tc) tc.innerHTML = "ID: " + myId + (isOwner() ? " 👑 الآيدي الذهبي الأول" : " · حسابي الخاص");
+    var tc = $("topIdChip"); if(tc) tc.innerHTML = "ID: " + myId + (isOwner() ? (myId === 1 ? " 👑 الآيدي الذهبي الأول" : " 👑 سوبر أدمن") : " · حسابي الخاص");
     var pc = $("profileIdChip"); if(pc) pc.textContent = "ID: " + myId;
     var inp = $("myIdInput"); if(inp && document.activeElement !== inp) inp.value = myId;
     applyFrames();
@@ -5077,8 +5149,8 @@
         var v = parseInt(input.value, 10);
         if(!v || v < 1){ toast("حط رقم آيدي صحيح أكبر من صفر"); sndError(); return; }
         if(v !== curId && idTaken(v, name)){ toast("هالآيدي " + v + " محجوز لحساب تاني — اختر رقم تاني"); sndError(); return; }
-        if(isMeRow){ myId = v; userIds[ME] = v; }
-        else userIds[name] = v;
+        if(isMeRow){ setMyAccountId(v); }
+        else { userIds[name] = v; saveUserIdOverrides(); }
         renderProfileBadges(); if(currentRoom) renderSeats();
         toast("صار آيدي " + name + " هو " + v + " 🪪"); sndGift();
       });
@@ -5110,10 +5182,9 @@
     var v = parseInt($("myIdInput").value, 10);
     if(!v || v < 1){ toast("حط رقم آيدي صحيح"); sndError(); return; }
     if(v !== myId && idTaken(v, ME)){ toast("هالآيدي محجوز لحساب تاني"); sndError(); return; }
-    myId = v; myAccountId = v; userIds[ME] = v;
-    lsWriteJSON(IDENTITY_LS_KEY, { v:2, role:myRole, id:myAccountId, name:ME, createdAt:Date.now() });
+    setMyAccountId(v);
     renderProfileBadges(); if(currentRoom) renderSeats();
-    toast(v === 1 ? "آيديك رجع 1 👑 الآيدي الذهبي الأول" : "صار آيدي حسابك " + v + " 🪪"); sndGift();
+    toast(v === 1 ? "آيديك رجع 1 👑 الآيدي الذهبي الأول" : "صار آيدي حسابك " + v + " وانحفظ ثابت 🪪"); sndGift();
   });
 
   /* ---------- Cups, CP, badges rendering ---------- */
@@ -5256,9 +5327,18 @@
   var giftQty = 1;
   var giftTab = "all";
   var ROOM_ID_BASE = [888001, 100200, 520777, 314159, 777888, 202612];
+  var ROOM_IDS_LS_KEY = "hala-chat-room-ids-v1";
+  function saveRoomIdOverrides(){
+    var map = {};
+    rooms.forEach(function(r){ if(r.roomId) map[r.id] = r.roomId; });
+    lsWriteJSON(ROOM_IDS_LS_KEY, map);
+  }
   function ensureRoomIds(){
+    var savedRoomIds = lsReadJSON(ROOM_IDS_LS_KEY) || {};
     rooms.forEach(function(r, i){
-      if(!r.roomId) r.roomId = ROOM_ID_BASE[i] || (900000 + (Math.abs(r.id) % 9000));
+      /* آيدي معيّن لأي غرفة بيضل ثابت بعد إعادة الفتح، والأساسي مربوط بآيدي الغرفة مو بترتيبها */
+      if(savedRoomIds[r.id]) r.roomId = Number(savedRoomIds[r.id]);
+      if(!r.roomId) r.roomId = ((r.id >= 1 && r.id <= ROOM_ID_BASE.length) ? ROOM_ID_BASE[r.id - 1] : null) || (900000 + (Math.abs(r.id) % 9000));
       if(!r.supporters){
         var names = [r.host ? r.host.name : "ضيف"].concat(r.seaters.filter(Boolean).map(function(p){ return p.name; }));
         r.supporters = names.map(function(n, k){ return { name:n, value: Math.max(60, (r.cupPoints || 1000) - k * 173 - (k * k * 7)) }; });
@@ -5288,9 +5368,10 @@
       if(!v || v < 1){ toast("حط رقم آيدي صحيح للغرفة"); sndError(); return; }
       if(roomIdTaken(v, currentRoom)){ toast("هالآيدي محجوز لغرفة تانية"); sndError(); return; }
       currentRoom.roomId = v;
+      saveRoomIdOverrides(); saveMyRooms();
       var ric = $("roomIdChip"); if(ric) ric.textContent = "Room ID: " + v;
       sysMsg("صار آيدي الغرفة " + v + " 🪪");
-      toast("انحفظ آيدي الغرفة: " + v); sndGift(); openAdmin();
+      toast("انحفظ آيدي الغرفة ثابت: " + v); sndGift(); openAdmin();
     });
     row.appendChild(inp); row.appendChild(btn); body.appendChild(row);
     /* Room password lock */
@@ -5305,6 +5386,7 @@
     pbtn.addEventListener("click", function(){
       var v = pinp.value.trim();
       currentRoom.passcode = v;
+      saveMyRooms();
       sysMsg(v ? "انقفلت الغرفة بكلمة سر 🔑" : "انشالت كلمة سر الغرفة — صارت مفتوحة");
       toast(v ? "انقفلت الغرفة بكلمة سر" : "انشالت كلمة السر"); sndGift(); openAdmin();
     });
@@ -6566,6 +6648,7 @@
       if(typeof updateLiveBar === "function") updateLiveBar();
     }
     if(myRole) lsWriteJSON(IDENTITY_LS_KEY, { v:2, role:myRole, id:myAccountId, name:ME, createdAt:Date.now() });
+    if(typeof saveMyRooms === "function") saveMyRooms();
     applyMyIdentity();
     renderRooms(currentCat());
     renderProfileBadges(); renderIdAdmin(); renderCpCard(); renderAppCup();
@@ -6954,6 +7037,7 @@
   }
   function setRoomCover(room, url){
     room.cover = url;
+    if(typeof saveMyRooms === "function") saveMyRooms();
     renderRooms(currentCat());
     if(currentRoom === room){ applyStageCover(); refreshCoverUI(); }
   }
@@ -7553,6 +7637,7 @@
     return el ? el.value : "";
   }
   function afterAdminChange(msg){
+    if(typeof saveMyRooms === "function") saveMyRooms();
     if(msg) toast(msg);
     renderAdminPage();
     renderRooms(currentCat());
@@ -7712,7 +7797,8 @@
         var v = parseInt(rowField(b, "newid"), 10);
         if(!v || v < 1){ toast("حط آيدي صحيح أكبر من صفر"); sndError(); return; }
         if(v !== getUserId(name) && idTaken(v, name)){ toast("هالآيدي محجوز لحساب تاني"); sndError(); return; }
-        userIds[name] = v; logAdmin("تعيين آيدي " + name + " = " + v);
+        if(name === ME){ setMyAccountId(v); } else { userIds[name] = v; saveUserIdOverrides(); }
+        logAdmin("تعيين آيدي " + name + " = " + v);
         renderProfileBadges();
         afterAdminChange("صار آيدي " + name + " هو " + v + " 🪪"); sndGift(); return;
       }
@@ -7767,6 +7853,7 @@
         if(act === "room-delete"){
           if(currentRoom === room) leaveRoom();
           rooms = rooms.filter(function(r){ return r.id !== room.id; });
+          if(typeof saveMyRooms === "function") saveMyRooms();
           logAdmin("حذف غرفة " + room.name);
           afterAdminChange("انحذفت الغرفة «" + room.name + "»"); sndError(); return;
         }
@@ -8851,7 +8938,7 @@
     var bid = $("idBoxId"); if(bid) bid.textContent = myId;
     var rt = $("profileRoleTxt");
     if(rt) rt.textContent = owner
-      ? "سوبر أدمن حلا شات · الآيدي الأول بالموقع"
+      ? (myId === 1 ? "سوبر أدمن حلا شات · الآيدي الأول بالموقع" : "سوبر أدمن حلا شات · آيديك ثابت على جهازك")
       : "حسابك الخاص بحلا شات · آيديك ثابت على جهازك";
     ["profileIdChip", "topIdChip"].forEach(function(id){
       var el = $(id); if(el) el.classList.toggle("goldid", owner);
@@ -8896,6 +8983,8 @@
     lastSyncedCoins = null; lastSyncedName = null; lastSyncedPhoto = null;
     lsWriteJSON(IDENTITY_LS_KEY, { v:2, role:"member", id:id, name:name, createdAt:Date.now() });
     userIds[ME] = id;
+    rooms.forEach(function(r){ if(r.mine && !r.ownerId){ r.ownerId = id; if(r.host) r.host.name = name; } });
+    saveMyRooms();
     persistLocalAccount();      // بينحفظ على الجهاز فوراً
     var so = $("signupOverlay"); if(so) so.classList.add("hidden");
     applyRoleUI();
