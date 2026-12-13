@@ -3702,6 +3702,120 @@
     box-shadow:var(--shadow); padding:16px; font-size:14.5px;
   }
   #subPageBody > :first-child{ margin-top:0 !important; }
+
+  /* ============================================================
+     TOP 50 + مقاس تلفون أقرب وأوضح:
+     كأس التطبيق/الغرف/CP والداعمين والثروة لخمسين، بأرقام وأسماء
+     كبيرة، هيرو أقصر حتى الغرف تبين بسرعة، وبطاقات غرف أطول،
+     وشريط سفلي عائم ظاهر دايماً. آخر كتلة حتى تغلب اللي قبلها.
+     ============================================================ */
+  .lobby{ padding-inline:10px; }
+  .lobby-hero{ margin:0 -10px; padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0; }
+  .lh-top{ flex-wrap:nowrap !important; gap:7px; }
+  .lh-top > div:first-child{ min-width:0; margin-inline-end:0; }
+  .lh-brand{ font-size:24px; white-space:nowrap; }
+  .lh-live{ max-width:138px; font-size:10.5px; padding:3px 8px; }
+  .lh-coins{ order:0; margin-inline-start:auto; font-size:13px; padding:6px 9px; white-space:nowrap; }
+  .lh-icon{ width:40px; height:40px; font-size:18px; }
+  .lobby-hero .podium{ margin-top:2px; gap:4px; }
+  .lobby-hero .pod .pod-crown{ font-size:24px; }
+  .lobby-hero .pod .pod-trophy{ width:min(88px,24vw); height:min(88px,24vw); }
+  .lobby-hero .pod.p1 .pod-trophy{ width:min(124px,34vw); height:min(124px,34vw); }
+  .lobby-hero .pod .pod-ava{ width:min(50px,13.5vw); height:min(50px,13.5vw); font-size:21px; }
+  .lobby-hero .pod.p1 .pod-ava{ width:min(68px,18.5vw); height:min(68px,18.5vw); font-size:28px; }
+  .lobby-hero .pod .pod-top{ font-size:17px; margin-top:1px; }
+  .lobby-hero .pod.p1 .pod-top{ font-size:22px; }
+  .lobby-hero .pod .pod-name{ font-size:15.5px; }
+  .lobby-hero .pod .pod-pts{ display:block; font-size:13px; font-weight:900; color:#ffe9b8; text-shadow:0 2px 8px rgba(0,0,0,.7); font-variant-numeric:tabular-nums; }
+  .lobby-hero .pod .pod-base{ margin-top:5px; font-size:18px; }
+  .lobby-hero .pod.p1 .pod-base{ height:38px; }
+  .lobby-hero .pod.p2 .pod-base{ height:29px; }
+  .lobby-hero .pod.p3 .pod-base{ height:23px; }
+  .cp-wide-banner{ height:106px; margin-top:11px; }
+  .cp-wide-banner b{ font-size:clamp(20px,6vw,27px); }
+  .cp-wide-banner small{ font-size:12px; }
+  body.rooms-open .lobby-tabs{ margin:13px 2px 2px; gap:28px; }
+  body.rooms-open .lobby-tab{ font-size:20px; padding:6px 2px 10px; }
+  body.rooms-open .rooms{ gap:10px; margin-top:11px; }
+  body.rooms-open .room-card{ aspect-ratio:.74; border-radius:21px; }
+  body.rooms-open .room-card h3{ font-size:18px; line-height:1.4; }
+  body.rooms-open .room-card .host{ font-size:13.5px; margin-top:2px; }
+  body.rooms-open .room-card .rc-top > div:not(.room-cover){ inset-inline:12px; bottom:46px; }
+  body.rooms-open .room-card .rc-meta{ inset-inline:12px; bottom:11px; }
+  body.rooms-open .room-card .rc-meta .m{ font-size:14.5px; }
+  body.rooms-open .room-card .faces .f{ width:27px; height:27px; font-size:12px; }
+  body.rooms-open .rc-rank{ font-size:15px; padding:8px 12px 12px; }
+  .bottom-nav{
+    left:10px; right:10px; width:auto; max-width:min(580px,calc(100vw - 20px));
+    bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 8px);
+    min-height:68px; padding:7px 8px; border-radius:999px;
+    background:rgba(18,13,40,.86); border:1px solid rgba(255,217,122,.4);
+    backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    box-shadow:0 18px 42px rgba(0,0,0,.5); align-items:center;
+    visibility:visible; opacity:1;
+  }
+  .bnav-btn{ font-size:12.5px; min-height:54px; justify-content:center; }
+  .bnav-btn .bn-ic{ font-size:23px; }
+  .bnav-create .bn-plus{ width:50px; height:50px; margin-top:-22px; }
+  .lobby{ padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + var(--nav-h) + 42px); }
+
+  /* تبويبات الكؤوس الثلاثة بصفحتها */
+  .cup50-tabs{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:14px 0 4px; }
+  .cup50-tab{ min-height:3.4rem; border-radius:17px; padding:9px 5px; font-size:15.5px; font-weight:900;
+    background:var(--card); border:1.5px solid var(--line); color:var(--ink2); box-shadow:var(--shadow); line-height:1.35; }
+  .cup50-tab small{ display:block; font-size:11px; font-weight:800; opacity:.85; }
+  .cup50-tab.on{ color:#fff; border-color:transparent; background:linear-gradient(135deg,#b45309,#f59e0b 55%,#ec4899); }
+  .cup50-panel .sec-title{ font-size:20px; margin-top:18px; }
+  .page-head h2{ font-size:22px; }
+  .sec-title{ font-size:19px; }
+  .trophy-lobby{ padding:16px 12px 12px; }
+  .tl-head h2{ font-size:21px; } .tl-head small{ font-size:13px; }
+  .rank-hero{ padding:18px 16px; } .rank-hero h3{ font-size:23px; } .rank-hero p{ font-size:14.5px; }
+  .rank-page .rank-tabs{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .rank-page .rank-tabs .chip{ font-size:15px; font-weight:900; padding:11px 5px; min-height:3.2rem; line-height:1.35; }
+
+  /* صفوف ترتيب كبيرة: الرقم والاسم والنقاط بينقرأوا من بعيد */
+  .leader-row{ padding:14px 12px; gap:12px; border-radius:18px; margin-bottom:10px; width:100%; text-align:start; }
+  .leader-row .rank50-num{ font-size:23px; font-weight:900; width:48px; min-width:48px; text-align:center; font-variant-numeric:tabular-nums; color:var(--gold); }
+  .leader-row .rank50-ava{ width:52px; height:52px; font-size:21px; flex:0 0 auto; }
+  .leader-row .rank50-name{ font-size:17.5px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .leader-row .rank50-sub{ font-size:13px; color:var(--ink2); font-weight:700; margin-top:2px; }
+  .leader-row .rank50-pts{ font-size:18px; font-weight:900; color:var(--gold); white-space:nowrap; text-align:center; font-variant-numeric:tabular-nums; }
+  .leader-row .rank50-pts small{ display:block; font-size:11px; color:var(--ink2); }
+  .cup50-mybar{ position:sticky; bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 88px); z-index:5;
+    display:flex; align-items:center; gap:11px; border-radius:18px; padding:13px 15px; color:#fff; margin-top:12px;
+    background:linear-gradient(120deg,#92400e,#d97706 55%,#db2777); box-shadow:0 16px 36px rgba(217,119,6,.4);
+    border:1px solid rgba(255,233,184,.65); font-size:16px; font-weight:900; }
+  .cup50-mybar .rank50-pts{ margin-inline-start:auto; color:#ffe9b8; font-size:19px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .luxe-card .lc-name{ font-size:16px; } .luxe-card .lc-val{ font-size:19px; font-variant-numeric:tabular-nums; }
+  .luxe-card .lc-place{ font-size:12.5px; padding:4px 13px; }
+  .luxe-row{ padding:14px 13px; gap:12px; margin-bottom:10px; }
+  .luxe-row .lr-rank{ width:46px; height:46px; font-size:19px; font-variant-numeric:tabular-nums; }
+  .luxe-row .lr-ava{ width:52px; height:52px; font-size:21px; }
+  .luxe-row .lr-body b{ font-size:16.5px; }
+  .luxe-row .lr-sub{ font-size:13px; }
+  .luxe-row .lr-val{ font-size:17.5px; font-variant-numeric:tabular-nums; }
+  .cp-pair-row{ padding:14px 13px; gap:12px; margin-bottom:10px; }
+  .cpr-rank{ width:46px; height:46px; font-size:20px; font-variant-numeric:tabular-nums; }
+  .cpr-ava{ width:50px; height:50px; font-size:20px; }
+  .cpr-body b{ font-size:16.5px; }
+  .cpr-sub{ font-size:13px; }
+  .cpr-pts{ font-size:18px; font-variant-numeric:tabular-nums; }
+  .vx-row{ padding:14px 13px; gap:12px; margin-bottom:10px; }
+  .vx-rank{ min-width:48px; height:40px; font-size:17px; font-variant-numeric:tabular-nums; }
+  .vx-ava{ width:52px; height:52px; font-size:21px; }
+  .vx-body b{ font-size:16.5px; }
+  .vx-body small{ font-size:13px; }
+  .vx-val{ font-size:16.5px; font-variant-numeric:tabular-nums; }
+  .vx-pod .vp-name{ font-size:16px; } .vx-pod .vp-val{ font-size:16.5px; }
+  @media (max-width:380px){
+    .lh-brand{ font-size:21px; } .lh-live{ max-width:112px; }
+    .lh-coins{ font-size:12px; padding:5px 7px; } .lh-icon{ width:37px; height:37px; }
+    .cup50-tab{ font-size:14px; } .rank-page .rank-tabs .chip{ font-size:13.5px; }
+    .leader-row .rank50-num{ width:42px; min-width:42px; font-size:21px; }
+    .leader-row .rank50-pts{ font-size:16.5px; }
+    body.rooms-open .room-card h3{ font-size:16.5px; }
+  }
 </style>
 </head>
 <body>
@@ -3865,19 +3979,19 @@
       <button class="rank-entry-card re-cup" type="button" data-go-view="cup" aria-label="افتح صفحة كأس التطبيق">
         <span class="re-ic" aria-hidden="true">🏆</span>
         <b>كأس التطبيق</b>
-        <small>أبطال وترتيب الأسبوع</small>
+        <small>أكتر أشخاص اندعموا · TOP 50</small>
         <span class="re-go">ادخل ‹</span>
       </button>
       <button class="rank-entry-card re-ranks" type="button" data-go-view="ranks" aria-label="افتح صفحة الداعمين والترتيب العام">
         <span class="re-ic" aria-hidden="true">💰</span>
         <b>الداعمين</b>
-        <small>الترتيب العام وأفضل الغرف</small>
+        <small>الداعمين والغرف · TOP 50</small>
         <span class="re-go">ادخل ‹</span>
       </button>
       <button class="rank-entry-card re-cp" type="button" data-go-view="cp" aria-label="افتح صفحة أقوى ارتباطات CP">
         <span class="re-ic" aria-hidden="true">💑</span>
         <b>أقوى CP</b>
-        <small>ارتباطات ونقاط القرب</small>
+        <small>أكتر CP اندعم · TOP 50</small>
         <span class="re-go">ادخل ‹</span>
       </button>
     </div>
@@ -3926,16 +4040,34 @@
       <h2>🏆 كأس التطبيق</h2>
       <span style="width:44px"></span>
     </div>
-    <section class="trophy-lobby" aria-label="كؤوس أبطال الأسبوع">
-      <div class="tl-head">
-        <div style="flex:1"><h2>🏆 أبطال حلا شات</h2><small>كأس التطبيق هالأسبوع — أقوى الداعمين</small></div>
-        <button class="tl-cup-link" id="tlCupBtn" type="button">الداعمين ‹</button>
-      </div>
-      <div class="podium" id="trophyPodium"></div>
-    </section>
-    <div class="sec-title" style="margin-top:22px">🏆 ترتيب الأسبوع</div>
-    <p class="sound-hint" style="margin-top:-6px">كأس التطبيق بيجمع نقاط الهدايا والنشاط من كل الغرف. كل هدية بتبعتها بتزيد نقاطك وبتقرّبك من الكأس الذهبي، ونقاط غرفتك بتزيد كأس الغرفة كمان.</p>
-    <div id="appCupList"></div>
+    <div class="cup50-tabs" role="tablist" aria-label="أقسام الكؤوس">
+      <button class="cup50-tab on" type="button" data-cup-tab="app" role="tab">🏆 كأس التطبيق<small>أكتر أشخاص اندعموا · TOP 50</small></button>
+      <button class="cup50-tab" type="button" data-cup-tab="rooms" role="tab">🎙️ كأس الغرف<small>أكتر غرف اندعمت · TOP 50</small></button>
+      <button class="cup50-tab" type="button" data-cup-tab="cp" role="tab">💑 أقوى CP<small>أكتر CP اندعم · TOP 50</small></button>
+    </div>
+    <div class="cup50-panel" id="cupPanelApp">
+      <section class="trophy-lobby" aria-label="كؤوس أبطال الأسبوع">
+        <div class="tl-head">
+          <div style="flex:1"><h2>🏆 أبطال حلا شات</h2><small>كأس التطبيق هالأسبوع — أكتر 50 شخص اندعموا</small></div>
+          <button class="tl-cup-link" id="tlCupBtn" type="button">الداعمين ‹</button>
+        </div>
+        <div class="podium" id="trophyPodium"></div>
+      </section>
+      <div class="sec-title">🏆 أكتر أشخاص اندعموا — TOP 50</div>
+      <p class="sound-hint" style="margin-top:-6px">أول 3 على منصة الكؤوس فوق، ومن المركز 4 للمركز 50 بالقائمة تحت. كأس التطبيق بيجمع نقاط الهدايا والنشاط من كل الغرف.</p>
+      <div id="appCupList"></div>
+      <div id="appCupMyBar"></div>
+    </div>
+    <div class="cup50-panel hidden" id="cupPanelRooms">
+      <div class="sec-title">🎙️ كأس الغرف — أكتر غرف اندعمت TOP 50</div>
+      <p class="sound-hint" style="margin-top:-6px">ترتيب الغرف حسب نقاط كأسها من هدايا الدعم. اضغط على أي غرفة حقيقية لتدخلها فوراً، وغرفتك مميّزة إذا موجودة بالترتيب.</p>
+      <div id="roomCupList"></div>
+    </div>
+    <div class="cup50-panel hidden" id="cupPanelCp">
+      <div class="sec-title">💑 أقوى CP — أكتر CP اندعم TOP 50</div>
+      <p class="sound-hint" style="margin-top:-6px">ترتيب ارتباطات CP حسب نقاط القرب والدعم هالأسبوع، من المركز 1 للمركز 50.</p>
+      <div id="cpCupList"></div>
+    </div>
     <div class="rank-cross" aria-label="صفحات ترتيب تانية">
       <button class="rank-entry-card re-ranks" type="button" data-go-view="ranks" aria-label="افتح صفحة الداعمين والترتيب العام">
         <span class="re-ic" aria-hidden="true">💰</span>
@@ -3962,12 +4094,12 @@
     <section class="rank-hero rh-luxe" aria-label="لوحة الشرف الذهبية">
       <div class="rh-ic" aria-hidden="true">👑</div>
       <h3>لوحة الشرف الذهبية</h3>
-      <p>أقوى الداعمين بكل الغرف على منصة حمراء وذهبية، وأفضل الغرف، ونجوم الأسبوع — اضغط على أي اسم لتشوف بروفايله، أو على أي غرفة لتدخلها فوراً.</p>
+      <p>أقوى 50 داعم بكل الغرف، وأكتر 50 غرفة اندعمت، ونجوم الأسبوع — أول 3 على المنصة والباقي لحد المركز 50. اضغط على أي اسم لتشوف بروفايله، أو على أي غرفة لتدخلها فوراً.</p>
     </section>
     <div class="rank-tabs" id="rankTabs">
-      <button class="chip on" data-rank="supporters">💰 أفضل الداعمين</button>
-      <button class="chip" data-rank="rooms">🎙️ أفضل الغرف</button>
-      <button class="chip" data-rank="stars">⭐ نجوم الأسبوع</button>
+      <button class="chip on" data-rank="supporters">💰 أفضل الداعمين<small style="display:block;font-size:11px">TOP 50</small></button>
+      <button class="chip" data-rank="rooms">🎙️ كأس الغرف<small style="display:block;font-size:11px">أكتر غرف اندعمت · TOP 50</small></button>
+      <button class="chip" data-rank="stars">⭐ نجوم الأسبوع<small style="display:block;font-size:11px">TOP 50</small></button>
     </div>
     <div id="globalRanks"></div>
     <div class="rank-cross" aria-label="صفحات ترتيب تانية">
@@ -4015,7 +4147,7 @@
     <div class="sec-title" style="margin-top:22px">🎯 مهام الفعالية ومكافآتها</div>
     <p class="sound-hint" style="margin-top:-6px">نقاط القرب بتزيد بس تدخلوا نفس الغرفة (+15) وبس تبعت هدية لشريكك الـCP. بس توصل أي مهمة لهدفها، اضغط «استلم» وبتنضاف المكافأة لرصيدك المحفوظ فوراً.</p>
     <div id="cpEventMissions"></div>
-    <div class="sec-title" style="margin-top:20px">💑 ترتيب ارتباطات هالأسبوع</div>
+    <div class="sec-title" style="margin-top:20px">💑 أكتر CP اندعم هالأسبوع — TOP 50</div>
     <div id="cpLeaders"></div>
     <button class="btn-primary" type="button" id="cpMyBtn" style="width:100%;margin-top:14px;min-height:3.3rem">💑 ارتباطي الـCP — من بروفايلي</button>
     <div class="rank-cross" aria-label="صفحات ترتيب تانية">
@@ -4365,7 +4497,7 @@
     </div>
     <section class="vx-hero vx-wealth-hero" aria-label="منصة أغنى حسابات حلا شات">
       <h3>🌌 منصة الثروة الكونية</h3>
-      <p>أقوى حسابات حلا شات بالثروة: رصيد العملات وهدايا الدعم ونقاط الكؤوس مجمّعة بصورة وحدة، وأول ثلاثة على منصة النجوم.</p>
+      <p>أقوى 50 حساب بحلا شات بالثروة: رصيد العملات وهدايا الدعم ونقاط الكؤوس مجمّعة بصورة وحدة، أول ثلاثة على منصة النجوم والباقي لحد المركز 50.</p>
       <div class="vx-podium" id="wealthPodium"></div>
     </section>
     <button class="vx-jackpot" type="button" data-vx-go="games" aria-label="افتح ألعاب وهدايا الحظ">
@@ -7870,47 +8002,195 @@
     strip.innerHTML = '<span class="cup-ic">🏆</span><div class="cup-txt"><b>كأس الغرفة: ' + tier.name + '</b> · ترتيب الغرفة #' + rank + ' بالتطبيق<br>نقاط الكأس: ' + fmt(pts) + (tier.next ? ' · بعد ' + fmt(tier.next - pts) + ' نقطة للمستوى الجاي' : ' · أعلى مستوى!') + '<div class="cup-bar"><i style="width:' + tier.pct + '%"></i></div></div><span style="font-size:22px">🏆</span>';
     var cc = $("cupCornerPts"); if(cc) cc.textContent = fmt(pts) + " نقطة · #" + rank;
   }
-  function renderAppCup(){
-    var wrap = $("appCupList"); if(!wrap) return;
+
+  /* ---------- ترتيب TOP 50: كأس التطبيق / الغرف / CP / الداعمين / النجوم ----------
+     كل قائمة 50 مركز: أول 3 على المنصة والباقي 4–50، وحسابك وغرفتك
+     وارتباطك دايماً جوّا القائمة حتى تشوف مركزك الحقيقي فيها. */
+  var RANK50_NAMES = ["يوسف","ليان","عمر","رنا","زياد","مريم","طارق","هيا","ليث","داني","فرح","وسيم","جنى","باسل","سامر","ريم","جاد","لينا","أنس","سلمى","فارس","آية","كريم","دعاء","حسن","شام","رامي","تالا","أبو فهد","نور الهدى","خالد","أستاذ وائل","د. هبة","أم ليث","أبو جود","سيرين","حمزة","دانا","مازن","رولا","فادي","عبير","نبيل","هالة","سليم","منى","رائد","لارا","عماد","نسرين","وسام","ديما","حسام","رشا","أيمن","سمر","بلال","هند","ماهر","رغد","شادي","لينا الحلبي","كرم","تيم","جود","سيلا","آدم","ميرا","زين","لين"];
+  var RANK50_ROOM_NAMES = ["سهرة حلب 🌙","طرب الشام 🎵","لمة الغوالي ❤️","قهوة وضحك ☕","نجوم الليل ⭐","أصوات ذهبية 🎙️","سوالف أهلنا 💬","ورد الشام 🌹","تحدي الأبطال 🏆","غرفة الضحك 😂","موسيقى وذكريات 🎶","أهلاً بالحبايب 👋","سهرة الأصدقاء 🌃","عود وطرب 🪕","حكايات الليل 📖","لمة العيلة 👨‍👩‍👧","نغمات شرقية 🎼","ضحك ووناسة 🎉","قهوة المسا ☕","نجوم حلا ✨","أصوات الشام 🎤","سوالف وردية 🌸","غرفة الفرح 🎈","أصالة الطرب 🎵","لمة الحبايب 💞","سهرة القمر 🌕","تحديات وجوائز 🎁","أغاني الزمن الجميل 📻","حكي وضحك 🗣️","ورد وفل 🌺","نجوم السهرة 🌟","لمة الشباب 🔥","فنجان الصبح ☀️","أصوات عربية 🎙️","سوالف الليل 🌙","غرفة النور 💡","طرب ومواويل 🎶","لمة الأهل 🏠","ضحكة من القلب 😄","سهرة الورد 🌹","أسئلة وتحديات 🧠","أهل الطرب 🎵","نجوم الغرف ⭐","لمة حلا 🍬","قهوة وسوالف ☕","أصوات الليل 🌌","سهرة الشباب 🎉","ورد الياسمين 🤍","سهرة الغوالي 🌙","لمة النجوم ⭐","طرب ووناسة 🎶","أهلاً وسهلاً 👋"];
+  function rank50Fill(rows, meRow){
+    var seen = {};
+    rows = rows.filter(function(r){
+      if(!r || !r.name || r.name === ME || seen[r.name]) return false;
+      seen[r.name] = true; return true;
+    });
+    var i = 0;
+    while(rows.length < 49 && i < RANK50_NAMES.length){
+      var n = RANK50_NAMES[i++];
+      if(n === ME || seen[n]) continue;
+      seen[n] = true;
+      rows.push({ name:n, pts:Math.max(60, 900 - rows.length * 14), val:Math.max(60, 900 - rows.length * 14) });
+    }
+    rows = rows.slice(0, 49);
+    rows.push(meRow);
+    return rows;
+  }
+  function cupRows50(){
     var rows = [
       { name:"كابتن سمير", pts:9200 }, { name:"أم فادي", pts:7640 },
-      { name:ME, pts:myCupPoints, me:true },
       { name:"نور", pts:3410 }, { name:"سارة", pts:2980 }
-    ].sort(function(a,b){ return b.pts - a.pts; });
-    var medals = ["🥇","🥈","🥉","4️⃣","5️⃣"];
-    wrap.innerHTML = "";
-    rows.forEach(function(r, i){
-      var d = document.createElement("div");
-      d.className = "leader-row" + (r.me ? " me-row" : "");
-      d.innerHTML = '<span class="rank">' + medals[i] + '</span><div class="conv-ava" style="background:' + avaColor(r.name) + ';width:42px;height:42px;font-size:17px">' + esc(r.name.charAt(0)) + '</div><div style="flex:1;min-width:0"><b style="font-size:14.5px">' + esc(r.name) + (r.me ? ' (أنت)' : '') + '</b>' + (r.me ? adminBadgeHTML() + cpBadgeHTML() : '') + '<div style="font-size:12px;color:var(--ink2)">' + cupTier(r.pts).name + '</div></div><b style="color:var(--gold)">' + fmt(r.pts) + ' نقطة</b>';
-      wrap.appendChild(d);
-    });
-    var cr = $("cpLeaders"); if(!cr) return;
+    ];
+    RANK50_NAMES.forEach(function(n, i){ rows.push({ name:n, pts:Math.max(240, 2860 - i * 54) }); });
+    rows = rank50Fill(rows, { name:ME, pts:myCupPoints, me:true });
+    return rows.sort(function(a,b){ return b.pts - a.pts; }).slice(0, 50);
+  }
+  function cpRows50(){
     var weekPts = (typeof cpWeekPoints !== "undefined") ? cpWeekPoints : Math.min(cpPoints, 860);
-    var cps = [
-      { a:ME, b:cpPartner || "لسا بدون شريك", pts:weekPts, me:true },
-      { a:"خالد", b:"رنا", pts:1240 }, { a:"أم فادي", b:"أبو فهد", pts:1085 }, { a:"نور", b:"كريم", pts:940 },
-      { a:"ليث", b:"جنى", pts:720 }, { a:"سامر", b:"ريم", pts:565 }
-    ].sort(function(x,y){ return y.pts - x.pts; });
-    cr.innerHTML = "";
-    cps.forEach(function(c, i){
-      var d = document.createElement("button");
-      d.type = "button";
-      d.className = "cp-pair-row" + (i === 0 ? " top1" : "") + (c.me ? " me-pair" : "");
-      d.setAttribute("aria-label", "ارتباط " + c.a + " و" + c.b + " — المركز " + (i + 1));
-      var aAva = (c.me && myPhoto) ? '<img src="' + myPhoto + '" alt="" />' : esc(c.a.charAt(0));
-      d.innerHTML =
-        '<span class="cpr-rank">' + (i === 0 ? "👑" : (i + 1)) + '</span>' +
-        '<span class="cpr-avas"><span class="cpr-ava" style="background:' + avaColor(c.a) + '">' + aAva + '</span>' +
-        '<span class="cpr-ava" style="background:' + avaColor(c.b) + '">' + esc(c.b.charAt(0)) + '</span></span>' +
-        '<span class="cpr-body"><b>' + esc(c.a) + (c.me ? " (أنت)" : "") + ' 💞 ' + esc(c.b) + '</b>' +
-        '<span class="cpr-sub" style="display:block">المركز ' + (i + 1) + ' هالأسبوع' + (c.me ? ' · ارتباط من ' + cpDays + ' يوم' : '') + (i === 0 ? ' · متصدرين أسبوع القرب 👑' : '') + '</span></span>' +
-        '<span class="cpr-pts">' + fmt(c.pts) + '<small>نقطة قرب</small></span>';
-      d.addEventListener("click", function(){
-        if(c.me){ showView("profile"); scrollToEl("cpCard"); }
-        else openUserProfile(c.a);
+    var rows = [
+      { a:"خالد", b:"رنا", pts:1240 }, { a:"أم فادي", b:"أبو فهد", pts:1085 },
+      { a:"نور", b:"كريم", pts:940 }, { a:"ليث", b:"جنى", pts:720 },
+      { a:"سامر", b:"ريم", pts:565 }
+    ];
+    var seen = {}, usedPerson = {};
+    rows.forEach(function(r){ seen[r.a + "|" + r.b] = true; usedPerson[r.a] = true; usedPerson[r.b] = true; });
+    var cpPool = RANK50_NAMES.concat(["أبو جود","أم جود","حاتم","سعاد","فؤاد","إيمان","جمال","وفاء","عادل","سهى","زياد الحلبي","رنا الشام","كمال","أمل","نزار","ليلى","سامي","هبة","وائل","دينا","عصام","ميساء","فارس الشام","نادية","جلال","ريماس","حازم","تالا الشام","عمار","سيلين","رامي الحلبي","جوانا","باسل الشام","لورا","مجد","نورا","وسيم الحلبي","داليا","كريم الشام","هيا الحلبي"]);
+    var cpSeenName = {}; cpPool = cpPool.filter(function(n){ if(cpSeenName[n]) return false; cpSeenName[n] = true; return true; });
+    var cpFree = cpPool.filter(function(n){ return n !== ME && n !== cpPartner && !usedPerson[n]; });
+    for(var i = 0; rows.length < 49 && i + 1 < cpFree.length; i += 2){
+      var a = cpFree[i], b = cpFree[i + 1];
+      if(seen[a + "|" + b]) continue;
+      seen[a + "|" + b] = true;
+      rows.push({ a:a, b:b, pts:Math.max(70, 540 - rows.length * 10) });
+    }
+    rows.push({ a:ME, b:cpPartner || "لسا بدون شريك", pts:weekPts, me:true });
+    return rows.sort(function(x,y){ return y.pts - x.pts; }).slice(0, 50);
+  }
+  function roomCupRows50(){
+    var rows = rooms.slice().sort(function(a,b){ return (b.cupPoints || 0) - (a.cupPoints || 0); })
+      .map(function(r){
+        return { name:r.name, val:r.cupPoints || 0, pts:r.cupPoints || 0, room:r, me:!!r.mine,
+          sub:"Room ID: " + (r.roomId || r.id) + " · " + fmt(r.listeners || 0) + " مستمع" + (r.mine ? " · 👑 غرفتك" : "") };
       });
-      cr.appendChild(d);
+    var seen = {};
+    rows.forEach(function(r){ seen[r.name] = true; });
+    RANK50_ROOM_NAMES.forEach(function(n, i){
+      if(seen[n]) return;
+      seen[n] = true;
+      var v = Math.max(320, 5050 - i * 82);
+      rows.push({ name:n, val:v, pts:v, seedRoom:true,
+        sub:"غرفة مدعومة · " + fmt(Math.max(38, 920 - i * 15)) + " مستمع" });
+    });
+    rows.sort(function(a,b){ return b.val - a.val; });
+    var mine = rows.filter(function(r){ return r.me; })[0];
+    rows = rows.slice(0, 50);
+    if(mine && rows.indexOf(mine) < 0) rows[49] = mine;
+    return rows;
+  }
+  function supporterRows50(){
+    var agg = {};
+    rooms.forEach(function(r){ (r.supporters || []).forEach(function(x){ agg[x.name] = (agg[x.name] || 0) + x.value; }); });
+    var rows = Object.keys(agg).filter(function(n){ return n !== ME; })
+      .map(function(n){ return { name:n, val:agg[n], sub:"مجموع دعمه بكل الغرف" }; });
+    RANK50_NAMES.forEach(function(n, i){
+      if(!agg[n]) rows.push({ name:n, val:Math.max(180, 9800 - i * 175), sub:"مجموع دعمه بكل الغرف" });
+    });
+    rows = rank50Fill(rows, { name:ME, val:(agg[ME] || 0) + myRoomCupGiven, me:true, sub:"مجموع دعمك بكل الغرف" });
+    rows.forEach(function(r){ if(r.val === undefined) r.val = r.pts || 0; if(!r.sub) r.sub = "مجموع دعمه بكل الغرف"; });
+    return rows.sort(function(a,b){ return b.val - a.val; }).slice(0, 50);
+  }
+  function starRows50(){
+    var rows = [
+      { name:"أم فادي", val:9640 }, { name:"كابتن سمير", val:8870 },
+      { name:"سارة", val:6210 }, { name:"نور", val:5480 },
+      { name:"خالد", val:4920 }, { name:"ليث", val:4310 }
+    ];
+    RANK50_NAMES.forEach(function(n, i){ rows.push({ name:n, val:Math.max(220, 4100 - i * 72) }); });
+    rows = rank50Fill(rows, { name:ME, val:myCupPoints + 2400, me:true });
+    rows.forEach(function(r){ if(r.val === undefined) r.val = r.pts || 0; r.sub = "نجم الأسبوع · نقاط نشاط وهدايا"; });
+    return rows.sort(function(a,b){ return b.val - a.val; }).slice(0, 50);
+  }
+  /* تبويبات صفحة الكؤوس: تطبيق / غرف / CP */
+  document.addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("[data-cup-tab]") : null;
+    if(!b) return;
+    var tab = b.getAttribute("data-cup-tab");
+    document.querySelectorAll("[data-cup-tab]").forEach(function(x){
+      x.classList.toggle("on", x.getAttribute("data-cup-tab") === tab);
+    });
+    [["app","cupPanelApp"],["rooms","cupPanelRooms"],["cp","cupPanelCp"]].forEach(function(pair){
+      var el = $(pair[1]);
+      if(el) el.classList.toggle("hidden", pair[0] !== tab);
+    });
+    renderAppCup();
+  });
+
+  function renderAppCup(){
+    /* كأس التطبيق: منصة أول 3 + قائمة 4–50 */
+    var wrap = $("appCupList");
+    var rows = cupRows50();
+    if(wrap){
+      wrap.innerHTML = "";
+      rows.slice(3).forEach(function(r, k){
+        var i = k + 3;
+        var d = document.createElement("button");
+        d.type = "button";
+        d.className = "leader-row" + (r.me ? " me-row" : "");
+        d.setAttribute("aria-label", "المركز " + (i + 1) + ": " + r.name + " — " + fmt(r.pts) + " نقطة");
+        d.innerHTML = '<span class="rank50-num">' + (i + 1) + '</span>' +
+          '<span class="conv-ava rank50-ava" style="background:' + avaColor(r.name) + '">' +
+            (r.me && myPhoto ? '<img src="' + myPhoto + '" alt="" />' : esc(r.name.charAt(0))) + '</span>' +
+          '<span style="flex:1;min-width:0"><span class="rank50-name" style="display:block">' + esc(r.name) + (r.me ? ' (أنت)' : '') + '</span>' +
+          '<span class="rank50-sub" style="display:block">' + cupTier(r.pts).name + ' · المركز ' + (i + 1) + ' من 50</span></span>' +
+          '<span class="rank50-pts">' + fmt(r.pts) + '<small>نقطة</small></span>';
+        d.addEventListener("click", function(){
+          if(r.me) showView("profile"); else openUserProfile(r.name);
+        });
+        wrap.appendChild(d);
+      });
+      var myIdx = rows.findIndex(function(r){ return r.me; });
+      var bar = $("appCupMyBar");
+      if(bar && myIdx >= 0){
+        bar.innerHTML = '<div class="cup50-mybar"><span aria-hidden="true">👑</span>' +
+          '<span>مركزي بكأس التطبيق: #' + (myIdx + 1) + ' من 50</span>' +
+          '<span class="rank50-pts">' + fmt(rows[myIdx].pts) + ' نقطة</span></div>';
+      }
+    }
+    /* كأس الغرف: أكتر 50 غرفة اندعمت */
+    var roomWrap = $("roomCupList");
+    if(roomWrap){
+      roomWrap.innerHTML = "";
+      var medals = ["🥇","🥈","🥉"];
+      roomCupRows50().forEach(function(r, i){
+        var d = document.createElement("button");
+        d.type = "button";
+        d.className = "leader-row" + (r.me ? " me-row" : "");
+        d.setAttribute("aria-label", "المركز " + (i + 1) + ": غرفة " + r.name + " — " + fmt(r.val) + " نقطة كأس");
+        d.innerHTML = '<span class="rank50-num">' + (medals[i] || (i + 1)) + '</span>' +
+          '<span class="conv-ava rank50-ava" style="background:' + avaColor(r.name) + '">🎙️</span>' +
+          '<span style="flex:1;min-width:0"><span class="rank50-name" style="display:block">' + esc(r.name) + (r.me ? ' 👑' : '') + '</span>' +
+          '<span class="rank50-sub" style="display:block">' + esc(r.sub) + ' · المركز ' + (i + 1) + ' من 50</span></span>' +
+          '<span class="rank50-pts">' + fmt(r.val) + '<small>نقطة كأس</small></span>';
+        d.addEventListener("click", function(){
+          if(r.room) enterRoom(r.room, false);
+          else toast("🎙️ غرفة «" + r.name + "» بالمركز " + (i + 1) + " بكأس الغرف — " + fmt(r.val) + " نقطة دعم");
+        });
+        roomWrap.appendChild(d);
+      });
+    }
+    /* أقوى CP: أكتر 50 ارتباط اندعم (بصفحة الكؤوس وبصفحة CP) */
+    var cps = cpRows50();
+    [$("cpLeaders"), $("cpCupList")].forEach(function(cr){
+      if(!cr) return;
+      cr.innerHTML = "";
+      cps.forEach(function(c, i){
+        var d = document.createElement("button");
+        d.type = "button";
+        d.className = "cp-pair-row" + (i === 0 ? " top1" : "") + (c.me ? " me-pair" : "");
+        d.setAttribute("aria-label", "ارتباط " + c.a + " و" + c.b + " — المركز " + (i + 1) + " من 50");
+        var aAva = (c.me && myPhoto) ? '<img src="' + myPhoto + '" alt="" />' : esc(c.a.charAt(0));
+        d.innerHTML =
+          '<span class="cpr-rank">' + (i === 0 ? "👑" : (i + 1)) + '</span>' +
+          '<span class="cpr-avas"><span class="cpr-ava" style="background:' + avaColor(c.a) + '">' + aAva + '</span>' +
+          '<span class="cpr-ava" style="background:' + avaColor(c.b) + '">' + esc(c.b.charAt(0)) + '</span></span>' +
+          '<span class="cpr-body"><b>' + esc(c.a) + (c.me ? " (أنت)" : "") + ' 💞 ' + esc(c.b) + '</b>' +
+          '<span class="cpr-sub" style="display:block">المركز ' + (i + 1) + ' من 50 هالأسبوع' + (c.me && cpPartner ? ' · ارتباط من ' + cpDays + ' يوم' : '') + (i === 0 ? ' · متصدرين أسبوع القرب 👑' : '') + '</span></span>' +
+          '<span class="cpr-pts">' + fmt(c.pts) + '<small>نقطة قرب</small></span>';
+        d.addEventListener("click", function(){
+          if(c.me){ showView("profile"); scrollToEl("cpCard"); }
+          else openUserProfile(c.a);
+        });
+        cr.appendChild(d);
+      });
     });
     if(typeof renderCpEvent === "function") renderCpEvent();
   }
@@ -8623,15 +8903,11 @@
     wrap.innerHTML = "";
     var rows = [];
     if(rankMode === "supporters"){
-      var agg = {};
-      rooms.forEach(function(r){ (r.supporters || []).forEach(function(s){ agg[s.name] = (agg[s.name] || 0) + s.value; }); });
-      agg[ME] = (agg[ME] || 0) + myRoomCupGiven;
-      rows = Object.keys(agg).map(function(n){ return { name:n, val:agg[n], sub:"مجموع دعمه بكل الغرف" }; }).sort(function(a,b){ return b.val - a.val; }).slice(0, 10);
+      rows = supporterRows50();
     } else if(rankMode === "rooms"){
-      rows = rooms.slice().sort(function(a,b){ return (b.cupPoints || 0) - (a.cupPoints || 0); }).slice(0, 8).map(function(r){ return { name:r.name, val:r.cupPoints || 0, sub:"Room ID: " + (r.roomId || r.id) + " · " + fmt(r.listeners) + " مستمع", room:r }; });
+      rows = roomCupRows50();
     } else {
-      var stars = [ { name:"أم فادي", val:9640 }, { name:"كابتن سمير", val:8870 }, { name:ME, val:myCupPoints + 2400, me:true }, { name:"سارة", val:6210 }, { name:"نور", val:5480 }, { name:"خالد", val:4920 }, { name:"ليث", val:4310 } ];
-      rows = stars.sort(function(a,b){ return b.val - a.val; }).map(function(s){ return { name:s.name, val:s.val, sub:"نجم الأسبوع · نقاط نشاط وهدايا", me:s.me }; });
+      rows = starRows50();
     }
     /* لوحة شرف حمراء وذهبية: أول ٣ على منصة، والباقي بطاقات بمراكز وذهبي */
     var topVal = rows.length ? Math.max(1, rows[0].val) : 1;
@@ -8642,6 +8918,7 @@
     }
     function luxeGo(r){
       if(r.room) enterRoom(r.room, false);
+      else if(r.seedRoom) toast("🎙️ غرفة «" + r.name + "» من أكتر الغرف المدعومة — " + fmt(r.val) + " نقطة كأس");
       else openUserProfile(r.name);
     }
     var board = document.createElement("div");
@@ -10968,13 +11245,7 @@
       '<path d="M28 20H15c0 15 7 23 17 25M72 20h13c0 15-7 23-17 25" fill="none" stroke="' + c1 + '" stroke-width="6" stroke-linecap="round"/>' +
       '<path d="M45 57h10v12H45zM34 82h32l-3-13H37l-3 13z" fill="' + c1 + '"/></svg>';
   }
-  function cupRowsData(){
-    return [
-      { name:"كابتن سمير", pts:9200 }, { name:"أم فادي", pts:7640 },
-      { name:ME, pts:myCupPoints, me:true },
-      { name:"نور", pts:3410 }, { name:"سارة", pts:2980 }
-    ].sort(function(a,b){ return b.pts - a.pts; });
-  }
+  function cupRowsData(){ return cupRows50(); }
   function renderPodium(){
     var wraps = [$("trophyPodium"), $("lobbyPodium")].filter(Boolean);
     if(!wraps.length) return;
@@ -10992,7 +11263,7 @@
       var st = styles[i];
       var b = document.createElement("button");
       b.type = "button"; b.className = "pod " + st.cls;
-      b.setAttribute("aria-label", "المركز " + st.rank + ": " + r.name);
+      b.setAttribute("aria-label", (wrap.id === "lobbyPodium" ? "افتح كأس التطبيق TOP 50 — " : "") + "المركز " + st.rank + ": " + r.name);
       b.innerHTML =
         (st.rank === 1 ? '<span class="pod-crown" aria-hidden="true">👑</span>' : '<span class="pod-crown" aria-hidden="true" style="opacity:0">👑</span>') +
         '<span class="pod-trophy">' + trophySVG(st.c1, st.c2) +
@@ -11003,7 +11274,8 @@
         '<span class="pod-pts">🏆 ' + fmt(r.pts) + ' نقطة</span>' +
         '<span class="pod-base">' + st.rank + '</span>';
       b.addEventListener("click", function(){
-        if(r.me) showView("profile"); else openUserProfile(r.name);
+        if(wrap.id === "lobbyPodium"){ showView("cup"); }
+        else if(r.me) showView("profile"); else openUserProfile(r.name);
       });
       wrap.appendChild(b);
     });
@@ -14136,9 +14408,31 @@
   ];
   function wealthRows(){
     var rows = WEALTH_SEED.map(function(x){ return { name:x[0], val:x[1], sub:"ثروة من الدعم والهدايا والكؤوس" }; });
-    rows.push({ name:ME, val:Math.max(0, coins) + totalSpentCoins + myCupPoints, me:true,
+    RANK50_NAMES.forEach(function(n, i){
+      rows.push({ name:n, val:Math.max(3200, 92000 - i * 2100), sub:"ثروة من الدعم والهدايا والكؤوس" });
+    });
+    rows = rank50Fill(rows, { name:ME, val:Math.max(0, coins) + totalSpentCoins + myCupPoints, me:true,
       sub:"رصيدك " + fmt(Math.max(0, coins)) + " + صرفك عالهدايا والمتجر + نقاط كأسك" });
-    return rows.sort(function(a, b){ return b.val - a.val; });
+    rows.forEach(function(r){ if(r.val === undefined) r.val = r.pts || 0; if(!r.sub) r.sub = "ثروة من الدعم والهدايا والكؤوس"; });
+    return rows.sort(function(a, b){ return b.val - a.val; }).slice(0, 50);
+  }
+  function wealthAgencyRows50(){
+    var rows = AGENCIES.map(function(ag){
+      return { name:ag.name, val:ag.points * 10, ag:ag, me:ag.id === myAgencyId,
+        sub:"الصاحب: " + ag.owner + " · " + ag.members.length + " عضو" };
+    });
+    var words = ["النجوم","الأساطير","الشام","القمر","الذهب","الورد","الأبطال","النور","الفرح","الطرب","السهر","الحلا","الياسمين","الليل","الشمس","البحر","الجبال","السلام","الحب","الأمل"];
+    for(var i = 0; rows.length < 50 && i < 80; i++){
+      var n = "وكالة " + words[i % words.length] + (i >= words.length ? " " + (Math.floor(i / words.length) + 1) : "");
+      if(rows.some(function(r){ return r.name === n; })) continue;
+      rows.push({ name:n, val:Math.max(9000, 158000 - i * 3100), seedAgency:true,
+        sub:"وكالة مدعومة · " + (18 + (i * 7) % 64) + " عضو" });
+    }
+    rows.sort(function(a, b){ return b.val - a.val; });
+    var mine = rows.filter(function(r){ return r.me; })[0];
+    rows = rows.slice(0, 50);
+    if(mine && rows.indexOf(mine) < 0) rows[49] = mine;
+    return rows;
   }
   function renderWealth(){
     var rows = wealthRows();
@@ -14168,7 +14462,8 @@
     if(list){
       list.innerHTML = "";
       if(wealthTab === "users"){
-        rows.forEach(function(r, i){
+        rows.slice(3).forEach(function(r, k){
+          var i = k + 3;
           var d = document.createElement("button");
           d.type = "button"; d.className = "vx-row" + (r.me ? " me" : "");
           d.innerHTML = '<span class="vx-rank">' + (i + 1) + '</span>' +
@@ -14179,14 +14474,19 @@
           list.appendChild(d);
         });
       } else {
-        AGENCIES.slice().sort(function(a, b){ return b.points - a.points; }).forEach(function(ag, i){
+        wealthAgencyRows50().forEach(function(r, i){
+          var ag = r.ag;
           var d = document.createElement("button");
-          d.type = "button"; d.className = "vx-row" + (ag.id === myAgencyId ? " me" : "");
+          d.type = "button"; d.className = "vx-row" + (r.me ? " me" : "");
+          d.setAttribute("aria-label", "المركز " + (i + 1) + " من 50: " + r.name);
           d.innerHTML = '<span class="vx-rank">' + (i + 1) + '</span>' +
-            '<span class="vx-ava" style="background:' + avaColor(ag.name) + '">' + esc(vx.agencyLogo[ag.id] || ag.name.charAt(4) || ag.name.charAt(0)) + '</span>' +
-            '<span class="vx-body"><b>' + esc(ag.name) + (ag.id === myAgencyId ? " (وكالتك)" : "") + '</b><small>الصاحب: ' + esc(ag.owner) + ' · ' + ag.members.length + ' عضو</small></span>' +
-            '<span class="vx-val">🪙 ' + fmt(ag.points * 10) + '</span>';
-          d.addEventListener("click", function(){ showView("agencies"); });
+            '<span class="vx-ava" style="background:' + avaColor(r.name) + '">' + esc((ag && vx.agencyLogo[ag.id]) || r.name.charAt(6) || r.name.charAt(0)) + '</span>' +
+            '<span class="vx-body"><b>' + esc(r.name) + (r.me ? " (وكالتك)" : "") + '</b><small>' + esc(r.sub) + ' · المركز ' + (i + 1) + ' من 50</small></span>' +
+            '<span class="vx-val">🪙 ' + fmt(r.val) + '</span>';
+          d.addEventListener("click", function(){
+            if(ag) showView("agencies");
+            else toast("🏢 " + r.name + " بالمركز " + (i + 1) + " بترتيب ثروة الوكالات — 🪙 " + fmt(r.val));
+          });
           list.appendChild(d);
         });
       }
@@ -14195,7 +14495,7 @@
     var myVal = rows[myRank - 1] ? rows[myRank - 1].val : 0;
     var bar = $("wealthMyBar");
     if(bar) bar.innerHTML = '<div class="vx-mybar"><span style="font-size:26px" aria-hidden="true">💎</span>' +
-      '<span><b>مركزي بالثروة: #' + myRank + '</b><small>' + esc(ME) + ' · كمّل دعمك وهداياك لتطلع بالمنصة الكونية</small></span>' +
+      '<span><b>مركزي بالثروة: #' + myRank + ' من 50</b><small>' + esc(ME) + ' · كمّل دعمك وهداياك لتطلع بالمنصة الكونية</small></span>' +
       '<span class="vx-val">🪙 ' + fmt(myVal) + '</span></div>';
   }
   if($("wealthTabUsers")) $("wealthTabUsers").addEventListener("click", function(){ wealthTab = "users"; renderWealth(); });
@@ -14686,22 +14986,17 @@
     var old = $("vxRanksMyBar"); if(old) old.remove();
     var rank = 0, val = 0, label = "";
     if(rankMode === "supporters"){
-      var agg = {};
-      rooms.forEach(function(r){ (r.supporters || []).forEach(function(s){ agg[s.name] = (agg[s.name] || 0) + s.value; }); });
-      agg[ME] = (agg[ME] || 0) + myRoomCupGiven;
-      var sorted = Object.keys(agg).sort(function(a, b){ return agg[b] - agg[a]; });
-      rank = sorted.indexOf(ME) + 1; val = agg[ME] || 0; label = "عملة دعم";
+      var sup = supporterRows50();
+      rank = sup.findIndex(function(r){ return r.me; }) + 1;
+      val = rank ? sup[rank - 1].val : 0; label = "عملة دعم · من 50";
     } else if(rankMode === "stars"){
-      var stars = [["أم فادي", 9640], ["كابتن سمير", 8870], [ME, myCupPoints + 2400], ["سارة", 6210], ["نور", 5480], ["خالد", 4920], ["ليث", 4310]]
-        .sort(function(a, b){ return b[1] - a[1]; });
-      rank = stars.findIndex(function(s){ return s[0] === ME; }) + 1;
-      val = myCupPoints + 2400; label = "نقطة نجم";
+      var stars = starRows50();
+      rank = stars.findIndex(function(r){ return r.me; }) + 1;
+      val = myCupPoints + 2400; label = "نقطة نجم · من 50";
     } else {
-      var mineRooms = rooms.filter(function(r){ return r.mine; });
-      var best = mineRooms.sort(function(a, b){ return (b.cupPoints || 0) - (a.cupPoints || 0); })[0];
-      var sortedRooms = rooms.slice().sort(function(a, b){ return (b.cupPoints || 0) - (a.cupPoints || 0); });
-      rank = best ? sortedRooms.indexOf(best) + 1 : 0;
-      val = best ? (best.cupPoints || 0) : 0; label = "نقطة كأس غرفتي";
+      var roomRows = roomCupRows50();
+      rank = roomRows.findIndex(function(r){ return r.me; }) + 1;
+      val = rank ? roomRows[rank - 1].val : 0; label = "نقطة كأس غرفتي · من 50";
     }
     var bar = document.createElement("div");
     bar.id = "vxRanksMyBar";
