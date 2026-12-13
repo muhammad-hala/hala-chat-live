@@ -2280,13 +2280,13 @@
       <div class="set-panel hidden" id="aboutPanel">
         <b style="color:var(--ink)">حلا شات 🎙️</b><br />
         غرف صوتية مباشرة: ادخل أي غرفة، اطلع ع المايك واحكي مع الناس، ابعث هدايا وادعم مضيفك، واجمع الكؤوس والشارات.
-        حسابك آيديه <b>1</b>، ورصيد عملاتك واسمك بينحفظوا على خادم حلا شات وبتلاقيهم متل ما تركتهم بس ترجع.
+        حسابك آيديه <b>1</b>، ورصيد عملاتك واسمك وصورتك بينحفظوا على جهازك وبيتزامنوا مع خادم حلا شات، وبتلاقيهم متل ما تركتهم بس ترجع.
       </div>
     </div>
     <button class="logout-btn" type="button" id="logoutBtn">تسجيل الخروج</button>
     <div class="set-panel hidden" id="logoutConfirm" style="margin-top:12px;background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:16px;border-bottom:none;text-align:center">
       <b style="color:var(--ink);font-size:15px">متأكد بدك تسجّل خروج؟</b><br />
-      رصيدك واسمك بيضلوا محفوظين على الخادم، وبتقدر ترجع تدخل فوراً بنفس حسابك ID: 1.
+      رصيدك واسمك وصورتك بيضلوا محفوظين على جهازك، وبتقدر ترجع تدخل فوراً بنفس حسابك ID: 1.
       <div style="display:flex;gap:9px;margin-top:13px">
         <button class="btn-ghost" type="button" id="logoutCancel" style="flex:1">إلغاء</button>
         <button class="btn-primary" type="button" id="logoutGo" style="flex:1;background:linear-gradient(135deg,#dc2626,#f59e0b)">تسجيل الخروج</button>
@@ -2333,14 +2333,14 @@
       <div class="album-grid" id="albumGrid"></div>
       <input type="file" id="albumInput" accept="image/*,.heic,.heif" multiple class="file-pick-input" aria-label="أضف صوراً إلى الألبوم" />
       <button class="btn-primary" type="button" id="editSaveBtn" style="width:100%;margin-top:20px;min-height:3.4rem;font-size:16px">حفظ التعديلات ✓</button>
-      <p class="sound-hint" style="text-align:center;margin-top:10px">اسمك ورصيدك بينحفظوا على خادم حلا شات. باقي بيانات الملف والألبوم بتضل معك بهالجلسة.</p>
+      <p class="sound-hint" style="text-align:center;margin-top:10px">اسمك ورصيدك وصورتك بينحفظوا على جهازك وبيتزامنوا مع خادم حلا شات. باقي بيانات الملف والألبوم بتضل معك بهالجلسة.</p>
     </div>
   </div>
 
   <div class="logout-overlay hidden" id="logoutOverlay" role="dialog" aria-modal="true" aria-label="تم تسجيل الخروج">
     <img src="data:image/png;base64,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" alt="أيقونة حلا شات" width="96" height="96" />
     <h2>حلا شات</h2>
-    <p>سجّلت خروجك. رصيدك واسمك محفوظين على الخادم، ارجع ادخل بنفس حسابك <b>ID: 1</b> وكمل سهرتك 🎙️</p>
+    <p>سجّلت خروجك. رصيدك واسمك وصورتك محفوظين على جهازك، ارجع ادخل بنفس حسابك <b>ID: 1</b> وكمل سهرتك 🎙️</p>
     <button type="button" id="loginBackBtn">تسجيل الدخول</button>
   </div>
 
@@ -2971,7 +2971,8 @@
   var NAMES_POOL = ["أبو فهد","سارة","يوسف","ليان","عمر","رنا","زياد","مريم","هيا","ليث","فرح","وسيم","جنى","أنس","سلمى","فارس","آية","كريم","شام","تالا","سامر","ريم","جاد","نور"];
 
   /* ---------- State ---------- */
-  var coins = 12450;
+  var DEFAULT_COINS = 12450;   // الرصيد الابتدائي أول مرة بس — ما بيرجعله التطبيق إذا في رصيد محفوظ
+  var coins = DEFAULT_COINS;
   var currentRoom = null;
   var mySeat = -1;            // index into seaters, -1 = listener
   var myMuted = false;
@@ -2983,7 +2984,7 @@
 
   /* ---------- Super admin & sound state ---------- */
   var ME = "محمد";
-  var myPhoto = null;            // صورة البروفايل (data URL) — بتنحفظ على حسابك بالخادم
+  var myPhoto = null;            // صورة البروفايل (data URL) — بتنحفظ على جهازك وبتتزامن مع الخادم
   var myPhotoTouched = false;    // غيّرت صورتك بهالجلسة قبل ما يرد الخادم؟
   var pendingRoomCover = null;   // صورة غرفة جديدة قبل إنشائها
   var soundOn = false;          // speaker / TTS / effects enabled by user tap
@@ -3074,52 +3075,128 @@
     scheduleAccountSave();
   }
 
-  /* ---------- حفظ الرصيد والاسم والصورة على خادم حلا شات ----------
-     الرصيد والصورة كانوا يرجعوا للافتراضي كل ما سكّرت التطبيق وفتحته،
-     لأنهم كانوا عايشين بالذاكرة بس (الصورة ما كانت تنبعت للخادم أبداً).
-     هلأ بينقرأوا من الخادم أول ما يفتح التطبيق، وكل شحن أو صرف أو
-     تغيير اسم أو صورة بينحفظ عليه فوراً، فبتلاقيهم متل ما تركتهم لما
-     ترجع. الخادم لازم يخزّن الحالة تخزين دائم ويرجّع الصورة متل ما هي:
-       GET  /account/state?id=1   -> { ok:true, coins, name, photo }
-       POST /account/state {id, coins, name, photo} -> { ok:true, coins, name, photo }
-     إذا الخادم ما رد، بنعيد المحاولة وبنحتفظ بتغييراتك محلياً
-     لحد ما يرجع، بدون ما نكتب فوق حسابك المحفوظ بالقيم الافتراضية. */
+  /* ---------- حفظ الرصيد والاسم والصورة: الجهاز أولاً، والخادم للمزامنة ----------
+     المشكلة اللي رجعت: الرصيد كان معتمد بس على خادم حلا شات، والخادم
+     بيخزّن بذاكرة مؤقتة وبيتصفّر مع كل إعادة نشر، فالتطبيق كان يرجع
+     للرصيد الابتدائي (12,450) ويكتب فوق رصيدك الحقيقي.
+     الحل: رصيدك واسمك وصورتك بينحفظوا على جهازك فوراً عند كل تغيير،
+     وبينقرأوا من الجهاز أول ما يفتح التطبيق قبل ما يرد الخادم، فما
+     بيرجعوا للافتراضي أبداً إذا في نسخة محفوظة. والمزامنة مع الخادم
+     بتضل شغالة بالخلفية والأحدث بيكسب (updatedAt)، وإذا الخادم تصفّر
+     أو رجّع الافتراضي، نسخة جهازك هي اللي بتضل وبتنزرع عنده من جديد:
+       GET  /account/state?id=1   -> { ok:true, coins, name, photo, updatedAt }
+       POST /account/state {id, coins, name, photo, updatedAt} -> نفس الشكل */
   var ACCOUNT_API = "https://hala-chat-server-production.up.railway.app";
-  var accountReady = false;        // نجح أول قراءة من الخادم
-  var accountDirty = false;        // في تغيير لسا ما انحفظ
+  var ACCOUNT_LS_KEY = "hala-chat-account-v1";
+  var DEFAULT_NAME = "محمد";
+  var accountReady = false;        // ردّ الخادم أول مرة (حتى لو حسابه فاضي)
+  var accountDirty = false;        // في تغيير لسا ما وصل للخادم
   var accountSaveTimer = null;
-  var lastSyncedCoins = null;      // آخر رصيد معروف عند الخادم
+  var accountLoading = false;
+  var lastSyncedCoins = null;      // آخر حالة معروفة عند الخادم
   var lastSyncedName = null;
-  var lastSyncedPhoto = null;      // آخر صورة بروفايل معروفة عند الخادم
+  var lastSyncedPhoto = null;
+  var accountUpdatedAt = 0;        // وقت آخر تغيير معروف لحالتك الحالية
+  var sessionChangedAt = 0;        // غيّرت رصيد/اسم/صورة بهالجلسة؟
+  var adoptingAccount = false;     // عم نطبّق حالة مدموجة، مو تغيير منك
+  var localAccount = null;         // نسخة الجهاز المحفوظة
+
+  function validPhoto(u){
+    return typeof u === "string" && u.length < 900000 &&
+      /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u);
+  }
+  function photoSavable(u){ return u === null || validPhoto(u); }
+  function parseCoins(v){
+    var n = (typeof v === "number" || typeof v === "string") ? Number(v) : NaN;
+    return isFinite(n) ? Math.max(0, Math.floor(n)) : null;
+  }
+  function parseAt(v){ var n = Number(v); return (isFinite(n) && n > 0) ? n : 0; }
+  function cleanName(v){ return (typeof v === "string" && v.trim()) ? v.trim().slice(0, 24) : null; }
+
+  function readLocalAccount(){
+    try{
+      var raw = localStorage.getItem(ACCOUNT_LS_KEY);
+      if(!raw) return null;
+      var rec = JSON.parse(raw);
+      if(!rec || typeof rec !== "object") return null;
+      var c = parseCoins(rec.coins);
+      if(c === null) return null;
+      return { coins:c, name:cleanName(rec.name) || DEFAULT_NAME,
+               photo:validPhoto(rec.photo) ? rec.photo : null,
+               updatedAt:parseAt(rec.updatedAt) };
+    }catch(e){ return null; }
+  }
+  function persistLocalAccount(){
+    /* ما منكتب فوق نسخة جهاز أحدث بحالة أقدم أو افتراضية */
+    if(localAccount && localAccount.updatedAt > accountUpdatedAt &&
+       (localAccount.coins !== coins || localAccount.name !== ME || localAccount.photo !== myPhoto)) return;
+    var rec = { v:1, id:(typeof myId !== "undefined" ? myId : 1), coins:coins, name:ME,
+                photo:photoSavable(myPhoto) ? myPhoto : null, updatedAt:accountUpdatedAt || 0 };
+    try{
+      localStorage.setItem(ACCOUNT_LS_KEY, JSON.stringify(rec));
+      localAccount = { coins:rec.coins, name:rec.name, photo:rec.photo, updatedAt:rec.updatedAt };
+    }catch(e){
+      /* مساحة الجهاز مليانة (الصورة كبيرة): مننقذ الرصيد والاسم على الأقل */
+      try{
+        var slim = { v:1, id:rec.id, coins:rec.coins, name:rec.name, photo:null, updatedAt:rec.updatedAt };
+        localStorage.setItem(ACCOUNT_LS_KEY, JSON.stringify(slim));
+        localAccount = { coins:slim.coins, name:slim.name, photo:null, updatedAt:slim.updatedAt };
+      }catch(e2){}
+    }
+  }
+
+  /* اقرأ من الجهاز قبل أي شي تاني: رصيدك واسمك وصورتك متل ما تركتهم،
+     قبل ما يرد الخادم وقبل أول رسم للواجهة */
+  localAccount = readLocalAccount();
+  if(localAccount){
+    coins = localAccount.coins;
+    ME = localAccount.name;
+    myPhoto = localAccount.photo;
+    accountUpdatedAt = localAccount.updatedAt;
+  }
+  var prevCoins = coins, prevName = ME, prevPhoto = myPhoto;
+
   function accountChanged(){ return coins !== lastSyncedCoins || ME !== lastSyncedName || myPhoto !== lastSyncedPhoto; }
-  function photoSavable(u){ return u === null || (typeof validImgDataUrl === "function" && validImgDataUrl(u)); }
   function scheduleAccountSave(){
-    if(lastSyncedCoins === null) return;   // لسا ما بلّشنا القراءة الأولى
-    if(!accountChanged()) return;
-    accountDirty = true;
-    if(!accountReady) return;              // بينحفظ أول ما تخلص القراءة
+    if(adoptingAccount) return;
+    if(coins !== prevCoins || ME !== prevName || myPhoto !== prevPhoto){
+      /* تغيير حقيقي (شحن/صرف/اسم/صورة): بينحفظ على الجهاز فوراً،
+         قبل أي شبكة، فلو سكّرت التطبيق بنفس اللحظة بيضل محفوظ */
+      prevCoins = coins; prevName = ME; prevPhoto = myPhoto;
+      accountUpdatedAt = Date.now();
+      sessionChangedAt = accountUpdatedAt;
+      persistLocalAccount();
+      accountDirty = true;
+    }
+    if(!accountDirty || !accountReady) return;   // بينبعت للخادم بس يرد أول مرة
     clearTimeout(accountSaveTimer);
     accountSaveTimer = setTimeout(function(){ saveAccountNow(false); }, 500);
   }
   function saveAccountNow(keepalive){
-    if(!accountReady || !accountChanged()) return;
-    var payload = { id: (typeof myId !== "undefined" ? myId : 1), coins: coins, name: ME,
-                    photo: photoSavable(myPhoto) ? myPhoto : lastSyncedPhoto };
+    persistLocalAccount();   // الجهاز أولاً دائماً، حتى لو الشبكة واقعة
+    if(!accountReady || !accountChanged()){
+      if(accountReady) accountDirty = false;
+      return;
+    }
+    if(!accountUpdatedAt){ accountUpdatedAt = Date.now(); persistLocalAccount(); }
+    var payload = { id:(typeof myId !== "undefined" ? myId : 1), coins:coins, name:ME,
+                    photo:photoSavable(myPhoto) ? myPhoto : lastSyncedPhoto,
+                    updatedAt:accountUpdatedAt };
     var body = JSON.stringify(payload);
     function attempt(useKeepalive){
       return fetch(ACCOUNT_API + "/account/state", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: body,
-        keepalive: !!useKeepalive
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body:body,
+        keepalive:!!useKeepalive
       }).then(function(r){
         if(!r.ok) throw new Error("save failed");
         return r.json().catch(function(){ return null; });
       }).then(function(data){
         lastSyncedCoins = payload.coins;
         lastSyncedName = payload.name;
-        /* الصورة بتنعد محفوظة بس إذا الخادم رجّعها متل ما انبعتت؛
-           إذا لسا ما بيخزّنها، بنضل نعيد المحاولة لحد ما تتفعّل عنده */
+        /* الصورة بتنعد محفوظة عند الخادم بس إذا رجّعها متل ما انبعتت؛
+           إذا لسا ما بيخزّنها، بنضل نعيد المحاولة — وهي بأمان على جهازك */
         if(!payload.photo || (data && data.photo === payload.photo)){
           lastSyncedPhoto = payload.photo;
           accountDirty = accountChanged();
@@ -3144,49 +3221,142 @@
       });
     }catch(e){ accountDirty = true; }
   }
-  function loadAccountState(){
-    if(lastSyncedCoins === null){ lastSyncedCoins = coins; lastSyncedName = ME; lastSyncedPhoto = myPhoto; }
+
+  /* دمج حالة الخادم مع حالتك: الأحدث بيكسب، والافتراضي ما بيكسب أبداً
+     فوق رصيد محفوظ على الجهاز أو الخادم */
+  function mergeServerState(state, isRefresh){
+    var serverCoins = state ? parseCoins(state.coins) : null;
+    var serverHas = serverCoins !== null;
+    var serverName = state ? cleanName(state.name) : null;
+    var serverPhoto = (state && validPhoto(state.photo)) ? state.photo : null;
+    var serverAt = state ? parseAt(state.updatedAt) : 0;
+    var nameBefore = ME, photoBefore = myPhoto;
+
+    if(!serverHas){
+      /* الخادم فاضي أو تصفّر بعد إعادة نشر: حالتك من الجهاز هي الحقيقة
+         وبنعيد زرعها عنده، وما منرجع للرصيد الابتدائي */
+      if(!accountUpdatedAt) accountUpdatedAt = Date.now();
+    } else if(serverAt > 0 && accountUpdatedAt > 0){
+      /* في وقت عند الطرفين: الأحدث بيكسب */
+      if(serverAt > accountUpdatedAt){
+        coins = serverCoins;
+        if(serverName) ME = serverName;
+        if(serverPhoto) myPhoto = serverPhoto;   // صورة فاضية عند الخادم ما بتمسح صورتك
+        accountUpdatedAt = serverAt;
+      }
+    } else if(isRefresh && accountReady){
+      /* تحديث بالخلفية بعد ما تزامنّا: الخادم مرجع التغييرات الخارجية
+         (شحن/تعديل من الإدارة)، إلا إذا رجّع الافتراضي كاملاً فهاد
+         تصفير خادم، وحالتك بتضل وبتنزرع عنده من جديد */
+      var serverReset = serverCoins === DEFAULT_COINS &&
+        (!serverName || serverName === DEFAULT_NAME) && !serverPhoto &&
+        (coins !== DEFAULT_COINS || ME !== DEFAULT_NAME || !!myPhoto);
+      if(serverReset){
+        if(!accountUpdatedAt) accountUpdatedAt = Date.now();
+      } else {
+        coins = serverCoins;
+        if(serverName) ME = serverName;
+        if(serverPhoto) myPhoto = serverPhoto;
+        accountUpdatedAt = serverAt || Date.now();
+      }
+    } else if(sessionChangedAt > 0 || localAccount){
+      /* خادم قديم بلا وقت وحالتك محفوظة على الجهاز: ما منرجع للابتدائي
+         وما منكتب فوق رصيد أكبر — الأكبر بيكسب، واسمك وصورتك من جهازك */
+      if(sessionChangedAt > 0){
+        /* غيّرت بهالجلسة قبل ما يرد الخادم: تغييرك هو اللي بيضل */
+      } else if(serverCoins !== DEFAULT_COINS && coins === DEFAULT_COINS){
+        coins = serverCoins;   // جهازك لسا افتراضي والخادم عنده رصيدك الحقيقي
+      } else if(serverCoins !== DEFAULT_COINS && coins !== DEFAULT_COINS && serverCoins > coins){
+        coins = serverCoins;
+      }
+      if(ME === DEFAULT_NAME && serverName) ME = serverName;
+      if(!myPhoto && serverPhoto) myPhoto = serverPhoto;
+      if(!accountUpdatedAt) accountUpdatedAt = Date.now();
+    } else {
+      /* أول مرة على هالجهاز: حالة الخادم هي حسابك */
+      coins = serverCoins;
+      if(serverName) ME = serverName;
+      if(serverPhoto) myPhoto = serverPhoto;
+      accountUpdatedAt = serverAt || Date.now();
+    }
+
+    lastSyncedCoins = serverHas ? serverCoins : null;
+    lastSyncedName = serverHas ? serverName : null;
+    lastSyncedPhoto = serverHas ? serverPhoto : null;
+    accountReady = true;
+    prevCoins = coins; prevName = ME; prevPhoto = myPhoto;
+    persistLocalAccount();   // نسخة الجهاز صارت هي الحالة المدموجة
+    adoptingAccount = true;
+    try{
+      if(ME !== nameBefore && typeof userIds !== "undefined"){
+        userIds[ME] = (typeof myId !== "undefined" ? myId : 1);
+        delete userIds[nameBefore];
+      }
+      if(typeof applyMyIdentity === "function") applyMyIdentity();
+      updateCoins();
+      if((ME !== nameBefore || myPhoto !== photoBefore) &&
+         typeof renderRooms === "function" && typeof currentCat === "function") renderRooms(currentCat());
+    }finally{ adoptingAccount = false; }
+    accountDirty = accountChanged();
+    scheduleAccountSave();   // بيزرع حالتك عند الخادم إذا اختلفت عنه أو كان فاضي
+  }
+  function loadAccountState(isRefresh){
+    if(accountLoading) return;
+    accountLoading = true;
     var id = (typeof myId !== "undefined" ? myId : 1);
     fetch(ACCOUNT_API + "/account/state?id=" + encodeURIComponent(id))
-      .then(function(r){ if(!r.ok) throw new Error("load failed"); return r.json(); })
-      .then(function(data){
-        var state = (data && data.state) ? data.state : data;
-        /* صورتك المحفوظة بترجع متل ما هي، إلا إذا غيّرتها بهالجلسة قبل ما يرد الخادم */
-        if(state && !myPhotoTouched && typeof state.photo === "string" && photoSavable(state.photo) && state.photo !== myPhoto){
-          myPhoto = state.photo;
-          lastSyncedPhoto = state.photo;
-          if(typeof applyMyIdentity === "function") applyMyIdentity();
-          if(typeof renderRooms === "function" && typeof currentCat === "function") renderRooms(currentCat());
-        }
-        /* إذا شحنت أو غيّرت اسمك قبل ما يرد الخادم، تغييرك هو اللي بيضل */
-        if(state && !accountChanged()){
-          if(typeof state.coins === "number" && isFinite(state.coins)) coins = Math.max(0, Math.floor(state.coins));
-          if(typeof state.name === "string" && state.name.trim() && state.name.trim() !== ME){
-            var oldName = ME;
-            ME = state.name.trim().slice(0, 24);
-            if(typeof userIds !== "undefined"){ userIds[ME] = myId; delete userIds[oldName]; }
-            if(typeof applyMyIdentity === "function") applyMyIdentity();
-            if(typeof renderRooms === "function" && typeof currentCat === "function") renderRooms(currentCat());
-          }
-          lastSyncedCoins = coins;
-          lastSyncedName = ME;
-          lastSyncedPhoto = myPhoto;
-        }
-        accountReady = true;
-        updateCoins();
-        scheduleAccountSave();   // بيحفظ تغييرك إذا صار قبل ما يرد الخادم، وبينشئ حسابك أول مرة
-        if(!accountChanged() && (!state || typeof state.coins !== "number")){
-          /* أول مرة: ما في حساب محفوظ بعد، فبنثبّت رصيدك واسمك وصورتك عند الخادم */
-          lastSyncedCoins = null; lastSyncedName = null; lastSyncedPhoto = null;
-          accountDirty = true;
-          saveAccountNow(false);
-        }
+      .then(function(r){
+        if(r.status === 404) return { __empty:true };   // ما في حساب عند الخادم بعد
+        if(!r.ok) throw new Error("load failed");
+        return r.json();
       })
-      .catch(function(){ setTimeout(loadAccountState, 20000); });
+      .then(function(data){
+        accountLoading = false;
+        var state = (data && data.__empty) ? null : ((data && data.state) ? data.state : data);
+        mergeServerState(state, !!isRefresh);
+      })
+      .catch(function(){
+        /* الخادم ما رد: حالتك من الجهاز شغالة، وبنعيد المحاولة بالخلفية */
+        accountLoading = false;
+        setTimeout(function(){ loadAccountState(isRefresh); }, 20000);
+      });
   }
   window.addEventListener("pagehide", function(){ saveAccountNow(true); });
   document.addEventListener("visibilitychange", function(){
-    if(document.visibilityState === "hidden") saveAccountNow(true);
+    if(document.visibilityState === "hidden"){ saveAccountNow(true); return; }
+    if(accountReady && !accountDirty) loadAccountState(true);       // مزامنة بالخلفية
+    else if(accountDirty) scheduleAccountSave();
+  });
+  window.addEventListener("online", function(){
+    if(accountReady && accountDirty) saveAccountNow(false);
+    else loadAccountState(accountReady);
+  });
+  /* تبويب تاني على نفس الجهاز غيّر رصيدك/اسمك/صورتك: الأحدث بيكسب هون كمان */
+  window.addEventListener("storage", function(e){
+    if(!e || e.key !== ACCOUNT_LS_KEY || !e.newValue) return;
+    var rec;
+    try{ rec = JSON.parse(e.newValue); }catch(err){ return; }
+    if(!rec || parseAt(rec.updatedAt) <= accountUpdatedAt) return;
+    var c = parseCoins(rec.coins);
+    if(c === null) return;
+    var nameBefore = ME;
+    coins = c;
+    ME = cleanName(rec.name) || ME;
+    myPhoto = validPhoto(rec.photo) ? rec.photo : null;
+    accountUpdatedAt = parseAt(rec.updatedAt);
+    localAccount = { coins:coins, name:ME, photo:myPhoto, updatedAt:accountUpdatedAt };
+    prevCoins = coins; prevName = ME; prevPhoto = myPhoto;
+    adoptingAccount = true;
+    try{
+      if(ME !== nameBefore && typeof userIds !== "undefined"){
+        userIds[ME] = (typeof myId !== "undefined" ? myId : 1);
+        delete userIds[nameBefore];
+      }
+      if(typeof applyMyIdentity === "function") applyMyIdentity();
+      updateCoins();
+    }finally{ adoptingAccount = false; }
+    accountDirty = accountChanged();
+    scheduleAccountSave();
   });
 
   /* ---------- Sound engine ---------- */
@@ -4127,6 +4297,7 @@
   /* IDs: محمد = 1، وباقي الحسابات إلها آيديات قابلة للتعيين من الأدمن */
   var myId = 1;
   var userIds = { "محمد":1, "أم فادي":2, "خالد":3, "سارة":4, "كابتن سمير":5, "نور":6, "د. هبة":7, "يوسف":8, "ليان":9, "عمر":10, "رنا":11, "زياد":12, "مريم":13, "هيا":14, "ليث":15, "فرح":16 };
+  if(ME !== "محمد"){ userIds[ME] = myId; delete userIds["محمد"]; }   // اسمك المحفوظ على الجهاز
   function getUserId(name){
     if(name === ME) return myId;
     if(userIds[name]) return userIds[name];
@@ -8166,7 +8337,7 @@
   renderAgencies();
   renderAgents();
   renderChargeLog();
-  loadAccountState();   // رصيدك واسمك وصورتك المحفوظين على الخادم، بدل الافتراضي
+  loadAccountState();   // مزامنة بالخلفية مع الخادم — رصيدك واسمك وصورتك أصلاً انقرأوا من جهازك
 
   /* ============================================================
      LIVE SERVER — Railway (Socket.IO)
