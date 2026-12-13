@@ -1859,6 +1859,230 @@
   .frame-preview[class*="frame-"]::after{ inset:-3px; }
 
   .main-nav{ flex-wrap:wrap; overflow-x:visible; }
+
+  /* ============================================================
+     صفحة لعبة / الفعاليات — ألعاب عملات وحظ خاصة بحلا شات
+     (عملات افتراضية فقط، بدون أي مال حقيقي)
+     ============================================================ */
+  .games-page{
+    margin-top:14px; border-radius:28px; padding:16px 14px 20px; color:#fff; position:relative; overflow:hidden;
+    background:
+      radial-gradient(420px 260px at 88% -40px, rgba(255,77,141,.38), transparent 65%),
+      radial-gradient(460px 320px at 4% 18%, rgba(124,58,237,.5), transparent 68%),
+      radial-gradient(380px 300px at 55% 105%, rgba(245,166,35,.22), transparent 65%),
+      linear-gradient(175deg,#241055 0%,#170a3d 52%,#10072c 100%);
+    box-shadow:0 22px 48px rgba(35,8,90,.45), inset 0 1px 0 rgba(255,255,255,.16);
+  }
+  .games-head{ display:flex; align-items:center; gap:10px; position:relative; z-index:1; }
+  .games-back{
+    width:42px; height:42px; border-radius:50%; flex:0 0 auto; font-size:20px; color:#fff;
+    background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .games-tabs{ display:flex; gap:20px; align-items:flex-end; }
+  .games-tab{
+    font-size:19px; font-weight:900; color:rgba(255,255,255,.55); padding:4px 2px 7px; position:relative; min-height:2.6rem;
+  }
+  .games-tab.on{ color:#fff; }
+  .games-tab.on::after{
+    content:""; position:absolute; inset-inline:6px; bottom:0; height:4px; border-radius:99px;
+    background:linear-gradient(90deg,#ffc94d,#ff8a3d); box-shadow:0 3px 10px rgba(245,166,35,.7);
+  }
+  .games-bal{
+    margin-inline-start:auto; display:flex; align-items:center; gap:6px; flex:0 0 auto;
+    background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.3); border-radius:999px;
+    padding:7px 13px; font-weight:900; font-size:14.5px;
+  }
+  .games-bal small{ color:var(--gold2); font-size:11.5px; }
+  .games-note{
+    position:relative; z-index:1; margin:12px 0 4px; font-size:12.5px; line-height:1.8; font-weight:700;
+    color:rgba(255,255,255,.82); background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.16);
+    border-radius:14px; padding:9px 12px;
+  }
+  .games-note b{ color:#ffd97a; }
+  .games-stats{ display:flex; gap:8px; margin-top:11px; position:relative; z-index:1; }
+  .games-stats .gs{
+    flex:1; text-align:center; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.15);
+    border-radius:14px; padding:8px 4px;
+  }
+  .games-stats .gs b{ display:block; font-size:15.5px; font-weight:900; color:#ffd97a; }
+  .games-stats .gs span{ font-size:11px; font-weight:800; color:rgba(255,255,255,.75); }
+
+  .games-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:11px; margin-top:15px; position:relative; z-index:1;
+  }
+  @media (min-width:640px){ .games-grid{ grid-template-columns:repeat(4,1fr); } }
+  .game-card{
+    position:relative; border-radius:20px; overflow:hidden; padding:0; min-height:0; text-align:center; color:#fff;
+    aspect-ratio:3/3.9; display:flex; flex-direction:column; justify-content:flex-end;
+    border:1.5px solid rgba(255,255,255,.28);
+    box-shadow:0 14px 28px rgba(5,0,25,.45), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .game-card:active{ transform:scale(.97); }
+  .game-card .gc-art{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  }
+  .game-card .gc-art::before{
+    content:""; position:absolute; width:120px; height:120px; border-radius:50%;
+    inset-inline-end:-48px; top:-58px; background:rgba(255,255,255,.24);
+  }
+  .game-card .gc-art::after{
+    content:""; position:absolute; width:84px; height:84px; border-radius:50%;
+    inset-inline-start:-38px; bottom:16px; background:rgba(0,0,0,.16);
+  }
+  .game-card .gc-emoji{
+    font-size:clamp(44px,13vw,62px); line-height:1.05; position:relative; z-index:1; margin-bottom:34px;
+    filter:drop-shadow(0 12px 16px rgba(0,0,0,.42));
+  }
+  .game-card .gc-side{
+    position:absolute; z-index:1; font-size:clamp(17px,5vw,23px);
+    filter:drop-shadow(0 6px 9px rgba(0,0,0,.4));
+  }
+  .game-card .gc-side.s1{ top:9px; inset-inline-start:9px; transform:rotate(-12deg); }
+  .game-card .gc-side.s2{ top:30px; inset-inline-end:8px; transform:rotate(10deg); }
+  .game-card .gc-max{
+    position:absolute; z-index:2; bottom:44px; inset-inline-start:8px;
+    background:rgba(15,5,40,.62); border:1px solid rgba(255,217,122,.65); color:#ffe9b8;
+    font-size:10.5px; font-weight:900; padding:2px 8px; border-radius:999px; backdrop-filter:blur(4px);
+  }
+  .game-card .gc-name{
+    position:relative; z-index:2; margin:0 5px 5px; padding:7px 4px 6px; border-radius:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.14));
+    border:1px solid rgba(255,255,255,.4); backdrop-filter:blur(7px);
+    font-size:clamp(12px,3.6vw,14.5px); font-weight:900; line-height:1.35; text-shadow:0 2px 7px rgba(0,0,0,.5);
+  }
+  .hot-badge{
+    position:absolute; z-index:3; top:7px; inset-inline-end:6px; transform:rotate(7deg);
+    background:linear-gradient(135deg,#ff3d00,#ff9100); color:#fff;
+    font-size:11px; font-weight:900; letter-spacing:.4px; padding:3px 9px 3px 7px; border-radius:999px 999px 999px 4px;
+    border:1.5px solid #ffd97a; box-shadow:0 8px 18px rgba(255,80,0,.55);
+    animation:hotPulse 1.3s ease-in-out infinite alternate;
+  }
+  @keyframes hotPulse{ from{ transform:rotate(7deg) scale(1); } to{ transform:rotate(7deg) scale(1.09); } }
+
+  /* الفعاليات */
+  .events-list{ display:flex; flex-direction:column; gap:11px; margin-top:15px; position:relative; z-index:1; }
+  .event-card{
+    border-radius:20px; padding:15px; color:#fff; position:relative; overflow:hidden;
+    border:1.5px solid rgba(255,255,255,.28); box-shadow:0 14px 28px rgba(5,0,25,.4);
+  }
+  .event-card::after{ content:attr(data-ic); position:absolute; inset-inline-end:8px; top:-8px; font-size:74px; opacity:.18; pointer-events:none; }
+  .event-card h3{ margin:0 0 5px; font-size:16.5px; font-weight:900; position:relative; z-index:1; }
+  .event-card p{ margin:0 0 11px; font-size:12.5px; line-height:1.8; font-weight:700; color:rgba(255,255,255,.92); position:relative; z-index:1; max-width:88%; }
+  .event-card .ev-btn{
+    position:relative; z-index:1; background:#fff; color:#5b21b6; font-weight:900; font-size:13.5px;
+    border-radius:999px; padding:9px 18px; min-height:2.6rem; box-shadow:0 10px 20px rgba(0,0,0,.25);
+  }
+  .event-card .ev-btn:disabled{ background:rgba(255,255,255,.35); color:#fff; box-shadow:none; }
+  .event-card .ev-prog{ height:8px; border-radius:99px; background:rgba(255,255,255,.3); overflow:hidden; margin:0 0 11px; max-width:88%; position:relative; z-index:1; }
+  .event-card .ev-prog i{ display:block; height:100%; background:linear-gradient(90deg,#ffc94d,#ff8a3d); border-radius:99px; transition:width .4s; }
+
+  /* نافذة اللعب */
+  #gameOverlay .sheet{
+    background:linear-gradient(180deg,#2c1660 0%,#1d0d47 55%,#150839 100%);
+    color:#fff; box-shadow:0 -18px 50px rgba(20,5,60,.65);
+  }
+  #gameOverlay .sheet::before{ background:rgba(255,255,255,.3); }
+  #gameOverlay .sheet h3{ color:#fff; font-size:19px; font-weight:900; margin-top:6px; }
+  #gameOverlay .bal{ color:rgba(255,255,255,.82); font-weight:700; }
+  #gameOverlay .bal b{ color:var(--gold2); }
+  .game-stage{
+    position:relative; border-radius:20px; min-height:172px; margin-top:6px; overflow:hidden;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:16px 10px;
+    border:1.5px solid rgba(255,255,255,.25); text-align:center;
+  }
+  .game-stage .st-big{ font-size:82px; line-height:1.1; filter:drop-shadow(0 16px 22px rgba(0,0,0,.45)); }
+  .game-stage .st-txt{ font-size:14.5px; font-weight:900; text-shadow:0 2px 8px rgba(0,0,0,.5); min-height:22px; }
+  .st-spin{ animation:stSpin .55s linear infinite; display:inline-block; }
+  @keyframes stSpin{ to{ transform:rotate(360deg); } }
+  .st-shake{ animation:dieShake .16s ease 6 alternate; display:inline-block; }
+  .st-bounce{ animation:conanBounce .55s ease-in-out infinite alternate; display:inline-block; }
+  .st-pop{ animation:stPop .5s ease; display:inline-block; }
+  @keyframes stPop{ 0%{ transform:scale(.4); } 60%{ transform:scale(1.22); } 100%{ transform:scale(1); } }
+  .wheel-visual{
+    width:168px; height:168px; border-radius:50%; position:relative; flex:0 0 auto;
+    border:7px solid #ffc94d; box-shadow:0 16px 34px rgba(0,0,0,.5), inset 0 0 0 3px rgba(0,0,0,.18);
+    transition:transform 2.5s cubic-bezier(.12,.75,.14,1);
+  }
+  .wheel-visual::after{
+    content:"🪙"; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:52px; height:52px; border-radius:50%; background:#fff7e0; font-size:27px;
+    display:flex; align-items:center; justify-content:center; box-shadow:0 8px 18px rgba(0,0,0,.35);
+  }
+  .wheel-pointer2{ font-size:26px; line-height:1; color:#ffd97a; text-shadow:0 4px 10px rgba(0,0,0,.5); margin-bottom:-4px; z-index:2; }
+  .slot-reels{ display:flex; gap:10px; direction:ltr; }
+  .slot-reel{
+    width:76px; height:92px; border-radius:18px; background:linear-gradient(180deg,#fff7e0,#ffe3a3);
+    border:3px solid #f5a623; display:flex; align-items:center; justify-content:center; font-size:46px;
+    box-shadow:inset 0 -12px 20px rgba(245,166,35,.35), 0 14px 26px rgba(0,0,0,.4);
+  }
+  .slot-reel.rolling{ animation:dieShake .14s ease infinite alternate; }
+  .dice-pair{ display:flex; gap:14px; direction:ltr; }
+  .game-die{
+    width:78px; height:78px; border-radius:20px; background:#fff; color:#241547; font-size:48px;
+    display:flex; align-items:center; justify-content:center; box-shadow:0 14px 26px rgba(0,0,0,.4);
+  }
+  .game-die.rolling{ animation:dieShake .15s ease infinite alternate; }
+  .pick-grid{ display:grid; gap:9px; width:100%; max-width:340px; }
+  .pick-grid.c3{ grid-template-columns:repeat(3,1fr); }
+  .pick-grid.c4{ grid-template-columns:repeat(4,1fr); }
+  .pick-item{
+    border-radius:16px; padding:12px 2px 9px; font-size:34px; line-height:1.15; color:#fff; min-height:0;
+    background:rgba(255,255,255,.13); border:2px solid rgba(255,255,255,.25);
+  }
+  .pick-item small{ display:block; font-size:10.5px; font-weight:900; margin-top:3px; color:rgba(255,255,255,.85); }
+  .pick-item.sel{ border-color:#ffc94d; background:rgba(245,166,35,.28); box-shadow:0 0 0 3px rgba(255,201,77,.3), 0 12px 24px rgba(0,0,0,.35); }
+  .pick-item.revealed{ opacity:.92; }
+  .pick-item.revealed.win{ border-color:#2ee59d; background:rgba(46,229,157,.25); }
+  .goal-box{
+    position:relative; width:100%; max-width:350px; height:158px; border-radius:16px; overflow:hidden;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.16) 0 2px, transparent 2px 22px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 2px, transparent 2px 22px),
+      linear-gradient(180deg,#14532d,#166534 60%,#15803d);
+    border:4px solid #fff; box-shadow:0 16px 30px rgba(0,0,0,.45);
+  }
+  .goal-keeper{ position:absolute; bottom:16px; font-size:54px; transition:inset-inline-start .65s cubic-bezier(.2,.8,.3,1); filter:drop-shadow(0 10px 14px rgba(0,0,0,.45)); }
+  .goal-ball{ position:absolute; bottom:8px; font-size:40px; transition:all .65s cubic-bezier(.2,.8,.3,1); filter:drop-shadow(0 8px 12px rgba(0,0,0,.45)); }
+  .odds-box{
+    margin-top:13px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.17);
+    border-radius:16px; padding:11px 13px;
+  }
+  .odds-box h4{ margin:0 0 7px; font-size:13.5px; font-weight:900; color:#ffd97a; }
+  .odds-box ul{ margin:0; padding:0; list-style:none; }
+  .odds-box li{
+    display:flex; justify-content:space-between; gap:10px; font-size:12.5px; font-weight:700;
+    color:rgba(255,255,255,.88); padding:3.5px 0; border-bottom:1px dashed rgba(255,255,255,.13); line-height:1.6;
+  }
+  .odds-box li:last-child{ border-bottom:none; }
+  .odds-box li b{ color:#fff; white-space:nowrap; }
+  .odds-box .odds-foot{ font-size:11.5px; color:rgba(255,255,255,.68); line-height:1.75; margin-top:7px; font-weight:700; }
+  .bet-row{ display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:13px; }
+  .bet-row .tlabel{ font-size:13.5px; font-weight:900; color:rgba(255,255,255,.85); }
+  .bet-chip{
+    padding:8px 15px; border-radius:999px; font-weight:900; font-size:14px; min-height:2.5rem; color:#fff;
+    background:rgba(255,255,255,.11); border:1.5px solid rgba(255,255,255,.25);
+  }
+  .bet-chip.on{ background:linear-gradient(135deg,#f5a623,#ff8a3d); border-color:transparent; color:#422006; box-shadow:0 9px 20px rgba(245,150,40,.5); }
+  .game-result{
+    margin-top:12px; border-radius:16px; padding:12px 14px; font-size:14.5px; font-weight:900; line-height:1.8;
+    background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.18); text-align:center; min-height:52px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .game-result.win{ background:linear-gradient(135deg,rgba(34,197,94,.35),rgba(245,166,35,.35)); border-color:#ffc94d; }
+  .game-result.lose{ background:rgba(239,68,68,.16); border-color:rgba(248,113,113,.5); }
+  .game-history{ margin-top:11px; font-size:12px; font-weight:700; color:rgba(255,255,255,.72); line-height:1.9; }
+  #gameOverlay .btn-ghost{ background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.24); color:#fff; }
+  #gamePlayBtn:disabled{ opacity:.55; }
+  /* زر اللعب بيضل ظاهر بأسفل النافذة حتى لو طالت قائمة الاحتمالات */
+  #gameOverlay .sheet-actions{
+    position:sticky; bottom:0; z-index:4; margin-top:12px; padding:10px 0 4px;
+    background:linear-gradient(180deg,rgba(21,8,57,0),#150839 32%);
+  }
+  @media (prefers-reduced-motion: reduce){
+    .hot-badge,.st-spin,.st-shake,.st-bounce,.slot-reel.rolling,.game-die.rolling{ animation:none !important; }
+    .wheel-visual{ transition-duration:.3s; }
+  }
 </style>
 </head>
 <body>
@@ -1969,6 +2193,7 @@
     <button class="nav-tab on" data-view="rooms">🎙️ الغرف</button>
     <button class="nav-tab" data-view="messages">💬 الرسائل <span class="nav-dot hidden" id="unreadDot"></span></button>
     <button class="nav-tab" data-view="shop">🛍️ المتجر</button>
+    <button class="nav-tab" data-view="games">🎮 لعبة وفعاليات</button>
     <button class="nav-tab" data-view="tasks">🎡 المهام والحظ</button>
     <button class="nav-tab" data-view="agencies">🏢 الوكالات</button>
     <button class="nav-tab" data-view="agents">💳 وكلاء الشحن</button>
@@ -2106,6 +2331,56 @@
     <div class="admin-sec">🎁 هدايا للمخزون</div>
     <p class="sound-hint">الهدايا اللي بتشتريها بتنحفظ بمخزونك، وبتقدر تبعتها بأي غرفة بدون ما تنخصم من رصيدك مرة تانية.</p>
     <div class="gift-grid" id="shopGrid" style="margin-top:10px"></div>
+  </div>
+
+  <!-- ============ GAMES & EVENTS VIEW (لعبة / الفعاليات) ============ -->
+  <div id="viewGames" class="hidden">
+    <section class="games-page" aria-label="صفحة الألعاب والفعاليات">
+      <div class="games-head">
+        <button class="games-back" id="gamesBackBtn" type="button" aria-label="رجوع للغرف">›</button>
+        <div class="games-tabs" role="tablist" aria-label="الألعاب والفعاليات">
+          <button class="games-tab on" id="gamesTabGames" type="button" role="tab" aria-selected="true">لعبة</button>
+          <button class="games-tab" id="gamesTabEvents" type="button" role="tab" aria-selected="false">الفعاليات</button>
+        </div>
+        <div class="games-bal" title="رصيد عملاتك">🪙 <span id="gamesCoins">12,450</span><small>عملة</small></div>
+      </div>
+      <p class="games-note">ألعاب حلا شات ب<b>عملات افتراضية فقط</b> من رصيدك بالتطبيق — بدون أي مال حقيقي، والمردود ما بيتحوّل لفلوس. الرهان بينخصم من رصيدك المحفوظ والمردود بينضاف إله فوراً، واحتمالات الفوز معروضة بكل لعبة قبل ما تلعب. العب على قدّك واستمتع 🎮</p>
+      <div class="games-stats" aria-label="إحصائيات لعبك بهالجلسة">
+        <div class="gs"><b id="gsPlayed">0</b><span>لعبة لعبتها</span></div>
+        <div class="gs"><b id="gsWon">0</b><span>صافي ربحك 🪙</span></div>
+        <div class="gs"><b id="gsBest">—</b><span>أكبر مردود</span></div>
+      </div>
+      <div id="gamesPane">
+        <div class="games-grid" id="gamesGrid"></div>
+      </div>
+      <div id="eventsPane" class="hidden">
+        <div class="events-list" id="eventsList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- نافذة لعب لعبة واحدة -->
+  <div class="overlay hidden" id="gameOverlay">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="gameTitle">
+      <h3 id="gameTitle">🎮 لعبة</h3>
+      <div class="bal">رصيدك: <b id="gameCoins">12,450</b> عملة افتراضية · الرهان بينخصم والمردود بينضاف لرصيدك المحفوظ</div>
+      <div class="game-stage" id="gameStage"></div>
+      <div class="game-result" id="gameResult">اختر رهانك واضغط «العب» — بالتوفيق 🍀</div>
+      <div class="bet-row" id="gameBetRow">
+        <span class="tlabel">رهانك:</span>
+        <button class="bet-chip" type="button" data-bet="10">10 🪙</button>
+        <button class="bet-chip on" type="button" data-bet="50">50 🪙</button>
+        <button class="bet-chip" type="button" data-bet="100">100 🪙</button>
+        <button class="bet-chip" type="button" data-bet="250">250 🪙</button>
+        <button class="bet-chip" type="button" data-bet="500">500 🪙</button>
+      </div>
+      <div class="odds-box" id="gameOdds"></div>
+      <div class="sheet-actions">
+        <button class="btn-ghost" id="gameCloseBtn" type="button">إغلاق</button>
+        <button class="btn-primary" id="gamePlayBtn" type="button" style="flex:2">🎮 العب</button>
+      </div>
+      <div class="game-history" id="gameHistory"></div>
+    </div>
   </div>
 
   <!-- ============ TASKS & WHEEL VIEW ============ -->
@@ -2410,7 +2685,7 @@
 
   <nav class="bottom-nav" id="bottomNav" aria-label="التنقل الرئيسي">
     <button class="bnav-btn on" data-view="rooms"><span class="bn-ic">🎙️</span>الغرف</button>
-    <button class="bnav-btn" data-view="tasks"><span class="bn-ic">🎮</span>لعبة</button>
+    <button class="bnav-btn" data-view="games"><span class="bn-ic">🎮</span>لعبة</button>
     <button class="bnav-btn bnav-create" id="bnavCreate" aria-label="أنشئ غرفتك"><span class="bn-plus">+</span>إنشاء</button>
     <button class="bnav-btn" data-view="messages"><span class="bn-ic">💬</span>الرسائل<span class="bnav-dot hidden" id="bnavMsgDot"></span></button>
     <button class="bnav-btn" data-view="profile"><span class="bn-ic">👤</span>لي</button>
@@ -4956,7 +5231,7 @@
 
   /* ---------- View switching ---------- */
   function showView(name){
-    ["rooms","messages","shop","profile","agencies","agents","tasks"].forEach(function(v){
+    ["rooms","messages","shop","games","profile","agencies","agents","tasks"].forEach(function(v){
       $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== name);
     });
     document.querySelectorAll("#mainNav .nav-tab").forEach(function(t){
@@ -5674,7 +5949,7 @@
   var _showViewOrig3 = showView;
   showView = function(name){
     if(name === "notifications"){
-      ["rooms","messages","shop","profile","agencies","agents","tasks","notifications"].forEach(function(v){
+      ["rooms","messages","shop","games","profile","agencies","agents","tasks","notifications"].forEach(function(v){
         var el = $("view" + v.charAt(0).toUpperCase() + v.slice(1)); if(el) el.classList.toggle("hidden", v !== name);
       });
       document.querySelectorAll("#mainNav .nav-tab").forEach(function(t){ t.classList.toggle("on", t.dataset.view === name); });
@@ -8502,7 +8777,7 @@
     var hero = document.querySelector(".hero"); if(hero) hero.classList.toggle("hidden", !isRooms);
     var install = $("installCard"); if(install) install.classList.toggle("hidden", !isRooms);
     if(name === "settings" || name === "editProfile"){
-      ["rooms","messages","shop","profile","agencies","agents","tasks","notifications"].forEach(function(v){
+      ["rooms","messages","shop","games","profile","agencies","agents","tasks","notifications"].forEach(function(v){
         var el = $("view" + v.charAt(0).toUpperCase() + v.slice(1));
         if(el) el.classList.add("hidden");
       });
@@ -8520,7 +8795,7 @@
     }
     if($("viewSettings")) $("viewSettings").classList.add("hidden");
     if($("viewEditProfile")) $("viewEditProfile").classList.add("hidden");
-    var fullPage = (name === "profile" || name === "shop");
+    var fullPage = (name === "profile" || name === "shop" || name === "games");
     var mn2 = $("mainNav"); if(mn2) mn2.classList.toggle("hidden", fullPage);
     var ah2 = document.querySelector(".app-head"); if(ah2) ah2.classList.toggle("hidden", fullPage);
     _showViewPrev(name);
@@ -9069,6 +9344,542 @@
     _enterRoomLive(room, asHost);
     if(currentRoom === room && typeof io !== "undefined") liveJoinRoom(room);
   };
+
+  /* ============================================================
+     صفحة لعبة / الفعاليات — ألعاب عملات وحظ بأسماء وتصاميم حلا شات
+     عملات افتراضية فقط من رصيد التطبيق، بدون أي مال حقيقي.
+     الرهان بينخصم من coins والمردود بينضاف إله، وupdateCoins()
+     بيحفظ الرصيد على الجهاز فوراً وبزامنه مع الخادم متل باقي التطبيق.
+     الاحتمالات معروضة بكل لعبة قبل اللعب، والمردود ×١ يعني رجع رهانك.
+     ============================================================ */
+  var HALA_GAMES = [
+    { id:"wheel", type:"wheel", name:"عجلة حلا الليلية", emoji:"🎡", side:["🪙","⭐"], hot:true, max:"حتى ×5",
+      bg:"linear-gradient(160deg,#0ea5e9,#2563eb 55%,#7c3aed)",
+      desc:"دوّر عجلة حلا وخلّي المؤشر يوقف على خانة الحظ الذهبية.",
+      odds:[["×5 — الخانة الذهبية","8.3%"],["×3","8.3%"],["×2","8.3%"],["×1 — بيرجع رهانك","16.7%"],["×0 — بدون مردود","58.3%"]] },
+    { id:"slot", type:"slot", name:"ثلاث نجوم حلا", emoji:"⭐", side:["💎","🍒"], hot:true, max:"حتى ×30",
+      bg:"linear-gradient(160deg,#dc2626,#db2777 55%,#7c3aed)",
+      desc:"ثلاث بكرات نجوم وفواكه وجواهر — طابِق ثلاث رموز وخذ أكبر مردود.",
+      odds:[["💎💎💎 ثلاث جواهر ×30","0.46%"],["⭐⭐⭐ ثلاث نجوم ×15","0.46%"],["🪙🪙🪙 ثلاث عملات ×10","0.46%"],["🔔🔔🔔 ثلاث أجراس ×8","0.46%"],["🍒🍒🍒 أو 🍋🍋🍋 ×5","0.93%"],["أي زوج متطابق ×1.5","41.7%"],["بدون أي تطابق ×0","55.6%"]] },
+    { id:"fishing", type:"weighted", name:"صيد كنز الشام", emoji:"🎣", side:["🐠","🫧"], hot:true, max:"حتى ×10",
+      bg:"linear-gradient(160deg,#0369a1,#0891b2 55%,#22d3ee)",
+      desc:"ارمِ الصنارة ببحر حلا — سمكة فضية، لؤلؤة، أو كنز البحر كله.",
+      outcomes:[
+        { p:52, mult:0, emoji:"👢", label:"طلعلك حذاء قديم" },
+        { p:26, mult:1, emoji:"🐟", label:"سمكة فضية" },
+        { p:13, mult:2, emoji:"🐠", label:"سمكة ذهبية" },
+        { p:6,  mult:4, emoji:"🦪", label:"لؤلؤة البحر" },
+        { p:3,  mult:10, emoji:"🧰", label:"كنز البحر" }
+      ],
+      odds:[["🧰 كنز البحر ×10","3%"],["🦪 لؤلؤة ×4","6%"],["🐠 سمكة ذهبية ×2","13%"],["🐟 سمكة فضية ×1","26%"],["👢 حذاء قديم ×0","52%"]] },
+    { id:"roulette", type:"roulette", name:"دوّار ألوان حلا", emoji:"🎯", side:["🔴","⚫"], hot:false, max:"حتى ×8",
+      bg:"linear-gradient(160deg,#065f46,#059669 55%,#0ea5e9)",
+      desc:"اختر لونك: أحمر، أسود، أو الأخضر النادر بمردوده الكبير.",
+      odds:[["🔴 أحمر ×2","8 من 18 · 44.4%"],["⚫ أسود ×2","8 من 18 · 44.4%"],["🟢 أخضر ×8","2 من 18 · 11.1%"]] },
+    { id:"football", type:"football", name:"كأس حلا الذهبي", emoji:"🏆", side:["⚽","🥅"], hot:false, max:"×1.4",
+      bg:"linear-gradient(160deg,#b45309,#f59e0b 50%,#16a34a)",
+      desc:"سدّد ركلة جزاء: اختر الزاوية وخلّي الحارس يروح للجهة الغلط.",
+      odds:[["⚽ هدف ×1.4","66.7%"],["🧤 الحارس صدّها ×0","33.3%"]] },
+    { id:"pinata", type:"pinata", name:"بينياتا حلا الذهبية", emoji:"🪅", side:["🍬","✨"], hot:true, max:"حتى ×15",
+      bg:"linear-gradient(160deg,#a21caf,#db2777 55%,#f59e0b)",
+      desc:"اضرب البينياتا ثلاث ضربات واكسرها — جواها حلوى وعملات وتاج ذهبي.",
+      outcomes:[
+        { p:58, mult:0, emoji:"🎊", label:"انكسرت فاضية — بس قصاصات" },
+        { p:24, mult:1, emoji:"🍬", label:"حلوى حلا" },
+        { p:11, mult:2, emoji:"🪙", label:"مطر عملات" },
+        { p:5,  mult:5, emoji:"💎", label:"جوهرة مخباية" },
+        { p:2,  mult:15, emoji:"👑", label:"التاج الذهبي" }
+      ],
+      odds:[["👑 التاج الذهبي ×15","2%"],["💎 جوهرة ×5","5%"],["🪙 مطر عملات ×2","11%"],["🍬 حلوى ×1","24%"],["🎊 فاضية ×0","58%"]] },
+    { id:"dj", type:"pick", name:"ليلة دي جي حلا", emoji:"🎧", side:["🎵","💿"], hot:false, max:"حتى ×3",
+      bg:"linear-gradient(160deg,#4c1d95,#c026d3 55%,#38bdf8)",
+      desc:"أربعة أقراص على طاولة الدي جي — واحد بيولّع السهرة بمردود ×3.",
+      pickCount:4, pickEmoji:"💿", pickLabel:"قرص", pickCols:"c4", pickValues:[3,1,0,0],
+      odds:[["🎧 القرص الذهبي ×3","25%"],["🎵 قرص الحفلة ×1","25%"],["🔇 قرص ساكت ×0","50%"]] },
+    { id:"gems", type:"pick", name:"جواهر حلا", emoji:"💎", side:["🔮","✨"], hot:false, max:"حتى ×4",
+      bg:"linear-gradient(160deg,#7c2d12,#dc2626 50%,#f59e0b)",
+      desc:"تسع جواهر براقة ووحدة منهن قلبها ذهب — اختر جوهرتك.",
+      pickCount:9, pickEmoji:"💎", pickLabel:"جوهرة", pickCols:"c3", pickValues:[4,2,1,1,1,0,0,0,0],
+      odds:[["💎 الجوهرة الملكية ×4","11.1%"],["🔮 جوهرة مضيئة ×2","11.1%"],["✨ جوهرة صغيرة ×1","33.3%"],["🪨 حجر عادي ×0","44.4%"]] },
+    { id:"cards", type:"pick", name:"بطاقات النجوم", emoji:"🃏", side:["⭐","🌙"], hot:false, max:"حتى ×3",
+      bg:"linear-gradient(160deg,#1e3a8a,#6d28d9 55%,#db2777)",
+      desc:"أربع بطاقات مقلوبة على طاولة النجوم — اقلب وحدة وشوف حظك.",
+      pickCount:4, pickEmoji:"🃏", pickLabel:"بطاقة", pickCols:"c4", pickValues:[3,1,0,0],
+      odds:[["⭐ بطاقة النجم ×3","25%"],["🌙 بطاقة القمر ×1","25%"],["🌑 بطاقة فاضية ×0","50%"]] },
+    { id:"fruit", type:"basket", name:"سلة فواكه حلا", emoji:"🍓", side:["🍒","🥝"], hot:false, max:"حتى ×8",
+      bg:"linear-gradient(160deg,#be185d,#ec4899 50%,#65a30d)",
+      desc:"ثلاث سلال من بستان حلا — اختر سلتك ويمكن تكون السلة الذهبية.",
+      outcomes:[
+        { p:50, mult:0, emoji:"🧺", label:"سلة فاضية" },
+        { p:25, mult:1, emoji:"🍎", label:"تفاح الشام" },
+        { p:15, mult:2, emoji:"🍇", label:"عنب حلو" },
+        { p:7,  mult:4, emoji:"🍉", label:"بطيخة كبيرة" },
+        { p:3,  mult:8, emoji:"🏅", label:"السلة الذهبية" }
+      ],
+      odds:[["🏅 السلة الذهبية ×8","3%"],["🍉 بطيخة ×4","7%"],["🍇 عنب ×2","15%"],["🍎 تفاح ×1","25%"],["🧺 فاضية ×0","50%"]] },
+    { id:"dice", type:"dice", name:"نرد التاج الذهبي", emoji:"👑", side:["🎲","🪙"], hot:false, max:"حتى ×6",
+      bg:"linear-gradient(160deg,#365314,#65a30d 50%,#f59e0b)",
+      desc:"ارمِ نردين: مجموع 12 بيفتحلك التاج، وكل ما قربت بيكبر المردود.",
+      odds:[["👑 مجموع 12 ×6","2.8%"],["🎲 مجموع 9–11 ×2","25%"],["🎲 مجموع 7–8 ×1","30.6%"],["🎲 مجموع 2–6 ×0","41.7%"]] },
+    { id:"treasure", type:"pick", name:"خريطة كنز حلا", emoji:"🗺️", side:["🧭","🏝️"], hot:false, max:"حتى ×3",
+      bg:"linear-gradient(160deg,#0f766e,#0891b2 55%,#f59e0b)",
+      desc:"ست علامات على الخريطة ووحدة فوق الكنز — حط إصبعك وجرّب.",
+      pickCount:6, pickEmoji:"📍", pickLabel:"علامة", pickCols:"c3", pickValues:[3,2,1,0,0,0],
+      odds:[["🧰 الكنز ×3","16.7%"],["🪙 كيس عملات ×2","16.7%"],["✨ عملات متناثرة ×1","16.7%"],["🏜️ رمل وبس ×0","50%"]] }
+  ];
+  var WHEEL_SEGS = [0,0,0,0,0,0,0,1,1,2,3,5];
+  var WHEEL_COLORS = ["#475569","#64748b","#475569","#64748b","#475569","#64748b","#475569","#22c07a","#16a34a","#0ea5e9","#a855f7","#f59e0b"];
+  var SLOT_SYMBOLS = ["🍒","🍋","🔔","🪙","⭐","💎"];
+  var ROULETTE_POCKETS = ["أخضر","أحمر","أسود","أحمر","أسود","أحمر","أسود","أحمر","أسود","أخضر","أسود","أحمر","أسود","أحمر","أسود","أحمر","أسود","أحمر"];
+  var curGame = null, gameBet = 50, gameChoice = null, gameBusy = false;
+  var pickValues = [], pinataHits = 0, wheelRot = 0, rouletteRot = 0;
+  var gameStats = { played:0, net:0, bestMult:0 };
+  var gameHistory = [];
+  var evClaimed = { box:false, challenge:false, bigwin:false };
+  var reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  function gameWait(ms){ return reducedMotion ? Math.min(ms, 350) : ms; }
+  function shuffleArr(a){
+    a = a.slice();
+    for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function weightedOutcome(outcomes){
+    var r = Math.random() * 100, acc = 0;
+    for(var i = 0; i < outcomes.length; i++){ acc += outcomes[i].p; if(r < acc) return outcomes[i]; }
+    return outcomes[outcomes.length - 1];
+  }
+  function syncGamesBalance(){
+    if($("gamesCoins")) $("gamesCoins").textContent = fmt(coins);
+    if($("gameCoins")) $("gameCoins").textContent = fmt(coins);
+  }
+  var _updateCoinsGames = updateCoins;
+  updateCoins = function(){ _updateCoinsGames(); syncGamesBalance(); };
+
+  function renderGamesPage(){
+    syncGamesBalance();
+    if($("gsPlayed")) $("gsPlayed").textContent = fmt(gameStats.played);
+    if($("gsWon")) $("gsWon").textContent = (gameStats.net > 0 ? "+" : "") + fmt(gameStats.net);
+    if($("gsBest")) $("gsBest").textContent = gameStats.bestMult > 0 ? "×" + gameStats.bestMult : "—";
+    var grid = $("gamesGrid");
+    if(grid && !grid.children.length){
+      HALA_GAMES.forEach(function(g){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "game-card"; b.style.background = g.bg;
+        b.setAttribute("aria-label", "العب " + g.name + " — مردود " + g.max);
+        b.innerHTML =
+          (g.hot ? '<span class="hot-badge">🔥 HOT!</span>' : "") +
+          '<span class="gc-art"><span class="gc-side s1">' + g.side[0] + '</span><span class="gc-side s2">' + g.side[1] + '</span>' +
+          '<span class="gc-emoji">' + g.emoji + '</span></span>' +
+          '<span class="gc-max">مردود ' + g.max + '</span>' +
+          '<span class="gc-name">' + esc(g.name) + '</span>';
+        b.addEventListener("click", function(){ openGame(g.id); });
+        grid.appendChild(b);
+      });
+    }
+    renderEvents();
+  }
+  function renderEvents(){
+    var list = $("eventsList"); if(!list) return;
+    var prog = Math.min(gameStats.played, 5);
+    var evs = [
+      { id:"box", ic:"🎁", bg:"linear-gradient(140deg,#b45309,#f59e0b 55%,#db2777)",
+        title:"🎁 صندوق فعالية حلا",
+        txt:"هدية ترحيب من صفحة الألعاب: 250 عملة افتراضية بتنضاف لرصيدك المحفوظ. مرة واحدة بهالجلسة.",
+        btn: evClaimed.box ? "انأخد الصندوق ✓" : "افتح الصندوق +250 🪙", dis: evClaimed.box },
+      { id:"challenge", ic:"🎮", bg:"linear-gradient(140deg,#4c1d95,#7c3aed 55%,#db2777)",
+        title:"🎮 تحدي ألعاب الليلة",
+        txt:"العب أي 5 ألعاب من صفحة «لعبة» واجمع مكافأة 500 عملة. تقدمك: " + prog + " من 5 ألعاب.",
+        prog: prog / 5 * 100,
+        btn: evClaimed.challenge ? "انأخدت المكافأة ✓" : (prog >= 5 ? "اجمع المكافأة +500 🪙" : "كمّل " + (5 - prog) + " ألعاب بعد"),
+        dis: evClaimed.challenge || prog < 5 },
+      { id:"bigwin", ic:"👑", bg:"linear-gradient(140deg,#831843,#db2777 55%,#f59e0b)",
+        title:"👑 فعالية الفائز الكبير",
+        txt:"حقّق مردود ×5 أو أكثر بأي لعبة واجمع 1,000 عملة إضافية. أكبر مردود حققته بهالجلسة: " + (gameStats.bestMult > 0 ? "×" + gameStats.bestMult : "لسا ما لعبت") + ".",
+        btn: evClaimed.bigwin ? "انأخدت المكافأة ✓" : (gameStats.bestMult >= 5 ? "اجمع المكافأة +1,000 🪙" : "بدك مردود ×5 أو أكثر"),
+        dis: evClaimed.bigwin || gameStats.bestMult < 5 },
+      { id:"wheel", ic:"🎡", bg:"linear-gradient(140deg,#0369a1,#0891b2 55%,#22c07a)",
+        title:"🎡 عجلة الحظ اليومية",
+        txt:"ثلاث لفّات مجانية كل يوم بصفحة المهام والحظ — جوائزها عملات وهدايا بتنضاف لرصيدك ومخزونك.",
+        btn:"روح لعجلة الحظ 🎡", dis:false },
+      { id:"cup", ic:"🏆", bg:"linear-gradient(140deg,#92400e,#f59e0b 55%,#eab308)",
+        title:"🏆 كأس حلا الأسبوعي",
+        txt:"كأس التطبيق وكؤوس الغرف شغالة: هداياك ونشاطك بالغرف بيجمعولك نقاط وبيقرّبوك من الكأس الذهبي.",
+        btn:"شوف ترتيب الكأس 🏆", dis:false },
+      { id:"luckgifts", ic:"🍀", bg:"linear-gradient(140deg,#14532d,#16a34a 55%,#65a30d)",
+        title:"🍀 هدايا الحظ بالغرف",
+        txt:"بصندوق الهدايا في هدايا حظ بترجعلك مردود عملات حتى ×50 — برسيم الحظ وعجلة الحظ وصندوق الحظ ونجمة الحظ الذهبية.",
+        btn:"ادخل غرفة وجرّب 🎙️", dis:false }
+    ];
+    list.innerHTML = "";
+    evs.forEach(function(ev){
+      var d = document.createElement("div");
+      d.className = "event-card"; d.style.background = ev.bg; d.setAttribute("data-ic", ev.ic);
+      d.innerHTML = "<h3>" + ev.title + "</h3><p>" + ev.txt + "</p>" +
+        (typeof ev.prog === "number" ? '<div class="ev-prog"><i style="width:' + ev.prog + '%"></i></div>' : "") +
+        '<button class="ev-btn" type="button" data-ev="' + ev.id + '"' + (ev.dis ? " disabled" : "") + ">" + ev.btn + "</button>";
+      list.appendChild(d);
+    });
+  }
+  var eventsListEl = $("eventsList");
+  if(eventsListEl) eventsListEl.addEventListener("click", function(e){
+    var b = e.target.closest("[data-ev]"); if(!b || b.disabled) return;
+    var id = b.getAttribute("data-ev");
+    if(id === "box" || id === "challenge" || id === "bigwin"){
+      var amt = id === "box" ? 250 : (id === "challenge" ? 500 : 1000);
+      evClaimed[id] = true;
+      coins += amt; updateCoins(); renderGamesPage(); sndGift();
+      toast("🎉 انضافت " + fmt(amt) + " عملة لرصيدك من الفعالية — رصيدك " + fmt(coins));
+      addXP(10, "مكافأة فعالية الألعاب");
+      return;
+    }
+    if(id === "wheel") showView("tasks");
+    else showView("rooms");
+  });
+  function switchGamesTab(events){
+    if($("gamesPane")) $("gamesPane").classList.toggle("hidden", events);
+    if($("eventsPane")) $("eventsPane").classList.toggle("hidden", !events);
+    if($("gamesTabGames")){ $("gamesTabGames").classList.toggle("on", !events); $("gamesTabGames").setAttribute("aria-selected", String(!events)); }
+    if($("gamesTabEvents")){ $("gamesTabEvents").classList.toggle("on", events); $("gamesTabEvents").setAttribute("aria-selected", String(events)); }
+    if(events) renderEvents();
+  }
+  if($("gamesTabGames")) $("gamesTabGames").addEventListener("click", function(){ switchGamesTab(false); });
+  if($("gamesTabEvents")) $("gamesTabEvents").addEventListener("click", function(){ switchGamesTab(true); });
+  if($("gamesBackBtn")) $("gamesBackBtn").addEventListener("click", function(){ showView("rooms"); });
+
+  function conicFromColors(colors){
+    var step = 360 / colors.length;
+    return "conic-gradient(" + colors.map(function(c, i){ return c + " " + (i * step) + "deg " + ((i + 1) * step) + "deg"; }).join(",") + ")";
+  }
+  function renderGameStage(){
+    var st = $("gameStage"); if(!st || !curGame) return;
+    st.style.background = curGame.bg;
+    gameChoice = null; pinataHits = 0; wheelRot = 0; rouletteRot = 0;
+    var t = curGame.type, html = "";
+    if(t === "wheel"){
+      html = '<div class="wheel-pointer2">▼</div><div class="wheel-visual" id="stWheel" style="background:' + conicFromColors(WHEEL_COLORS) + '"></div>' +
+        '<div class="st-txt" id="stTxt">الخانة الذهبية ×5 ناطرتك ✨</div>';
+    } else if(t === "slot"){
+      html = '<div class="slot-reels"><div class="slot-reel" id="reel0">⭐</div><div class="slot-reel" id="reel1">⭐</div><div class="slot-reel" id="reel2">⭐</div></div>' +
+        '<div class="st-txt" id="stTxt">طابِق ثلاث رموز لأكبر مردود</div>';
+    } else if(t === "roulette"){
+      var cols = ROULETTE_POCKETS.map(function(c){ return c === "أحمر" ? "#dc2626" : (c === "أسود" ? "#1f2937" : "#16a34a"); });
+      html = '<div class="wheel-pointer2">▼</div><div class="wheel-visual" id="stWheel" style="background:' + conicFromColors(cols) + '"></div>' +
+        '<div class="pick-grid c3" style="max-width:300px">' +
+        '<button class="pick-item" type="button" data-choice="أحمر">🔴<small>أحمر ×2</small></button>' +
+        '<button class="pick-item" type="button" data-choice="أسود">⚫<small>أسود ×2</small></button>' +
+        '<button class="pick-item" type="button" data-choice="أخضر">🟢<small>أخضر ×8</small></button></div>' +
+        '<div class="st-txt" id="stTxt">اختر لونك أولاً</div>';
+    } else if(t === "football"){
+      html = '<div class="goal-box"><div class="goal-keeper" id="stKeeper" style="left:42%">🧤</div><div class="goal-ball" id="stBall" style="left:45%">⚽</div></div>' +
+        '<div class="pick-grid c3" style="max-width:300px">' +
+        '<button class="pick-item" type="button" data-choice="يمين">↗️<small>يمين</small></button>' +
+        '<button class="pick-item" type="button" data-choice="وسط">⬆️<small>وسط</small></button>' +
+        '<button class="pick-item" type="button" data-choice="يسار">↖️<small>يسار</small></button></div>' +
+        '<div class="st-txt" id="stTxt">اختر زاوية التسديدة</div>';
+    } else if(t === "pinata"){
+      html = '<button class="st-big" id="stPinata" type="button" aria-label="اضرب البينياتا" style="background:none;border:none;padding:0">🪅</button>' +
+        '<div class="st-txt" id="stTxt">اضغط «العب» وبعدين اضربها 3 ضربات</div>';
+    } else if(t === "pick"){
+      pickValues = shuffleArr(curGame.pickValues);
+      html = '<div class="pick-grid ' + curGame.pickCols + '" id="stPickGrid">' +
+        pickValues.map(function(v, i){
+          return '<button class="pick-item" type="button" data-pick="' + i + '">' + curGame.pickEmoji + '<small>' + curGame.pickLabel + " " + (i + 1) + "</small></button>";
+        }).join("") + '</div><div class="st-txt" id="stTxt">اختر ' + curGame.pickLabel + 'ك أولاً</div>';
+    } else if(t === "basket"){
+      html = '<div class="pick-grid c3" id="stPickGrid">' +
+        [0,1,2].map(function(i){
+          return '<button class="pick-item" type="button" data-pick="' + i + '">🧺<small>سلة ' + (i + 1) + "</small></button>";
+        }).join("") + '</div><div class="st-txt" id="stTxt">اختر سلتك أولاً</div>';
+    } else if(t === "dice"){
+      html = '<div class="dice-pair"><div class="game-die" id="die0">⚅</div><div class="game-die" id="die1">⚅</div></div>' +
+        '<div class="st-txt" id="stTxt">مجموع 12 بيفتح التاج الذهبي 👑</div>';
+    } else { /* weighted: fishing */
+      html = '<div class="st-big st-bounce" id="stBig">' + curGame.emoji + '</div>' +
+        '<div class="st-txt" id="stTxt">ارمِ الصنارة وشوف شو بيطلعلك</div>';
+    }
+    st.innerHTML = html;
+  }
+  function openGame(id){
+    curGame = HALA_GAMES.filter(function(g){ return g.id === id; })[0];
+    if(!curGame) return;
+    gameBusy = false;
+    $("gameTitle").textContent = curGame.emoji + " " + curGame.name;
+    $("gameOdds").innerHTML = "<h4>📊 احتمالات الفوز والمردود — قبل ما تلعب</h4><ul>" +
+      curGame.odds.map(function(o){ return "<li><span>" + o[0] + "</span><b>" + o[1] + "</b></li>"; }).join("") +
+      '</ul><div class="odds-foot">' + esc(curGame.desc) + " المردود بينحسب من رهانك: ×1 يعني بيرجع رهانك متل ما هو، وأقل من هيك بتخسر جزء أو كل الرهان. عملات افتراضية فقط.</div>";
+    document.querySelectorAll("#gameBetRow .bet-chip").forEach(function(c){
+      c.classList.toggle("on", Number(c.getAttribute("data-bet")) === gameBet);
+    });
+    var res = $("gameResult");
+    res.className = "game-result";
+    res.textContent = "اختر رهانك" + (["roulette","football","pick","basket"].indexOf(curGame.type) >= 0 ? " واختيارك" : "") + " واضغط «العب» — بالتوفيق 🍀";
+    $("gamePlayBtn").disabled = false;
+    $("gameCloseBtn").disabled = false;
+    renderGameStage();
+    renderGameHistory();
+    syncGamesBalance();
+    $("gameOverlay").classList.remove("hidden");
+    sndJoin();
+  }
+  function closeGame(){
+    if(gameBusy){ toast("استنى تخلص اللعبة الحالية أولاً 🎮"); return; }
+    $("gameOverlay").classList.add("hidden");
+    renderGamesPage();
+  }
+  if($("gameCloseBtn")) $("gameCloseBtn").addEventListener("click", closeGame);
+  var gameOverlayEl = $("gameOverlay");
+  if(gameOverlayEl) gameOverlayEl.addEventListener("click", function(e){ if(e.target === gameOverlayEl) closeGame(); });
+  var betRowEl = $("gameBetRow");
+  if(betRowEl) betRowEl.addEventListener("click", function(e){
+    var c = e.target.closest(".bet-chip"); if(!c || gameBusy) return;
+    gameBet = Number(c.getAttribute("data-bet")) || 50;
+    betRowEl.querySelectorAll(".bet-chip").forEach(function(x){ x.classList.toggle("on", x === c); });
+  });
+  var gameStageEl = $("gameStage");
+  if(gameStageEl) gameStageEl.addEventListener("click", function(e){
+    if(!curGame) return;
+    if(curGame.type === "pinata" && gameBusy && e.target.closest("#stPinata")){ pinataTap(); return; }
+    if(gameBusy) return;
+    var ch = e.target.closest("[data-choice]");
+    var pk = e.target.closest("[data-pick]");
+    if(ch){
+      gameChoice = ch.getAttribute("data-choice");
+      gameStageEl.querySelectorAll("[data-choice]").forEach(function(x){ x.classList.toggle("sel", x === ch); });
+      if($("stTxt")) $("stTxt").textContent = "اخترت: " + gameChoice + " — اضغط «العب»";
+      sndMic();
+    } else if(pk){
+      gameChoice = Number(pk.getAttribute("data-pick"));
+      gameStageEl.querySelectorAll("[data-pick]").forEach(function(x){ x.classList.toggle("sel", x === pk); });
+      if($("stTxt")) $("stTxt").textContent = "اخترت رقم " + (gameChoice + 1) + " — اضغط «العب»";
+      sndMic();
+    }
+  });
+  function renderGameHistory(){
+    var h = $("gameHistory"); if(!h) return;
+    h.innerHTML = gameHistory.length
+      ? "آخر نتائجك: " + gameHistory.slice(-5).reverse().join(" · ")
+      : "";
+  }
+  function finishGame(mult, revealTxt){
+    var payout = Math.round(gameBet * mult);
+    if(payout > 0){ coins += payout; }
+    updateCoins();
+    gameStats.played++;
+    gameStats.net += payout - gameBet;
+    if(mult > gameStats.bestMult) gameStats.bestMult = mult;
+    var res = $("gameResult");
+    if(mult > 1){
+      res.className = "game-result win";
+      res.innerHTML = "🎉 " + revealTxt + "<br>مردودك <b>×" + mult + "</b> = +" + fmt(payout) + " عملة (صافي ربح +" + fmt(payout - gameBet) + ") · رصيدك " + fmt(coins);
+      sndGift();
+    } else if(mult === 1){
+      res.className = "game-result";
+      res.innerHTML = "🙂 " + revealTxt + "<br>رجعلك رهانك " + fmt(payout) + " عملة متل ما هو · رصيدك " + fmt(coins);
+      sndJoin();
+    } else if(mult > 0){
+      res.className = "game-result lose";
+      res.innerHTML = "😅 " + revealTxt + "<br>مردودك ×" + mult + " = " + fmt(payout) + " عملة، خسرت " + fmt(gameBet - payout) + " من رهانك · رصيدك " + fmt(coins);
+      sndError();
+    } else {
+      res.className = "game-result lose";
+      res.innerHTML = "💨 " + revealTxt + "<br>ما في مردود هالمرة، راح رهانك " + fmt(gameBet) + " عملة · رصيدك " + fmt(coins);
+      sndError();
+    }
+    gameHistory.push(curGame.emoji + " " + curGame.name + " ×" + mult);
+    renderGameHistory();
+    renderGamesPage();
+    addXP(5, "لعب " + curGame.name);
+    gameBusy = false;
+    $("gamePlayBtn").disabled = false;
+    $("gameCloseBtn").disabled = false;
+    /* جولة جديدة نظيفة للعب مرة تانية بنفس اللعبة */
+    if(curGame.type === "pick" || curGame.type === "basket"){
+      var keepChoice = gameChoice;
+      setTimeout(function(){
+        if(!gameBusy && curGame && !$("gameOverlay").classList.contains("hidden")){
+          renderGameStage();
+          if($("stTxt")) $("stTxt").textContent = "جولة جديدة — اختر من جديد والعب";
+        }
+      }, gameWait(1600));
+      void keepChoice;
+    }
+  }
+  function pinataTap(){
+    pinataHits++;
+    var p = $("stPinata");
+    if(p){ p.classList.remove("st-shake"); void p.offsetWidth; p.classList.add("st-shake"); }
+    tone(300 + pinataHits * 140, 0, .12, "triangle", .12);
+    if(pinataHits < 3){
+      if($("stTxt")) $("stTxt").textContent = "ضربة " + pinataHits + " من 3 — كمّل! 💥";
+      return;
+    }
+    var out = weightedOutcome(curGame.outcomes);
+    if(p){ p.textContent = out.emoji; p.classList.remove("st-shake"); p.classList.add("st-pop"); }
+    if($("stTxt")) $("stTxt").textContent = out.label + "!";
+    setTimeout(function(){ finishGame(out.mult, out.emoji + " " + out.label); }, gameWait(650));
+  }
+  function spinWheelTo(el, segIndex, segCount, currentRot){
+    var seg = 360 / segCount;
+    var center = segIndex * seg + seg / 2;
+    var delta = ((360 - center - (currentRot % 360)) % 360 + 360) % 360;
+    var target = currentRot + 360 * 5 + delta;
+    if(el) el.style.transform = "rotate(" + target + "deg)";
+    return target;
+  }
+  function playGame(){
+    if(!curGame || gameBusy) return;
+    if(["roulette","football"].indexOf(curGame.type) >= 0 && !gameChoice){
+      toast("اختر " + (curGame.type === "roulette" ? "لونك" : "زاوية التسديدة") + " أولاً 🎯"); sndError(); return;
+    }
+    if(["pick","basket"].indexOf(curGame.type) >= 0 && gameChoice === null){
+      toast("اختر واحد من الخيارات أولاً 👆"); sndError(); return;
+    }
+    if(coins < gameBet){
+      toast("رصيدك " + fmt(coins) + " عملة ما بيكفي رهان " + fmt(gameBet) + " — قلّل الرهان أو اشحن عند وكيل 💳");
+      sndError(); return;
+    }
+    coins -= gameBet; updateCoins();
+    gameBusy = true;
+    $("gamePlayBtn").disabled = true;
+    $("gameCloseBtn").disabled = true;
+    var res = $("gameResult");
+    res.className = "game-result";
+    res.textContent = "انخصم رهانك " + fmt(gameBet) + " عملة… عم تلعب 🎮";
+    var t = curGame.type;
+    if(t === "wheel"){
+      var wi = Math.floor(Math.random() * WHEEL_SEGS.length);
+      wheelRot = spinWheelTo($("stWheel"), wi, WHEEL_SEGS.length, wheelRot);
+      if($("stTxt")) $("stTxt").textContent = "العجلة عم تدور… 🎡";
+      tone(520, 0, .15, "triangle", .1); tone(780, .25, .15, "triangle", .1);
+      setTimeout(function(){
+        var m = WHEEL_SEGS[wi];
+        if($("stTxt")) $("stTxt").textContent = m > 0 ? "وقفت على خانة ×" + m + "!" : "وقفت على خانة فاضية";
+        finishGame(m, "المؤشر وقف على خانة ×" + m);
+      }, gameWait(2600));
+    } else if(t === "slot"){
+      var finals = [0,1,2].map(function(){ return SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)]; });
+      var reels = [$("reel0"), $("reel1"), $("reel2")];
+      reels.forEach(function(r){ if(r) r.classList.add("rolling"); });
+      var iv = setInterval(function(){
+        reels.forEach(function(r, i){ if(r && r.classList.contains("rolling")) r.textContent = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)]; void i; });
+      }, 90);
+      [750, 1150, 1550].forEach(function(ms, i){
+        setTimeout(function(){
+          if(reels[i]){ reels[i].classList.remove("rolling"); reels[i].textContent = finals[i]; }
+          tone(660 + i * 160, 0, .12, "sine", .1);
+          if(i === 2){
+            clearInterval(iv);
+            var m = 0, label = finals.join(" ");
+            if(finals[0] === finals[1] && finals[1] === finals[2]){
+              m = finals[0] === "💎" ? 30 : finals[0] === "⭐" ? 15 : finals[0] === "🪙" ? 10 : finals[0] === "🔔" ? 8 : 5;
+              label += " — ثلاث متطابقة!";
+            } else if(finals[0] === finals[1] || finals[1] === finals[2] || finals[0] === finals[2]){
+              m = 1.5; label += " — زوج متطابق";
+            } else label += " — بدون تطابق";
+            if($("stTxt")) $("stTxt").textContent = label;
+            setTimeout(function(){ finishGame(m, label); }, gameWait(450));
+          }
+        }, gameWait(ms));
+      });
+    } else if(t === "roulette"){
+      var pi = Math.floor(Math.random() * ROULETTE_POCKETS.length);
+      var pocket = ROULETTE_POCKETS[pi];
+      rouletteRot = spinWheelTo($("stWheel"), pi, ROULETTE_POCKETS.length, rouletteRot);
+      if($("stTxt")) $("stTxt").textContent = "الدوّار عم يدور… اخترت " + gameChoice;
+      setTimeout(function(){
+        var m = pocket === gameChoice ? (pocket === "أخضر" ? 8 : 2) : 0;
+        if($("stTxt")) $("stTxt").textContent = "وقف على " + pocket + (m > 0 ? " — لونك ربح!" : " — مو لونك");
+        finishGame(m, "وقف الدوّار على " + pocket + " وأنت اخترت " + gameChoice);
+      }, gameWait(2600));
+    } else if(t === "football"){
+      var sides = ["يمين","وسط","يسار"];
+      var keeperSide = sides[Math.floor(Math.random() * 3)];
+      var pos = { "يمين":"76%", "وسط":"42%", "يسار":"8%" };
+      var ballPos = { "يمين":"79%", "وسط":"45%", "يسار":"11%" };
+      var keeper = $("stKeeper"), ball = $("stBall");
+      if(keeper) keeper.style.left = "42%";
+      if(ball){ ball.style.left = "45%"; ball.style.bottom = "8px"; }
+      if($("stTxt")) $("stTxt").textContent = "عم تسدد على " + gameChoice + "… ⚽";
+      setTimeout(function(){
+        if(keeper) keeper.style.left = pos[keeperSide];
+        if(ball){ ball.style.left = ballPos[gameChoice]; ball.style.bottom = gameChoice === "وسط" ? "96px" : "104px"; }
+        tone(240, 0, .16, "triangle", .14);
+      }, gameWait(120));
+      setTimeout(function(){
+        var goal = keeperSide !== gameChoice;
+        if($("stTxt")) $("stTxt").textContent = goal ? "⚽ هدف! الحارس راح على " + keeperSide : "🧤 صدّها الحارس! كان على " + keeperSide;
+        finishGame(goal ? 1.4 : 0, goal ? "هدف بالزاوية الـ" + gameChoice : "الحارس قرأ تسديدتك وصدّها");
+      }, gameWait(1050));
+    } else if(t === "pinata"){
+      pinataHits = 0;
+      var p = $("stPinata");
+      if(p){ p.textContent = "🪅"; p.classList.remove("st-pop"); }
+      if($("stTxt")) $("stTxt").textContent = "اضرب البينياتا 3 ضربات لتكسرها! 👆";
+      res.textContent = "انخصم رهانك " + fmt(gameBet) + " عملة — اضرب البينياتا 3 مرات 🪅";
+    } else if(t === "pick"){
+      var vals = pickValues.slice();
+      var chosen = gameChoice;
+      if($("stTxt")) $("stTxt").textContent = "عم ينكشف اختيارك… ✨";
+      setTimeout(function(){
+        document.querySelectorAll("#stPickGrid .pick-item").forEach(function(el, i){
+          el.classList.add("revealed");
+          if(i === chosen && vals[i] > 0) el.classList.add("win");
+          el.innerHTML = (vals[i] >= 3 ? "👑" : vals[i] === 2 ? "💎" : vals[i] === 1 ? "🪙" : "💨") +
+            "<small>×" + vals[i] + (i === chosen ? " · اختيارك" : "") + "</small>";
+        });
+        finishGame(vals[chosen], "اختيارك رقم " + (chosen + 1) + " طلع ×" + vals[chosen]);
+      }, gameWait(900));
+    } else if(t === "basket"){
+      var out2 = weightedOutcome(curGame.outcomes);
+      var chosenB = gameChoice;
+      var item = document.querySelectorAll("#stPickGrid .pick-item")[chosenB];
+      if(item) item.classList.add("st-shake");
+      if($("stTxt")) $("stTxt").textContent = "عم تفتح سلتك… 🧺";
+      setTimeout(function(){
+        if(item){ item.classList.remove("st-shake"); item.classList.add("revealed"); if(out2.mult > 0) item.classList.add("win");
+          item.innerHTML = out2.emoji + "<small>×" + out2.mult + " · سلتك</small>"; }
+        if($("stTxt")) $("stTxt").textContent = out2.label + "!";
+        finishGame(out2.mult, out2.emoji + " " + out2.label);
+      }, gameWait(1100));
+    } else if(t === "dice"){
+      var faces = ["⚀","⚁","⚂","⚃","⚄","⚅"];
+      var d = [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
+      var diceEls = [$("die0"), $("die1")];
+      diceEls.forEach(function(el){ if(el) el.classList.add("rolling"); });
+      var iv2 = setInterval(function(){
+        diceEls.forEach(function(el){ if(el) el.textContent = faces[Math.floor(Math.random() * 6)]; });
+      }, 90);
+      setTimeout(function(){
+        clearInterval(iv2);
+        diceEls.forEach(function(el, i){ if(el){ el.classList.remove("rolling"); el.textContent = faces[d[i] - 1]; } });
+        var sum = d[0] + d[1];
+        var m = sum === 12 ? 6 : sum >= 9 ? 2 : sum >= 7 ? 1 : 0;
+        if($("stTxt")) $("stTxt").textContent = "طلع " + d[0] + " + " + d[1] + " = " + sum + (sum === 12 ? " — التاج إلك 👑" : "");
+        setTimeout(function(){ finishGame(m, "مجموع النرد " + sum); }, gameWait(450));
+      }, gameWait(1000));
+    } else { /* weighted: fishing */
+      var out3 = weightedOutcome(curGame.outcomes);
+      var big = $("stBig");
+      if(big){ big.textContent = "🎣"; big.classList.add("st-shake"); }
+      if($("stTxt")) $("stTxt").textContent = "الصنارة بالمي… استنى السمكة 🫧";
+      setTimeout(function(){
+        if(big){ big.classList.remove("st-shake", "st-bounce"); big.textContent = out3.emoji; big.classList.add("st-pop"); }
+        if($("stTxt")) $("stTxt").textContent = out3.label + "!";
+        setTimeout(function(){
+          finishGame(out3.mult, out3.emoji + " " + out3.label);
+          if(big){ big.classList.remove("st-pop"); big.textContent = curGame.emoji; big.classList.add("st-bounce"); }
+        }, gameWait(600));
+      }, gameWait(1400));
+    }
+  }
+  if($("gamePlayBtn")) $("gamePlayBtn").addEventListener("click", playGame);
+
+  var _showViewGames = showView;
+  showView = function(name){
+    _showViewGames(name);
+    if(name === "games") renderGamesPage();
+  };
+  renderGamesPage();
 
   liveConnect();
 })();
