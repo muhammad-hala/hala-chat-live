@@ -1475,6 +1475,14 @@
     padding:12px 14px; font-size:15px; font-weight:700; color:var(--ink); outline:none; min-height:3.1rem; font-family:inherit;
   }
   .admin-login input:focus{ border-color:var(--brand); }
+  .admin-pass-wrap{ position:relative; direction:ltr; }
+  .admin-login .admin-pass-wrap input{ padding-right:92px; }
+  .admin-pass-toggle{
+    position:absolute; top:50%; right:6px; transform:translateY(-50%);
+    min-height:2.35rem; padding:6px 13px; border-radius:10px;
+    background:var(--brand-soft); color:var(--brand); font-size:13px; font-weight:900;
+  }
+  .admin-pass-toggle:focus-visible{ outline:2px solid var(--brand); outline-offset:2px; }
   .admin-login .login-btn{
     width:100%; margin-top:18px; padding:13px; border-radius:14px; min-height:3.2rem;
     background:linear-gradient(135deg,var(--brand),var(--pink)); color:#fff; font-weight:900; font-size:16px;
@@ -2361,7 +2369,10 @@
       <label for="adminLoginUser">اسم المستخدم أو الآيدي</label>
       <input id="adminLoginUser" type="text" placeholder="محمد أو 1" aria-label="اسم المستخدم أو الآيدي" />
       <label for="adminLoginPass">كلمة السر</label>
-      <input id="adminLoginPass" type="password" placeholder="••••••••" aria-label="كلمة السر" style="direction:ltr;text-align:left" />
+      <div class="admin-pass-wrap">
+        <input id="adminLoginPass" type="password" placeholder="••••••••" aria-label="كلمة السر" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" style="direction:ltr;text-align:left" />
+        <button class="admin-pass-toggle" id="adminLoginPassToggle" type="button" aria-label="إظهار كلمة السر" aria-pressed="false">إظهار</button>
+      </div>
       <button class="login-btn" type="submit">تسجيل الدخول للوحة التحكم</button>
       <div class="login-err hidden" id="adminLoginErr">بيانات الدخول غلط — هاي اللوحة للسوبر أدمن محمد (ID: 1) بس.</div>
       <div class="login-foot">مو السوبر أدمن؟ <a href="#rooms">ارجع لتطبيق حلا شات 🎙️</a></div>
@@ -6874,12 +6885,29 @@
     renderRooms(currentCat());
     if(currentRoom) renderSeats();
   }
+  function normalizeAdminDigits(value){
+    return String(value || "")
+      .replace(/[٠-٩]/g, function(d){ return String(d.charCodeAt(0) - 0x660); })
+      .replace(/[۰-۹]/g, function(d){ return String(d.charCodeAt(0) - 0x6f0); });
+  }
   var adminLoginForm = $("adminLoginForm");
+  var adminLoginPass = $("adminLoginPass");
+  var adminLoginPassToggle = $("adminLoginPassToggle");
+  if(adminLoginPass && adminLoginPassToggle){
+    adminLoginPassToggle.addEventListener("click", function(){
+      var show = adminLoginPass.type === "password";
+      adminLoginPass.type = show ? "text" : "password";
+      adminLoginPassToggle.textContent = show ? "إخفاء" : "إظهار";
+      adminLoginPassToggle.setAttribute("aria-label", show ? "إخفاء كلمة السر" : "إظهار كلمة السر");
+      adminLoginPassToggle.setAttribute("aria-pressed", show ? "true" : "false");
+      adminLoginPass.focus();
+    });
+  }
   if(adminLoginForm){
     adminLoginForm.addEventListener("submit", function(e){
       e.preventDefault();
-      var u = ($("adminLoginUser").value || "").trim();
-      var pw = $("adminLoginPass").value || "";
+      var u = normalizeAdminDigits($("adminLoginUser").value).trim();
+      var pw = normalizeAdminDigits(adminLoginPass ? adminLoginPass.value : "").trim();
       var err = $("adminLoginErr");
       var btn = adminLoginForm.querySelector(".login-btn");
       function deny(msg){
@@ -6891,8 +6919,12 @@
         sndError();
         if(btn){ btn.disabled = false; btn.textContent = "تسجيل الدخول للوحة التحكم"; }
       }
-      if(!(u === ME || u === String(myId)) || !pw){
-        deny("بيانات الدخول غلط — هاي اللوحة للسوبر أدمن " + ME + " (ID: " + myId + ") بس.");
+      if(!(u === ME || u === String(myId))){
+        deny("اسم المستخدم أو الآيدي غلط — اكتب " + ME + " أو " + myId + ".");
+        return;
+      }
+      if(!pw){
+        deny("كلمة السر فاضية — اكتب كلمة السر وحاول مرة تانية.");
         return;
       }
       if(btn){ btn.disabled = true; btn.textContent = "عم يتحقق من الخادم…"; }
@@ -6901,8 +6933,12 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ user: u, password: pw })
       }).then(function(r){
-        return r.json().catch(function(){ return {}; }).then(function(data){ return { status: r.status, data: data }; });
+        return r.json().catch(function(){ return {}; }).then(function(data){
+          return { status: r.status, data: data, retryAfter: r.headers.get("Retry-After") };
+        });
       }).then(function(res){
+        var serverError = res.data ? (res.data.error || res.data.reason || res.data.code || res.data.message || "") : "";
+        var errorText = (typeof serverError === "string" ? serverError : JSON.stringify(serverError || "")).toLowerCase();
         if(res.status === 200 && res.data && res.data.ok){
           adminAuthed = true;
           adminToken = res.data.token || null;
@@ -6910,10 +6946,17 @@
           if(btn){ btn.disabled = false; btn.textContent = "تسجيل الدخول للوحة التحكم"; }
           renderAdminPage();
           toast("أهلاً فيك بلوحة تحكم حلا شات يا " + ME + " 🛡️");
-        } else if(res.status === 401 || res.status === 403){
-          deny("كلمة السر غلط — تأكد منها وحاول مرة تانية.");
-        } else {
+        } else if(res.status === 429 || /too many|rate.?limit|too_many_attempts|max attempts|attempts exceeded|محاولات كثيرة|انتظر/.test(errorText)){
+          var retry = Number(res.retryAfter || (res.data && (res.data.retryAfter || res.data.retry_after)));
+          deny("محاولات دخول كثيرة — " + (isFinite(retry) && retry > 0 ? "جرّب بعد " + Math.ceil(retry) + " ثانية." : "استنى دقيقة قبل ما تحاول مرة تانية."));
+        } else if(/(bad|invalid|wrong|unknown)[ _-]?(user|username|account)|user(name)?[ _-]?(not found|invalid|wrong)|اسم المستخدم.*غلط|الآيدي.*غلط/.test(errorText)){
+          deny("اسم المستخدم أو الآيدي غلط — اكتب " + ME + " أو " + myId + ".");
+        } else if(res.status === 401 || res.status === 403 || /(bad|invalid|wrong)[ _-]?(password|pass)|password[ _-]?(invalid|wrong|incorrect)|كلمة السر.*غلط/.test(errorText)){
+          deny("كلمة السر غلط — اضغط «إظهار» لتتأكد شو كتبت، وبعدين حاول مرة تانية.");
+        } else if(res.status === 404 || res.status === 501){
           deny("خادم التحقق لسا ما جهّز نقطة دخول اللوحة (/admin-login) — لازم تتفعّل على خادم حلا شات الحي أولاً.");
+        } else {
+          deny("ما قدر الخادم يتحقق من الدخول هلأ (خطأ " + res.status + ") — حاول بعد شوي.");
         }
       }).catch(function(){
         deny("تعذّر الوصول لخادم حلا شات الحي للتحقق — تأكد من الإنترنت وحاول مرة تانية.");
