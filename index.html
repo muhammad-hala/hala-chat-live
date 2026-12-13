@@ -19675,6 +19675,281 @@
   })();
 
 
+
+  /* ============================================================
+     سياسة الخصوصية وحماية البيانات — Hala Chat Live
+     صفحة خاصة كاملة بزر رجوع، مداخلها: الإعدادات + نبذة عنا
+     + بروفايلي + تصفح التطبيق. تاريخ السريان: 13-12-2026.
+     ============================================================ */
+  (function(){
+    var style = document.createElement("style");
+    style.textContent =
+      "#viewPrivacy .pol-hero{background:linear-gradient(140deg,#0f2a4a,#155e75 55%,#0d9488)}" +
+      "#viewPrivacy .pol-hero h3{font-size:23px}" +
+      "#viewPrivacy .pol-hero p{font-size:16px;line-height:2}" +
+      "#viewPrivacy .priv-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}" +
+      "#viewPrivacy .priv-meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);" +
+      "border-radius:999px;padding:6px 14px;font-size:14.5px;font-weight:900}" +
+      "#viewPrivacy .pol-chips button{font-size:14.5px;padding:9px 15px;min-height:2.7rem}" +
+      "#viewPrivacy .pol-sec{padding:20px 18px}" +
+      "#viewPrivacy .pol-sec h3{font-size:20px;margin-bottom:12px}" +
+      "#viewPrivacy .pol-sec h4{margin:18px 0 8px;font-size:17.5px;font-weight:900;color:var(--ink)}" +
+      "#viewPrivacy .pol-sec p,#viewPrivacy .pol-sec li{font-size:16.5px;line-height:2.05}" +
+      "#viewPrivacy .pol-sec ul{margin:0 0 8px;padding-inline-start:22px}" +
+      "#viewPrivacy .pol-sec li{margin-bottom:4px}" +
+      "#viewPrivacy .pol-note{font-size:16px;line-height:2}" +
+      "#viewPrivacy .priv-contact b{color:var(--ink)}" +
+      "#viewPrivacy .priv-todo{color:#f59e0b;font-weight:900}";
+    document.head.appendChild(style);
+
+    function p(t){ return "<p>" + t + "</p>"; }
+    function sub(t){ return "<h4>" + t + "</h4>"; }
+    function ul(items){
+      return "<ul>" + items.map(function(i){ return "<li>" + i + "</li>"; }).join("") + "</ul>";
+    }
+    function sec(id, title, body){
+      return '<section class="pol-sec" id="' + id + '"><h3>' + title + "</h3>" + body + "</section>";
+    }
+
+    var view = document.createElement("div");
+    view.id = "viewPrivacy";
+    view.className = "hidden";
+    view.innerHTML =
+      '<div class="page-head"><button class="page-back" type="button" aria-label="رجوع">›</button>' +
+      '<h2>🔐 سياسة الخصوصية</h2><span style="width:44px"></span></div>' +
+      '<div class="pol-hero"><h3>🔐 Hala Chat Live</h3>' +
+      '<p>سياسة الخصوصية وحماية البيانات — <span dir="ltr">Privacy Policy</span></p>' +
+      '<div class="priv-meta"><span>📅 تاريخ السريان: 13-12-2026</span>' +
+      '<span>📱 التطبيق: Hala Chat Live (حلا شات)</span></div></div>' +
+      '<div class="pol-chips">' +
+      [["privIntro","المقدمة"],["privCollect","1. المعلومات التي نجمعها"],["privCookies","2. ملفات تعريف الارتباط"],
+       ["privShare","3. مشاركة المعلومات"],["privStorage","4. التخزين والحماية"],["privRights","5. حقوق المستخدم"],
+       ["privSafety","6. حماية المجتمع"],["privChildren","7. خصوصية الأطفال"],["privTransfer","8. نقل البيانات"],
+       ["privUpdates","9. تحديث السياسة"],["privContact","10. التواصل معنا"]]
+      .map(function(c){ return '<button type="button" data-priv-go="' + c[0] + '">' + c[1] + "</button>"; }).join("") +
+      "</div>" +
+
+      sec("privIntro", "المقدمة",
+        p("مرحباً بكم في تطبيق Hala Chat Live (حلا شات).") +
+        p("حلا شات هو تطبيق تواصل اجتماعي وترفيهي يتيح للمستخدمين التواصل والتفاعل من خلال الغرف الصوتية المباشرة والمحادثات الخاصة والهدايا الافتراضية والعملات والمسابقات والأنشطة الاجتماعية، بالإضافة إلى أنظمة المضيفين والوكالات.") +
+        p("نحن نحترم خصوصية المستخدمين ونلتزم بحماية بياناتهم الشخصية والمحافظة على أمن معلوماتهم.") +
+        p("تهدف سياسة الخصوصية هذه إلى توضيح كيفية جمع المعلومات الشخصية واستخدامها وتخزينها ومعالجتها ومشاركتها وحمايتها عند استخدام تطبيق حلا شات.") +
+        p("باستخدامك التطبيق، فإنك تقر بأنك اطلعت على سياسة الخصوصية وفهمت أحكامها، مع مراعاة الحقوق القانونية التي تتمتع بها بموجب القوانين المعمول بها.")) +
+
+      sec("privCollect", "1. المعلومات التي نجمعها وكيفية استخدامها",
+        sub("1.1 معلومات الحساب والملف الشخصي") +
+        p("عند إنشاء حساب أو استخدام التطبيق، قد نجمع المعلومات التالية:") +
+        ul(["اسم المستخدم واللقب.","صورة الملف الشخصي.","رقم تعريف المستخدم (ID).",
+            "الجنس وتاريخ الميلاد إذا تم تقديمهما.","البلد والمنطقة الجغرافية إذا تم تقديمهما.",
+            "معلومات الحساب وتاريخ التسجيل.","المعلومات التي يختار المستخدم إضافتها إلى ملفه الشخصي."]) +
+        p("نستخدم هذه المعلومات لإدارة الحساب وتقديم الخدمات الاجتماعية وتحسين تجربة المستخدم.") +
+        sub("1.2 الغرف الصوتية والمحادثات") +
+        p("بما أن الغرف الصوتية هي إحدى الوظائف الأساسية في حلا شات، فقد نعالج البيانات التالية:") +
+        ul(["البيانات الصوتية أثناء المشاركة في الغرف.","معلومات إنشاء الغرف وإدارتها.",
+            "الرسائل الخاصة والعامة.","التعليقات والتفاعلات داخل التطبيق.",
+            "معلومات الهدايا المرسلة والمستلمة.","البلاغات والشكاوى المتعلقة بالمستخدمين."]) +
+        p("قد تتم مراجعة المحتوى والبلاغات للتحقق من المخالفات وحماية المستخدمين ومنع الإساءة والاحتيال.") +
+        p("ولا يعني ذلك بالضرورة تسجيل جميع المحادثات الصوتية أو الاحتفاظ بها.") +
+        sub("1.3 معلومات الجهاز والاتصال") +
+        p("قد نجمع بعض المعلومات التقنية، ومنها:") +
+        ul(["نوع الجهاز وطرازه.","نظام التشغيل وإصداره.","عنوان IP.",
+            "معرفات الجهاز والإعلانات المتاحة.","معلومات الاتصال بالشبكة.",
+            "سجلات الدخول والخروج.","أوقات استخدام التطبيق.","بيانات الأعطال والأخطاء التقنية."]) +
+        p("تُستخدم هذه البيانات لحماية الحسابات وتحسين أداء التطبيق ومنع الاستخدام غير المشروع.") +
+        sub("1.4 العملات والهدايا والمعاملات المالية") +
+        p("عند شراء العملات أو إرسال واستقبال الهدايا الافتراضية أو الاشتراك في الخدمات المدفوعة، قد نقوم بمعالجة:") +
+        ul(["سجل عمليات الشحن.","عدد العملات المشتراة والمستخدمة.","الهدايا المرسلة والمستلمة.",
+            "سجل المعاملات والطلبات.","معلومات الأرباح والمكافآت الافتراضية.",
+            "بيانات الوكالات والمضيفين والداعمين.","حالة عمليات الدفع والسحب إن كانت متاحة."]) +
+        p("تتم معالجة المدفوعات من خلال مزودي خدمات الدفع المعتمدين، ولا نقوم بجمع كلمات مرور البطاقات المصرفية.") +
+        sub("1.5 نظام الوكالات والمضيفين") +
+        p("عند الاشتراك في نظام الوكالات أو العمل كمضيف داخل حلا شات، قد نجمع ونعالج:") +
+        ul(["بيانات الوكالة ومعرفها.","بيانات مدير الوكالة.","معلومات المضيفين المرتبطين بالوكالة.",
+            "سجلات الأداء والنشاط.","الأهداف والمكافآت والعمولات.",
+            "بيانات الهدايا والأرباح الافتراضية.","عمليات نقل المضيفين والموافقات الإدارية."]) +
+        p("تُستخدم هذه المعلومات لإدارة نظام الوكالات والمضيفين وتنظيم المستحقات ومكافحة التلاعب والاحتيال.") +
+        sub("1.6 خدمة العملاء والدعم الفني") +
+        p("عند التواصل مع الإدارة أو الدعم الفني، قد نحتفظ بالمعلومات التي تقدمها، مثل:") +
+        ul(["معرف الحساب.","تفاصيل المشكلة.","الرسائل والمراسلات.",
+            "الصور والمستندات التي ترسلها.","معلومات البلاغات والشكاوى."]) +
+        p("وذلك بهدف معالجة المشكلات وتحسين جودة الخدمات.")) +
+
+      sec("privCookies", "2. ملفات تعريف الارتباط والتقنيات المشابهة",
+        p("قد نستخدم ملفات تعريف الارتباط والتقنيات المشابهة لتحسين أداء الخدمات، وتذكر تفضيلات المستخدم، وتحليل استخدام التطبيق، وتعزيز الأمان.") +
+        p("يمكن للمستخدم إدارة بعض هذه التقنيات من إعدادات جهازه أو متصفحه، وقد يؤثر تعطيلها على بعض الوظائف.")) +
+
+      sec("privShare", "3. مشاركة المعلومات والإفصاح عنها",
+        '<div class="pol-note" style="margin:0 0 10px">🚫 نحن لا نبيع البيانات الشخصية للمستخدمين.</div>' +
+        p("وقد تتم مشاركة بعض المعلومات في الحالات التالية:") +
+        sub("3.1 مزودو الخدمات") +
+        p("قد نشارك المعلومات الضرورية مع جهات خارجية تقدم خدمات تقنية أو تشغيلية، مثل:") +
+        ul(["خدمات الاستضافة والخوادم.","خدمات الدفع الإلكتروني.","خدمات الإشعارات.",
+            "خدمات التحليلات التقنية.","خدمات الحماية ومكافحة الاحتيال.","خدمات الدعم الفني."]) +
+        p("ويجب أن تقتصر معالجة هذه البيانات على الأغراض المتفق عليها وبما يتوافق مع القوانين المعمول بها.") +
+        sub("3.2 الالتزامات القانونية") +
+        p("يجوز الإفصاح عن المعلومات عندما يكون ذلك ضرورياً للامتثال للقوانين أو الأوامر القضائية أو الطلبات القانونية الصادرة عن الجهات المختصة.") +
+        sub("3.3 حماية المستخدمين والتطبيق") +
+        p("قد تتم معالجة أو مشاركة المعلومات الضرورية للتحقيق في حالات الاحتيال أو إساءة الاستخدام أو انتهاك حقوق المستخدمين أو حماية أمن التطبيق.")) +
+
+      sec("privStorage", "4. تخزين المعلومات وحمايتها",
+        sub("4.1 تخزين البيانات") +
+        p("نحتفظ بالمعلومات الشخصية للمدة اللازمة لتحقيق الأغراض الموضحة في هذه السياسة، أو للمدة التي تفرضها القوانين المعمول بها.") +
+        p("وعند انتهاء الحاجة إلى المعلومات، يتم حذفها أو إخفاء هويتها وفقاً للمتطلبات القانونية والتقنية.") +
+        sub("4.2 حماية البيانات") +
+        p("نعمل على اتخاذ تدابير أمنية مناسبة لحماية المعلومات، ومنها:") +
+        ul(["استخدام تقنيات التشفير المناسبة.","تقييد صلاحيات الوصول إلى البيانات.",
+            "مراقبة الأنشطة المشبوهة.","حماية الحسابات من الاختراق.",
+            "إجراء النسخ الاحتياطي عند الحاجة.","اتخاذ إجراءات للتعامل مع الحوادث الأمنية."]) +
+        p("ومع ذلك، لا يمكن ضمان الحماية المطلقة لأي نظام متصل بالإنترنت.")) +
+
+      sec("privRights", "5. حقوق المستخدم",
+        p("يتمتع مستخدمو حلا شات بالحقوق التالية وفقاً للقوانين المعمول بها:") +
+        sub("5.1 الوصول إلى المعلومات") +
+        p("يمكن للمستخدم الاطلاع على المعلومات الأساسية المرتبطة بحسابه من خلال الملف الشخصي وإعدادات التطبيق.") +
+        sub("5.2 تصحيح المعلومات") +
+        p("يمكن للمستخدم تعديل المعلومات الشخصية المتاحة للتعديل من إعدادات الحساب.") +
+        sub("5.3 حذف المعلومات") +
+        p("يمكن للمستخدم طلب حذف بياناته الشخصية عندما تسمح القوانين بذلك، مع مراعاة الالتزامات القانونية وحقوق الأطراف الأخرى.") +
+        sub("5.4 سحب الموافقة") +
+        p("يمكن للمستخدم سحب موافقته على بعض عمليات معالجة البيانات أو تعطيل أذونات الميكروفون والكاميرا والموقع والصور من إعدادات الجهاز.") +
+        p("وقد يؤدي ذلك إلى عدم إمكانية استخدام بعض وظائف التطبيق.") +
+        sub("5.5 حذف الحساب") +
+        p("يمكن للمستخدم تقديم طلب حذف حسابه من خلال إعدادات الحساب، إذا كانت هذه الخاصية متاحة، أو التواصل مع فريق الدعم.") +
+        p("سيتم التعامل مع طلب الحذف وفقاً للقوانين المعمول بها، بما في ذلك حذف البيانات أو إخفاء هويتها، باستثناء المعلومات التي يتطلب القانون الاحتفاظ بها.") +
+        sub("5.6 طلبات المستخدمين") +
+        p("يمكن للمستخدم التواصل مع الإدارة لطلب الوصول إلى بياناته أو تصحيحها أو حذفها أو تقديم شكوى بشأن استخدامها.")) +
+
+      sec("privSafety", "6. حماية المجتمع ومكافحة إساءة الاستخدام",
+        p("تلتزم إدارة حلا شات بتوفير بيئة اجتماعية آمنة لجميع المستخدمين.") +
+        p("ولذلك قد تتم معالجة المعلومات اللازمة من أجل:") +
+        ul(["مكافحة الاحتيال والتلاعب.","منع الحسابات الوهمية.","التحقيق في البلاغات.",
+            "مكافحة الإساءة والتحرش.","منع المعاملات غير المشروعة.","حماية نظام الهدايا والعملات.",
+            "حماية الوكالات والمضيفين من التلاعب.","تطبيق شروط الاستخدام وسياسات التطبيق."]) +
+        p("وقد تتخذ الإدارة الإجراءات المناسبة عند ثبوت المخالفات، وفقاً لشروط استخدام التطبيق.")) +
+
+      sec("privChildren", "7. خصوصية الأطفال",
+        p("لا يستهدف تطبيق حلا شات الأطفال، ولا يُسمح باستخدامه من قبل الأشخاص الذين لا يستوفون الحد الأدنى للعمر القانوني المعتمد في بلدهم أو شروط العمر المحددة للتطبيق.") +
+        p("إذا علمنا بجمع معلومات شخصية من شخص لا يستوفي شروط العمر، فسنتخذ الإجراءات المناسبة لمعالجة ذلك وفقاً للقوانين المعمول بها.")) +
+
+      sec("privTransfer", "8. نقل البيانات خارج الدولة",
+        p("قد تتم معالجة أو تخزين بعض المعلومات على خوادم موجودة في دول أخرى، أو من خلال مزودي خدمات خارج بلد إقامة المستخدم.") +
+        p("وفي هذه الحالات، نعمل على اتخاذ الضمانات القانونية المناسبة لحماية البيانات الشخصية وفقاً للقوانين المعمول بها، بما في ذلك متطلبات حماية البيانات الأوروبية عند انطباقها.")) +
+
+      sec("privUpdates", "9. تحديث سياسة الخصوصية",
+        p("قد نقوم بتحديث سياسة الخصوصية من وقت إلى آخر بسبب:") +
+        ul(["إضافة خدمات وميزات جديدة.","تحديث أنظمة التطبيق.","تغيير إجراءات حماية البيانات.",
+            "التعديلات القانونية والتنظيمية.","تطوير نظام الوكالات والمضيفين والهدايا."]) +
+        p("سيتم نشر النسخة المحدثة داخل التطبيق أو عبر الوسائل المناسبة، مع إخطار المستخدمين بالتغييرات الجوهرية عند الحاجة.")) +
+
+      sec("privContact", "10. التواصل معنا",
+        p("إذا كان لديك أي سؤال أو استفسار أو شكوى متعلقة بالخصوصية أو حماية البيانات، يمكنك التواصل مع إدارة حلا شات من خلال:") +
+        '<div class="pol-note priv-contact" style="margin:0 0 10px">' +
+        "<b>اسم التطبيق:</b> Hala Chat Live<br>" +
+        '<b>اسم الجهة المشغلة:</b> <span class="priv-todo">[يُضاف الاسم القانوني للشركة]</span><br>' +
+        '<b>عنوان الشركة:</b> <span class="priv-todo">[يُضاف العنوان الرسمي]</span><br>' +
+        '<b>البريد الإلكتروني للخصوصية:</b> <span class="priv-todo">[يُضاف البريد الإلكتروني الرسمي]</span><br>' +
+        "<b>الدعم الفني:</b> من خلال قسم الملاحظات والدعم داخل التطبيق.</div>" +
+        p("نلتزم بالتعامل مع طلبات المستخدمين والرد عليها ضمن المدد القانونية المعمول بها.")) +
+
+      '<section class="pol-sec" style="text-align:center">' +
+      p('<b style="color:var(--ink)"><span dir="ltr">Hala Chat Live Operations Team</span></b>') +
+      p("نشكركم على ثقتكم بنا، ونسعى دائماً إلى توفير بيئة اجتماعية آمنة وموثوقة تحترم خصوصية جميع المستخدمين.") +
+      p("<b>حلا شات – تواصل، ترفيه، وصداقات.</b>") + "</section>";
+
+    var lobby = document.getElementById("lobby");
+    if(lobby) lobby.appendChild(view);
+
+    view.addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest("[data-priv-go]") : null;
+      if(!b) return;
+      var secEl = document.getElementById(b.getAttribute("data-priv-go"));
+      if(secEl) secEl.scrollIntoView({ behavior:"smooth", block:"start" });
+    });
+
+    /* ---------- تنقّل: صفحة الخصوصية صفحة كاملة بزر رجوع ---------- */
+    var _showViewPrivacy = showView;
+    showView = function(name){
+      _showViewPrivacy(name);
+      var isPrivacy = name === "privacy";
+      view.classList.toggle("hidden", !isPrivacy);
+      if(isPrivacy){
+        ["rooms","cup","ranks","cp","messages","notifications","shop","games","tasks","agencies",
+         "agents","profile","wealth","business","level","badges","vip","recharge","settings","editProfile",
+         "policy","salary","browse","subPage"]
+        .forEach(function(v){
+          var el = document.getElementById("view" + v.charAt(0).toUpperCase() + v.slice(1));
+          if(el) el.classList.add("hidden");
+        });
+        var mn = document.getElementById("mainNav"); if(mn) mn.classList.add("hidden");
+        var ah = document.querySelector(".app-head"); if(ah) ah.classList.add("hidden");
+        window.scrollTo(0, 0);
+      }
+    };
+    function openPrivacy(){
+      var roomView = document.getElementById("roomView");
+      if(typeof currentRoom !== "undefined" && currentRoom && roomView &&
+         !roomView.classList.contains("hidden") && typeof browseToView === "function")
+        browseToView("privacy");
+      else showView("privacy");
+    }
+    document.addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest("[data-open-privacy]") : null;
+      if(b){ e.preventDefault(); openPrivacy(); }
+    });
+
+    /* ---------- مداخل: الإعدادات + نبذة عنا + بروفايلي + تصفح ---------- */
+    var setCard = document.querySelector("#viewSettings .set-card");
+    if(setCard && !document.getElementById("setPrivacyBtn")){
+      var sb = document.createElement("button");
+      sb.className = "set-row"; sb.type = "button"; sb.id = "setPrivacyBtn";
+      sb.setAttribute("data-open-privacy", "1");
+      sb.innerHTML = '<span class="sr-ic" style="background:linear-gradient(135deg,#0f2a4a,#0d9488)">🔐</span>' +
+        'سياسة الخصوصية وحماية البيانات<span class="sr-end">13-12-2026 ‹</span>';
+      setCard.appendChild(sb);
+    }
+    var aboutPanel = document.getElementById("aboutPanel");
+    if(aboutPanel && !document.getElementById("aboutPrivacyBtn")){
+      var ab = document.createElement("button");
+      ab.className = "btn-primary"; ab.type = "button"; ab.id = "aboutPrivacyBtn";
+      ab.setAttribute("data-open-privacy", "1");
+      ab.style.cssText = "width:100%;margin-top:14px;min-height:3.3rem;font-size:16px";
+      ab.textContent = "🔐 سياسة الخصوصية وحماية البيانات";
+      aboutPanel.appendChild(ab);
+    }
+    var meList = document.querySelector(".me-list");
+    if(meList && !document.getElementById("mePrivacyRow")){
+      var row = document.createElement("button");
+      row.className = "me-row"; row.type = "button"; row.id = "mePrivacyRow";
+      row.setAttribute("data-open-privacy", "1");
+      row.innerHTML = '<span class="mr-ic" style="background:linear-gradient(135deg,#0f2a4a,#0d9488)">🔐</span>' +
+        '<span>سياسة الخصوصية وحماية البيانات<span class="mr-sub">كيف منجمع بياناتك ومنحميها · سارية من 13-12-2026</span></span>' +
+        '<span class="mr-end">‹</span>';
+      meList.appendChild(row);
+    }
+    var browse = document.getElementById("viewBrowse");
+    if(browse && !browse.querySelector("[data-nav-go='privacy']")){
+      var polCard = browse.querySelector("[data-nav-go='policy']");
+      var grid = polCard ? polCard.parentNode : null;
+      var card = document.createElement("button");
+      card.className = "nav-browse-card"; card.type = "button";
+      card.setAttribute("data-nav-go", "privacy");
+      card.innerHTML = '<span class="nb-ic">🔐</span><b>سياسة الخصوصية</b>' +
+        "<small>حماية البيانات وحقوقك</small>";
+      if(grid) grid.appendChild(card);
+      else {
+        var note = document.getElementById("navBrowseNote");
+        var secEl2 = document.createElement("div");
+        secEl2.className = "nav-browse-sec"; secEl2.textContent = "الخصوصية والقوانين";
+        var grid2 = document.createElement("div");
+        grid2.className = "nav-browse-grid";
+        grid2.appendChild(card);
+        if(note){ browse.insertBefore(secEl2, note); browse.insertBefore(grid2, note); }
+        else { browse.appendChild(secEl2); browse.appendChild(grid2); }
+      }
+    }
+  })();
+
+
   liveConnect();
 })();
 </script>
