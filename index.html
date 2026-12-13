@@ -2083,6 +2083,63 @@
     .hot-badge,.st-spin,.st-shake,.st-bounce,.slot-reel.rolling,.game-die.rolling{ animation:none !important; }
     .wheel-visual{ transition-duration:.3s; }
   }
+
+  /* ============================================================
+     صفحات الترتيب المنفصلة: كأس التطبيق / الداعمين / أقوى CP
+     اللوبي للغرف، وكل ترتيب صفحة لحاله بزر رجوع
+     ============================================================ */
+  .rank-entry{ margin-top:16px; }
+  .rank-entry-head{ display:flex; align-items:baseline; gap:8px; margin:0 2px 10px; }
+  .rank-entry-head h2{ margin:0; font-size:17px; font-weight:900; }
+  .rank-entry-head span{ font-size:12px; font-weight:700; color:var(--ink2); }
+  .rank-entry-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .rank-entry-card{
+    position:relative; overflow:hidden; border-radius:20px; padding:14px 10px 12px;
+    color:#fff; text-align:center; min-height:7.6rem;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:3px;
+  }
+  .rank-entry-card::after{
+    content:""; position:absolute; width:96px; height:96px; border-radius:50%;
+    inset-inline-end:-38px; top:-48px; background:rgba(255,255,255,.2); pointer-events:none;
+  }
+  .rank-entry-card:active{ transform:scale(.98); }
+  .rank-entry-card .re-ic{ font-size:34px; line-height:1.2; filter:drop-shadow(0 8px 14px rgba(0,0,0,.3)); position:relative; z-index:1; }
+  .rank-entry-card b{ font-size:15px; font-weight:900; line-height:1.45; position:relative; z-index:1; }
+  .rank-entry-card small{ font-size:11px; font-weight:800; line-height:1.6; color:rgba(255,255,255,.86); position:relative; z-index:1; }
+  .rank-entry-card .re-go{
+    margin-top:auto; position:relative; z-index:1; font-size:11.5px; font-weight:900;
+    background:rgba(255,255,255,.22); border:1px solid rgba(255,255,255,.4);
+    border-radius:999px; padding:3px 12px;
+  }
+  .re-cup{ background:radial-gradient(220px 130px at 50% -30px, rgba(255,201,77,.55), transparent 65%),linear-gradient(160deg,#3a1c07,#92400e 58%,#d97706); box-shadow:0 14px 30px rgba(217,119,6,.35); }
+  .re-ranks{ background:radial-gradient(220px 130px at 85% -30px, rgba(255,77,141,.5), transparent 65%),linear-gradient(160deg,#2a1060,#6d28d9 58%,#c026d3); box-shadow:0 14px 30px rgba(124,58,237,.35); }
+  .re-cp{ background:radial-gradient(220px 130px at 15% -30px, rgba(255,255,255,.35), transparent 65%),linear-gradient(160deg,#500724,#be185d 58%,#ff4d8d); box-shadow:0 14px 30px rgba(219,39,119,.35); }
+  @media (max-width:360px){
+    .rank-entry-grid{ gap:7px; }
+    .rank-entry-card{ padding:12px 6px 10px; min-height:7.1rem; }
+    .rank-entry-card b{ font-size:13.5px; }
+    .rank-entry-card small{ font-size:10.5px; }
+  }
+  .rank-page{ padding-bottom:8px; }
+  .rank-page .page-head{ margin-top:18px; }
+  .rank-hero{
+    border-radius:26px; padding:20px 18px; color:#fff; position:relative; overflow:hidden;
+    box-shadow:0 18px 40px rgba(43,16,96,.35);
+  }
+  .rank-hero::after{
+    content:""; position:absolute; width:190px; height:190px; border-radius:50%;
+    inset-inline-end:-70px; top:-95px; background:rgba(255,255,255,.18); pointer-events:none;
+  }
+  .rank-hero .rh-ic{ font-size:44px; line-height:1.15; filter:drop-shadow(0 10px 18px rgba(0,0,0,.35)); position:relative; z-index:1; }
+  .rank-hero h3{ margin:6px 0 4px; font-size:21px; font-weight:900; position:relative; z-index:1; }
+  .rank-hero p{ margin:0; font-size:13px; font-weight:700; line-height:1.85; color:rgba(255,255,255,.9); position:relative; z-index:1; }
+  .rh-ranks{ background:radial-gradient(420px 220px at 85% -40px, rgba(255,77,141,.45), transparent 65%),linear-gradient(160deg,#2a1060,#6d28d9 58%,#c026d3); }
+  .rh-cp{ background:radial-gradient(420px 220px at 15% -40px, rgba(255,255,255,.3), transparent 65%),linear-gradient(160deg,#500724,#be185d 58%,#ff4d8d); }
+  .rank-page .trophy-lobby{ margin-top:0; }
+  .rank-cross{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:18px; }
+  .rank-cross .rank-entry-card{ min-height:6.4rem; }
+  .rank-page .rank-tabs{ margin-top:16px; }
+  .rank-page .rank-tabs .chip{ flex:1; }
 </style>
 </head>
 <body>
@@ -2129,13 +2186,6 @@
 
 
   <div id="lobbyTopExtras">
-    <section class="trophy-lobby" aria-label="كؤوس أبطال الأسبوع">
-      <div class="tl-head">
-        <div style="flex:1"><h2>🏆 أبطال حلا شات</h2><small>كأس التطبيق هالأسبوع — أقوى الداعمين</small></div>
-        <button class="tl-cup-link" id="tlCupBtn" type="button">كل الترتيب</button>
-      </div>
-      <div class="podium" id="trophyPodium"></div>
-    </section>
     <button class="recharge-banner" id="rechargeBanner" type="button" aria-label="مكافأة الشحن الشهرية — اشحن الآن">
       <span class="rb-ic" aria-hidden="true">🎁</span>
       <span class="rb-txt"><b>مكافأة الشحن الشهرية</b><span>اشحن عملاتك عند وكيل معتمد هالشهر وخد مكافآت إضافية على باقتك</span></span>
@@ -2202,6 +2252,32 @@
   </nav>
 
   <div id="viewRooms">
+  <section class="rank-entry" aria-label="صفحات الكؤوس والترتيب">
+    <div class="rank-entry-head">
+      <h2>🏅 الكؤوس والترتيب</h2>
+      <span>كل ترتيب إلو صفحته الخاصة</span>
+    </div>
+    <div class="rank-entry-grid">
+      <button class="rank-entry-card re-cup" type="button" data-go-view="cup" aria-label="افتح صفحة كأس التطبيق">
+        <span class="re-ic" aria-hidden="true">🏆</span>
+        <b>كأس التطبيق</b>
+        <small>أبطال وترتيب الأسبوع</small>
+        <span class="re-go">ادخل ‹</span>
+      </button>
+      <button class="rank-entry-card re-ranks" type="button" data-go-view="ranks" aria-label="افتح صفحة الداعمين والترتيب العام">
+        <span class="re-ic" aria-hidden="true">💰</span>
+        <b>الداعمين</b>
+        <small>الترتيب العام وأفضل الغرف</small>
+        <span class="re-go">ادخل ‹</span>
+      </button>
+      <button class="rank-entry-card re-cp" type="button" data-go-view="cp" aria-label="افتح صفحة أقوى ارتباطات CP">
+        <span class="re-ic" aria-hidden="true">💑</span>
+        <b>أقوى CP</b>
+        <small>ارتباطات ونقاط القرب</small>
+        <span class="re-go">ادخل ‹</span>
+      </button>
+    </div>
+  </section>
   <div class="lobby-tabs" role="tablist" aria-label="ترتيب الغرف">
     <button class="lobby-tab on" id="tabHot" type="button" role="tab">🔥 حار</button>
     <button class="lobby-tab" id="tabRegion" type="button" role="tab">🌍 منطقة</button>
@@ -2237,23 +2313,105 @@
 
   <div class="sec-title"><span class="live-dot"></span> غرف مباشرة الآن</div>
   <div class="rooms" id="rooms"></div>
-
-  <div class="sec-title" style="margin-top:22px">🏆 كأس التطبيق — ترتيب الأسبوع</div>
-  <p class="sound-hint" style="margin-top:-6px">كأس التطبيق بيجمع نقاط الهدايا والنشاط من كل الغرف. كل هدية بتبعتها بتزيد نقاطك وبتقرّبك من الكأس الذهبي، ونقاط غرفتك بتزيد كأس الغرفة كمان.</p>
-  <div id="appCupList"></div>
-
-  <div class="sec-title" style="margin-top:22px">🌍 الترتيب العام</div>
-  <div class="rank-tabs" id="rankTabs">
-    <button class="chip on" data-rank="supporters">💰 أفضل الداعمين</button>
-    <button class="chip" data-rank="rooms">🎙️ أفضل الغرف</button>
-    <button class="chip" data-rank="stars">⭐ نجوم الأسبوع</button>
-  </div>
-  <div id="globalRanks"></div>
-
-  <div class="sec-title" style="margin-top:20px">💑 أقوى ارتباطات CP</div>
-  <p class="sound-hint" style="margin-top:-6px">نظام الـCP هو ارتباط بين حسابين: بتكسبوا نقاط قرب سوا من الهدايا والدخول لنفس الغرفة، وكل ما زادت النقاط بيطلع مستواكما وخاتم الـCP.</p>
-  <div id="cpLeaders"></div>
   </div><!-- /viewRooms -->
+
+  <!-- ============ APP CUP PAGE (كأس التطبيق) ============ -->
+  <div id="viewCup" class="rank-page hidden">
+    <div class="page-head">
+      <button class="page-back" type="button" data-back-rooms aria-label="رجوع للغرف">›</button>
+      <h2>🏆 كأس التطبيق</h2>
+      <span style="width:44px"></span>
+    </div>
+    <section class="trophy-lobby" aria-label="كؤوس أبطال الأسبوع">
+      <div class="tl-head">
+        <div style="flex:1"><h2>🏆 أبطال حلا شات</h2><small>كأس التطبيق هالأسبوع — أقوى الداعمين</small></div>
+        <button class="tl-cup-link" id="tlCupBtn" type="button">الداعمين ‹</button>
+      </div>
+      <div class="podium" id="trophyPodium"></div>
+    </section>
+    <div class="sec-title" style="margin-top:22px">🏆 ترتيب الأسبوع</div>
+    <p class="sound-hint" style="margin-top:-6px">كأس التطبيق بيجمع نقاط الهدايا والنشاط من كل الغرف. كل هدية بتبعتها بتزيد نقاطك وبتقرّبك من الكأس الذهبي، ونقاط غرفتك بتزيد كأس الغرفة كمان.</p>
+    <div id="appCupList"></div>
+    <div class="rank-cross" aria-label="صفحات ترتيب تانية">
+      <button class="rank-entry-card re-ranks" type="button" data-go-view="ranks" aria-label="افتح صفحة الداعمين والترتيب العام">
+        <span class="re-ic" aria-hidden="true">💰</span>
+        <b>الداعمين</b>
+        <small>الترتيب العام</small>
+        <span class="re-go">ادخل ‹</span>
+      </button>
+      <button class="rank-entry-card re-cp" type="button" data-go-view="cp" aria-label="افتح صفحة أقوى ارتباطات CP">
+        <span class="re-ic" aria-hidden="true">💑</span>
+        <b>أقوى CP</b>
+        <small>نقاط القرب</small>
+        <span class="re-go">ادخل ‹</span>
+      </button>
+    </div>
+  </div><!-- /viewCup -->
+
+  <!-- ============ SUPPORTERS / GLOBAL RANKS PAGE (الداعمين) ============ -->
+  <div id="viewRanks" class="rank-page hidden">
+    <div class="page-head">
+      <button class="page-back" type="button" data-back-rooms aria-label="رجوع للغرف">›</button>
+      <h2>💰 الداعمين</h2>
+      <span style="width:44px"></span>
+    </div>
+    <section class="rank-hero rh-ranks" aria-label="الترتيب العام">
+      <div class="rh-ic" aria-hidden="true">🌍</div>
+      <h3>الترتيب العام</h3>
+      <p>أقوى الداعمين بكل الغرف، وأفضل الغرف، ونجوم الأسبوع — اضغط على أي اسم لتشوف بروفايله، أو على أي غرفة لتدخلها فوراً.</p>
+    </section>
+    <div class="rank-tabs" id="rankTabs">
+      <button class="chip on" data-rank="supporters">💰 أفضل الداعمين</button>
+      <button class="chip" data-rank="rooms">🎙️ أفضل الغرف</button>
+      <button class="chip" data-rank="stars">⭐ نجوم الأسبوع</button>
+    </div>
+    <div id="globalRanks"></div>
+    <div class="rank-cross" aria-label="صفحات ترتيب تانية">
+      <button class="rank-entry-card re-cup" type="button" data-go-view="cup" aria-label="افتح صفحة كأس التطبيق">
+        <span class="re-ic" aria-hidden="true">🏆</span>
+        <b>كأس التطبيق</b>
+        <small>ترتيب الأسبوع</small>
+        <span class="re-go">ادخل ‹</span>
+      </button>
+      <button class="rank-entry-card re-cp" type="button" data-go-view="cp" aria-label="افتح صفحة أقوى ارتباطات CP">
+        <span class="re-ic" aria-hidden="true">💑</span>
+        <b>أقوى CP</b>
+        <small>نقاط القرب</small>
+        <span class="re-go">ادخل ‹</span>
+      </button>
+    </div>
+  </div><!-- /viewRanks -->
+
+  <!-- ============ STRONGEST CP PAGE (أقوى CP) ============ -->
+  <div id="viewCp" class="rank-page hidden">
+    <div class="page-head">
+      <button class="page-back" type="button" data-back-rooms aria-label="رجوع للغرف">›</button>
+      <h2>💑 أقوى CP</h2>
+      <span style="width:44px"></span>
+    </div>
+    <section class="rank-hero rh-cp" aria-label="أقوى ارتباطات CP">
+      <div class="rh-ic" aria-hidden="true">💞</div>
+      <h3>أقوى ارتباطات CP</h3>
+      <p>نظام الـCP هو ارتباط بين حسابين: بتكسبوا نقاط قرب سوا من الهدايا والدخول لنفس الغرفة، وكل ما زادت النقاط بيطلع مستواكما وخاتم الـCP.</p>
+    </section>
+    <div class="sec-title" style="margin-top:20px">💑 ترتيب الارتباطات</div>
+    <div id="cpLeaders"></div>
+    <button class="btn-primary" type="button" id="cpMyBtn" style="width:100%;margin-top:14px;min-height:3.3rem">💑 ارتباطي الـCP — من بروفايلي</button>
+    <div class="rank-cross" aria-label="صفحات ترتيب تانية">
+      <button class="rank-entry-card re-cup" type="button" data-go-view="cup" aria-label="افتح صفحة كأس التطبيق">
+        <span class="re-ic" aria-hidden="true">🏆</span>
+        <b>كأس التطبيق</b>
+        <small>ترتيب الأسبوع</small>
+        <span class="re-go">ادخل ‹</span>
+      </button>
+      <button class="rank-entry-card re-ranks" type="button" data-go-view="ranks" aria-label="افتح صفحة الداعمين والترتيب العام">
+        <span class="re-ic" aria-hidden="true">💰</span>
+        <b>الداعمين</b>
+        <small>الترتيب العام</small>
+        <span class="re-go">ادخل ‹</span>
+      </button>
+    </div>
+  </div><!-- /viewCp -->
 
   <!-- ============ NOTIFICATIONS VIEW ============ -->
   <div id="viewNotifications" class="hidden">
@@ -5302,12 +5460,16 @@
 
   /* ---------- View switching ---------- */
   function showView(name){
-    ["rooms","messages","shop","games","profile","agencies","agents","tasks"].forEach(function(v){
+    ["rooms","cup","ranks","cp","messages","shop","games","profile","agencies","agents","tasks"].forEach(function(v){
       $("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== name);
     });
+    /* صفحات الكأس والداعمين وCP فرعية من اللوبي، فبيضل تبويب الغرف مفعّل */
+    var navName = (name === "cup" || name === "ranks" || name === "cp") ? "rooms" : name;
     document.querySelectorAll("#mainNav .nav-tab").forEach(function(t){
-      t.classList.toggle("on", t.dataset.view === name);
+      t.classList.toggle("on", t.dataset.view === navName);
     });
+    if(name === "cup" || name === "cp") renderAppCup();
+    if(name === "ranks") renderGlobalRanks();
     if(name === "shop") renderShop();
     if(name === "agencies"){ renderAgencies(); }
     if(name === "agents"){ renderAgents(); }
@@ -5320,6 +5482,15 @@
     var b = e.target.closest(".nav-tab"); if(!b) return;
     showView(b.dataset.view);
   });
+  /* بطاقات دخول صفحات الترتيب من اللوبي ومن كل صفحة للتانية + أزرار الرجوع للغرف */
+  document.querySelectorAll("[data-go-view]").forEach(function(b){
+    b.addEventListener("click", function(){ showView(b.getAttribute("data-go-view")); });
+  });
+  document.querySelectorAll("[data-back-rooms]").forEach(function(b){
+    b.addEventListener("click", function(){ showView("rooms"); });
+  });
+  var cpMyBtn = $("cpMyBtn");
+  if(cpMyBtn) cpMyBtn.addEventListener("click", function(){ showView("profile"); scrollToEl("cpCard"); });
   document.querySelector(".me-avatar").addEventListener("click", function(){ showView("profile"); });
   document.querySelector(".topbar .who").addEventListener("click", function(){ showView("profile"); });
 
@@ -5993,7 +6164,7 @@
     { id:1, icon:"🎙️", title:"أم فادي فتحت غرفتها", txt:"غرفة «سهرة الشام» صارت مباشرة هلأ وفيها 1,284 مستمع — ادخل قبل ما تمتلئ المايكات.", time:"قبل ٥ دقائق", unread:true, go:"room:1" },
     { id:2, icon:"🎁", title:"وصلك هدية من سارة", txt:"سارة أهدتك «باقة ورد» وكتبت: شكراً على السهرة الحلوة مبارح 🌹", time:"قبل ٢٢ دقيقة", unread:true, go:"profile" },
     { id:3, icon:"❤️", title:"معجب جديد بناديك", txt: isOwner() ? "انضم معجب جديد لنادي معجبينك، وصار عدد الأعضاء 1,248. +30 XP انضافت لتقدمك." : "انضم معجب جديد لنادي معجبينك. +30 XP انضافت لتقدمك.", time:"قبل ساعة", unread:true, go:"profile" },
-    { id:4, icon:"🏆", title:"ترتيبك بكأس التطبيق اتحسّن", txt:"صرت بالمركز التالت بكأس التطبيق هالأسبوع بنقاطك الحالية. كمّل الهدايا لتوصل للذهبي!", time:"قبل ساعتين", unread:false, go:"rooms" }
+    { id:4, icon:"🏆", title:"ترتيبك بكأس التطبيق اتحسّن", txt:"صرت بالمركز التالت بكأس التطبيق هالأسبوع بنقاطك الحالية. كمّل الهدايا لتوصل للذهبي!", time:"قبل ساعتين", unread:false, go:"cup" }
   ];
   var notifSeq = 100;
   function unreadNotifCount(){ return notifications.filter(function(n){ return n.unread; }).length; }
@@ -6031,7 +6202,7 @@
   var _showViewOrig3 = showView;
   showView = function(name){
     if(name === "notifications"){
-      ["rooms","messages","shop","games","profile","agencies","agents","tasks","notifications"].forEach(function(v){
+      ["rooms","cup","ranks","cp","messages","shop","games","profile","agencies","agents","tasks","notifications"].forEach(function(v){
         var el = $("view" + v.charAt(0).toUpperCase() + v.slice(1)); if(el) el.classList.toggle("hidden", v !== name);
       });
       document.querySelectorAll("#mainNav .nav-tab").forEach(function(t){ t.classList.toggle("on", t.dataset.view === name); });
@@ -8241,10 +8412,7 @@
   }
   var _renderAppCupOrig = renderAppCup;
   renderAppCup = function(){ _renderAppCupOrig(); renderPodium(); };
-  if($("tlCupBtn")) $("tlCupBtn").addEventListener("click", function(){
-    showView("rooms");
-    setTimeout(function(){ var el = $("appCupList"); if(el) el.scrollIntoView({ behavior:"smooth", block:"center" }); }, 80);
-  });
+  if($("tlCupBtn")) $("tlCupBtn").addEventListener("click", function(){ showView("ranks"); });
   if($("rechargeBanner")) $("rechargeBanner").addEventListener("click", function(){ showView("agents"); });
 
   /* ----- Hot / Region tabs ----- */
@@ -8864,7 +9032,7 @@
     var hero = document.querySelector(".hero"); if(hero) hero.classList.toggle("hidden", !isRooms);
     var install = $("installCard"); if(install) install.classList.toggle("hidden", !isRooms);
     if(name === "settings" || name === "editProfile"){
-      ["rooms","messages","shop","games","profile","agencies","agents","tasks","notifications"].forEach(function(v){
+      ["rooms","cup","ranks","cp","messages","shop","games","profile","agencies","agents","tasks","notifications"].forEach(function(v){
         var el = $("view" + v.charAt(0).toUpperCase() + v.slice(1));
         if(el) el.classList.add("hidden");
       });
@@ -8882,12 +9050,12 @@
     }
     if($("viewSettings")) $("viewSettings").classList.add("hidden");
     if($("viewEditProfile")) $("viewEditProfile").classList.add("hidden");
-    var fullPage = (name === "profile" || name === "shop" || name === "games");
+    var fullPage = (name === "profile" || name === "shop" || name === "games" || name === "cup" || name === "ranks" || name === "cp");
     var mn2 = $("mainNav"); if(mn2) mn2.classList.toggle("hidden", fullPage);
     var ah2 = document.querySelector(".app-head"); if(ah2) ah2.classList.toggle("hidden", fullPage);
     _showViewPrev(name);
     if(name === "profile"){ renderMeProfile(); renderFavRooms(); profileVisitors++; renderMeProfile(); }
-    if(name === "rooms"){ renderPodium(); }
+    if(name === "cup"){ renderPodium(); }
     if(name === "shop"){ renderStore(); }
   };
 
@@ -9622,6 +9790,7 @@
       return;
     }
     if(id === "wheel") showView("tasks");
+    else if(id === "cup") showView("cup");
     else showView("rooms");
   });
   function switchGamesTab(events){
