@@ -3638,6 +3638,70 @@
     .lh-coins{ order:5; margin-inline-start:0; }
   }
   @media (max-width:380px){ .cp-wide-banner{ height:124px; } }
+
+  /* ============================================================
+     تنقّل صفحة-لصفحة متل التطبيقات الأصلية:
+     كل قسم صفحة كاملة تنزلق للداخل، والرجوع بيرجعك لنفس
+     الصفحة ونفس موضع التمرير. الأوراق السفلية للإجراءات
+     السريعة بس (هدايا، مقعد، ملف مستخدم…)، وصفحات الغرفة
+     (معلومات/إعدادات/خلفية/مايك/حظر/متصلون/أدوات) صفحات
+     كاملة الشاشة بتنزلق وبترجع بخطواتها.
+     ============================================================ */
+  @keyframes navSlideIn{
+    from{ opacity:0; transform:translateX(-34px); }
+    to{ opacity:1; transform:translateX(0); }
+  }
+  @keyframes navSlideBack{
+    from{ opacity:0; transform:translateX(34px); }
+    to{ opacity:1; transform:translateX(0); }
+  }
+  .nav-enter{ animation:navSlideIn .26s cubic-bezier(.22,.9,.3,1) both; }
+  .nav-enter-back{ animation:navSlideBack .26s cubic-bezier(.22,.9,.3,1) both; }
+  #threadView:not(.hidden), #gameStage:not(.hidden){
+    animation:navSlideIn .26s cubic-bezier(.22,.9,.3,1) both;
+  }
+  /* رأس الصفحة الفرعية لاصق فوق أثناء التمرير: الرجوع دايماً بمتناول الإبهام */
+  .page-head{
+    position:sticky; top:0; z-index:30;
+    margin:0 -12px 14px; padding:12px 12px 10px;
+    background:color-mix(in srgb, var(--bg) 84%, transparent);
+    -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  }
+  .rank-page .page-head{ margin-top:0; }
+  /* صفحات الغرفة: كاملة الشاشة دايماً، بلا ورقة سفلية */
+  #rsOverlay, #rsOverlay:has(.sheet[data-title="معلومات الغرفة"]),
+  #rsOverlay:has(.sheet[data-title="المزيد"]),
+  #rsOverlay:has(.sheet[data-title="المستخدمون المتصلون"]),
+  #rsOverlay:has(.sheet[data-title="الإعدادات"]){ align-items:stretch; }
+  #rsOverlay .sheet, #rsOverlay .sheet[data-title="معلومات الغرفة"],
+  #rsOverlay .sheet[data-title="المزيد"],
+  #rsOverlay .sheet[data-title="المستخدمون المتصلون"],
+  #rsOverlay .sheet[data-title="الإعدادات"]{
+    height:100vh; height:100dvh; height:var(--app-h); max-height:var(--app-h);
+    border-radius:0;
+    background:radial-gradient(420px 260px at 50% -60px,rgba(139,92,246,.5),transparent 68%),
+      linear-gradient(180deg,#221548,#150d33 42%,#0d0920);
+  }
+  #rsOverlay .sheet.rs-enter{ animation:navSlideIn .26s cubic-bezier(.22,.9,.3,1) both; }
+  #rsOverlay .sheet.rs-enter-back{ animation:navSlideBack .26s cubic-bezier(.22,.9,.3,1) both; }
+  #rsOverlay .sheet[data-title] .rs-back{ visibility:visible !important; }
+  #rsOverlay .sheet[data-title] .rs-close{ display:block; }
+  .rs-head{
+    position:sticky; top:-16px; z-index:5;
+    margin:-16px -16px 14px; padding:16px 16px 10px;
+    background:color-mix(in srgb, #1d1245 82%, transparent);
+    -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  }
+  @media (prefers-reduced-motion:reduce){
+    .nav-enter,.nav-enter-back,#threadView:not(.hidden),#gameStage:not(.hidden),
+    #rsOverlay .sheet.rs-enter,#rsOverlay .sheet.rs-enter-back{ animation:none; }
+  }
+  /* صفحة فرعية عامة: أقسام البروفايل والإعدادات كل قسم بصفحته */
+  #subPageBody .set-panel{
+    background:var(--card); border:1px solid var(--line); border-radius:20px;
+    box-shadow:var(--shadow); padding:16px; font-size:14.5px;
+  }
+  #subPageBody > :first-child{ margin-top:0 !important; }
 </style>
 </head>
 <body>
@@ -8667,7 +8731,7 @@
     }
     renderXP();
   }
-  var topXpBtn = $("topXpBtn"); if(topXpBtn) topXpBtn.addEventListener("click", function(){ showView("profile"); setTimeout(function(){ var c = $("xpDetailCard"); if(c) c.scrollIntoView({ behavior:"smooth", block:"center" }); }, 80); });
+  var topXpBtn = $("topXpBtn"); if(topXpBtn) topXpBtn.addEventListener("click", function(){ showView("level"); });
 
   /* ----- Notifications ----- */
   var notifications = [
@@ -11060,14 +11124,14 @@
       else if(go === "tasks") showView("tasks");
       else if(go === "edit") showView("editProfile");
       else if(go === "settings") showView("settings");
-      else if(go === "relations"){ showView("profile"); scrollToEl("cpCard"); }
-      else if(go === "glory"){ showView("profile"); scrollToEl("trophyShelf"); }
-      else if(go === "level"){ showView("profile"); scrollToEl("xpDetailCard"); }
-      else if(go === "favorites"){ showView("profile"); scrollToEl("favRoomsBox"); }
+      else if(go === "relations"){ showView("cp"); }
+      else if(go === "glory"){ showView("badges"); }
+      else if(go === "level"){ showView("level"); }
+      else if(go === "favorites"){ openNavSubpage("favorites"); }
     });
   });
   if($("meWalletBtn")) $("meWalletBtn").addEventListener("click", function(){ showView("agents"); });
-  if($("meVipBtn")) $("meVipBtn").addEventListener("click", function(){ showView("shop"); });
+  if($("meVipBtn")) $("meVipBtn").addEventListener("click", function(){ showView("vip"); });
   if($("meSettingsBtn")) $("meSettingsBtn").addEventListener("click", function(){ showView("settings"); });
   if($("meHeroAva")) $("meHeroAva").addEventListener("click", function(){ showView("editProfile"); });
 
@@ -11087,7 +11151,7 @@
   togglePanel("setLangBtn", "langPanel");
   togglePanel("setOtherBtn", "otherPanel");
   togglePanel("setAboutBtn", "aboutPanel");
-  if($("setVipBtn")) $("setVipBtn").addEventListener("click", function(){ showView("shop"); });
+  if($("setVipBtn")) $("setVipBtn").addEventListener("click", function(){ showView("vip"); });
   if($("setAccountBtn")) $("setAccountBtn").addEventListener("click", function(){ showView("editProfile"); });
   function blockedNames(){
     var seen = {}, out = [];
@@ -15080,32 +15144,48 @@
   if(rsListenerRow && rsListenerRow.parentNode)
     rsListenerRow.parentNode.insertBefore(rsAnnounceEl, rsListenerRow.nextSibling);
 
+  function rsSheetEl(){ return rsOverlayEl.querySelector(".sheet"); }
+  function rsSaveScroll(){
+    var top = rsNavStack[rsNavStack.length - 1], sheet = rsSheetEl();
+    if(top && sheet && !rsOverlayEl.classList.contains("hidden")) top.scroll = sheet.scrollTop;
+  }
   function rsOpen(title, renderFn, push){
     if(!currentRoom){ toast("ادخل غرفة أولاً 🎙️"); return; }
-    if(push && rsNavStack.length) { /* keep stack */ }
+    if(push && rsNavStack.length) rsSaveScroll();
     else if(!push) rsNavStack = [];
-    rsNavStack.push({ title:title, render:renderFn });
-    rsRenderTop();
+    rsNavStack.push({ title:title, render:renderFn, scroll:0 });
+    rsRenderTop(false);
     rsOverlayEl.classList.remove("hidden");
   }
-  function rsRenderTop(){
+  function rsRenderTop(back){
     var top = rsNavStack[rsNavStack.length - 1];
     if(!top){ rsOverlayEl.classList.add("hidden"); return; }
     $("rsTitle").textContent = top.title;
-    rsOverlayEl.querySelector(".sheet").dataset.title = top.title;
+    var sheet = rsSheetEl();
+    sheet.dataset.title = top.title;
     $("rsBack").style.visibility = "visible";
     var body = $("rsBody");
     body.innerHTML = "";
     top.render(body);
-    var sheet = rsOverlayEl.querySelector(".sheet");
-    if(sheet) sheet.scrollTop = 0;
+    sheet.scrollTop = top.scroll || 0;
+    sheet.classList.remove("rs-enter", "rs-enter-back");
+    void sheet.offsetWidth;
+    sheet.classList.add(back ? "rs-enter-back" : "rs-enter");
   }
-  function rsRefresh(){ rsRenderTop(); }
+  function rsRefresh(){
+    rsSaveScroll();
+    var top = rsNavStack[rsNavStack.length - 1];
+    if(!top) return;
+    var body = $("rsBody");
+    body.innerHTML = "";
+    top.render(body);
+    rsSheetEl().scrollTop = top.scroll || 0;
+  }
   function rsCloseAll(){ rsNavStack = []; rsOverlayEl.classList.add("hidden"); }
   $("rsClose").addEventListener("click", rsCloseAll);
   $("rsBack").addEventListener("click", function(){
     rsNavStack.pop();
-    if(rsNavStack.length) rsRenderTop(); else rsCloseAll();
+    if(rsNavStack.length) rsRenderTop(true); else rsCloseAll();
   });
   rsOverlayEl.addEventListener("click", function(e){ if(e.target === this) rsCloseAll(); });
 
@@ -16245,10 +16325,46 @@
     vip:"VIP", recharge:"مكافأة الشحن الشهرية", settings:"الإعدادات",
     editProfile:"تعديل الملف الشخصي", browse:"تصفح التطبيق"
   };
-  var navStack = ["rooms"];
+  /* مكدّس صفحات: كل دخول لصفحة فرعية بينحفظ مع موضع تمرير الصفحة
+     اللي قبلها، والرجوع بيرجعك لنفس الصفحة ونفس الموضع بالضبط.
+     التبويبات الرئيسية (الشريط السفلي) أقسام جذرية: الضغط عليها
+     بيصفّر المكدّس وبيحفظ موضع تمرير كل قسم لحاله. */
+  var navStack = [{ name:"rooms", scroll:0 }];
   var navCurrent = "rooms";
   var navBacking = false;
   var navBrowsing = false;
+  var navTabIntent = false;
+  var navTabScroll = {};
+  var navHistDepth = 0;
+  var navExpectPop = false;
+  var navRoomReturnIntent = false;
+  function navSaveScroll(){
+    var top = navStack[navStack.length - 1], lobby = $("lobby");
+    if(top && lobby && !lobby.classList.contains("hidden")) top.scroll = lobby.scrollTop;
+  }
+  function navRestoreScroll(y){
+    var lobby = $("lobby");
+    if(!lobby) return;
+    lobby.scrollTop = y || 0;
+    if(window.requestAnimationFrame) requestAnimationFrame(function(){ lobby.scrollTop = y || 0; });
+  }
+  function navAnimate(name, back){
+    var el = name === "browse" ? navBrowseEl
+      : name === "subpage" ? navSubEl
+      : $("view" + name.charAt(0).toUpperCase() + name.slice(1));
+    if(!el) return;
+    el.classList.remove("nav-enter", "nav-enter-back");
+    void el.offsetWidth;
+    el.classList.add(back ? "nav-enter-back" : "nav-enter");
+  }
+  /* ضغطة تبويب رئيسي (سفلي أو علوي) = قسم جذري، مو صفحة فرعية */
+  document.addEventListener("click", function(e){
+    var b = e.target.closest
+      ? e.target.closest("#mainNav .nav-tab,#bottomNav .bnav-btn[data-view]") : null;
+    if(!b) return;
+    navTabIntent = true;
+    setTimeout(function(){ navTabIntent = false; }, 0);
+  }, true);
 
   /* ----- صفحة تصفح التطبيق: كل قسم بمكانه ----- */
   var navBrowseEl = document.createElement("div");
@@ -16331,6 +16447,168 @@
     }
   })();
 
+  /* ============================================================
+     صفحات فرعية حقيقية لأقسام البروفايل والإعدادات:
+     ما في أقسام مكدّسة بصفحة «لي» ولا لوحات بتنفتح داخل
+     الإعدادات — كل قسم بينفتح صفحة كاملة بتنزلق، والرجوع
+     بيرجعك لنفس الصفحة ونفس موضع التمرير. محتوى كل قسم
+     هو نفس عناصره الأصلية (نفس الأزرار والحفظ)، بينتقل
+     لصفحة القسم وبيرجع لمخزنه بس تطلع منها.
+     ============================================================ */
+  var navVaultEl = document.createElement("div");
+  navVaultEl.id = "navSectionVault";
+  navVaultEl.className = "hidden";
+  navVaultEl.setAttribute("aria-hidden", "true");
+  var navSubEl = document.createElement("div");
+  navSubEl.id = "viewSubPage";
+  navSubEl.className = "hidden";
+  navSubEl.innerHTML =
+    '<div class="page-head"><button class="page-back" type="button" aria-label="رجوع">›</button>' +
+    '<h2 id="subPageTitle">قسم</h2><span style="width:44px"></span></div>' +
+    '<div id="subPageBody"></div>';
+  (function mountSubPageShell(){
+    var lobby = $("lobby");
+    if(lobby){ lobby.appendChild(navVaultEl); lobby.appendChild(navSubEl); }
+  })();
+  var navPendingSub = null;
+  var navMountedSub = null;
+  function navSubMount(sub){
+    if(!sub) return;
+    $("subPageTitle").textContent = sub.title;
+    var body = $("subPageBody");
+    body.innerHTML = "";
+    sub.nodes.forEach(function(n){
+      if(!n.el) return;
+      n.el.classList.remove("hidden");
+      body.appendChild(n.el);
+    });
+    navMountedSub = sub;
+  }
+  function navSubUnmount(){
+    if(!navMountedSub) return;
+    navMountedSub.nodes.forEach(function(n){
+      if(!n.el) return;
+      if(n.home === "vault"){
+        navVaultEl.appendChild(n.el);
+      } else if(n.parent){
+        n.el.classList.add("hidden");
+        if(n.next && n.next.parentNode === n.parent) n.parent.insertBefore(n.el, n.next);
+        else n.parent.appendChild(n.el);
+      }
+    });
+    navMountedSub = null;
+  }
+  function openSubPage(title, els, home){
+    var nodes = els.filter(Boolean).map(function(el){
+      return { el:el, home:home || "vault",
+        parent:el.parentNode, next:el.nextSibling };
+    });
+    if(!nodes.length) return;
+    navPendingSub = { title:title, nodes:nodes };
+    showView("subpage");
+  }
+  function navSectionNodes(id, prevCount){
+    var el = $(id);
+    if(!el) return [];
+    var nodes = [], p = el;
+    for(var i = 0; i < (prevCount || 0); i++){
+      p = p.previousElementSibling;
+      if(p) nodes.unshift(p);
+    }
+    nodes.push(el);
+    return nodes;
+  }
+  var navProfileCardEl = document.querySelector("#viewProfile .profile-card");
+  var navCpGoEl = document.createElement("button");
+  navCpGoEl.className = "btn-primary";
+  navCpGoEl.type = "button";
+  navCpGoEl.style.cssText = "width:100%;margin-top:14px;min-height:3.3rem";
+  navCpGoEl.textContent = "💞 فعالية أسبوع القرب CP — المهام والمكافآت والترتيب";
+  navCpGoEl.addEventListener("click", function(){ showView("cp"); });
+  navVaultEl.appendChild(navCpGoEl);
+  var NAV_SUBPAGES = {
+    favorites: { title:"❤️ الغرف المفضلة", els:function(){ return [$("favRoomsBox")]; } },
+    friends:   { title:"👥 أصدقائي", els:function(){ return navSectionNodes("friendsList", 1); } },
+    fanclub:   { title:"❤️ نادي معجبيني", els:function(){ return [$("myFanClubCard")]; } },
+    trophies:  { title:"🏆 كؤوسي", els:function(){ return navSectionNodes("trophyShelf", 2); } },
+    cpCard:    { title:"💑 ارتباطي CP", els:function(){ return [$("cpCard"), navCpGoEl]; } },
+    identity:  { title:"🪪 حسابي وصورتي", els:function(){
+      return [navProfileCardEl]; } },
+    comment:   { title:"💬 تعليقي على بروفايلي", els:function(){ return [$("vxCommentBox")]; } },
+    idAdmin:   { title:"🪪 إدارة آيديات الحسابات", els:function(){
+      return [$("idAdminTitle"), $("idAdminHint"), $("idAdminList")]; } },
+    setBlocked:{ title:"🚫 قائمة الحظر", home:"origin", els:function(){ return [$("blockedPanel")]; } },
+    setLang:   { title:"🌐 لغة التطبيق", home:"origin", els:function(){ return [$("langPanel")]; } },
+    setOther:  { title:"🧩 خيارات أخرى", home:"origin", els:function(){ return [$("otherPanel")]; } },
+    setAbout:  { title:"👥 نبذة عنا", home:"origin", els:function(){ return [$("aboutPanel")]; } }
+  };
+  function openNavSubpage(key){
+    var def = NAV_SUBPAGES[key];
+    if(!def) return;
+    if(key === "setBlocked" && typeof renderBlocked === "function") renderBlocked();
+    openSubPage(def.title, def.els(), def.home);
+  }
+  /* نقل أقسام البروفايل المكدّسة لمخزنها: صفحة «لي» بتصير
+     هيرو + بطاقات + صفوف أقسام بس، وكل صف بيفتح صفحته */
+  (function vaultProfileSections(){
+    ["favorites","friends","fanclub","trophies","cpCard","comment","idAdmin"].forEach(function(k){
+      NAV_SUBPAGES[k].els().forEach(function(el){ if(el) navVaultEl.appendChild(el); });
+    });
+    /* الشارات إلها صفحتها الخاصة أصلاً، فشبكتها المكررة بالمخزن */
+    navSectionNodes("badgesGrid", 2).forEach(function(el){ navVaultEl.appendChild(el); });
+    /* بطاقة الحساب/الصورة: XP ونادي المعجبين بيطلعوا منها لأقسامهم */
+    var xp = $("xpDetailCard"); if(xp) navVaultEl.appendChild(xp);
+    if(navProfileCardEl) navVaultEl.appendChild(navProfileCardEl);
+    /* صفوف الأقسام الجديدة بقائمة «لي» */
+    var meList = document.querySelector(".me-list");
+    if(meList){
+      var rows = [
+        ["friends","👥","linear-gradient(135deg,#0891b2,#22d3ee)","أصدقائي","أصدقاء وأشخاص لمتابعتهم"],
+        ["fanclub","❤️","linear-gradient(135deg,#db2777,#f472b6)","نادي معجبيني","أعضاء النادي وأقوى معجب"],
+        ["trophies","🏆","linear-gradient(135deg,#b45309,#facc15)","كؤوسي","كؤوس التطبيق والغرف"],
+        ["cpCard","💑","linear-gradient(135deg,#ec4899,#f59e0b)","ارتباطي CP","شريكك ونقاط القرب"],
+        ["identity","🪪","linear-gradient(135deg,#7b2ff7,#a855f7)","حسابي وصورتي","الصورة والاسم والآيدي والنبذة"],
+        ["comment","💬","linear-gradient(135deg,#059669,#34d399)","تعليقي","التعليق الظاهر على بروفايلك"]
+      ];
+      if($("idAdminList")) rows.push(
+        ["idAdmin","🛡️","linear-gradient(135deg,#dc2626,#f59e0b)","إدارة الآيديات","تعيين آيدي لأي حساب — سوبر أدمن"]);
+      rows.forEach(function(r){
+        if(!NAV_SUBPAGES[r[0]].els().filter(Boolean).length) return;
+        var b = document.createElement("button");
+        b.className = "me-row"; b.type = "button";
+        b.setAttribute("data-subpage", r[0]);
+        b.innerHTML = '<span class="mr-ic" style="background:' + r[2] + '">' + r[1] + '</span>' +
+          '<span>' + esc(r[3]) + '<span class="mr-sub">' + esc(r[4]) + '</span></span>' +
+          '<span class="mr-end">‹</span>';
+        meList.appendChild(b);
+      });
+    }
+  })();
+  document.addEventListener("click", function(e){
+    var sp = e.target.closest ? e.target.closest("[data-subpage]") : null;
+    if(sp){ openNavSubpage(sp.getAttribute("data-subpage")); return; }
+    var fav = e.target.closest ? e.target.closest('[data-me-go="favorites"]') : null;
+    if(fav){
+      e.preventDefault(); e.stopPropagation();
+      openNavSubpage("favorites");
+      return;
+    }
+    var rel = e.target.closest ? e.target.closest('[data-me-go="relations"]') : null;
+    if(rel){
+      e.preventDefault(); e.stopPropagation();
+      openNavSubpage("cpCard");
+      return;
+    }
+    var setMap = { setBlockedBtn:"setBlocked", setLangBtn:"setLang",
+      setOtherBtn:"setOther", setAboutBtn:"setAbout" };
+    var sb = e.target.closest ? e.target.closest(
+      "#setBlockedBtn,#setLangBtn,#setOtherBtn,#setAboutBtn") : null;
+    if(sb && setMap[sb.id]){
+      e.preventDefault(); e.stopPropagation();
+      openNavSubpage(setMap[sb.id]);
+    }
+  }, true);
+
   /* ----- شريط الغرفة المصغّر ----- */
   var navMiniEl = document.createElement("div");
   navMiniEl.className = "nav-mini-room hidden";
@@ -16373,6 +16651,8 @@
   }
   function browseToView(name){
     navClearEntry();
+    /* الدخول من الغرفة: أول رجوع من هالصفحة بيرجعك للغرفة نفسها */
+    navRoomReturnIntent = !!(currentRoom && !$("roomView").classList.contains("hidden"));
     if(currentRoom){
       navBrowsing = true;
       $("roomView").classList.add("hidden");
@@ -16397,18 +16677,50 @@
     window.scrollTo(0, 0);
     toast("رجعت للغرفة 🎙️ متل ما تركتها بالضبط");
   }
-  function navBack(){
-    if(navStack.length > 1){
+  function navDoBack(){
+    var topEntry = navStack[navStack.length - 1];
+    if(navStack.length > 1 && topEntry && topEntry.roomReturn && navBrowsing && currentRoom){
+      navStack.pop();
+      navCurrent = navStack[navStack.length - 1].name;
+      returnToRoom();
+    } else if(navStack.length > 1){
       navStack.pop();
       navBacking = true;
-      showView(navStack[navStack.length - 1]);
+      showView(navStack[navStack.length - 1].name);
       navBacking = false;
     } else if(navBrowsing && currentRoom){
       returnToRoom();
-    } else {
+    } else if(navCurrent !== "rooms"){
+      navTabIntent = true;
       showView("rooms");
+      navTabIntent = false;
     }
   }
+  function navBack(){
+    /* زر الرجوع بالواجهة وزر رجوع التلفون بيشتغلوا على نفس المكدّس */
+    if(navHistDepth > 0 && navStack.length > 1){
+      navHistDepth--;
+      navExpectPop = true;
+      try{ history.back(); }catch(e){ navExpectPop = false; }
+    }
+    navDoBack();
+  }
+  window.addEventListener("popstate", function(){
+    if(navExpectPop){ navExpectPop = false; return; }
+    var h = (location.hash || "").replace("#", "").toLowerCase();
+    if(h === "admin" || h === "coins" || h === "agency") return;
+    if(navHistDepth > 0) navHistDepth--;
+    var open = navVisibleOverlays().filter(function(el){
+      return ["signupOverlay","luxEntryOverlay","callOverlay","imgLightbox"].indexOf(el.id) === -1;
+    });
+    if(open.length){
+      var top = open[open.length - 1];
+      if(top.id === "rsOverlay" && typeof rsCloseAll === "function") rsCloseAll();
+      else top.classList.add("hidden");
+    } else {
+      navDoBack();
+    }
+  });
   $("navMiniReturn").addEventListener("click", returnToRoom);
   $("navMiniMain").addEventListener("click", returnToRoom);
   $("navMiniMic").addEventListener("click", function(){
@@ -16429,7 +16741,7 @@
   /* أزرار الرجوع الموجودة بكل الصفحات بتصير رجوع حقيقي لآخر صفحة */
   document.addEventListener("click", function(e){
     var b = e.target.closest ? e.target.closest(
-      ".nav-back-btn,[data-back-rooms],[data-back-profile],#hsBackBtn,#gamesBackBtn") : null;
+      ".page-back,.nav-back-btn,[data-back-rooms],[data-back-profile],#hsBackBtn,#gamesBackBtn") : null;
     if(!b) return;
     e.preventDefault();
     e.stopPropagation();
@@ -16452,6 +16764,12 @@
   /* ----- showView: تاريخ تنقّل + تصفح من الغرفة بدون مغادرة ----- */
   var _showViewNav = showView;
   showView = function(name){
+    var wasBacking = navBacking, wasTab = navTabIntent;
+    navTabIntent = false;
+    /* بالرجوع ما منحفظ فوق موضع الصفحة اللي راجعينلها */
+    if(!wasBacking) navSaveScroll();
+    /* مغادرة صفحة قسم: محتواها بيرجع لمخزنه/مكانه قبل عرض الجاية */
+    if(navMountedSub) navSubUnmount();
     if(currentRoom && !navBrowsing && !$("roomView").classList.contains("hidden")){
       navClearEntry();
       navBrowsing = true;
@@ -16475,8 +16793,50 @@
     } else {
       navBrowseEl.classList.add("hidden");
     }
-    if(!navBacking && navStack[navStack.length - 1] !== name) navStack.push(name);
+    if(name === "subpage"){
+      NAV_ALL_VIEWS.forEach(function(v){
+        var el = $("view" + v.charAt(0).toUpperCase() + v.slice(1));
+        if(el) el.classList.add("hidden");
+      });
+      navSubEl.classList.remove("hidden");
+      var mnS = $("mainNav"); if(mnS) mnS.classList.add("hidden");
+      var ahS = document.querySelector(".app-head"); if(ahS) ahS.classList.add("hidden");
+    } else {
+      navSubEl.classList.add("hidden");
+    }
+    var top = navStack[navStack.length - 1];
+    if(wasTab){
+      /* قسم رئيسي: مكدّس جديد من جذره، وموضع تمريره محفوظ من آخر زيارة */
+      if(top && top.name === navCurrent) navTabScroll[navCurrent] = top.scroll || 0;
+      var sameTab = name === navCurrent;
+      navStack = [{ name:name, scroll: sameTab ? 0 : (navTabScroll[name] || 0) }];
+      navRestoreScroll(navStack[0].scroll);
+    } else if(wasBacking){
+      /* رجوع: نفس الصفحة ونفس موضع التمرير اللي تركتها فيه */
+      navRestoreScroll(top ? top.scroll : 0);
+    } else if(top && top.name === name && name !== "subpage"){
+      /* إعادة عرض نفس الصفحة: ما منكدّسها فوق حالها */
+    } else {
+      navStack.push({ name:name, scroll:0, roomReturn:navRoomReturnIntent,
+        sub: name === "subpage" ? navPendingSub : null });
+      navRestoreScroll(0);
+      try{ history.pushState({ halaNav:navStack.length }, ""); navHistDepth++; }catch(e){}
+    }
+    navRoomReturnIntent = false;
+    if(name === "subpage"){
+      var curEntry = navStack[navStack.length - 1];
+      navSubMount(wasBacking && curEntry ? curEntry.sub : navPendingSub);
+      navPendingSub = null;
+    }
     navCurrent = name;
+    if(name === "subpage" || name === "browse"){
+      /* التبويب السفلي بيضل على القسم الجذري اللي دخلت منه */
+      var rootName = navStack[0] ? navStack[0].name : "rooms";
+      document.querySelectorAll("#mainNav .nav-tab").forEach(function(t){
+        t.classList.toggle("on", t.dataset.view === rootName);
+      });
+    }
+    navAnimate(name, wasBacking);
     navUpdateMini();
   };
 
@@ -16504,7 +16864,7 @@
   leaveRoom = function(){
     _leaveRoomNav();
     navBrowsing = false;
-    navStack = ["rooms"];
+    navStack = [{ name:"rooms", scroll:0 }];
     navBacking = true;
     showView("rooms");
     navBacking = false;
