@@ -2444,6 +2444,150 @@
   .vx-cp-top small{ font-size:12.5px; font-weight:700; opacity:.94; line-height:1.7; }
   .vx-comment{ width:100%; min-height:3rem; border:1.5px solid var(--line); border-radius:14px; background:var(--card2); color:var(--ink); font-family:inherit; font-size:14.5px; padding:11px 13px; outline:none; }
   @media (prefers-reduced-motion: reduce){ .vx-anim-ava,.vx-mic-bars i{ animation:none !important; } }
+
+  /* ---------- وكالة الغرفة + قلوب المقاعد + تخطيطات كبيرة + مصباح حلا السحري ---------- */
+  .agency-banner{ margin:8px 12px 0; display:flex; align-items:center; gap:10px; cursor:pointer;
+    background:linear-gradient(120deg,#b45309,#f5a623 45%,#ffd97a 70%,#f59e0b); color:#3b2203;
+    border:1px solid rgba(255,233,184,.9); border-radius:999px; padding:7px 8px 7px 14px;
+    box-shadow:0 12px 28px rgba(245,166,35,.35), inset 0 1px 0 rgba(255,255,255,.65); text-align:start; width:calc(100% - 24px); font:inherit; }
+  .agency-banner .ab-ava{ width:42px; height:42px; border-radius:50%; flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+    font-weight:900; font-size:18px; color:#fff; border:2px solid rgba(255,255,255,.85); overflow:hidden; }
+  .agency-banner .ab-ava img{ width:100%; height:100%; object-fit:cover; }
+  .agency-banner .ab-main{ flex:1; min-width:0; }
+  .agency-banner .ab-name{ font-weight:900; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .agency-banner .ab-sub{ font-size:11.5px; font-weight:800; opacity:.78; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .agency-banner .ab-score{ flex:0 0 auto; background:rgba(59,34,3,.16); border:1px solid rgba(59,34,3,.22);
+    border-radius:999px; padding:5px 11px; font-weight:900; font-size:13px; }
+  .listener-row{ margin:8px 14px 0; display:flex; align-items:center; gap:8px; color:rgba(255,255,255,.88); font-size:12px; font-weight:800; }
+  .listener-row .lr-faces{ display:flex; }
+  .listener-row .lr-f{ width:30px; height:30px; border-radius:50%; border:2px solid rgba(255,255,255,.75);
+    display:flex; align-items:center; justify-content:center; color:#fff; font-size:13px; font-weight:900; margin-inline-start:-7px; overflow:hidden; }
+  .listener-row .lr-f:first-child{ margin-inline-start:0; }
+  .listener-row .lr-f img{ width:100%; height:100%; object-fit:cover; }
+  .listener-row .lr-count{ background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.22); border-radius:999px; padding:3px 10px; }
+  .listener-row .lr-lamp{ margin-inline-start:auto; background:linear-gradient(135deg,rgba(245,166,35,.9),rgba(255,120,60,.9));
+    color:#fff; border:none; border-radius:999px; padding:5px 12px; font:inherit; font-size:12px; font-weight:900; cursor:pointer;
+    box-shadow:0 8px 20px rgba(245,140,40,.45); }
+  .seat-hearts{ display:inline-flex; align-items:center; gap:3px; background:rgba(18,6,45,.72); color:#fff;
+    border:1px solid rgba(255,138,181,.55); border-radius:999px; padding:1px 9px; font-size:11px; font-weight:900; }
+  .seat-hearts .sh-ic{ color:#ff5c8a; }
+  .seat.empty .seat-hearts{ opacity:.75; border-color:rgba(255,255,255,.3); }
+  .seats.layout-big{ grid-template-columns:repeat(5,minmax(0,1fr)); gap:13px 2px; }
+  .seats.layout-big .seat .ring{ width:52px; height:52px; }
+  .seats.layout-big .seat .sname{ font-size:10px; max-width:68px; }
+  .seats.layout-big .seat .id-chip, .seats.layout-big .seat .admin-badge,
+  .seats.layout-big .seat .vip-badge, .seats.layout-big .seat .cp-badge{ display:none; }
+  .seats .seat.host-in-grid .ava{ border-color:#ffd97a; box-shadow:0 0 0 3px rgba(245,166,35,.45), 0 12px 26px rgba(8,2,30,.5); }
+  .host-seat.hidden{ display:none; }
+  .chat-tabs{ display:flex; gap:22px; justify-content:flex-end; padding:10px 18px 0; }
+  .chat-tabs button{ background:none; border:none; color:rgba(255,255,255,.66); font:inherit; font-size:14px; font-weight:900;
+    padding:4px 2px 7px; cursor:pointer; border-bottom:3px solid transparent; }
+  .chat-tabs button.on{ color:#fff; border-bottom-color:#ffd97a; }
+  .chat.filter-gifts .msg:not(.giftmsg){ display:none; }
+  .chat.filter-chat .msg.giftmsg{ display:none; }
+  .energy-stack{ position:absolute; top:10px; inset-inline-end:10px; z-index:6; display:flex; flex-direction:column; gap:6px; align-items:flex-end; pointer-events:none; }
+  .energy-banner{ display:flex; align-items:center; gap:7px; background:linear-gradient(120deg,rgba(120,72,4,.92),rgba(217,145,20,.92));
+    border:1px solid rgba(255,217,122,.85); color:#fff7e0; border-radius:999px; padding:5px 12px 5px 6px;
+    font-size:12px; font-weight:900; box-shadow:0 10px 24px rgba(0,0,0,.35); animation:energyIn .45s ease both; max-width:78vw; }
+  .energy-banner .eb-ava{ width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:12px; border:1.5px solid rgba(255,255,255,.8); flex:0 0 auto; }
+  .energy-banner.out{ opacity:0; transform:translateY(-8px); transition:all .5s ease; }
+  @keyframes energyIn{ from{ opacity:0; transform:translateY(10px) scale(.94);} to{ opacity:1; transform:none;} }
+  .lamp-corner{ position:absolute; bottom:12px; inset-inline-start:12px; z-index:6; display:flex; align-items:center; gap:8px;
+    background:rgba(30,14,70,.78); border:1px solid rgba(255,217,122,.65); color:#ffe9b8; border-radius:999px;
+    padding:6px 13px 6px 8px; font:inherit; font-size:12px; font-weight:900; cursor:pointer; backdrop-filter:blur(6px);
+    box-shadow:0 12px 28px rgba(0,0,0,.4); }
+  .lamp-corner .lc-ic{ font-size:22px; filter:drop-shadow(0 0 9px rgba(255,190,60,.95)); animation:lampGlow 1.6s ease-in-out infinite alternate; }
+  @keyframes lampGlow{ from{ transform:scale(1);} to{ transform:scale(1.13) rotate(-4deg);} }
+  .lamp-corner .lc-bar{ width:56px; height:7px; border-radius:99px; background:rgba(255,255,255,.2); overflow:hidden; }
+  .lamp-corner .lc-bar i{ display:block; height:100%; background:linear-gradient(90deg,#f5a623,#ffd97a); border-radius:99px; transition:width .6s ease; }
+  /* الشريط الذهبي الدائري أسفل الغرفة */
+  .room-bar{ flex-wrap:wrap; }
+  .room-bar .chat-input{ flex:1 1 100%; order:0; }
+  .gold-bar{ order:1; flex:1 1 100%; display:flex; align-items:flex-end; justify-content:space-between; gap:2px; padding-top:8px; }
+  .gold-bar .bar-btn{ min-width:0; flex:1; position:relative; }
+  .gold-bar .bar-btn .bb-ic{ width:46px; height:46px; margin:0 auto; font-size:20px;
+    background:radial-gradient(circle at 32% 28%, #ffeeb8, #f7c948 45%, #d98e06 80%);
+    border:2px solid rgba(255,240,200,.9); color:#5b3a04;
+    box-shadow:0 10px 22px rgba(217,142,6,.45), inset 0 2px 4px rgba(255,255,255,.8), inset 0 -4px 8px rgba(146,90,4,.45); }
+  .gold-bar .bar-btn.gift{ flex:1.25; order:4; }
+  #roomToolsBtn{order:1} #roomMsgBtn{order:2} #roomGamesBtn{order:3} #roomEmojiBtn{order:5} #micBtn{order:6} #monitorBtn{order:7}
+  .gold-bar .bar-btn.gift .bb-ic{ width:60px; height:60px; font-size:27px; color:#5b3a04; }
+  .gold-bar .bar-btn.live .bb-ic{ background:radial-gradient(circle at 32% 28%, #bbf7d0, #34d399 50%, #059669); color:#04351f; }
+  .gold-bar .bar-btn.danger .bb-ic{ background:radial-gradient(circle at 32% 28%, #fecaca, #f87171 55%, #b91c1c); color:#fff; }
+  .gold-bar .gb-badge{ position:absolute; top:-3px; inset-inline-end:calc(50% - 30px); min-width:19px; height:19px; padding:0 5px;
+    border-radius:999px; background:#e11d48; color:#fff; font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center;
+    border:2px solid rgba(24,10,58,.9); z-index:2; }
+  .gold-bar .gb-badge.hidden{ display:none; }
+  /* ورقة المصباح السحري */
+  #lampOverlay .sheet{ background:linear-gradient(180deg,#2a1458,#1c0b42 55%,#150831); color:#fff; max-height:92dvh; overflow-y:auto; }
+  #lampOverlay .sheet h3{ color:#ffe9b8; }
+  .lamp-hero{ text-align:center; padding:6px 0 2px; }
+  .lamp-hero .lamp-art{ width:168px; max-width:52vw; margin:0 auto; filter:drop-shadow(0 18px 30px rgba(0,0,0,.55)) drop-shadow(0 0 26px rgba(255,190,60,.45)); animation:lampFloat 2.6s ease-in-out infinite alternate; }
+  @keyframes lampFloat{ from{ transform:translateY(0);} to{ transform:translateY(-7px);} }
+  .lamp-level-name{ display:inline-block; margin-top:8px; background:linear-gradient(120deg,#92400e,#d97706,#f5a623);
+    border:1px solid rgba(255,233,184,.8); color:#fff7e0; font-weight:900; font-size:16px; border-radius:999px; padding:6px 22px;
+    box-shadow:0 10px 24px rgba(217,119,6,.45); }
+  .lamp-wish{ margin:14px 2px 4px; font-weight:900; font-size:14px; display:flex; justify-content:space-between; gap:10px; }
+  .lamp-wish b{ color:#ffd97a; }
+  .lamp-progress{ height:15px; border-radius:999px; background:rgba(255,255,255,.13); border:1px solid rgba(255,217,122,.4); overflow:hidden; }
+  .lamp-progress i{ display:block; height:100%; width:0; border-radius:999px;
+    background:linear-gradient(90deg,#b45309,#f5a623,#ffe9b8); transition:width .7s ease; box-shadow:0 0 16px rgba(255,200,80,.8); }
+  .lamp-meta{ display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin-top:10px; font-size:12px; font-weight:800; color:rgba(255,255,255,.82); }
+  .lamp-meta span{ background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.18); border-radius:999px; padding:4px 11px; }
+  .lamp-levels{ display:flex; gap:8px; justify-content:center; margin:14px 0 4px; }
+  .lamp-lv{ width:56px; text-align:center; font-size:11px; font-weight:900; color:rgba(255,255,255,.6); }
+  .lamp-lv .lv-ic{ width:50px; height:50px; margin:0 auto 4px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px;
+    background:rgba(255,255,255,.09); border:2px solid rgba(255,255,255,.22); filter:grayscale(.7); opacity:.65; }
+  .lamp-lv.done .lv-ic{ filter:none; opacity:1; border-color:#ffd97a; background:radial-gradient(circle at 35% 30%,#ffeeb8,#d98e06); }
+  .lamp-lv.now{ color:#ffe9b8; }
+  .lamp-lv.now .lv-ic{ filter:none; opacity:1; border-color:#ffe9b8; background:radial-gradient(circle at 35% 30%,#fff3cf,#f5a623 60%,#b45309);
+    box-shadow:0 0 0 4px rgba(245,166,35,.3), 0 12px 26px rgba(217,142,6,.5); }
+  .lamp-sec{ margin-top:18px; font-weight:900; font-size:15px; color:#ffe9b8; text-align:center; }
+  .lamp-podium{ display:flex; align-items:flex-end; justify-content:center; gap:10px; margin-top:12px; }
+  .lamp-pod{ width:31%; max-width:150px; text-align:center; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16);
+    border-radius:18px; padding:12px 6px 10px; }
+  .lamp-pod.p1{ background:linear-gradient(180deg,rgba(245,166,35,.34),rgba(245,166,35,.1)); border-color:rgba(255,217,122,.75); padding-top:18px; }
+  .lamp-pod .pod-rank{ font-weight:900; font-size:13px; color:#ffd97a; }
+  .lamp-pod .pod-ava{ width:54px; height:54px; margin:6px auto; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:21px; font-weight:900; color:#fff; border:2.5px solid rgba(255,255,255,.8); overflow:hidden; }
+  .lamp-pod.p1 .pod-ava{ width:66px; height:66px; border-color:#ffd97a; box-shadow:0 0 0 4px rgba(245,166,35,.35); }
+  .lamp-pod .pod-ava img{ width:100%; height:100%; object-fit:cover; }
+  .lamp-pod .pod-name{ font-weight:900; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lamp-pod .pod-val{ font-size:12px; font-weight:900; color:#ffd97a; }
+  .lamp-rewards{ margin-top:12px; display:grid; gap:8px; }
+  .lamp-reward{ display:flex; gap:10px; align-items:center; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15);
+    border-radius:16px; padding:10px 13px; font-size:13.5px; font-weight:700; line-height:1.7; text-align:start; }
+  .lamp-reward .lr-ic{ font-size:23px; flex:0 0 auto; }
+  .lamp-reward b{ color:#ffd97a; }
+  .lamp-rules{ margin-top:12px; background:linear-gradient(180deg,#f7ead0,#efdcba); color:#5b4322; border-radius:18px;
+    padding:16px 18px; font-size:14px; line-height:2; font-weight:700; text-align:start; }
+  .lamp-rules h4{ margin:0 0 8px; text-align:center; color:#7c4a12; font-size:16px; }
+  .lamp-rules ol{ margin:0; padding-inline-start:20px; }
+  .lamp-result{ margin-top:14px; background:linear-gradient(140deg,rgba(245,166,35,.3),rgba(255,77,141,.22));
+    border:1px solid rgba(255,217,122,.8); border-radius:18px; padding:14px 16px; font-size:14px; line-height:2; font-weight:800; text-align:start; }
+  .lamp-result b{ color:#ffd97a; }
+  .lamp-actions{ display:flex; gap:9px; margin-top:16px; }
+  .lamp-actions .btn-primary{ flex:2; background:linear-gradient(135deg,#d97706,#f5a623); box-shadow:0 14px 30px rgba(217,119,6,.5); }
+  .lamp-actions .btn-ghost{ flex:1; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); color:#fff; }
+  @media (prefers-reduced-motion: reduce){
+    .lamp-hero .lamp-art,.lamp-corner .lc-ic,.energy-banner{ animation:none !important; }
+  }
+
+  /* إصلاح ملاءمة الغرفة بعد بانر الوكالة: المسرح ما بينضغط والمقاعد بتضل ظاهرة */
+  .room-view{ overflow-y:auto; overflow-x:hidden; }
+  .stage,.agency-banner,.listener-row,.chat-tabs,.quick-reacts,.room-tools,.room-head{ flex:0 0 auto; }
+  .stage{ padding-bottom:54px; }
+  .chat{ flex:1 1 90px; min-height:64px; }
+  .room-bar{ position:sticky; bottom:0; z-index:20; }
+  .agency-banner{ min-height:52px; }
+  .agency-banner .ab-name{ display:block; }
+  .agency-banner .ab-ava{ width:38px; height:38px; }
+  .listener-row{ flex-wrap:wrap; row-gap:6px; }
+  .listener-row .lr-f{ width:26px; height:26px; font-size:12px; }
+  .listener-row .lr-lamp{ white-space:nowrap; }
+  .gold-bar .bar-btn{ font-size:10px; white-space:nowrap; }
+  #micBtn,#monitorBtn{ flex:1.15; }
 </style>
 </head>
 <body>
@@ -3425,6 +3569,9 @@
     <span class="lb-names" id="liveNames"></span>
   </div>
 
+  <button class="agency-banner" id="agencyBanner" type="button" aria-label="وكالة الغرفة والمصباح السحري"></button>
+  <div class="listener-row" id="listenerRow"></div>
+
   <div class="closed-banner hidden" id="closedBanner">
     <span>🔒 هالغرفة مغلقة من الإدارة — ما حدا بيقدر يطلع مايك أو يبعت هدايا.</span>
     <button id="reopenBtn">فتح الغرفة</button>
@@ -3444,8 +3591,18 @@
     <div class="host-seat" id="hostSeat"></div>
     <div class="seats" id="seats"></div>
     <div class="gift-stage"><div class="gift-pop" id="giftPop"></div></div>
+    <div class="energy-stack" id="energyStack" aria-live="polite"></div>
+    <button class="lamp-corner" id="lampCorner" type="button" aria-label="افتح المصباح السحري">
+      <span class="lc-ic">🪔</span><span id="lampCornerTxt">المصباح</span>
+      <span class="lc-bar"><i id="lampCornerBar"></i></span>
+    </button>
   </div>
 
+  <div class="chat-tabs" id="chatTabs" role="tablist" aria-label="تصفية الشات">
+    <button type="button" data-ctab="all" class="on">الكل</button>
+    <button type="button" data-ctab="chat">الدردشة</button>
+    <button type="button" data-ctab="gifts">هدايا</button>
+  </div>
   <div class="chat" id="chat"></div>
 
   <div class="quick-reacts" id="quickReacts" aria-label="ردود فعل سريعة">
@@ -3463,6 +3620,8 @@
     <button class="tool-btn" id="stickerBtn"><span class="tb-ic">😊</span>ملصقات</button>
     <button class="tool-btn" id="themeBtn"><span class="tb-ic">🎨</span>ثيم وصورة الغرفة</button>
     <button class="tool-btn" id="callFriendBtn"><span class="tb-ic">📞</span>مكالمة خاصة</button>
+    <button class="tool-btn" id="lampBtn"><span class="tb-ic">🪔</span>المصباح السحري<span id="lampToolSub" style="display:block;font-size:10.5px;opacity:.85"></span></button>
+    <button class="tool-btn" id="layoutBtn"><span class="tb-ic">🎙️</span><span id="layoutBtnTxt">عدد المايكات</span></button>
   </div>
 
   <div class="mini-player hidden" id="miniPlayer">
@@ -3483,6 +3642,10 @@
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.8-7.5c.8-.35.8-1.45 0-1.8L3.4 3.6c-.66-.29-1.39.2-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .72.73 1.2 1.39.91z"/></svg>
       </button>
     </div>
+    <div class="gold-bar" id="goldBar">
+    <button class="bar-btn" id="roomToolsBtn" type="button" aria-label="أدوات الغرفة"><span class="bb-ic">▦</span><span>أدوات</span></button>
+    <button class="bar-btn" id="roomMsgBtn" type="button" aria-label="الرسائل"><span class="gb-badge hidden" id="roomMsgBadge">1</span><span class="bb-ic">✉️</span><span>رسائل</span></button>
+    <button class="bar-btn" id="roomGamesBtn" type="button" aria-label="ألعاب وفعاليات"><span class="bb-ic">🎮</span><span>ألعاب</span></button>
     <button class="bar-btn" id="micBtn">
       <span class="bb-ic" id="micBtnIc">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zm7 8a7 7 0 0 1-14 0H3a9 9 0 0 0 8 8.9V22h2v-2.1A9 9 0 0 0 21 11h-2z"/></svg>
@@ -3502,8 +3665,23 @@
       </span>
       <span>هدية</span>
     </button>
+    <button class="bar-btn" id="roomEmojiBtn" type="button" aria-label="ملصقات وإيموجي"><span class="bb-ic">😊</span><span>ملصقات</span></button>
+    </div>
   </div>
 </section>
+
+<!-- ============ MAGIC LAMP ============ -->
+<div class="overlay hidden" id="lampOverlay">
+  <div class="sheet" role="dialog" aria-label="المصباح السحري">
+    <h3>🪔 مصباح حلا السحري</h3>
+    <div id="lampBody"></div>
+    <div class="lamp-actions">
+      <button class="btn-ghost" id="lampClose" type="button">إغلاق</button>
+      <button class="btn-ghost" id="lampRulesBtn" type="button">📜 القواعد</button>
+      <button class="btn-primary" id="lampGiftBtn" type="button">🎁 ابعث هدية وضخّ طاقة</button>
+    </div>
+  </div>
+</div>
 
 <!-- ============ GIFT SHEET ============ -->
 <div class="overlay hidden" id="giftOverlay">
@@ -3572,6 +3750,12 @@
       <option value="music">موسيقى وغناء</option>
       <option value="games">ألعاب وتحديات</option>
       <option value="learn">ثقافة وتعلم</option>
+    </select>
+    <label for="newRoomSeats">🎙️ عدد المايكات بالغرفة</label>
+    <select id="newRoomSeats">
+      <option value="15" selected>15 مايك — غرفة كبيرة (مضيف + 14)</option>
+      <option value="9">9 مايكات — غرفة عادية (مضيف + 8)</option>
+      <option value="20">20 مايك — غرفة ضخمة (مضيف + 19)</option>
     </select>
     <label>🖼️ صورة خارجية للغرفة (اختياري)</label>
     <div class="cover-prev" id="newRoomCoverPrev" title="اضغط لاختيار صورة من جهازك"><span>🖼️ اضغط هون لاختيار صورة من جهازك — بتظهر على بطاقة غرفتك باللوبي وخلفية المسرح جوا الغرفة</span></div>
@@ -4125,6 +4309,7 @@
                  passcode:r.passcode || "", cupPoints:r.cupPoints || 0, closed:!!r.closed,
                  giftsEnabled:r.giftsEnabled !== false, country:r.country || "سوريا", flag:r.flag || "🇸🇾",
                  ownerId:r.ownerId || 0, ownerName:(r.host && r.host.name) || ME, createdAt:r.createdAt || r.id,
+                 seatCount:r.seatCount || 9,
                  serverRoom:!!r.serverRoom, hasPasscode:!!(r.passcode || r.hasPasscode) };
       });
       lsWriteJSON(MY_ROOMS_LS_KEY, list);
@@ -4147,8 +4332,8 @@
         country:(typeof rec.country === "string" ? rec.country.slice(0, 30) : "سوريا"),
         flag:(typeof rec.flag === "string" ? rec.flag.slice(0, 8) : "🇸🇾"),
         serverRoom:!!rec.serverRoom, hasPasscode:!!(rec.passcode || rec.hasPasscode),
-        seaters:[null,null,null,null,null,null,null,null],
-        locked:[false,false,false,false,false,false,false,false],
+        seatCount:([9,15,20].indexOf(rec.seatCount) !== -1 ? rec.seatCount : 9),
+        seaters:[], locked:[],
         banned:[], supporters:[{ name:rec.ownerName || ME, value:0 }]
       });
     });
@@ -4176,6 +4361,7 @@
       hot: !!room.hot, closed: !!room.closed,
       giftsEnabled: room.giftsEnabled !== false,
       cupPoints: room.cupPoints || 0,
+      seatCount: room.seatCount || 9,
       ownerId: room.ownerId || serverAccountId() || 0,
       ownerName: (room.host && room.host.name) || ME,
       hostName: (room.host && room.host.name) || ME,
@@ -4273,8 +4459,8 @@
         cupPoints:rec.cupPoints || 0, closed:!!rec.closed,
         giftsEnabled:rec.giftsEnabled !== false,
         country:rec.country || "سوريا", flag:rec.flag || "🇸🇾",
-        seaters:[null,null,null,null,null,null,null,null],
-        locked:[false,false,false,false,false,false,false,false],
+        seatCount:([9,15,20].indexOf(rec.seatCount) !== -1 ? rec.seatCount : 9),
+        seaters:[], locked:[],
         banned:[], supporters:[{ name:String(ownerName).slice(0, 24), value:0 }]
       });
     });
@@ -4809,10 +4995,11 @@
         return '<div class="seat empty clickable" data-seat="host"><div class="ring">'+MIC_SVG+'</div><div class="sname">بدون مضيف</div><div class="smeta"><span style="font-size:10.5px;color:var(--ink3)">اضغط للإدارة</span></div></div>';
       }
       var locked = currentRoom.locked && currentRoom.locked[idx];
-      return '<div class="seat empty clickable'+(locked ? " locked" : "")+'" data-seat="'+idx+'"><div class="ring">'+(locked ? LOCK_SVG : MIC_SVG)+'</div><div class="sname">'+(locked ? "مقعد مقفل" : "مقعد فاضي")+'</div><div class="smeta"><span style="font-size:10.5px;color:var(--ink3)">'+(locked ? "مقفل من الإدارة" : "اطلب مايك")+'</span></div>'+(locked ? '<span class="lock-ic">'+LOCK_SVG+'</span>' : "")+'</div>';
+      var seatNo = (currentRoom.seatCount > 9 ? idx + 2 : idx + 1);
+      return '<div class="seat empty clickable'+(locked ? " locked" : "")+'" data-seat="'+idx+'"><div class="ring">'+(locked ? LOCK_SVG : MIC_SVG)+'</div><div class="sname">'+(seatNo + (locked ? " · مقفل 🔒" : " · مقعد فاضي"))+'</div><div><span class="seat-hearts">0 <span class="sh-ic">❤️</span></span></div><div class="smeta"><span style="font-size:10.5px;color:var(--ink3)">'+(locked ? "مقفل من الإدارة" : "اطلب مايك")+'</span></div>'+(locked ? '<span class="lock-ic">'+LOCK_SVG+'</span>' : "")+'</div>';
     }
     var isMe = (p.name === ME);
-    var cls = "seat clickable" + (p.speaking && !(isMe && myMuted) ? " speaking" : "") + (isMe ? " me" : "");
+    var cls = "seat clickable" + (isHost ? " host-in-grid" : "") + (p.speaking && !(isMe && myMuted) ? " speaking" : "") + (isMe ? " me" : "");
     var muted = isMe && mySeat >= 0 ? myMuted : p.muted;
     var frameCls = isMe ? (" " + frameObj().cls) : "";
     return '<div class="'+cls+'" data-seat="'+(isHost ? "host" : idx)+'">' +
@@ -4820,6 +5007,7 @@
       '<div class="ring"><div class="ava framed'+frameCls+'" style="background:linear-gradient(135deg,'+p.color+','+p.color+'cc)">' + (isMe && myPhoto ? '<img src="' + myPhoto + '" alt="صورة بروفايلي" />' : esc(p.name.charAt(0))) + '</div></div>' +
       (muted ? '<span class="muted-ic">'+MIC_OFF_SVG+'</span>' : "") +
       '<div class="sname">'+esc(p.name)+(isMe ? " (أنت)" : "")+'</div>' +
+      '<div><span class="seat-hearts">' + fmt(heartsOf(p)) + ' <span class="sh-ic">❤️</span></span></div>' +
       '<div class="smeta"><span class="lvl">Lv.'+p.lvl+'</span>'+(isHost ? '<span style="font-size:10.5px;color:var(--gold);font-weight:800">المضيف</span>' : '')+'</div>' +
       '<div style="margin-top:2px">'+ idChipHTML(p.name, getUserId(p.name)) +'</div>' +
       (isMe ? '<div>'+adminBadgeHTML()+vipBadgeHTML()+cpBadgeHTML()+'</div><div>'+myBadgesIconsHTML()+'</div>' : (typeof vipBadgeFor === "function" ? '<div>' + vipBadgeFor(p.name) + '</div>' : '')) +
@@ -4827,8 +5015,23 @@
   }
   function renderSeats(){
     if(!currentRoom) return;
-    $("hostSeat").innerHTML = seatHTML(currentRoom.host, -1, true);
-    $("seats").innerHTML = currentRoom.seaters.map(function(p,i){ return seatHTML(p, i, false); }).join("");
+    ensureSeatLayout(currentRoom);
+    var big = (currentRoom.seatCount || 9) > 9;
+    var seatsEl = $("seats");
+    seatsEl.classList.toggle("layout-big", big);
+    if(big){
+      /* الغرفة الكبيرة: المضيف أول مايك بالشبكة متل صفوف المايكات */
+      $("hostSeat").classList.add("hidden");
+      $("hostSeat").innerHTML = "";
+      seatsEl.innerHTML = seatHTML(currentRoom.host, -1, true) +
+        currentRoom.seaters.map(function(p,i){ return seatHTML(p, i, false); }).join("");
+    } else {
+      $("hostSeat").classList.remove("hidden");
+      $("hostSeat").innerHTML = seatHTML(currentRoom.host, -1, true);
+      seatsEl.innerHTML = currentRoom.seaters.map(function(p,i){ return seatHTML(p, i, false); }).join("");
+    }
+    if(typeof renderRoomBanner === "function") renderRoomBanner();
+    if(typeof renderLampCorner === "function") renderLampCorner();
   }
   // Super admin: tapping any seat opens its management actions
   $("stage").addEventListener("click", function(e){
@@ -4862,6 +5065,7 @@
     var ric = $("roomIdChip"); if(ric) ric.textContent = "Room ID: " + (room.roomId || room.id);
     $("roomListeners").textContent = fmt(room.listeners);
     $("chat").innerHTML = "";
+    ensureSeatLayout(room); lampState(room);
     renderSeats(); updateMicBtn(); updateClosedUI(); renderRoomCup();
     if(cpPartner && (room.host.name === cpPartner || room.seaters.some(function(s){ return s && s.name === cpPartner; }))){
       cpPoints += 15;
@@ -4941,6 +5145,7 @@
         var g = GIFTS[Math.floor(Math.random()*5)];
         var from = pool[Math.floor(Math.random()*pool.length)];
         addMsg('<span class="who">'+esc(from)+'</span> أهدى <b>'+esc(g.name)+'</b> إلى '+esc(currentRoom.host.name)+' 🎁', "giftmsg");
+        onGiftEnergy(from, g.price, [currentRoom.host]);
       }
       if(Math.random() < 0.22){
         sysMsg("انضم " + pool[Math.floor(Math.random()*pool.length)] + " إلى الغرفة");
@@ -5279,6 +5484,7 @@
       if(sup) sup.value += totalPrice; else currentRoom.supporters.push({ name:ME, value:totalPrice });
     }
     if(typeof addAgencyPoints === "function") addAgencyPoints(totalPrice);
+    onGiftEnergy(ME, totalPrice, toAll ? recipients : [toPerson], selGift.price * qty);
     if(typeof pkAddScore === "function") pkAddScore(totalPrice);
     if(qty > 1) lastGift.combo = qty;
     if(cpPartner && (toName === cpPartner || (toAll && recipients.some(function(r){ return r.name === cpPartner; })))){
@@ -5339,6 +5545,405 @@
         if(currentRoom && currentRoom.host && currentRoom.host.name !== ME) chatMsg(currentRoom.host, toAll ? "شكراً " + ME + " على الهدية للجميع! 🎁🌹" : "شكراً " + ME + " على الهدية الحلوة! 🌹");
       }, 1800);
     }
+  });
+
+  /* ============================================================
+     ميزات الصور — بتصميم حلا شات الخاص:
+     بانر وكالة الغرفة + مستمعون + نقاط الغرفة، قلوب تحت كل مايك
+     بتزيد بالهدايا، تخطيطات مايكات كبيرة (15/20)، تبويبات
+     الكل/الدردشة/هدايا، شريط ذهبي دائري، ومصباح حلا السحري:
+     طاقة من كل هدية بالغرفة، مستويات Lv.1–Lv.5، قيمة أمنية،
+     أفضل ٣ مساهمين، وفتح تلقائي بمكافآت عملات افتراضية بتنضاف
+     للرصيد المحفوظ. تقدم المصباح والمساهمون والقلوب وتخطيط
+     المقاعد بينحفظوا على الجهاز لكل غرفة.
+     ============================================================ */
+  var LAMP_LS_KEY = "hala-chat-lamp-v1";
+  var HEARTS_LS_KEY = "hala-chat-hearts-v1";
+  var LAYOUT_LS_KEY = "hala-chat-seat-layout-v1";
+  var LAMP_LEVELS = [
+    { lvl:1, target:1000,  name:"المصباح السحري · المستوى 1" },
+    { lvl:2, target:2500,  name:"المصباح السحري · المستوى 2" },
+    { lvl:3, target:6000,  name:"المصباح السحري · المستوى 3" },
+    { lvl:4, target:12000, name:"المصباح السحري · المستوى 4" },
+    { lvl:5, target:25000, name:"المصباح السحري · المستوى 5" }
+  ];
+  var lampStore = lsReadJSON(LAMP_LS_KEY) || {};
+  var heartsStore = lsReadJSON(HEARTS_LS_KEY) || {};
+  var layoutStore = lsReadJSON(LAYOUT_LS_KEY) || {};
+  var lampRulesOpen = false;
+  var lampTimer = null;
+
+  function roomKey(room){ return String((room && (room.roomId || room.id)) || "room"); }
+  function fmtK(n){
+    n = Math.max(0, Math.floor(n || 0));
+    if(n >= 1000000) return (Math.round(n / 100000) / 10) + "M";
+    if(n >= 1000) return (Math.round(n / 100) / 10) + "K";
+    return String(n);
+  }
+  function personByName(name){
+    if(!currentRoom || !name) return null;
+    if(currentRoom.host && currentRoom.host.name === name) return currentRoom.host;
+    return currentRoom.seaters.filter(Boolean).filter(function(p){ return p.name === name; })[0] || null;
+  }
+
+  /* ---------- تخطيط المايكات: 9 / 15 / 20 (المضيف أول مايك) ---------- */
+  function ensureSeatLayout(room){
+    if(!room) return;
+    var saved = layoutStore[roomKey(room)];
+    var n = [9,15,20].indexOf(room.seatCount) !== -1 ? room.seatCount
+          : ([9,15,20].indexOf(saved) !== -1 ? saved : 9);
+    room.seatCount = n;
+    if(!Array.isArray(room.seaters)) room.seaters = [];
+    if(!Array.isArray(room.locked)) room.locked = [];
+    while(room.seaters.length < n - 1) room.seaters.push(null);
+    while(room.locked.length < n - 1) room.locked.push(false);
+    var lt = $("layoutBtnTxt");
+    if(lt && room === currentRoom) lt.textContent = "عدد المايكات: " + n;
+  }
+  function setSeatLayout(n){
+    if(!currentRoom) return;
+    var canManage = isOwner() || currentRoom.mine || (currentRoom.host && currentRoom.host.name === ME);
+    if(!canManage){ toast("المضيف أو السوبر أدمن بيغيّر عدد المايكات 🎙️"); sndError(); return; }
+    if(n - 1 < currentRoom.seaters.length){
+      var occupied = currentRoom.seaters.slice(n - 1).some(Boolean);
+      if(occupied){ toast("في ناس عالمايكات الزيادة — نزّلهم أولاً قبل تصغير الغرفة"); sndError(); return; }
+      currentRoom.seaters.length = n - 1;
+      currentRoom.locked.length = n - 1;
+      if(mySeat >= n - 1) mySeat = -1;
+    }
+    currentRoom.seatCount = n;
+    layoutStore[roomKey(currentRoom)] = n;
+    lsWriteJSON(LAYOUT_LS_KEY, layoutStore);
+    ensureSeatLayout(currentRoom);
+    if(currentRoom.mine && typeof saveMyRooms === "function") saveMyRooms();
+    renderSeats(); updateMicBtn();
+    sysMsg("🎙️ صار عدد مايكات الغرفة " + n + " (المضيف + " + (n - 1) + ")");
+    toast("عدد المايكات: " + n + " 🎙️");
+  }
+  if($("layoutBtn")) $("layoutBtn").addEventListener("click", function(){
+    if(!currentRoom) return;
+    var order = [9,15,20];
+    var next = order[(order.indexOf(currentRoom.seatCount || 9) + 1) % order.length];
+    setSeatLayout(next);
+  });
+
+  /* ---------- قلوب المقاعد: ١٠٠ بدايةً وبتزيد بالهدايا ---------- */
+  function heartsOf(p){
+    if(!p) return 0;
+    if(typeof p.hearts === "number") return p.hearts;
+    var rec = currentRoom ? heartsStore[roomKey(currentRoom)] : null;
+    var v = rec && typeof rec[p.name] === "number" ? rec[p.name] : 100;
+    p.hearts = v;
+    return v;
+  }
+  function addHearts(p, gain){
+    if(!p || !currentRoom || gain <= 0) return;
+    p.hearts = heartsOf(p) + gain;
+    var k = roomKey(currentRoom);
+    if(!heartsStore[k]) heartsStore[k] = {};
+    heartsStore[k][p.name] = p.hearts;
+    lsWriteJSON(HEARTS_LS_KEY, heartsStore);
+  }
+
+  /* ---------- بانر الوكالة + المستمعون + نقاط الغرفة ---------- */
+  function roomAgencyName(room){
+    if(typeof agencyOf === "function" && room.host){
+      var a = agencyOf(room.host.name);
+      if(a) return a;
+    }
+    if(typeof myAgencyId !== "undefined" && myAgencyId && typeof AGENCIES !== "undefined"){
+      var mine = AGENCIES.filter(function(x){ return x.id === myAgencyId; })[0];
+      if(mine && room.mine) return mine.name;
+    }
+    return room.mine ? "وكالة " + ((room.host && room.host.name) || ME) : "غرفة " + room.name;
+  }
+  function renderRoomBanner(){
+    var banner = $("agencyBanner"), row = $("listenerRow");
+    if(!banner || !currentRoom) return;
+    var host = currentRoom.host;
+    var hostAva = host && host.name === ME && myPhoto
+      ? '<span class="ab-ava"><img src="' + myPhoto + '" alt="" /></span>'
+      : '<span class="ab-ava" style="background:' + (host ? host.color : "#7c3aed") + '">' + esc(host ? host.name.charAt(0) : "ح") + '</span>';
+    banner.innerHTML = hostAva +
+      '<span class="ab-main"><span class="ab-name">💫 ' + esc(roomAgencyName(currentRoom)) + ' 💫</span>' +
+      '<span class="ab-sub" style="display:block">' + esc(currentRoom.name) + ' · ID: ' + esc(String(currentRoom.roomId || currentRoom.id)) +
+      (host ? ' · المضيف: ' + esc(host.name) : '') + '</span></span>' +
+      '<span class="ab-score">🏆 ' + fmtK(currentRoom.cupPoints || 0) + '</span>';
+    if(row){
+      var people = (host ? [host] : []).concat(currentRoom.seaters.filter(Boolean));
+      var extra = ["نور","جاد","ريم","كريم","هيا","سامر"].filter(function(n){
+        return !people.some(function(p){ return p.name === n; });
+      });
+      var faces = people.concat(extra.map(function(n){ return person(n, 10); })).slice(0, 6).map(function(p){
+        if(p.name === ME && myPhoto) return '<span class="lr-f"><img src="' + myPhoto + '" alt="" /></span>';
+        return '<span class="lr-f" style="background:' + p.color + '">' + esc(p.name.charAt(0)) + '</span>';
+      }).join("");
+      var st = lampState(currentRoom);
+      row.innerHTML = '<span class="lr-faces">' + faces + '</span>' +
+        '<span class="lr-count">👥 ' + fmt(currentRoom.listeners || 0) + ' مستمع</span>' +
+        '<span class="lr-count">🎙️ ' + (currentRoom.seatCount || 9) + ' مايك</span>' +
+        '<button class="lr-lamp" id="listenerLampBtn" type="button">🪔 المصباح Lv.' + st.level + ' · ' +
+          Math.min(100, Math.floor(st.energy / lampTarget(st) * 100)) + '%</button>';
+      var lb = $("listenerLampBtn");
+      if(lb) lb.addEventListener("click", openLamp);
+    }
+  }
+  if($("agencyBanner")) $("agencyBanner").addEventListener("click", openLamp);
+
+  /* ---------- تبويبات الشات: الكل / الدردشة / هدايا ---------- */
+  if($("chatTabs")) $("chatTabs").addEventListener("click", function(e){
+    var b = e.target.closest("[data-ctab]"); if(!b) return;
+    this.querySelectorAll("[data-ctab]").forEach(function(x){ x.classList.remove("on"); });
+    b.classList.add("on");
+    var chat = $("chat");
+    chat.classList.toggle("filter-gifts", b.dataset.ctab === "gifts");
+    chat.classList.toggle("filter-chat", b.dataset.ctab === "chat");
+    chat.scrollTop = chat.scrollHeight;
+  });
+
+  /* ---------- الشريط الذهبي ---------- */
+  function syncRoomMsgBadge(){
+    var badge = $("roomMsgBadge"), dot = $("bnavMsgDot") || $("unreadDot");
+    if(!badge) return;
+    var has = dot && !dot.classList.contains("hidden");
+    badge.classList.toggle("hidden", !has);
+  }
+  if($("roomToolsBtn")) $("roomToolsBtn").addEventListener("click", function(){
+    var t = $("roomTools");
+    if(t) t.scrollIntoView({ behavior:"smooth", block:"center" });
+    toast("أدوات الغرفة: مصباح سحري، ألعاب، مغلف أحمر والمزيد 🧩");
+  });
+  if($("roomMsgBtn")) $("roomMsgBtn").addEventListener("click", function(){
+    leaveRoom();
+    var tab = document.querySelector('[data-view="messages"]');
+    if(tab) tab.click();
+  });
+  if($("roomGamesBtn")) $("roomGamesBtn").addEventListener("click", function(){
+    var g = $("gamesBtn"); if(g) g.click();
+  });
+  if($("roomEmojiBtn")) $("roomEmojiBtn").addEventListener("click", function(){
+    var st = $("stickerBtn"); if(st) st.click();
+  });
+  setInterval(syncRoomMsgBadge, 2500);
+
+  /* ---------- مصباح حلا السحري ---------- */
+  function lampTarget(st){ return LAMP_LEVELS[Math.min(5, Math.max(1, st.level)) - 1].target; }
+  function lampState(room){
+    var k = roomKey(room);
+    var st = lampStore[k];
+    if(!st || typeof st !== "object"){
+      st = { level:1, energy:0, contrib:{}, round:1, refreshAt:Date.now() + 5 * 3600 * 1000, lastResult:null };
+      if(room && !room.mine){
+        /* غرف اللوبي التجريبية فيها جولة شغالة أصلاً متل باقي نشاطها */
+        var seedNames = ["سارة","يوسف","ليان"];
+        var seedVals = [420, 260, 150];
+        seedNames.forEach(function(n, i){ st.contrib[n] = seedVals[i]; st.energy += seedVals[i]; });
+      }
+      lampStore[k] = st;
+      lsWriteJSON(LAMP_LS_KEY, lampStore);
+    }
+    if(!st.contrib || typeof st.contrib !== "object") st.contrib = {};
+    if(typeof st.level !== "number" || st.level < 1 || st.level > 5) st.level = 1;
+    if(typeof st.energy !== "number" || st.energy < 0) st.energy = 0;
+    if(!st.refreshAt || st.refreshAt < Date.now() - 24 * 3600 * 1000) st.refreshAt = Date.now() + 5 * 3600 * 1000;
+    return st;
+  }
+  function saveLamp(){ lsWriteJSON(LAMP_LS_KEY, lampStore); }
+  function lampTop(st){
+    return Object.keys(st.contrib).map(function(n){ return { name:n, value:st.contrib[n] || 0 }; })
+      .filter(function(x){ return x.value > 0; })
+      .sort(function(a, b){ return b.value - a.value; });
+  }
+  function renderLampCorner(){
+    var txt = $("lampCornerTxt"), bar = $("lampCornerBar"), sub = $("lampToolSub");
+    if(!txt || !currentRoom) return;
+    var st = lampState(currentRoom);
+    var pct = Math.min(100, Math.floor(st.energy / lampTarget(st) * 100));
+    txt.textContent = "المصباح Lv." + st.level + " · " + pct + "%";
+    if(bar) bar.style.width = pct + "%";
+    if(sub) sub.textContent = fmt(st.energy) + " / " + fmt(lampTarget(st)) + " طاقة";
+  }
+  function energyBanner(name, amount){
+    var stack = $("energyStack"); if(!stack) return;
+    while(stack.children.length >= 3) stack.removeChild(stack.firstChild);
+    var d = document.createElement("div");
+    d.className = "energy-banner";
+    d.innerHTML = '<span class="eb-ava" style="background:' + avaColor(name) + '">' + esc(name.charAt(0)) + '</span>' +
+      '<span>⚡ ضخّ الطاقة +' + fmt(amount) + ' · ' + esc(name) + '</span>';
+    stack.appendChild(d);
+    setTimeout(function(){ d.classList.add("out"); }, 2600);
+    setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 3200);
+  }
+  /* كل هدية بالغرفة: قلوب للمستلم + طاقة للمصباح + بانر ضخّ طاقة */
+  function onGiftEnergy(fromName, totalPrice, recipients, perRecipientValue){
+    if(!currentRoom || !(totalPrice > 0)) return;
+    var heartGain = Math.max(1, Math.ceil((perRecipientValue || totalPrice) / 10));
+    (recipients || []).filter(Boolean).forEach(function(p){ addHearts(p, heartGain); });
+    var st = lampState(currentRoom);
+    st.energy += totalPrice;
+    st.contrib[fromName] = (st.contrib[fromName] || 0) + totalPrice;
+    saveLamp();
+    energyBanner(fromName, totalPrice);
+    renderSeats();
+    if(st.energy >= lampTarget(st)){
+      setTimeout(function(){ if(currentRoom) openLampReward(fromName); }, 900);
+    } else if(!$("lampOverlay").classList.contains("hidden")){
+      renderLamp();
+    }
+  }
+  function lampRewards(st){
+    var t = lampTarget(st);
+    return {
+      finalHit: Math.round(t * 0.05),
+      top: [Math.round(t * 0.08), Math.round(t * 0.05), Math.round(t * 0.03)],
+      luckMin: 30 * st.level, luckMax: 150 * st.level
+    };
+  }
+  function openLampReward(finalHitName){
+    if(!currentRoom) return;
+    var st = lampState(currentRoom);
+    if(st.energy < lampTarget(st)) return;
+    var rw = lampRewards(st);
+    var top = lampTop(st).slice(0, 3);
+    var overflow = st.energy - lampTarget(st);
+    var myGain = 0, lines = [];
+    lines.push("🪔 <b>انفتح المصباح السحري مستوى " + st.level + "!</b> قيمة الأمنية " + fmt(lampTarget(st)) + " طاقة.");
+    lines.push("⚡ الضربة الأخيرة: <b>" + esc(finalHitName) + "</b> — مكافأة مضمونة <b>" + fmt(rw.finalHit) + " عملة</b>.");
+    if(finalHitName === ME) myGain += rw.finalHit;
+    top.forEach(function(c, i){
+      lines.push(["🥇","🥈","🥉"][i] + " المركز " + (i + 1) + ": <b>" + esc(c.name) + "</b> (" + fmt(c.value) + " طاقة) — <b>" + fmt(rw.top[i]) + " عملة</b>.");
+      if(c.name === ME) myGain += rw.top[i];
+    });
+    /* مكافأة حظ لكل اللي بالغرفة: فرصتي أنا بتنحسب وبتنضاف فعلاً */
+    var luckChance = 0.3 + st.level * 0.05;
+    if(Math.random() < luckChance){
+      var luck = rw.luckMin + Math.floor(Math.random() * (rw.luckMax - rw.luckMin + 1));
+      myGain += luck;
+      lines.push("🍀 مكافأة الحظ وصلتك: <b>+" + fmt(luck) + " عملة</b> (فرصة كل اللي بالغرفة " + Math.round(luckChance * 100) + "%).");
+    } else {
+      lines.push("🍀 مكافأة الحظ هالمرة راحت لغيرك بالغرفة — الجولة الجاية فرصتك أكبر.");
+    }
+    if(st.level >= 4 && Math.random() < 0.25){
+      var rare = 500 * st.level;
+      myGain += rare;
+      lines.push("💎 مكافأة نادرة من مصباح مستوى " + st.level + ": <b>+" + fmt(rare) + " عملة</b>!");
+    }
+    if(myGain > 0){
+      coins += myGain;
+      updateCoins();
+      lines.push("🪙 انضاف لرصيدك المحفوظ: <b>+" + fmt(myGain) + " عملة</b> — رصيدك هلأ " + fmt(coins) + ".");
+    }
+    st.lastResult = { at:Date.now(), level:st.level, finalHit:finalHitName, myGain:myGain, lines:lines };
+    st.level = Math.min(5, st.level + 1);
+    st.energy = overflow;
+    st.contrib = {};
+    st.round = (st.round || 1) + 1;
+    st.refreshAt = Date.now() + 5 * 3600 * 1000;
+    saveLamp();
+    addMsg("🪔 انفتح مصباح حلا السحري! الضربة الأخيرة لـ<b>" + esc(finalHitName) + "</b>" +
+      (myGain > 0 ? " — ووصلك <b>+" + fmt(myGain) + " عملة</b> 🎉" : " — بلشت جولة جديدة بمستوى أعلى"), "giftmsg");
+    toast(myGain > 0 ? "🪔 انفتح المصباح! +" + fmt(myGain) + " عملة لرصيدك 🎉" : "🪔 انفتح المصباح السحري وبلشت جولة جديدة!");
+    sndGift();
+    tone(784,0,.16,"triangle",.13); tone(988,.14,.16,"triangle",.13); tone(1319,.28,.3,"triangle",.14);
+    renderSeats();
+    openLamp();
+  }
+  function lampCountdown(st){
+    var ms = Math.max(0, (st.refreshAt || 0) - Date.now());
+    var h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000), sec = Math.floor(ms % 60000 / 1000);
+    function pad(x){ return (x < 10 ? "0" : "") + x; }
+    return pad(h) + ":" + pad(m) + ":" + pad(sec);
+  }
+  function lampArtSVG(level){
+    var hues = ["#f5a623","#22c07a","#38bdf8","#a855f7","#e11d48"];
+    var c = hues[Math.min(5, Math.max(1, level)) - 1];
+    return '<svg class="lamp-art" viewBox="0 0 220 130" role="img" aria-label="مصباح حلا السحري">' +
+      '<defs><linearGradient id="lampGold" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#ffeeb8"/><stop offset=".5" stop-color="#f5a623"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs>' +
+      '<path d="M18 84 Q60 58 118 62 Q168 66 196 44 Q204 38 208 46 Q198 66 172 78 Q196 82 202 96 Q160 112 104 108 Q48 104 18 84Z" fill="url(#lampGold)" stroke="#92400e" stroke-width="3"/>' +
+      '<ellipse cx="112" cy="62" rx="34" ry="10" fill="#d97706" stroke="#92400e" stroke-width="3"/>' +
+      '<path d="M92 58 Q112 30 132 58 Q112 50 92 58Z" fill="url(#lampGold)" stroke="#92400e" stroke-width="3"/>' +
+      '<circle cx="112" cy="34" r="8" fill="' + c + '" stroke="#fff3cf" stroke-width="3"/>' +
+      '<path d="M186 52 q26 -16 22 -38" fill="none" stroke="#f5a623" stroke-width="9" stroke-linecap="round"/>' +
+      '<ellipse cx="104" cy="112" rx="52" ry="9" fill="#92400e" opacity=".55"/>' +
+      '<circle cx="52" cy="40" r="4" fill="#ffe9b8"/><circle cx="170" cy="26" r="3" fill="#ffe9b8"/><circle cx="196" cy="70" r="3.5" fill="#ffe9b8"/>' +
+      '</svg>';
+  }
+  function renderLamp(){
+    var body = $("lampBody"); if(!body || !currentRoom) return;
+    var st = lampState(currentRoom);
+    var target = lampTarget(st);
+    var pct = Math.min(100, Math.floor(st.energy / target * 100));
+    var rw = lampRewards(st);
+    var top = lampTop(st).slice(0, 3);
+    var order = top.length === 3 ? [top[1], top[0], top[2]] : top;
+    var rankOf = function(c){ return top.indexOf(c) + 1; };
+    var podium = order.length ? '<div class="lamp-podium">' + order.map(function(c){
+      var r = rankOf(c);
+      var ava = c.name === ME && myPhoto
+        ? '<span class="pod-ava"><img src="' + myPhoto + '" alt="" /></span>'
+        : '<span class="pod-ava" style="background:' + avaColor(c.name) + '">' + esc(c.name.charAt(0)) + '</span>';
+      return '<div class="lamp-pod p' + r + '"><div class="pod-rank">' + ["👑 TOP 1","TOP 2","TOP 3"][r - 1] + '</div>' + ava +
+        '<div class="pod-name">' + esc(c.name) + (c.name === ME ? " (أنت)" : "") + '</div>' +
+        '<div class="pod-val">⚡ ' + fmt(c.value) + ' · 🪙 ' + fmt(rw.top[r - 1]) + '</div></div>';
+    }).join("") + '</div>'
+      : '<p style="text-align:center;color:rgba(255,255,255,.75);font-weight:800;margin-top:12px">لسا ما حدا ضخّ طاقة هالجولة — ابعث أول هدية وتصدّر الترتيب ⚡</p>';
+    var levels = '<div class="lamp-levels">' + LAMP_LEVELS.map(function(L){
+      var cls = L.lvl < st.level ? "done" : (L.lvl === st.level ? "now" : "");
+      return '<div class="lamp-lv ' + cls + '"><div class="lv-ic">' + (L.lvl > st.level ? "🔒" : "🪔") + '</div>Lv.' + L.lvl + '<br>' + fmtK(L.target) + '</div>';
+    }).join("") + '</div>';
+    var rules = lampRulesOpen ? '<div class="lamp-rules"><h4>📜 قواعد المصباح السحري</h4><ol>' +
+      '<li>بيكسب المصباح طاقة بعد ما أي حدا يبعت هدية بالغرفة — قيمة الهدية بالعملات هي كمية الطاقة.</li>' +
+      '<li>بس يمتلى المصباح بالطاقة، بينفتح تلقائياً.</li>' +
+      '<li>كل ما ارتفع مستوى المصباح صارت المكافآت أكبر وأندر.</li>' +
+      '<li>اللي بيوجه الضربة الأخيرة للمصباح بياخد مكافأة مضمونة.</li>' +
+      '<li>أفضل ثلاثة مساهمين بالطاقة بهالجولة بياخدوا مكافآت حسب مراكزهم.</li>' +
+      '<li>كل اللي بالغرفة عندهم فرصة بمكافأة الحظ وقت الفتح.</li>' +
+      '<li>بتتجدد الجولة كل ٥ ساعات، وترتيب المساهمين بيتصفّر مع كل فتح.</li>' +
+      '</ol></div>' : "";
+    var result = st.lastResult && Date.now() - st.lastResult.at < 10 * 60 * 1000
+      ? '<div class="lamp-result">' + st.lastResult.lines.join("<br>") + '</div>' : "";
+    body.innerHTML =
+      '<div class="lamp-hero">' + lampArtSVG(st.level) +
+      '<div><span class="lamp-level-name">' + LAMP_LEVELS[st.level - 1].name + '</span></div></div>' +
+      '<div class="lamp-wish"><span>✨ قيمة الأمنية</span><b>' + fmt(st.energy) + ' / ' + fmt(target) + ' طاقة · ' + pct + '%</b></div>' +
+      '<div class="lamp-progress"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="lamp-meta"><span>🔄 الجولة ' + (st.round || 1) + '</span>' +
+      '<span>⏳ التجديد بعد <b id="lampCountdown">' + lampCountdown(st) + '</b></span>' +
+      '<span>⚡ مساهمتك: ' + fmt(st.contrib[ME] || 0) + '</span>' +
+      '<span>🪙 رصيدك: ' + fmt(coins) + '</span></div>' +
+      levels + result +
+      '<div class="lamp-sec">🏆 أفضل ٣ مساهمين في هذه الجولة</div>' + podium +
+      '<div class="lamp-sec">🎁 قائمة المكافآت عند الفتح</div>' +
+      '<div class="lamp-rewards">' +
+      '<div class="lamp-reward"><span class="lr-ic">⚡</span><span><b>الضربة الأخيرة</b> — مكافأة مضمونة <b>' + fmt(rw.finalHit) + ' عملة</b> للي بيكمّل الطاقة.</span></div>' +
+      '<div class="lamp-reward"><span class="lr-ic">🏆</span><span><b>أفضل ٣ مساهمين</b> — المركز الأول <b>' + fmt(rw.top[0]) + '</b>، التاني <b>' + fmt(rw.top[1]) + '</b>، التالت <b>' + fmt(rw.top[2]) + ' عملة</b>.</span></div>' +
+      '<div class="lamp-reward"><span class="lr-ic">🍀</span><span><b>مكافأة الحظ</b> — كل اللي بالغرفة عندهم فرصة ' + Math.round((0.3 + st.level * 0.05) * 100) + '% يربحوا <b>' + fmt(rw.luckMin) + '–' + fmt(rw.luckMax) + ' عملة</b>.</span></div>' +
+      '<div class="lamp-reward"><span class="lr-ic">💎</span><span><b>المكافأة النادرة</b> — من المستوى ٤ وطالع، فرصة مكافأة إضافية كبيرة وقت الفتح.</span></div>' +
+      '</div>' + rules;
+  }
+  function openLamp(){
+    if(!currentRoom) return;
+    renderLamp();
+    $("lampOverlay").classList.remove("hidden");
+    clearInterval(lampTimer);
+    lampTimer = setInterval(function(){
+      if($("lampOverlay").classList.contains("hidden") || !currentRoom){ clearInterval(lampTimer); return; }
+      var el = $("lampCountdown");
+      if(el) el.textContent = lampCountdown(lampState(currentRoom));
+    }, 1000);
+  }
+  if($("lampBtn")) $("lampBtn").addEventListener("click", openLamp);
+  if($("lampCorner")) $("lampCorner").addEventListener("click", openLamp);
+  if($("lampClose")) $("lampClose").addEventListener("click", function(){ $("lampOverlay").classList.add("hidden"); });
+  if($("lampOverlay")) $("lampOverlay").addEventListener("click", function(e){ if(e.target === this) this.classList.add("hidden"); });
+  if($("lampRulesBtn")) $("lampRulesBtn").addEventListener("click", function(){
+    lampRulesOpen = !lampRulesOpen;
+    renderLamp();
+  });
+  if($("lampGiftBtn")) $("lampGiftBtn").addEventListener("click", function(){
+    $("lampOverlay").classList.add("hidden");
+    var g = $("giftBtn"); if(g) g.click();
   });
 
   /* ---------- Sound controls ---------- */
@@ -5639,14 +6244,15 @@
       mine:true, ownerId:myAccountId || 0, createdAt:Date.now(), country:"سوريا", flag:"🇸🇾",
       host: { name:ME, lvl:8, color:"#7c3aed", muted:false, speaking:false },
       cover: pendingRoomCover || null,
-      seaters: [null,null,null,null,null,null,null,null],
-      locked: [false,false,false,false,false,false,false,false],
+      seatCount: parseInt(($("newRoomSeats") || {}).value, 10) || 15,
+      seaters: [], locked: [],
       banned: [], closed: false, giftsEnabled: true,
       roomId: newRoomId,
       passcode: ($("newRoomPass") ? $("newRoomPass").value.trim() : ""),
       cupPoints: 0,
       supporters: [{ name:ME, value:0 }]
     };
+    ensureSeatLayout(room);
     rooms.unshift(room);
     saveMyRooms();   // بتنحفظ فوراً: بتضل باللوبي بعد الخروج وبعد إعادة فتح التطبيق
     registerRoomOnServer(room);   // وبتتسجل بسجل الخادم لتظهر بلوبي كل المستخدمين
@@ -11738,6 +12344,7 @@
         else addMsg('<span class="who">' + esc(fromName) + '</span> أهدى <b>' + esc(g.name) + '</b> إلى ' + esc(toName) + ' 🎁', "giftmsg");
         currentRoom.cupPoints = (currentRoom.cupPoints || 0) + (gv.price || g.price);
         renderRoomCup();
+        onGiftEnergy(fromName, gv.price || g.price, [personByName(toName) || currentRoom.host].filter(Boolean));
       } else {
         addMsg('<span class="who">' + esc(fromName) + '</span> أهدى <b>' + esc(String(gv.gift || "هدية")) + '</b> إلى ' + esc(toName) + ' 🎁', "giftmsg");
       }
