@@ -13883,6 +13883,7 @@
         currentRoom.cupPoints = (currentRoom.cupPoints || 0) + (gv.price || g.price);
         renderRoomCup();
         onGiftEnergy(fromName, gv.price || g.price, [personByName(toName) || currentRoom.host].filter(Boolean));
+        if(window.HALA_RECORD_RECEIVED_GIFT) window.HALA_RECORD_RECEIVED_GIFT(fromName, toName, g.name, gv.price || g.price);
       } else {
         addMsg('<span class="who">' + esc(fromName) + '</span> أهدى <b>' + esc(String(gv.gift || "هدية")) + '</b> إلى ' + esc(toName) + ' 🎁', "giftmsg");
       }
@@ -17269,6 +17270,575 @@
     navObs.observe(document.body, { attributes:true, attributeFilter:["class"], subtree:true });
   }
 
+  /* ============================================================
+     النظام الرسمي لتوزيع أرباح الهدايا والوكالات والمضيفين
+     Hala Chat Live — مضيف 60% · وكالة 20% · تطبيق 20%
+     · بلا وكالة: حصة الوكالة 20% بتروح للتطبيق/الاحتياطي
+       (المضيف 60% · التطبيق 40%) وبتنكتب هيك بسجل الأرباح.
+     · مردود هدايا الحظ وأرباح الألعاب برّا التوزيع تماماً.
+     · كل هدية إلها قيد واحد بسجل الأرباح (بلا احتساب مرتين)،
+       وباقي التقريب بيروح لحصة التطبيق.
+     · مع توكن حساب: POST /gifts/send {toId,amount,giftName,agencyId?}
+       والخادم بيرجع التوزيع؛ بلا توكن أو عند أي خطأ بيضل
+       التوزيع المحلي المعروض هو المعتمد بالسجل.
+     ============================================================ */
+  (function(){
+    var POLICY_SETTINGS = {
+      hostShare:60, agencyShare:20, appShare:20, totalShare:100,
+      agencyCommission:20, hostRewardType:"Gifts", targetPeriod:"Weekly",
+      hostTransfer:"Admin Approval", agencyTransfer:"Admin Approval",
+      giftCalculation:"Server Side"
+    };
+    function splitGift(amount, hasAgency){
+      amount = Math.max(0, Math.floor(Number(amount) || 0));
+      var host = Math.floor(amount * POLICY_SETTINGS.hostShare / 100);
+      var agency = hasAgency ? Math.floor(amount * POLICY_SETTINGS.agencyShare / 100) : 0;
+      var reserve = hasAgency ? 0 : Math.floor(amount * POLICY_SETTINGS.agencyShare / 100);
+      /* باقي التقريب كله لحصة التطبيق، والمجموع دايماً = قيمة الهدية */
+      var app = amount - host - agency;
+      return { amount:amount, host:host, agency:agency, app:app, reserve:reserve, hasAgency:!!hasAgency };
+    }
+    function agencyFor(name){
+      try{
+        if(typeof AGENCIES === "undefined") return null;
+        if(name === ME && typeof myAgencyId !== "undefined" && myAgencyId){
+          var mine = AGENCIES.filter(function(x){ return x.id === myAgencyId; })[0];
+          if(mine) return mine;
+        }
+        var agName = (typeof agencyOf === "function") ? agencyOf(name) : null;
+        if(agName) return AGENCIES.filter(function(x){ return x.name === agName; })[0] || { id:null, name:agName };
+      }catch(e){}
+      return null;
+    }
+    /* ---------- سجل الأرباح: قيد واحد لكل هدية، بلا احتساب مرتين ---------- */
+    var LEDGER_KEY = "hala-gift-ledger-v1";
+    var ledger = [];
+    try{
+      var rawLedger = JSON.parse(localStorage.getItem(LEDGER_KEY) || "[]");
+      if(Array.isArray(rawLedger)) ledger = rawLedger.filter(function(e){ return e && e.id; });
+    }catch(e){ ledger = []; }
+    function saveLedger(){
+      try{ localStorage.setItem(LEDGER_KEY, JSON.stringify(ledger.slice(-300))); }catch(e){}
+    }
+    /* مجاميع تراكمية مستقلة عن قائمة العرض: تقليص القائمة المحلية
+       لآخر 300 قيد ما بينقّص أرباح حدا أبداً */
+    var TOTALS_KEY = "hala-gift-totals-v1";
+    var cumTotals = null;
+    try{ cumTotals = JSON.parse(localStorage.getItem(TOTALS_KEY) || "null"); }catch(e){}
+    if(!cumTotals || typeof cumTotals !== "object")
+      cumTotals = { gifts:0, value:0, app:0, reserve:0, hostBy:{}, agencyBy:{} };
+    if(!cumTotals.hostBy) cumTotals.hostBy = {};
+    if(!cumTotals.agencyBy) cumTotals.agencyBy = {};
+    function saveTotals(){
+      try{ localStorage.setItem(TOTALS_KEY, JSON.stringify(cumTotals)); }catch(e){}
+    }
+    function accumulate(e, sign){
+      if(e.eligible === false) return;
+      cumTotals.gifts += sign; cumTotals.value += sign * (e.amount || 0);
+      cumTotals.app += sign * (e.app || 0); cumTotals.reserve += sign * (e.reserve || 0);
+      if(e.to) cumTotals.hostBy[e.to] = (cumTotals.hostBy[e.to] || 0) + sign * (e.host || 0);
+      var agKey = e.agencyId || e.agencyName;
+      if(agKey) cumTotals.agencyBy[agKey] = (cumTotals.agencyBy[agKey] || 0) + sign * (e.agency || 0);
+    }
+    if(!cumTotals.gifts && ledger.length){ ledger.forEach(function(e){ accumulate(e, 1); }); saveTotals(); }
+    function addLedgerEntry(entry){
+      if(ledger.some(function(e){ return e.id === entry.id; })) return null; /* ما بينحسب مرتين */
+      ledger.push(entry);
+      if(ledger.length > 300) ledger = ledger.slice(-300);
+      accumulate(entry, 1);
+      saveLedger(); saveTotals();
+      return entry;
+    }
+    function ledgerTotals(){
+      var myAg = (typeof myAgencyId !== "undefined") ? myAgencyId : null;
+      return { myHost:cumTotals.hostBy[ME] || 0,
+        myAgency:myAg ? (cumTotals.agencyBy[myAg] || 0) : 0,
+        app:cumTotals.app, reserve:cumTotals.reserve,
+        gifts:cumTotals.gifts, value:cumTotals.value };
+    }
+    function agencyEarnings(agencyId, agencyName){
+      if(agencyId && cumTotals.agencyBy[agencyId] != null) return cumTotals.agencyBy[agencyId];
+      if(agencyName && cumTotals.agencyBy[agencyName] != null) return cumTotals.agencyBy[agencyName];
+      return 0;
+    }
+    window.HALA_GIFT_POLICY = {
+      settings:POLICY_SETTINGS, split:splitGift,
+      ledger:function(){ return ledger.slice(); }, totals:ledgerTotals
+    };
+
+    /* ---------- ستايل صفحة النظام ---------- */
+    var style = document.createElement("style");
+    style.textContent =
+      ".pol-hero{border-radius:24px;padding:20px 18px;color:#fff;margin-bottom:12px;" +
+      "background:linear-gradient(140deg,#3b0764,#7c2d12 55%,#b45309);box-shadow:var(--shadow)}" +
+      ".pol-hero h3{margin:0 0 6px;font-size:20px;font-weight:900}" +
+      ".pol-hero p{margin:0;font-size:13.5px;line-height:1.9;opacity:.94}" +
+      ".pol-splitbar{display:flex;border-radius:14px;overflow:hidden;margin:14px 0 4px;font-weight:900;font-size:13px;text-align:center}" +
+      ".pol-splitbar div{padding:10px 4px;line-height:1.5}" +
+      ".pol-splitbar .ps-host{flex:60;background:linear-gradient(135deg,#f59e0b,#facc15);color:#422006}" +
+      ".pol-splitbar .ps-agency{flex:20;background:linear-gradient(135deg,#2563eb,#38bdf8);color:#fff}" +
+      ".pol-splitbar .ps-app{flex:20;background:linear-gradient(135deg,#7b2ff7,#db2777);color:#fff}" +
+      ".pol-chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}" +
+      ".pol-chips button{border:1px solid var(--line);background:var(--card);color:var(--ink);" +
+      "border-radius:999px;padding:8px 13px;font-size:13px;font-weight:900;min-height:2.5rem}" +
+      ".pol-sec{background:var(--card);border:1px solid var(--line);border-radius:20px;" +
+      "padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}" +
+      ".pol-sec h3{margin:0 0 10px;font-size:16.5px;font-weight:900;color:var(--ink)}" +
+      ".pol-sec p,.pol-sec li{font-size:13.5px;line-height:1.95;color:var(--ink2)}" +
+      ".pol-sec ol{margin:0;padding-inline-start:20px}" +
+      ".pol-sec p{margin:0 0 8px}" +
+      ".pol-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}" +
+      ".pol-table th,.pol-table td{padding:8px 6px;border-bottom:1px solid var(--line);" +
+      "text-align:center;color:var(--ink);font-weight:800;word-break:break-word}" +
+      ".pol-table th{color:var(--ink2);font-size:12px}" +
+      ".pol-table td:first-child,.pol-table th:first-child{text-align:start}" +
+      ".pol-note{background:var(--card2);border:1px solid var(--line);border-radius:14px;" +
+      "padding:11px 13px;font-size:13px;line-height:1.9;color:var(--ink);font-weight:700;margin-top:10px}" +
+      ".pol-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:10px}" +
+      ".pol-stat{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}" +
+      ".pol-stat b{display:block;font-size:18px;color:var(--ink)}" +
+      ".pol-stat span{font-size:12px;font-weight:800;color:var(--ink2)}" +
+      ".pol-entry{border-bottom:1px solid var(--line);padding:10px 2px;font-size:13px;line-height:1.85;color:var(--ink2)}" +
+      ".pol-entry b{color:var(--ink)}" +
+      ".pol-calc{display:flex;gap:8px;flex-wrap:wrap;align-items:center}" +
+      ".pol-calc input,.pol-calc select{flex:1;min-width:120px;border:1.5px solid var(--line);border-radius:12px;" +
+      "background:var(--card2);padding:11px 12px;font-size:15px;font-weight:800;color:var(--ink);min-height:2.9rem}" +
+      "#giftSplitLine{font-size:12px;line-height:1.85;margin-top:6px;font-weight:800}" +
+      "#giftSplitLine button{background:none;border:none;color:#ffb3cd;font-weight:900;font-size:12px;padding:2px 0;text-decoration:underline}" +
+      "#roomSplitStrip{flex:0 0 auto;margin:7px 12px 0;width:calc(100% - 24px);border:1px solid rgba(255,217,122,.45);" +
+      "background:rgba(59,34,3,.35);color:#ffe9b8;border-radius:13px;padding:8px 11px;" +
+      "font-size:12px;font-weight:900;line-height:1.7;text-align:center}";
+    document.head.appendChild(style);
+
+    function splitLineHTML(s, agencyName){
+      if(s.hasAgency)
+        return "🎙️ المضيف 60%: <b>" + fmt(s.host) + "</b> · 🏢 الوكالة" +
+          (agencyName ? " (" + esc(agencyName) + ")" : "") + " 20%: <b>" + fmt(s.agency) +
+          "</b> · 👑 التطبيق 20%: <b>" + fmt(s.app) + "</b>";
+      return "🎙️ المضيف 60%: <b>" + fmt(s.host) + "</b> · 🏢 بدون وكالة: حصة الوكالة 20% (" +
+        fmt(s.reserve) + ") بتروح للتطبيق/الاحتياطي · 👑 التطبيق: <b>" + fmt(s.app) + "</b> (40%)";
+    }
+
+    /* ---------- صفحة النظام الرسمي ---------- */
+    var view = document.createElement("div");
+    view.id = "viewPolicy";
+    view.className = "hidden";
+    function listHTML(items){
+      return "<ol>" + items.map(function(i){ return "<li>" + i + "</li>"; }).join("") + "</ol>";
+    }
+    var examples = [1000,10000,50000,100000,500000,1000000].map(function(v){
+      var s = splitGift(v, true);
+      return "<tr><td>" + fmt(v) + "</td><td>" + fmt(s.host) + "</td><td>" +
+        fmt(s.agency) + "</td><td>" + fmt(s.app) + "</td></tr>";
+    }).join("");
+    view.innerHTML =
+      '<div class="page-head"><button class="page-back" type="button" aria-label="رجوع">›</button>' +
+      '<h2>📜 نظام توزيع الأرباح</h2><span style="width:44px"></span></div>' +
+      '<div class="pol-hero"><h3>👑 Hala Chat Live</h3>' +
+      '<p>النظام الرسمي لتوزيع أرباح الهدايا والوكالات والمضيفين. كل هدية مؤهلة بتتوزع 100%:</p>' +
+      '<div class="pol-splitbar"><div class="ps-host">🎙️ المضيف<br>60%</div>' +
+      '<div class="ps-agency">🏢 الوكالة<br>20%</div><div class="ps-app">👑 التطبيق<br>20%</div></div>' +
+      '<p>إذا المضيف مو منضم لوكالة، حصة الوكالة 20% ما بتضيع: بتروح لحصة التطبيق/الاحتياطي، ' +
+      'وبيصير التوزيع مضيف 60% · تطبيق 40%. مردود هدايا الحظ 🍀 وأرباح الألعاب 🎮 برّا هالتوزيع تماماً.</p></div>' +
+      '<div class="pol-chips">' +
+      [["polEarnings","💰 أرباحي"],["polSplit","أولاً: التوزيع"],["polExamples","ثانياً: أمثلة"],
+       ["polAgency","ثالثاً: الوكالات"],["polHost","رابعاً: المضيفين"],["polTransfer","خامساً: النقل"],
+       ["polTargets","سادساً: الأهداف"],["polApp","سابعاً: حصة التطبيق"],["polPenalties","ثامناً: العقوبات"],
+       ["polTransparency","تاسعاً: الشفافية"],["polSettings","عاشراً: الإعدادات"]]
+      .map(function(c){ return '<button type="button" data-pol-go="' + c[0] + '">' + c[1] + '</button>'; }).join("") +
+      '</div>' +
+      '<section class="pol-sec" id="polEarnings"><h3>💰 أرباحي وسجل التوزيع</h3>' +
+      '<div id="polMyEarnings"></div>' +
+      '<div class="pol-calc"><input type="number" id="polCalcAmount" min="0" value="10000" aria-label="قيمة الهدايا" />' +
+      '<select id="polCalcAgency" aria-label="هل المضيف منضم لوكالة"><option value="1">المضيف عنده وكالة</option>' +
+      '<option value="0">المضيف بدون وكالة</option></select></div>' +
+      '<div class="pol-note" id="polCalcOut"></div>' +
+      '<h3 style="margin-top:16px">🧾 سجل أرباح الهدايا</h3><div id="polLedger"></div>' +
+      '<div class="pol-note">كل هدية بتنسجل مرة وحدة بس (ما بتنحسب مرتين)، وباقي التقريب بيروح لحصة التطبيق. ' +
+      'مردود الحظ وأرباح الألعاب ما بيدخلوا بهالسجل ولا بالتوزيع.</div></section>' +
+      '<section class="pol-sec" id="polSplit"><h3>أولاً: توزيع أرباح الهدايا</h3>' +
+      '<p>تعتمد إدارة Hala Chat Live نظام توزيع بنسبة إجمالية 100% على النحو التالي:</p>' +
+      '<table class="pol-table"><tr><th>المستفيد</th><th>النسبة</th></tr>' +
+      '<tr><td>🎙️ المضيف</td><td>60%</td></tr><tr><td>🏢 الوكالة</td><td>20%</td></tr>' +
+      '<tr><td>👑 التطبيق</td><td>20%</td></tr><tr><td>الإجمالي</td><td>100%</td></tr></table>' +
+      '<div class="pol-note">المضيف بدون وكالة: حصة الوكالة 20% بتروح للتطبيق/الاحتياطي (مضيف 60% · تطبيق 40%)، ' +
+      'وبتنكتب هيك بسجل الأرباح. باقي التقريب بيروح لحصة التطبيق.</div></section>' +
+      '<section class="pol-sec" id="polExamples"><h3>ثانياً: أمثلة توزيع الهدايا</h3>' +
+      '<table class="pol-table"><tr><th>قيمة الهدايا</th><th>المضيف 60%</th><th>الوكالة 20%</th><th>التطبيق 20%</th></tr>' +
+      examples + '</table></section>' +
+      '<section class="pol-sec" id="polAgency"><h3>ثالثاً: سياسة الوكالات 🏢</h3>' + listHTML([
+        "يجب اعتماد الوكالة رسمياً من إدارة التطبيق.",
+        "يحصل مدير الوكالة على نسبة 20% من قيمة الهدايا المؤهلة لمضيفيه.",
+        "يلتزم مدير الوكالة بمتابعة المضيفين وتحقيق الأهداف الأسبوعية.",
+        "يمنع تسجيل الحسابات الوهمية أو التلاعب بالهدايا.",
+        "يمنع بيع الوكالة أو نقل ملكيتها دون موافقة الإدارة.",
+        "يجب احترام جميع المضيفين والمحافظة على حقوقهم.",
+        "يحق للإدارة مراجعة أداء الوكالات واتخاذ الإجراءات عند المخالفات."]) + '</section>' +
+      '<section class="pol-sec" id="polHost"><h3>رابعاً: سياسة المضيفين 🎙️</h3>' + listHTML([
+        "يحصل المضيف على 60% من قيمة الهدايا المؤهلة.",
+        "يلتزم المضيف بتحقيق الأهداف الأسبوعية.",
+        "يمنع السب والشتم والتحرش والإساءة للمستخدمين.",
+        "يمنع استخدام برامج الغش أو التلاعب بالعملات.",
+        "يمنع بيع الحساب أو مشاركته مع الآخرين.",
+        "يحق للمضيف معرفة أرباحه وتقديم الاعتراضات والشكاوى.",
+        "يجب الالتزام بقوانين الغرف الصوتية واحترام المستخدمين."]) + '</section>' +
+      '<section class="pol-sec" id="polTransfer"><h3>خامساً: سياسة نقل المضيفين</h3>' + listHTML([
+        "لا يسمح بنقل المضيف بين الوكالات دون موافقة الإدارة.",
+        "يجب تقديم طلب نقل رسمي.",
+        "تتم مراجعة الطلب والتحقق من المستحقات والالتزامات.",
+        "لا يجوز منع النقل تعسفياً أو حجز المستحقات دون سبب موثق."]) + '</section>' +
+      '<section class="pol-sec" id="polTargets"><h3>سادساً: نظام الأهداف والمكافآت</h3>' + listHTML([
+        "تعتمد المنصة نظام أهداف أسبوعي.",
+        "يتم تقييم نشاط المضيفين والوكالات أسبوعياً.",
+        "يمكن تقديم مكافآت إضافية للمتميزين.",
+        "يتم الإعلان عن شروط المكافآت قبل بدء فترة التقييم.",
+        "لا تحتسب الأنشطة الوهمية أو المخالفة ضمن الأهداف."]) + '</section>' +
+      '<section class="pol-sec" id="polApp"><h3>سابعاً: حصة التطبيق 👑</h3>' +
+      '<p>يحصل تطبيق Hala Chat Live على نسبة 20% من قيمة الهدايا المؤهلة، وتستخدم هذه الحصة لدعم تشغيل ' +
+      'المنصة وتطويرها وتغطية تكاليفها التقنية والتشغيلية. وإذا المضيف بدون وكالة، بتنضم حصة الوكالة 20% ' +
+      'لحصة التطبيق/الاحتياطي.</p></section>' +
+      '<section class="pol-sec" id="polPenalties"><h3>ثامناً: المخالفات والعقوبات</h3>' +
+      '<table class="pol-table"><tr><th>المخالفة</th><th>الإجراء</th></tr>' +
+      [["مخالفة بسيطة","تنبيه"],["تكرار المخالفة","إنذار"],["الإساءة للمستخدمين","إيقاف مؤقت"],
+       ["التلاعب بالهدايا","تعليق وتحقيق"],["الاحتيال المالي","إيقاف الحساب"],
+       ["إساءة استخدام الصلاحيات","سحب الصلاحيات"]]
+      .map(function(r){ return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>"; }).join("") +
+      '</table><p style="margin-top:8px">تراعى الأدلة وحق الاعتراض وتناسب العقوبة مع المخالفة.</p></section>' +
+      '<section class="pol-sec" id="polTransparency"><h3>تاسعاً: الشفافية والحقوق المالية</h3>' + listHTML([
+        "يجب تسجيل جميع الهدايا والعمليات المالية في النظام.",
+        "يجب إظهار حصة المضيف والوكالة والتطبيق بوضوح.",
+        "يمنع احتساب الهدية مرتين.",
+        "يتم توضيح رسوم الدفع والشحن بشكل مستقل.",
+        "لا يجوز تغيير النسب بأثر رجعي على الأرباح المكتسبة.",
+        "تخضع العمليات للمراجعة والتدقيق عند وجود اشتباه بالتلاعب."]) + '</section>' +
+      '<section class="pol-sec" id="polSettings"><h3>عاشراً: إعدادات النظام البرمجية</h3>' +
+      '<table class="pol-table"><tr><th>اسم الإعداد</th><th>القيمة</th></tr>' +
+      [["Host Share","60%"],["Agency Share","20%"],["App Share","20%"],["Total Share","100%"],
+       ["Agency Commission","20%"],["Host Reward Type","Gifts"],["Target Period","Weekly"],
+       ["Host Transfer","Admin Approval"],["Agency Transfer","Admin Approval"],["Gift Calculation","Server Side"]]
+      .map(function(r){ return '<tr><td dir="ltr" style="text-align:left">' + r[0] + '</td><td dir="ltr">' + r[1] + '</td></tr>'; }).join("") +
+      '</table><div class="pol-note">ملاحظة: يتم اعتماد أساس احتساب النسب على قيمة الهدايا المؤهلة، مع توضيح ' +
+      'ما إذا كانت رسوم الدفع والشحن تخصم قبل التوزيع أو بعده.</div></section>' +
+      '<section class="pol-sec" style="text-align:center"><p style="margin:0">' +
+      '<b style="color:var(--ink)">إدارة Hala Chat Live</b><br>🎙️ الاحترام • الشفافية • العدالة • المصداقية<br>' +
+      'هذه السياسة هي الإطار التنظيمي المقترح للمنصة، ويبدأ تطبيقها بعد اعتماد الإدارة ونشر شروطها المالية النهائية.</p></section>';
+    var lobby = document.getElementById("lobby");
+    if(lobby) lobby.appendChild(view);
+
+    function renderPolicyDynamic(){
+      var t = ledgerTotals();
+      var myAg = (typeof myAgencyId !== "undefined" && typeof AGENCIES !== "undefined")
+        ? AGENCIES.filter(function(x){ return x.id === myAgencyId; })[0] : null;
+      var box = document.getElementById("polMyEarnings");
+      if(box) box.innerHTML =
+        '<div class="pol-stats">' +
+        '<div class="pol-stat"><b>' + fmt(t.myHost) + '</b><span>🎙️ أرباحي كمضيف (60%)</span></div>' +
+        '<div class="pol-stat"><b>' + fmt(t.myAgency) + '</b><span>🏢 أرباح وكالتي (20%)' +
+          (myAg ? " — " + esc(myAg.name) : " — مو منضم لوكالة") + '</span></div>' +
+        '<div class="pol-stat"><b>' + fmt(t.app) + '</b><span>👑 حصة التطبيق المسجلة</span></div>' +
+        '<div class="pol-stat"><b>' + fmt(t.reserve) + '</b><span>🏦 منها احتياطي (بدون وكالة)</span></div></div>' +
+        '<p>هدايا مؤهلة مسجلة: <b style="color:var(--ink)">' + fmt(t.gifts) + '</b> · قيمتها: <b style="color:var(--ink)">' +
+        fmt(t.value) + ' عملة</b></p>';
+      var calcAmt = document.getElementById("polCalcAmount");
+      var calcAg = document.getElementById("polCalcAgency");
+      var calcOut = document.getElementById("polCalcOut");
+      if(calcAmt && calcAg && calcOut){
+        var s = splitGift(parseInt(calcAmt.value, 10) || 0, calcAg.value === "1");
+        calcOut.innerHTML = "قيمة الهدايا <b>" + fmt(s.amount) + "</b> ← " + splitLineHTML(s, null);
+      }
+      var list = document.getElementById("polLedger");
+      if(list){
+        if(!ledger.length)
+          list.innerHTML = '<p>لسا ما في هدايا مسجلة بالسجل — أول هدية مؤهلة بتبعتها أو بتوصلك بينسجل توزيعها هون فوراً.</p>';
+        else list.innerHTML = ledger.slice(-50).reverse().map(function(e){
+          var d = new Date(e.ts || Date.now());
+          return '<div class="pol-entry">🎁 <b>' + esc(e.gift || "هدية") + '</b> من <b>' + esc(e.from || "") +
+            '</b> إلى <b>' + esc(e.to || "") + '</b> · القيمة <b>' + fmt(e.amount || 0) + ' عملة</b>' +
+            (e.eligible === false ? ' · <b>غير مؤهلة (مجانية)</b>' : '') + '<br>' +
+            splitLineHTML({ host:e.host || 0, agency:e.agency || 0, app:e.app || 0,
+              reserve:e.reserve || 0, hasAgency:!!e.agencyName }, e.agencyName) +
+            '<br><span>' + d.toLocaleDateString("ar") + ' ' +
+            d.toLocaleTimeString("ar", { hour:"2-digit", minute:"2-digit" }) +
+            (e.room ? ' · غرفة ' + esc(e.room) : '') +
+            ' · ' + (e.source === "server" ? "محسوبة بالخادم ✓" : "محسوبة محلياً") + '</span></div>';
+        }).join("");
+      }
+    }
+    view.addEventListener("input", function(e){
+      if(e.target.id === "polCalcAmount" || e.target.id === "polCalcAgency") renderPolicyDynamic();
+    });
+    view.addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest("[data-pol-go]") : null;
+      if(!b) return;
+      var sec = document.getElementById(b.getAttribute("data-pol-go"));
+      if(sec) sec.scrollIntoView({ behavior:"smooth", block:"start" });
+    });
+
+    /* ---------- تنقّل: صفحة النظام صفحة كاملة بزر رجوع ---------- */
+    var _showViewPolicy = showView;
+    showView = function(name){
+      _showViewPolicy(name);
+      var isPolicy = name === "policy";
+      view.classList.toggle("hidden", !isPolicy);
+      if(isPolicy){
+        ["rooms","cup","ranks","cp","messages","notifications","shop","games","tasks","agencies",
+         "agents","profile","wealth","business","level","badges","vip","recharge","settings","editProfile"]
+        .forEach(function(v){
+          var el = document.getElementById("view" + v.charAt(0).toUpperCase() + v.slice(1));
+          if(el) el.classList.add("hidden");
+        });
+        var mn = document.getElementById("mainNav"); if(mn) mn.classList.add("hidden");
+        var ah = document.querySelector(".app-head"); if(ah) ah.classList.add("hidden");
+        renderPolicyDynamic();
+        window.scrollTo(0, 0);
+      }
+    };
+    function openPolicy(){
+      var go = document.getElementById("giftOverlay");
+      if(go) go.classList.add("hidden");
+      var roomView = document.getElementById("roomView");
+      if(typeof currentRoom !== "undefined" && currentRoom && roomView &&
+         !roomView.classList.contains("hidden") && typeof browseToView === "function")
+        browseToView("policy");
+      else showView("policy");
+    }
+    document.addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest("[data-open-policy]") : null;
+      if(b){ e.preventDefault(); openPolicy(); }
+    });
+
+    /* ---------- مداخل: بروفايلي + الإعدادات + تصفح التطبيق ---------- */
+    var meList = document.querySelector(".me-list");
+    if(meList && !document.getElementById("meEarningsRow")){
+      var row = document.createElement("button");
+      row.className = "me-row"; row.type = "button"; row.id = "meEarningsRow";
+      row.setAttribute("data-open-policy", "1");
+      row.innerHTML = '<span class="mr-ic" style="background:linear-gradient(135deg,#b45309,#facc15)">💰</span>' +
+        '<span>أرباحي ونظام التوزيع<span class="mr-sub" id="meEarningsSub">مضيف 60% · وكالة 20% · تطبيق 20%</span></span>' +
+        '<span class="mr-end">‹</span>';
+      meList.appendChild(row);
+    }
+    function syncProfileEarnings(){
+      var sub = document.getElementById("meEarningsSub");
+      if(!sub) return;
+      var t = ledgerTotals();
+      sub.textContent = "أرباحي كمضيف 60%: " + fmt(t.myHost) + " عملة · وكالتي 20%: " + fmt(t.myAgency) + " عملة";
+    }
+    if(typeof renderMeProfile === "function"){
+      var _renderMeProfilePolicy = renderMeProfile;
+      renderMeProfile = function(){ _renderMeProfilePolicy(); syncProfileEarnings(); };
+    }
+    syncProfileEarnings();
+    var setCard = document.querySelector("#viewSettings .set-card");
+    if(setCard && !document.getElementById("setPolicyBtn")){
+      var sb = document.createElement("button");
+      sb.className = "set-row"; sb.type = "button"; sb.id = "setPolicyBtn";
+      sb.setAttribute("data-open-policy", "1");
+      sb.innerHTML = '<span class="sr-ic" style="background:linear-gradient(135deg,#b45309,#facc15)">📜</span>' +
+        'نظام توزيع أرباح الهدايا<span class="sr-end">60 / 20 / 20 ‹</span>';
+      setCard.appendChild(sb);
+    }
+    var browse = document.getElementById("viewBrowse");
+    if(browse && !browse.querySelector("[data-nav-go='policy']")){
+      var note = document.getElementById("navBrowseNote");
+      var sec = document.createElement("div");
+      sec.className = "nav-browse-sec"; sec.textContent = "الأرباح والوكالات";
+      var grid = document.createElement("div");
+      grid.className = "nav-browse-grid";
+      grid.innerHTML = '<button class="nav-browse-card" type="button" data-nav-go="policy">' +
+        '<span class="nb-ic">📜</span><b>نظام توزيع الأرباح</b>' +
+        '<small>مضيف 60% · وكالة 20% · تطبيق 20%</small></button>';
+      if(note){ browse.insertBefore(sec, note); browse.insertBefore(grid, note); }
+      else { browse.appendChild(sec); browse.appendChild(grid); }
+    }
+
+    /* ---------- صفحة الوكالات: الحصة والأرباح ---------- */
+    if(typeof renderAgencies === "function"){
+      var _renderAgenciesPolicy = renderAgencies;
+      renderAgencies = function(){
+        _renderAgenciesPolicy();
+        var list = document.getElementById("agencyList");
+        if(!list) return;
+        var box = document.getElementById("agencyPolicyBox");
+        if(!box){
+          box = document.createElement("div");
+          box.id = "agencyPolicyBox";
+          list.parentNode.insertBefore(box, list.nextSibling);
+        }
+        var rows = (typeof AGENCIES !== "undefined" ? AGENCIES : []).map(function(ag){
+          return '<div class="pol-entry">🏢 <b>' + esc(ag.name) + '</b> · أرباحها المسجلة من حصة الوكالة 20%: <b>' +
+            fmt(agencyEarnings(ag.id, ag.name)) + ' عملة</b></div>';
+        }).join("");
+        box.innerHTML = '<div class="agent-card"><b>📜 توزيع أرباح الهدايا: مضيف 60% · وكالة 20% · تطبيق 20%</b>' +
+          '<div style="font-size:13px;color:var(--ink2);line-height:1.9;margin-top:4px">' +
+          'مدير الوكالة بياخد 20% من قيمة الهدايا المؤهلة لمضيفيه، والمضيف 60%، والتطبيق 20%. ' +
+          'المضيف بدون وكالة: حصة الوكالة بتروح للتطبيق/الاحتياطي.</div>' + rows +
+          '<button class="btn-primary" type="button" data-open-policy="1" style="width:100%;margin-top:10px">' +
+          '📜 النظام الرسمي كامل وسجل الأرباح</button></div>';
+      };
+    }
+
+    /* ---------- الغرفة: شريط التوزيع تحت بانر الوكالة ---------- */
+    var banner = document.getElementById("agencyBanner");
+    var strip = null;
+    if(banner && !document.getElementById("roomSplitStrip")){
+      strip = document.createElement("button");
+      strip.type = "button"; strip.id = "roomSplitStrip";
+      strip.setAttribute("data-open-policy", "1");
+      strip.setAttribute("aria-label", "نظام توزيع أرباح الهدايا");
+      banner.parentNode.insertBefore(strip, banner.nextSibling);
+    } else strip = document.getElementById("roomSplitStrip");
+    function syncRoomStrip(){
+      if(!strip || typeof currentRoom === "undefined" || !currentRoom) return;
+      var host = currentRoom.host;
+      var ag = host ? agencyFor(host.name) : null;
+      strip.innerHTML = host
+        ? (ag
+          ? "🎁 توزيع الهدايا: 🎙️ " + esc(host.name) + " 60% · 🏢 " + esc(ag.name) + " 20% · 👑 التطبيق 20% — اضغط للتفاصيل"
+          : "🎁 توزيع الهدايا: 🎙️ " + esc(host.name) + " 60% · بدون وكالة: حصة الوكالة 20% للتطبيق/الاحتياطي · 👑 التطبيق 40% — اضغط للتفاصيل")
+        : "🎁 توزيع الهدايا: مضيف 60% · وكالة 20% · تطبيق 20% — اضغط للتفاصيل";
+    }
+    if(typeof renderRoomBanner === "function"){
+      var _renderRoomBannerPolicy = renderRoomBanner;
+      renderRoomBanner = function(){ _renderRoomBannerPolicy(); syncRoomStrip(); };
+    }
+    syncRoomStrip();
+    /* هدية واصلة من مستخدم حقيقي بالغرفة: بتنسجل بسجل أرباح المستلم
+       على جهازه (المرسل سجلها عنده وبالخادم، فما في احتساب مرتين بنفس السجل) */
+    window.HALA_RECORD_RECEIVED_GIFT = function(fromName, toName, giftName, amount){
+      if(!toName || toName === "الجميع" || !(amount > 0)) return;
+      var ag = agencyFor(toName);
+      var s = splitGift(amount, !!ag);
+      addLedgerEntry({
+        id:"recv-" + Date.now() + "-" + Math.random().toString(36).slice(2, 9),
+        ts:Date.now(), gift:giftName, from:fromName, to:toName,
+        toId:(typeof getUserId === "function" ? getUserId(toName) : null),
+        amount:s.amount, host:s.host, agency:s.agency, app:s.app, reserve:s.reserve,
+        agencyId:ag ? (ag.id || null) : null, agencyName:ag ? ag.name : null,
+        room:(typeof currentRoom !== "undefined" && currentRoom) ? currentRoom.name : null,
+        eligible:true, source:"local"
+      });
+      renderPolicyDynamic(); syncProfileEarnings();
+    };
+
+    /* ---------- صندوق الهدايا: التوزيع قبل الإرسال ---------- */
+    function giftSplitPreview(){
+      if(typeof selGift === "undefined" || !selGift || typeof currentRoom === "undefined" || !currentRoom) return "";
+      var qty = (typeof giftQty === "number" && giftQty > 0) ? giftQty : 1;
+      var per = selGift.price * qty;
+      var people = [];
+      if(giftTarget === "all" && typeof giftRecipients === "function") people = giftRecipients();
+      else {
+        var p = giftTarget === "host" ? currentRoom.host : currentRoom.seaters[giftTarget];
+        if(p) people = [p];
+      }
+      if(!people.length) return "";
+      var agg = { host:0, agency:0, app:0, reserve:0 }, anyAgency = false, anyNoAgency = false, agNames = [];
+      people.forEach(function(p){
+        var ag = agencyFor(p.name);
+        var s = splitGift(per, !!ag);
+        agg.host += s.host; agg.agency += s.agency; agg.app += s.app; agg.reserve += s.reserve;
+        if(ag){ anyAgency = true; if(agNames.indexOf(ag.name) === -1) agNames.push(ag.name); }
+        else anyNoAgency = true;
+      });
+      var line;
+      if(anyAgency && !anyNoAgency)
+        line = splitLineHTML({ host:agg.host, agency:agg.agency, app:agg.app, reserve:0, hasAgency:true },
+          agNames.length === 1 ? agNames[0] : null);
+      else if(!anyAgency)
+        line = splitLineHTML({ host:agg.host, agency:0, app:agg.app, reserve:agg.reserve, hasAgency:false }, null);
+      else
+        line = "🎙️ المضيفون 60%: <b>" + fmt(agg.host) + "</b> · 🏢 الوكالات 20%: <b>" + fmt(agg.agency) +
+          "</b> · 👑 التطبيق: <b>" + fmt(agg.app) + "</b> (شامل حصة اللي بدون وكالة للتطبيق/الاحتياطي: " +
+          fmt(agg.reserve) + ")";
+      return '<div id="giftSplitLine">📜 توزيع الهدية: ' + line +
+        (selGift.type === "lucky" ? '<br>🍀 مردود الحظ للمرسل برّا التوزيع وما بينخصم من حصة حدا.' : '') +
+        ' <button type="button" data-open-policy="1">النظام الرسمي</button></div>';
+    }
+    if(typeof updateGiftTotal === "function"){
+      var _updateGiftTotalPolicy = updateGiftTotal;
+      updateGiftTotal = function(){
+        _updateGiftTotalPolicy();
+        var t = document.getElementById("giftTotalTxt");
+        if(t) t.innerHTML += giftSplitPreview();
+      };
+    }
+
+    /* ---------- إرسال الهدية: قيد بالسجل + حساب الخادم عند وجود توكن ---------- */
+    function recordGiftOnServer(entry){
+      if(typeof myAuthToken === "undefined" || !myAuthToken || entry.eligible === false) return;
+      var body = { toId:entry.toId, amount:entry.amount, giftName:entry.gift };
+      if(entry.agencyId) body.agencyId = entry.agencyId;
+      fetch(HALA_SERVER + "/gifts/send", {
+        method:"POST",
+        headers:authHeaders({ "Content-Type":"application/json" }),
+        body:JSON.stringify(body)
+      }).then(function(r){ return r.ok ? r.json() : null; }).then(function(data){
+        if(!data) return; /* بيضل التوزيع المحلي هو المعتمد */
+        var s = data.split || data;
+        var host = Number(s.host != null ? s.host : s.hostShare);
+        var agency = Number(s.agency != null ? s.agency : s.agencyShare);
+        var app = Number(s.app != null ? s.app : s.appShare);
+        if(isFinite(host) && isFinite(agency) && isFinite(app) &&
+           host >= 0 && agency >= 0 && app >= 0 && host + agency + app <= entry.amount){
+          accumulate(entry, -1); /* تعديل توزيع الخادم بلا احتساب مرتين */
+          entry.host = Math.floor(host); entry.agency = Math.floor(agency);
+          entry.app = entry.amount - entry.host - entry.agency; /* باقي التقريب للتطبيق */
+          if(!entry.agencyName) entry.reserve = Math.floor(entry.amount * 20 / 100);
+          entry.source = "server";
+          accumulate(entry, 1);
+          saveLedger(); saveTotals(); renderPolicyDynamic(); syncProfileEarnings();
+        }
+        var bal = Number(data.balance != null ? data.balance : data.coins);
+        if(isFinite(bal) && bal >= 0 && typeof coins !== "undefined"){
+          coins = bal; /* رصيد الخادم هو المعتمد حتى ما ينخصم مرتين */
+          if(typeof updateCoins === "function") updateCoins();
+        }
+      }).catch(function(){ /* أوفلاين/خادم ما رد: التوزيع المحلي بيضل بالسجل */ });
+    }
+    document.addEventListener("click", function(e){
+      var btn = e.target.closest ? e.target.closest("#giftSend") : null;
+      if(!btn) return;
+      var overlay = document.getElementById("giftOverlay");
+      if(!overlay || overlay.classList.contains("hidden")) return;
+      if(typeof currentRoom === "undefined" || !currentRoom ||
+         typeof selGift === "undefined" || !selGift) return;
+      var toAll = giftTarget === "all";
+      var people = toAll && typeof giftRecipients === "function" ? giftRecipients() : [];
+      if(!toAll){
+        var p = giftTarget === "host" ? currentRoom.host : currentRoom.seaters[giftTarget];
+        if(p) people = [p];
+      }
+      if(!people.length) return;
+      var qty = (typeof giftQty === "number" && giftQty > 0) ? giftQty : 1;
+      var needCount = qty * people.length;
+      var useInventory = (typeof giftInventory !== "undefined" && (giftInventory[selGift.id] || 0) >= needCount);
+      var totalPrice = selGift.price * needCount;
+      var isFree = (typeof freeGifts !== "undefined" && freeGifts);
+      if(!useInventory && !isFree && typeof coins !== "undefined" && coins < totalPrice) return;
+      var snap = {
+        gift:selGift.name, per:selGift.price * qty, room:currentRoom.name,
+        eligible:!isFree, people:people.map(function(p){ return p.name; }),
+        tx:"gift-" + Date.now() + "-" + Math.random().toString(36).slice(2, 9)
+      };
+      setTimeout(function(){
+        if(!overlay.classList.contains("hidden")) return; /* الإرسال ما تم */
+        snap.people.forEach(function(name, i){
+          var ag = agencyFor(name);
+          var s = splitGift(snap.per, !!ag);
+          var entry = addLedgerEntry({
+            id:snap.tx + "-" + i, ts:Date.now(), gift:snap.gift, from:ME, to:name,
+            toId:(typeof getUserId === "function" ? getUserId(name) : null),
+            amount:s.amount, host:s.host, agency:s.agency, app:s.app, reserve:s.reserve,
+            agencyId:ag ? (ag.id || null) : null, agencyName:ag ? ag.name : null,
+            room:snap.room, eligible:snap.eligible, source:"local"
+          });
+          if(entry) recordGiftOnServer(entry);
+        });
+        renderPolicyDynamic(); syncProfileEarnings(); syncRoomStrip();
+      }, 0);
+    }, true);
+  })();
   liveConnect();
 })();
 </script>
