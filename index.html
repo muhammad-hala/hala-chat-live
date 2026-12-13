@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="حلا شات — غرف صوتية مباشرة: ادخل أي غرفة، اطلع ع المايك واحكي مع الناس، وابعت هدايا." />
 <meta name="theme-color" content="#7c3aed" />
@@ -3397,6 +3397,79 @@
     .console{ grid-template-columns:252px minmax(0,1fr); }
   }
 
+
+  /* ============================================================
+     هيكل تطبيق بمقاس التلفون بالضبط:
+     الشاشة كلها 100vw × الارتفاع المرئي الحقيقي (--app-h بينضبط
+     من visualViewport بالجافاسكربت)، بلا سكرول للصفحة نفسها،
+     التمرير جوّا اللوبي/الغرفة بس، والشريط السفلي ثابت وظاهر
+     دايماً فوق شريط نظام التلفون، وبلا قصّ من أي جانب.
+     ============================================================ */
+  :root{ --app-h:100dvh; --nav-h:66px; }
+  html,body{
+    width:100vw; max-width:100vw;
+    height:100vh; height:100dvh; height:var(--app-h);
+    overflow:hidden; overscroll-behavior:none;
+  }
+  body{ position:relative; }
+  .lobby,.portal-page,.room-view{
+    width:100%; max-width:min(600px,100vw);
+    height:100vh; height:100dvh; height:var(--app-h);
+    max-height:var(--app-h);
+    margin-inline:auto; min-width:0;
+    overflow-y:auto; overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;
+    scrollbar-width:none;
+  }
+  .portal-page{ max-width:min(920px,100vw); }
+  #pageAdmin.portal-page{ max-width:min(1260px,100vw); }
+  .lobby::-webkit-scrollbar,.portal-page::-webkit-scrollbar,.room-view::-webkit-scrollbar{ display:none; }
+  /* المحتوى ما بيختفي ورا الشريط السفلي أبداً */
+  .lobby{
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + var(--nav-h) + 30px);
+  }
+  body.browsing-room .lobby{
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + var(--nav-h) + 98px);
+  }
+  .portal-page{
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 30px);
+  }
+  /* الشريط السفلي: ابن مباشر للـ body، ثابت بأسفل الشاشة المرئية،
+     كامل العرض، وكل أزراره الخمسة ظاهرة وقابلة للضغط */
+  .bottom-nav{
+    position:fixed; left:0; right:0; bottom:0; z-index:45;
+    width:100vw; max-width:min(600px,100vw); margin-inline:auto;
+    min-height:calc(var(--nav-h) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    padding:6px 6px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 6px);
+    display:flex; align-items:flex-end; gap:0;
+    visibility:visible; opacity:1; transform:none; overflow:visible;
+  }
+  .bnav-btn{ flex:1 1 0; min-width:0; min-height:50px; justify-content:flex-end; }
+  .bnav-create{ flex:0 0 66px; width:66px; }
+  .bnav-create .bn-plus{ width:52px; height:52px; margin-top:-24px; }
+  /* بالغرفة بيحلّ الشريط الذهبي محله، وبصفحات الإدارة ما بيظهر */
+  body:has(#roomView:not(.hidden)) #bottomNav,
+  body:has(.portal-page:not(.hidden)) #bottomNav{ display:none; }
+  /* الغرفة وشريطها الذهبي على قد الشاشة، والشريط لاصق بالأسفل المرئي */
+  .room-view{ display:flex; flex-direction:column; }
+  .room-view.hidden{ display:none; }
+  #roomView .room-bar{
+    position:sticky; bottom:0; z-index:20; flex:0 0 auto;
+    width:100%; max-width:100%;
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 10px);
+  }
+  .gold-bar{ width:100%; max-width:100%; }
+  .gold-bar .bar-btn{ flex:1 1 0; min-width:0; min-height:52px; }
+  @media (max-width:700px){
+    .lobby{ padding-inline:12px; }
+    .lobby{
+      padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + var(--nav-h) + 30px);
+    }
+    body.browsing-room .lobby{
+      padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + var(--nav-h) + 98px);
+    }
+  }
 </style>
 </head>
 <body>
@@ -4256,6 +4329,8 @@
     أنشئ غرفتك
   </button>
 
+</main>
+
   <nav class="bottom-nav" id="bottomNav" aria-label="التنقل الرئيسي">
     <button class="bnav-btn on" data-view="rooms"><span class="bn-ic">🎙️</span>الغرف</button>
     <button class="bnav-btn" data-view="games"><span class="bn-ic">🎮</span>لعبة</button>
@@ -4263,7 +4338,6 @@
     <button class="bnav-btn" data-view="messages"><span class="bn-ic">💬</span>الرسائل<span class="bnav-dot hidden" id="bnavMsgDot"></span></button>
     <button class="bnav-btn" data-view="profile"><span class="bn-ic">👤</span>لي</button>
   </nav>
-</main>
 
 <!-- ============ إنشاء حساب الزائر الجديد ============ -->
 <div class="signup-overlay hidden" id="signupOverlay" role="dialog" aria-modal="true" aria-label="إنشاء حسابك في حلا شات">
@@ -16030,9 +16104,8 @@
     html += '<div class="nav-browse-note" id="navBrowseNote">🧭 كل قسم بصفحته الخاصة، وكل صفحة فيها زر رجوع فوق. ' +
       'إذا كنت بغرفة عالمايك، فيك تتصفح كل شي من هون وانت قاعد بمقعدك — الشريط المصغّر تحت بيرجعك للغرفة بضغطة وحدة.</div>';
     navBrowseEl.innerHTML = html;
-    var lobby = $("lobby"), bn = $("bottomNav");
-    if(lobby && bn) lobby.insertBefore(navBrowseEl, bn);
-    else if(lobby) lobby.appendChild(navBrowseEl);
+    var lobby = $("lobby");
+    if(lobby) lobby.appendChild(navBrowseEl);
   })();
 
   /* ----- زر رجوع لكل صفحة ما عندها واحد ----- */
@@ -16368,11 +16441,19 @@
 
     /* Offline shell for the installed app. The service worker must sit at the
        site root (sw.js next to index.html) on the live host; sw.js ships at
-       the source root (data:application/javascript;base64,Lyog2K3ZhNinINi02KfYqiDigJQgc2VydmljZSB3b3JrZXIgZm9yIHRoZSBpbnN0YWxsZWQgcGhvbmUgYXBwIChQV0EpLgogICBUaGlzIGZpbGUgc2hpcHMgYXQgdGhlIHNpdGUgUk9PVCBhcyAvc3cuanMgKG5leHQgdG8gaW5kZXguaHRtbCkgYW5kIG11c3QKICAgYmUgcHVibGlzaGVkIHRoZXJlIG9uIHRoZSBsaXZlIGhvc3QgKEdpdEh1YiBQYWdlcyByZXBvIHJvb3QpLCBiZWNhdXNlIGEKICAgc2VydmljZSB3b3JrZXIgY2FuIG9ubHkgY29udHJvbCBwYWdlcyBhdCBvciBiZWxvdyBpdHMgb3duIHBhdGguCiAgIFRoZSBwYWdlIHJlZ2lzdGVycyAic3cuanMiIGZyb20gdGhlIHJvb3Qgd2hlbiBzZXJ2ZWQgZnJvbSBnaXRodWIuaW8uICovCnZhciBDQUNIRSA9ICJoYWxhLWNoYXQtdjIiOwp2YXIgQ09SRSA9IFsKICAiLi8iLAogICIuL2luZGV4Lmh0bWwiLAogICIuL2Fzc2V0cy9pY29uLTE5Mi5wbmciLAogICIuL2Fzc2V0cy9pY29uLTUxMi5wbmciLAogICIuL2Fzc2V0cy9pY29uLW1hc2thYmxlLTUxMi5wbmciLAogICIuL2Fzc2V0cy9hcHBsZS10b3VjaC1pY29uLnBuZyIsCiAgIi4vYXNzZXRzL21hbmlmZXN0LndlYm1hbmlmZXN0IgpdOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjKSB7IHJldHVybiBjLmFkZEFsbChDT1JFKTsgfSkKICAgICAgLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5za2lwV2FpdGluZygpOyB9KQogICAgICAuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5za2lwV2FpdGluZygpOyB9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpLnRoZW4oZnVuY3Rpb24gKGtleXMpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKGtleXMubWFwKGZ1bmN0aW9uIChrKSB7CiAgICAgICAgcmV0dXJuIGsgPT09IENBQ0hFID8gbnVsbCA6IGNhY2hlcy5kZWxldGUoayk7CiAgICAgIH0pKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7IH0pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImZldGNoIiwgZnVuY3Rpb24gKGUpIHsKICB2YXIgcmVxID0gZS5yZXF1ZXN0OwogIGlmIChyZXEubWV0aG9kICE9PSAiR0VUIikgcmV0dXJuOwogIHZhciB1cmwgPSBuZXcgVVJMKHJlcS51cmwpOwogIC8qIExpdmUgc2VydmVyIC8gc29ja2V0cyAvIGZvbnRzOiBhbHdheXMgc3RyYWlnaHQgdG8gdGhlIG5ldHdvcmsuICovCiAgaWYgKHVybC5vcmlnaW4gIT09IHNlbGYubG9jYXRpb24ub3JpZ2luKSByZXR1cm47CgogIC8qIFBhZ2UgbG9hZHM6IG5ldHdvcmsgZmlyc3Qgc28gdXBkYXRlcyBhcnJpdmUsIGNhY2hlIGFzIG9mZmxpbmUgZmFsbGJhY2suICovCiAgaWYgKHJlcS5tb2RlID09PSAibmF2aWdhdGUiKSB7CiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBmZXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsgYy5wdXQoIi4vaW5kZXguaHRtbCIsIGNvcHkpOyB9KTsKICAgICAgICByZXR1cm4gcmVzOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7CiAgICAgICAgcmV0dXJuIGNhY2hlcy5tYXRjaCgiLi9pbmRleC5odG1sIik7CiAgICAgIH0pCiAgICApOwogICAgcmV0dXJuOwogIH0KCiAgLyogU2FtZS1vcmlnaW4gYXNzZXRzOiBjYWNoZSBmaXJzdCwgdGhlbiBuZXR3b3JrIChhbmQgcmVtZW1iZXIgaXQpLiAqLwogIGUucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMubWF0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgaWYgKGhpdCkgcmV0dXJuIGhpdDsKICAgICAgcmV0dXJuIGZldGNoKHJlcSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIHsKICAgICAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgeyBjLnB1dChyZXEsIGNvcHkpOyB9KTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIHJlczsKICAgICAgfSk7CiAgICB9KQogICk7Cn0pOwo= is an identical copy) to publish there. Only attempted on the live GitHub Pages host
+       the source root (data:application/javascript;base64,Lyog2K3ZhNinINi02KfYqiDigJQgc2VydmljZSB3b3JrZXIgZm9yIHRoZSBpbnN0YWxsZWQgcGhvbmUgYXBwIChQV0EpLgogICBUaGlzIGZpbGUgc2hpcHMgYXQgdGhlIHNpdGUgUk9PVCBhcyAvc3cuanMgKG5leHQgdG8gaW5kZXguaHRtbCkgYW5kIG11c3QKICAgYmUgcHVibGlzaGVkIHRoZXJlIG9uIHRoZSBsaXZlIGhvc3QgKEdpdEh1YiBQYWdlcyByZXBvIHJvb3QpLCBiZWNhdXNlIGEKICAgc2VydmljZSB3b3JrZXIgY2FuIG9ubHkgY29udHJvbCBwYWdlcyBhdCBvciBiZWxvdyBpdHMgb3duIHBhdGguCiAgIFRoZSBwYWdlIHJlZ2lzdGVycyAic3cuanMiIGZyb20gdGhlIHJvb3Qgd2hlbiBzZXJ2ZWQgZnJvbSBnaXRodWIuaW8uCiAgIGFzc2V0cy9zdy5qcyBpcyBhbiBpZGVudGljYWwgY29weSDigJQga2VlcCBib3RoIGluIHN5bmMsIGFuZCBidW1wIENBQ0hFCiAgIG9uIGV2ZXJ5IHJlbGVhc2Ugc28gbm8gcGhvbmUga2VlcHMgc2VydmluZyBhbiBvbGQgdmVyc2lvbi4gKi8KdmFyIENBQ0hFID0gImhhbGEtY2hhdC12My1waG9uZWZpdCI7CnZhciBDT1JFID0gWwogICIuL2Fzc2V0cy9pY29uLTE5Mi5wbmciLAogICIuL2Fzc2V0cy9pY29uLTUxMi5wbmciLAogICIuL2Fzc2V0cy9pY29uLW1hc2thYmxlLTUxMi5wbmciLAogICIuL2Fzc2V0cy9hcHBsZS10b3VjaC1pY29uLnBuZyIsCiAgIi4vYXNzZXRzL21hbmlmZXN0LndlYm1hbmlmZXN0IgpdOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjKSB7CiAgICAgIC8qIGNhY2hlOiJyZWxvYWQiIOKAlCBuZXZlciBwcmVjYWNoZSBmcm9tIHRoZSBicm93c2VyIEhUVFAgY2FjaGUgKi8KICAgICAgcmV0dXJuIFByb21pc2UuYWxsKENPUkUubWFwKGZ1bmN0aW9uICh1KSB7CiAgICAgICAgcmV0dXJuIGMuYWRkKG5ldyBSZXF1ZXN0KHUsIHsgY2FjaGU6ICJyZWxvYWQiIH0pKS5jYXRjaChmdW5jdGlvbiAoKSB7fSk7CiAgICAgIH0pKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5za2lwV2FpdGluZygpOyB9KQogICAgICAuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5za2lwV2FpdGluZygpOyB9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpLnRoZW4oZnVuY3Rpb24gKGtleXMpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKGtleXMubWFwKGZ1bmN0aW9uIChrKSB7CiAgICAgICAgcmV0dXJuIGsgPT09IENBQ0hFID8gbnVsbCA6IGNhY2hlcy5kZWxldGUoayk7CiAgICAgIH0pKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7IH0pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImZldGNoIiwgZnVuY3Rpb24gKGUpIHsKICB2YXIgcmVxID0gZS5yZXF1ZXN0OwogIGlmIChyZXEubWV0aG9kICE9PSAiR0VUIikgcmV0dXJuOwogIHZhciB1cmwgPSBuZXcgVVJMKHJlcS51cmwpOwogIC8qIExpdmUgc2VydmVyIC8gc29ja2V0cyAvIGZvbnRzOiBhbHdheXMgc3RyYWlnaHQgdG8gdGhlIG5ldHdvcmsuICovCiAgaWYgKHVybC5vcmlnaW4gIT09IHNlbGYubG9jYXRpb24ub3JpZ2luKSByZXR1cm47CgogIHZhciBpc1BhZ2UgPSByZXEubW9kZSA9PT0gIm5hdmlnYXRlIiB8fAogICAgdXJsLnBhdGhuYW1lID09PSAiLyIgfHwgL1wvaW5kZXhcLmh0bWwkLy50ZXN0KHVybC5wYXRobmFtZSkgfHwKICAgIC9cLyQvLnRlc3QodXJsLnBhdGhuYW1lKTsKCiAgLyogUGFnZSBsb2FkczogbmV0d29yayBmaXJzdCwgYnlwYXNzaW5nIHRoZSBIVFRQIGNhY2hlIHRvbywgc28gYSBuZXcKICAgICByZWxlYXNlIGlzIG5ldmVyIG1hc2tlZCBieSBhIHNhdmVkIG9sZCBpbmRleC5odG1sLiBUaGUgZnJlc2ggY29weSBpcwogICAgIGtlcHQgb25seSBhcyBhbiBvZmZsaW5lIGZhbGxiYWNrLiAqLwogIGlmIChpc1BhZ2UpIHsKICAgIGUucmVzcG9uZFdpdGgoCiAgICAgIGZldGNoKHJlcS51cmwsIHsgY2FjaGU6ICJuby1zdG9yZSIsIGNyZWRlbnRpYWxzOiAic2FtZS1vcmlnaW4iIH0pLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsgYy5wdXQoIi4vaW5kZXguaHRtbCIsIGNvcHkpOyB9KTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIHJlczsKICAgICAgfSkuY2F0Y2goZnVuY3Rpb24gKCkgewogICAgICAgIHJldHVybiBjYWNoZXMubWF0Y2goIi4vaW5kZXguaHRtbCIpLnRoZW4oZnVuY3Rpb24gKGhpdCkgewogICAgICAgICAgcmV0dXJuIGhpdCB8fCBjYWNoZXMubWF0Y2goIi4vIik7CiAgICAgICAgfSk7CiAgICAgIH0pCiAgICApOwogICAgcmV0dXJuOwogIH0KCiAgLyogU2FtZS1vcmlnaW4gYXNzZXRzIChpY29ucywgbWFuaWZlc3QsIGltYWdlcyk6IGNhY2hlIGZpcnN0LCB0aGVuCiAgICAgbmV0d29yayAoYW5kIHJlbWVtYmVyIGl0KS4gVGhlIGNhY2hlIG5hbWUgaXMgYnVtcGVkIGV2ZXJ5IHJlbGVhc2UsCiAgICAgc28gc3RhbGUgYXNzZXRzIGFyZSBwdXJnZWQgb24gYWN0aXZhdGUuICovCiAgZS5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKGhpdCkgewogICAgICBpZiAoaGl0KSByZXR1cm4gaGl0OwogICAgICByZXR1cm4gZmV0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgewogICAgICAgICAgdmFyIGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjKSB7IGMucHV0KHJlcSwgY29weSk7IH0pOwogICAgICAgIH0KICAgICAgICByZXR1cm4gcmVzOwogICAgICB9KTsKICAgIH0pCiAgKTsKfSk7Cg== is an identical copy) to publish there. Only attempted on the live GitHub Pages host
        so preview iframes stay clean. */
     if("serviceWorker" in navigator && /\.github\.io$/i.test(location.hostname)){
+      var hadController = !!navigator.serviceWorker.controller;
+      var swReloaded = false;
+      navigator.serviceWorker.addEventListener("controllerchange", function(){
+        /* نسخة جديدة استلمت: حدّث مرة وحدة حتى ما تضل نسخة قديمة محفوظة */
+        if(hadController && !swReloaded){ swReloaded = true; location.reload(); }
+      });
       window.addEventListener("load", function(){
-        navigator.serviceWorker.register("sw.js").catch(function(){});
+        navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+          .then(function(reg){ if(reg) reg.update().catch(function(){}); })
+          .catch(function(){});
       });
     }
   })();
@@ -16507,12 +16588,38 @@
   })();
 </script>
 <script>
-  /* منع التكبير/التصغير نهائياً متل التطبيقات الأصلية:
-     بعض المتصفحات بتتجاهل user-scalable=no، فمنوقف الإيماءات هون كمان. */
+  /* مقاس التلفون بالضبط + منع التكبير/التصغير متل التطبيقات الأصلية:
+     --app-h = الارتفاع المرئي الحقيقي (بدون شريط المتصفح/النظام)،
+     حتى الشريط السفلي يضل ظاهر كامل فوق شريط نظام التلفون دايماً. */
   (function(){
     var meta = document.querySelector('meta[name="viewport"]');
     if(meta) meta.setAttribute("content",
-      "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover");
+      "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content");
+    function fitApp(){
+      var vv = window.visualViewport;
+      var h = window.innerHeight;
+      if(vv && vv.height && (!vv.scale || Math.abs(vv.scale - 1) < 0.01)) h = vv.height;
+      if(h > 0) document.documentElement.style.setProperty("--app-h", Math.round(h) + "px");
+    }
+    fitApp();
+    window.addEventListener("resize", fitApp);
+    window.addEventListener("orientationchange", function(){ setTimeout(fitApp, 60); setTimeout(fitApp, 300); });
+    if(window.visualViewport){
+      window.visualViewport.addEventListener("resize", fitApp);
+      window.visualViewport.addEventListener("scroll", fitApp);
+    }
+    /* الصفحة نفسها ما بتتمرر (هيكل تطبيق): window.scrollTo(0,0) بيرجع
+       حاوية العرض الحالية (لوبي/غرفة/إدارة) لأولها */
+    var nativeScrollTo = window.scrollTo.bind(window);
+    window.scrollTo = function(x, y){
+      nativeScrollTo(x, y);
+      if((x === 0 || x == null) && (y === 0 || y == null)){
+        ["lobby", "roomView", "pageAdmin", "pageCoins", "pageAgency"].forEach(function(id){
+          var el = document.getElementById(id);
+          if(el && !el.classList.contains("hidden")) el.scrollTop = 0;
+        });
+      }
+    };
     document.addEventListener("gesturestart", function(e){ e.preventDefault(); }, { passive:false });
     document.addEventListener("gesturechange", function(e){ e.preventDefault(); }, { passive:false });
     document.addEventListener("touchmove", function(e){
