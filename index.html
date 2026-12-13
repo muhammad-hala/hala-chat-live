@@ -2324,6 +2324,104 @@
     .lux-vehicle{ opacity:1; }
     .lux-spark{ opacity:.85; }
   }
+  /* ===== صفحات ميزات الفيديو: ثروة/أعمال/مستوى/أوسمة/VIP/شحن ===== */
+  .vx-hero{ position:relative; overflow:hidden; border-radius:24px; padding:22px 18px; color:#fff; margin-bottom:14px; box-shadow:var(--shadow); }
+  .vx-hero::before{ content:""; position:absolute; inset:0; background:radial-gradient(2px 2px at 14% 22%,#fff,transparent 60%),radial-gradient(2.5px 2.5px at 84% 16%,#ffe9b8,transparent 60%),radial-gradient(2px 2px at 66% 34%,#fff,transparent 60%),radial-gradient(2px 2px at 30% 58%,#ffe9b8,transparent 60%),radial-gradient(2.5px 2.5px at 92% 52%,#fff,transparent 60%); opacity:.8; pointer-events:none; }
+  .vx-hero h3{ margin:0 0 6px; font-size:22px; font-weight:900; position:relative; z-index:1; }
+  .vx-hero p{ margin:0; font-size:13.5px; line-height:1.8; opacity:.95; position:relative; z-index:1; }
+  .vx-wealth-hero{ background:linear-gradient(150deg,#0b0620,#312e81 45%,#7c2d12 130%); }
+  .vx-biz-hero{ background:linear-gradient(140deg,#052e2b,#0f766e 55%,#b45309 140%); }
+  .vx-level-hero{ background:linear-gradient(140deg,#3b0764,#7c3aed 55%,#db2777 130%); }
+  .vx-badge-hero{ background:linear-gradient(140deg,#422006,#b45309 55%,#dc2626 135%); }
+  .vx-recharge-hero{ background:linear-gradient(140deg,#500724,#be185d 55%,#f59e0b 140%); }
+  .vx-podium{ display:grid; grid-template-columns:1fr 1.18fr 1fr; gap:10px; align-items:end; margin:16px 0 6px; position:relative; z-index:1; }
+  .vx-pod{ text-align:center; background:rgba(255,255,255,.1); border:1px solid rgba(255,233,184,.45); border-radius:20px; padding:14px 6px 12px; color:#fff; width:100%; }
+  .vx-pod.p1{ padding-top:20px; background:linear-gradient(170deg,rgba(255,201,77,.32),rgba(255,255,255,.08)); border-color:#ffc94d; box-shadow:0 16px 38px rgba(245,166,35,.35); }
+  .vx-pod .vp-crown{ font-size:26px; line-height:1.2; }
+  .vx-pod.p1 .vp-crown{ font-size:34px; }
+  .vx-pod .vp-ava{ width:58px; height:58px; margin:6px auto; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:900; border:3px solid rgba(255,255,255,.75); overflow:hidden; }
+  .vx-pod.p1 .vp-ava{ width:76px; height:76px; font-size:31px; border-color:#ffc94d; box-shadow:0 0 0 4px rgba(255,201,77,.3),0 0 30px rgba(255,201,77,.55); }
+  .vx-pod .vp-ava img{ width:100%; height:100%; object-fit:cover; }
+  .vx-pod .vp-name{ font-weight:900; font-size:14.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .vx-pod .vp-val{ color:#ffc94d; font-weight:900; font-size:14px; margin-top:3px; }
+  .vx-pod .vp-place{ display:inline-block; margin-top:5px; font-size:11.5px; font-weight:900; background:rgba(0,0,0,.35); border:1px solid rgba(255,233,184,.5); border-radius:999px; padding:2px 10px; }
+  .vx-jackpot{ display:flex; align-items:center; gap:12px; width:100%; text-align:start; border-radius:20px; padding:15px 16px; color:#422006; background:linear-gradient(120deg,#ffe9b8,#ffc94d 55%,#ff8a3d); box-shadow:0 14px 32px rgba(245,166,35,.35); margin-bottom:14px; }
+  .vx-jackpot .vj-ic{ font-size:34px; }
+  .vx-jackpot b{ font-size:16.5px; font-weight:900; display:block; }
+  .vx-jackpot span{ font-size:12.5px; font-weight:800; opacity:.85; }
+  .vx-jackpot .vj-amt{ margin-inline-start:auto; font-size:19px; font-weight:900; white-space:nowrap; }
+  .vx-tabs{ display:flex; gap:8px; flex-wrap:wrap; margin:4px 0 13px; }
+  .vx-row{ display:flex; align-items:center; gap:11px; width:100%; text-align:start; background:var(--card); border:1px solid var(--line); border-radius:17px; padding:12px 13px; margin-bottom:9px; box-shadow:var(--shadow); }
+  .vx-row.me{ border-color:var(--gold); background:linear-gradient(120deg,var(--card),rgba(255,201,77,.16)); }
+  .vx-rank{ min-width:40px; height:34px; padding:0 6px; font-size:13.5px; flex:0 0 auto; border-radius:12px; display:flex; align-items:center; justify-content:center; font-weight:900; background:var(--brand-soft); color:var(--brand); }
+  .vx-ava{ width:46px; height:46px; flex:0 0 auto; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:900; font-size:19px; overflow:hidden; }
+  .vx-ava img{ width:100%; height:100%; object-fit:cover; }
+  .vx-body{ flex:1; min-width:0; }
+  .vx-body b{ font-size:15px; font-weight:900; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .vx-body small{ font-size:12px; color:var(--ink2); font-weight:700; line-height:1.6; }
+  .vx-val{ font-weight:900; color:var(--gold); white-space:nowrap; font-size:14.5px; }
+  .vx-mybar{ position:sticky; bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 86px); z-index:5; display:flex; align-items:center; gap:11px; border-radius:18px; padding:12px 14px; color:#fff; background:linear-gradient(120deg,#7f1d1d,#dc2626 55%,#b45309); box-shadow:0 16px 36px rgba(220,38,38,.4); border:1px solid rgba(255,233,184,.65); margin-top:12px; }
+  .vx-mybar b{ font-size:15px; font-weight:900; }
+  .vx-mybar small{ display:block; font-size:12px; opacity:.92; font-weight:700; }
+  .vx-mybar .vx-val{ color:#ffe9b8; margin-inline-start:auto; }
+  .vx-grid7{ display:grid; grid-template-columns:repeat(7,1fr); gap:7px; margin:12px 0; }
+  @media (max-width:560px){ .vx-grid7{ grid-template-columns:repeat(4,1fr); } }
+  .vx-day{ text-align:center; background:var(--card); border:1.5px solid var(--line); border-radius:16px; padding:11px 4px; box-shadow:var(--shadow); }
+  .vx-day .vd-ic{ font-size:24px; }
+  .vx-day b{ display:block; font-size:12.5px; font-weight:900; margin-top:3px; }
+  .vx-day small{ font-size:11px; color:var(--ink2); font-weight:800; }
+  .vx-day.done{ border-color:var(--green); background:linear-gradient(160deg,var(--card),rgba(34,192,122,.14)); }
+  .vx-day.today{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,201,77,.35),var(--shadow); }
+  .vx-bar{ height:11px; border-radius:999px; background:var(--bg2); overflow:hidden; margin-top:7px; }
+  .vx-bar i{ display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,#f59e0b,#ff4d8d); transition:width .5s ease; }
+  .vx-claim{ flex:0 0 auto; min-height:2.7rem; border-radius:999px; padding:8px 16px; font-weight:900; font-size:13.5px; color:#fff; background:linear-gradient(135deg,#ff8a3d,#ff4d8d); box-shadow:0 9px 20px rgba(255,77,141,.35); }
+  .vx-claim:disabled{ background:var(--bg2); color:var(--ink3); box-shadow:none; }
+  .vx-claim.done{ background:linear-gradient(135deg,#059669,#34d399); color:#fff; }
+  .vx-boxes{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:11px; margin:12px 0; }
+  .vx-box{ text-align:center; background:var(--card); border:1.5px solid var(--line); border-radius:20px; padding:16px 10px; box-shadow:var(--shadow); }
+  .vx-box .vb-ic{ font-size:40px; line-height:1.25; }
+  .vx-box b{ display:block; font-weight:900; font-size:14.5px; margin:4px 0 2px; }
+  .vx-box small{ display:block; font-size:12px; color:var(--ink2); font-weight:700; line-height:1.65; margin-bottom:10px; }
+  .vx-box.ready{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,201,77,.3),var(--shadow); }
+  .vx-vip-tabs{ display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin-bottom:10px; scrollbar-width:none; }
+  .vx-vip-tabs::-webkit-scrollbar{ display:none; }
+  .vx-vip-tab{ flex:0 0 auto; min-height:2.8rem; border-radius:999px; padding:8px 17px; font-weight:900; font-size:14px; background:var(--card); border:1.5px solid var(--line); color:var(--ink2); }
+  .vx-vip-tab.on{ color:#422006; background:linear-gradient(135deg,#ffe9b8,#ffc94d); border-color:#f5a623; }
+  .vx-vip-hero{ border-radius:26px; padding:24px 18px; color:#fff; text-align:center; position:relative; overflow:hidden; box-shadow:var(--shadow); margin-bottom:14px; }
+  .vx-vip-hero::before{ content:""; position:absolute; inset:0; background:radial-gradient(2px 2px at 16% 20%,#fff,transparent 60%),radial-gradient(2.5px 2.5px at 82% 14%,#ffe9b8,transparent 60%),radial-gradient(2px 2px at 68% 40%,#fff,transparent 60%),radial-gradient(2px 2px at 26% 62%,#ffe9b8,transparent 60%); opacity:.85; pointer-events:none; }
+  .vx-anim-ava{ width:104px; height:104px; margin:4px auto 10px; border-radius:50%; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:44px; font-weight:900; border:4px solid #ffc94d; box-shadow:0 0 0 5px rgba(255,201,77,.3),0 0 44px rgba(255,201,77,.6); animation:vxFloat 3.2s ease-in-out infinite; position:relative; z-index:1; background:linear-gradient(135deg,#7b2ff7,#ff4d8d); }
+  .vx-anim-ava img{ width:100%; height:100%; object-fit:cover; }
+  @keyframes vxFloat{ 0%,100%{ transform:translateY(0) scale(1); } 50%{ transform:translateY(-8px) scale(1.035); } }
+  .vx-vip-hero h3{ margin:0 0 5px; font-size:24px; font-weight:900; position:relative; z-index:1; }
+  .vx-vip-hero p{ margin:0 auto; max-width:460px; font-size:13.5px; line-height:1.85; opacity:.96; position:relative; z-index:1; }
+  .vx-perks{ list-style:none; margin:0 0 14px; padding:0; display:grid; gap:9px; }
+  .vx-perks li{ display:flex; gap:10px; align-items:flex-start; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:12px 14px; font-size:14px; font-weight:700; line-height:1.7; box-shadow:var(--shadow); }
+  .vx-perks li span{ font-size:19px; line-height:1.35; }
+  .vx-actions{ display:flex; gap:9px; flex-wrap:wrap; }
+  .vx-actions button{ flex:1; min-width:140px; min-height:3.2rem; border-radius:999px; font-size:15px; font-weight:900; padding:11px 14px; }
+  .vx-buy{ color:#fff; background:linear-gradient(135deg,#ff8a3d,#ff4d8d); box-shadow:0 12px 26px rgba(255,77,141,.4); }
+  .vx-giftb{ color:#422006; background:linear-gradient(135deg,#ffe9b8,#ffc94d); box-shadow:0 12px 26px rgba(245,166,35,.35); }
+  .vx-select{ width:100%; min-height:3rem; border:1.5px solid var(--line); border-radius:14px; background:var(--card2); color:var(--ink); font-family:inherit; font-size:15px; font-weight:800; padding:10px 13px; margin:10px 0; }
+  .vx-badge-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:11px; margin-top:12px; }
+  .vx-badge{ text-align:center; background:var(--card); border:1.5px solid var(--line); border-radius:20px; padding:17px 10px 14px; box-shadow:var(--shadow); }
+  .vx-badge .vb2-ic{ font-size:42px; line-height:1.3; }
+  .vx-badge.locked{ opacity:.62; }
+  .vx-badge.locked .vb2-ic{ filter:grayscale(1); }
+  .vx-badge b{ display:block; font-weight:900; font-size:15px; margin:4px 0 2px; }
+  .vx-badge small{ display:block; font-size:12px; color:var(--ink2); font-weight:700; line-height:1.65; margin-bottom:10px; }
+  .vx-mic-stage{ border-radius:22px; padding:14px 14px 16px; text-align:center; color:#fff; background:radial-gradient(320px 190px at 50% -40px,rgba(255,201,77,.4),transparent 65%),linear-gradient(165deg,#1b1038,#3b1470 60%,#701a4d); }
+  .vx-mic-seat{ width:118px; height:118px; margin:2px auto 9px; border-radius:50%; display:flex; align-items:center; justify-content:center; position:relative; background:rgba(255,255,255,.09); border:2px dashed rgba(255,233,184,.55); }
+  .vx-mic-seat .sp-frame{ width:92px; height:92px; }
+  .vx-mic-name{ font-weight:900; font-size:16px; }
+  .vx-mic-bars{ display:flex; gap:4px; justify-content:center; align-items:flex-end; height:30px; margin-top:8px; }
+  .vx-mic-bars i{ width:6px; border-radius:99px; background:linear-gradient(180deg,#ffc94d,#ff4d8d); animation:vxBar .8s ease-in-out infinite alternate; }
+  @keyframes vxBar{ from{ transform:scaleY(.35); } to{ transform:scaleY(1); } }
+  .vx-cp-top{ display:flex; align-items:center; gap:12px; border-radius:20px; padding:15px 16px; color:#fff; background:linear-gradient(130deg,#701a4d,#db2777 55%,#b45309 135%); box-shadow:var(--shadow); margin-bottom:12px; }
+  .vx-cp-top .vc-ic{ font-size:36px; }
+  .vx-cp-top b{ font-size:16px; font-weight:900; display:block; }
+  .vx-cp-top small{ font-size:12.5px; font-weight:700; opacity:.94; line-height:1.7; }
+  .vx-comment{ width:100%; min-height:3rem; border:1.5px solid var(--line); border-radius:14px; background:var(--card2); color:var(--ink); font-family:inherit; font-size:14.5px; padding:11px 13px; outline:none; }
+  @media (prefers-reduced-motion: reduce){ .vx-anim-ava,.vx-mic-bars i{ animation:none !important; } }
 </style>
 </head>
 <body>
@@ -2955,6 +3053,112 @@
     <div id="friendsList"></div>
   </div>
 
+
+  <!-- ============ WEALTH RANK PAGE (ترتيب الثروة) ============ -->
+  <div id="viewWealth" class="rank-page hidden">
+    <div class="page-head">
+      <button class="page-back" type="button" data-vx-go="rooms" aria-label="رجوع للغرف">›</button>
+      <h2>💎 ترتيب الثروة</h2>
+      <span style="width:44px"></span>
+    </div>
+    <section class="vx-hero vx-wealth-hero" aria-label="منصة أغنى حسابات حلا شات">
+      <h3>🌌 منصة الثروة الكونية</h3>
+      <p>أقوى حسابات حلا شات بالثروة: رصيد العملات وهدايا الدعم ونقاط الكؤوس مجمّعة بصورة وحدة، وأول ثلاثة على منصة النجوم.</p>
+      <div class="vx-podium" id="wealthPodium"></div>
+    </section>
+    <button class="vx-jackpot" type="button" data-vx-go="games" aria-label="افتح ألعاب وهدايا الحظ">
+      <span class="vj-ic" aria-hidden="true">🎰</span>
+      <span><b>جاكبوت هدية الحظ</b><span>هدايا الحظ والألعاب بعملات التطبيق فقط، والمردود بينضاف لرصيدك المحفوظ</span></span>
+      <span class="vj-amt" id="wealthJackpot">🪙 —</span>
+    </button>
+    <div class="vx-tabs" role="tablist" aria-label="أقسام ترتيب الثروة">
+      <button class="chip on" type="button" id="wealthTabUsers">👑 المستخدمين</button>
+      <button class="chip" type="button" id="wealthTabAgencies">🏢 الوكالات</button>
+    </div>
+    <div id="wealthList"></div>
+    <div id="wealthMyBar"></div>
+  </div><!-- /viewWealth -->
+
+  <!-- ============ BUSINESS CENTER PAGE (مركز الأعمال) ============ -->
+  <div id="viewBusiness" class="rank-page hidden">
+    <div class="page-head">
+      <button class="page-back" type="button" data-vx-go="profile" aria-label="رجوع لبروفايلي">›</button>
+      <h2>💼 مركز الأعمال</h2>
+      <span style="width:44px"></span>
+    </div>
+    <section class="vx-hero vx-biz-hero" aria-label="مركز أعمال حلا شات">
+      <h3>💼 مكافآت شغلك اليومي</h3>
+      <p>سجّل دخولك كل يوم وخد مكافأة بتكبر مع سلسلة أيامك، واطلع ع المايك وكمّل تحدي المضيف بمدة مايكك الحقيقية. كل مكافأة بتنضاف لرصيدك المحفوظ فوراً.</p>
+    </section>
+    <div class="sec-title">📅 تسجيل الدخول اليومي</div>
+    <div id="bizSignin"></div>
+    <div class="sec-title" style="margin-top:22px">🎙️ تحدي المضيف — مدة المايك</div>
+    <p class="sound-hint" style="margin-top:-6px">دقائق مايكك بتنحسب بس تكون قاعد على مقعد مايك بأي غرفة، وبتنحفظ على حسابك. كل ما وصلت لهدف، استلم مكافأته.</p>
+    <div id="bizHost"></div>
+  </div><!-- /viewBusiness -->
+
+  <!-- ============ LEVEL PAGE (المستوى) ============ -->
+  <div id="viewLevel" class="rank-page hidden">
+    <div class="page-head">
+      <button class="page-back" type="button" data-vx-go="profile" aria-label="رجوع لبروفايلي">›</button>
+      <h2>⭐ المستوى</h2>
+      <span style="width:44px"></span>
+    </div>
+    <section class="vx-hero vx-level-hero" aria-label="مستواي ونقاط خبرتي">
+      <h3 id="levelHeroTitle">⭐ مستواي</h3>
+      <p id="levelHeroSub">نقاط خبرتك من نشاطك بكل التطبيق.</p>
+      <div class="vx-bar" style="background:rgba(255,255,255,.25);margin-top:14px"><i id="levelHeroBar" style="width:0%"></i></div>
+    </section>
+    <div class="sec-title">🎁 جوائز المستويات</div>
+    <p class="sound-hint" style="margin-top:-6px">بس توصل لأي مستوى، استلم جائزته بالعملات مرة وحدة وبتنضاف لرصيدك المحفوظ.</p>
+    <div id="levelPrizes"></div>
+    <div class="sec-title" style="margin-top:22px">✨ امتيازات كل مستوى</div>
+    <div id="levelPerks"></div>
+  </div><!-- /viewLevel -->
+
+  <!-- ============ BADGES PAGE (الأوسمة) ============ -->
+  <div id="viewBadges" class="rank-page hidden">
+    <div class="page-head">
+      <button class="page-back" type="button" data-vx-go="profile" aria-label="رجوع لبروفايلي">›</button>
+      <h2>🎖️ الأوسمة</h2>
+      <span style="width:44px"></span>
+    </div>
+    <section class="vx-hero vx-badge-hero" aria-label="أوسمتي">
+      <h3>🎖️ أوسمتي وشاراتي</h3>
+      <p id="badgesHeroSub">الأوسمة بتنفتح من نشاطك الحقيقي، وكل وسام مفتوح إلو مكافأة عملات تستلمها مرة وحدة.</p>
+    </section>
+    <div class="vx-badge-grid" id="badgesPageGrid"></div>
+  </div><!-- /viewBadges -->
+
+  <!-- ============ VIP PAGES (صفحات VIP) ============ -->
+  <div id="viewVip" class="rank-page hidden">
+    <div class="page-head">
+      <button class="page-back" type="button" data-vx-go="profile" aria-label="رجوع لبروفايلي">›</button>
+      <h2>👑 VIP</h2>
+      <span style="width:44px"></span>
+    </div>
+    <div class="vx-vip-tabs" id="vipPageTabs" role="tablist" aria-label="مستويات VIP"></div>
+    <div id="vipPageBody"></div>
+  </div><!-- /viewVip -->
+
+  <!-- ============ MONTHLY RECHARGE REWARD PAGE (مكافأة الشحن الشهرية) ============ -->
+  <div id="viewRecharge" class="rank-page hidden">
+    <div class="page-head">
+      <button class="page-back" type="button" data-vx-go="rooms" aria-label="رجوع للغرف">›</button>
+      <h2>🎁 مكافأة الشحن الشهرية</h2>
+      <span style="width:44px"></span>
+    </div>
+    <section class="vx-hero vx-recharge-hero" aria-label="فعالية مكافأة الشحن الشهرية">
+      <h3>🎁 صناديق مكافأة هالشهر</h3>
+      <p>كل شحنة عند وكيل معتمد هالشهر بتقرّبك من صندوق أكبر. المكافآت <b>بعملات التطبيق فقط</b> وبتنضاف لرصيدك المحفوظ، بدون أي مال حقيقي.</p>
+      <div class="vx-bar" style="background:rgba(255,255,255,.25);margin-top:14px"><i id="rechargeBar" style="width:0%"></i></div>
+      <p id="rechargeSub" style="margin-top:9px;font-weight:900"></p>
+    </section>
+    <div class="vx-boxes" id="rechargeBoxes"></div>
+    <div class="sec-title" style="margin-top:20px">🧾 قائمة مكافآت هالشهر</div>
+    <div id="rechargeList"></div>
+    <button class="btn-primary" type="button" data-vx-go="agents" style="width:100%;margin-top:14px;min-height:3.3rem">💳 اشحن عند وكيل معتمد</button>
+  </div><!-- /viewRecharge -->
 
   <!-- ============ SETTINGS VIEW ============ -->
   <div id="viewSettings" class="hidden">
@@ -10738,6 +10942,789 @@
     if(name === "games") renderGamesPage();
   };
   renderGamesPage();
+
+  /* ============================================================
+     ميزات الفيديو كاملة بتصميم وأسماء حلا شات:
+     ترتيب ثروة، مركز أعمال، مستوى، أوسمة، صفحات VIP، مكافأة شحن شهرية،
+     تطوير فعالية CP والوكالات والداعمين والإشعارات ومعاينة الإطار عالمسرح.
+     كل شراء/مكافأة بينعكس على الرصيد المحفوظ عبر updateCoins().
+     ============================================================ */
+  var VX_KEY = "hala-chat-video-v1";
+  var vx = { signin:{ last:"", streak:0, claimed:"" }, host:{ micMin:0, claimed:{} },
+    levelClaimed:{}, badgeClaimed:{}, recharge:{ month:"", total:0, claimed:{} },
+    vipUntil:{}, agencyLogo:{}, agencyReq:{}, comment:"" };
+  (function vxRestore(){
+    var s = lsReadJSON(VX_KEY);
+    if(s && typeof s === "object" && Number(s.id) === Number(myAccountId) && s.data){
+      Object.keys(vx).forEach(function(k){ if(s.data[k] !== undefined) vx[k] = s.data[k]; });
+    }
+  })();
+  function vxSave(){ if(myRole) lsWriteJSON(VX_KEY, { v:1, id:myAccountId, data:vx }); }
+  function vxToday(){ var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function vxMonth(){ var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1); }
+  function vxAva(name){
+    if(name === ME && myPhoto) return '<img src="' + myPhoto + '" alt="" />';
+    return esc(name.charAt(0));
+  }
+  function vxCoinsAdd(n, msg){
+    coins += n; updateCoins();
+    if(msg) toast(msg);
+    sndGift();
+  }
+  function vxCoinsSpend(n, what){
+    if(coins < n){
+      toast("رصيدك " + fmt(coins) + " عملة ما بيكفي " + what + " (" + fmt(n) + ") — اشحن عند وكيل 💳");
+      sndError(); return false;
+    }
+    coins -= n; totalSpentCoins += n; updateCoins();
+    return true;
+  }
+
+  /* ----- ترتيب الثروة ----- */
+  var wealthTab = "users";
+  var WEALTH_SEED = [
+    ["أم فادي", 486200], ["كابتن سمير", 412750], ["أبو فهد", 358900], ["سارة", 301400],
+    ["ليث", 264800], ["نور", 221650], ["خالد", 187300], ["رنا", 154900], ["يوسف", 121700], ["ليان", 98400]
+  ];
+  function wealthRows(){
+    var rows = WEALTH_SEED.map(function(x){ return { name:x[0], val:x[1], sub:"ثروة من الدعم والهدايا والكؤوس" }; });
+    rows.push({ name:ME, val:Math.max(0, coins) + totalSpentCoins + myCupPoints, me:true,
+      sub:"رصيدك " + fmt(Math.max(0, coins)) + " + صرفك عالهدايا والمتجر + نقاط كأسك" });
+    return rows.sort(function(a, b){ return b.val - a.val; });
+  }
+  function renderWealth(){
+    var rows = wealthRows();
+    var pod = $("wealthPodium");
+    if(pod){
+      pod.innerHTML = "";
+      [1, 0, 2].forEach(function(idx){
+        var r = rows[idx]; if(!r) return;
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "vx-pod p" + (idx + 1);
+        b.setAttribute("aria-label", "المركز " + (idx + 1) + " بالثروة: " + r.name);
+        b.innerHTML = '<div class="vp-crown" aria-hidden="true">' + (idx === 0 ? "👑" : idx === 1 ? "🥈" : "🥉") + '</div>' +
+          '<div class="vp-ava" style="background:' + avaColor(r.name) + '">' + vxAva(r.name) + '</div>' +
+          '<div class="vp-name">' + esc(r.name) + (r.me ? " (أنت)" : "") + '</div>' +
+          '<div class="vp-val">🪙 ' + fmt(r.val) + '</div>' +
+          '<span class="vp-place">TOP' + (idx + 1) + '</span>';
+        b.addEventListener("click", function(){ if(r.me) showView("profile"); else openUserProfile(r.name); });
+        pod.appendChild(b);
+      });
+    }
+    var now = new Date();
+    var jackpot = 250000 + ((now.getFullYear() * 372 + (now.getMonth() + 1) * 31 + now.getDate()) % 900) * 137;
+    if($("wealthJackpot")) $("wealthJackpot").textContent = "🪙 " + fmt(jackpot);
+    if($("wealthTabUsers")) $("wealthTabUsers").classList.toggle("on", wealthTab === "users");
+    if($("wealthTabAgencies")) $("wealthTabAgencies").classList.toggle("on", wealthTab === "agencies");
+    var list = $("wealthList");
+    if(list){
+      list.innerHTML = "";
+      if(wealthTab === "users"){
+        rows.forEach(function(r, i){
+          var d = document.createElement("button");
+          d.type = "button"; d.className = "vx-row" + (r.me ? " me" : "");
+          d.innerHTML = '<span class="vx-rank">' + (i + 1) + '</span>' +
+            '<span class="vx-ava" style="background:' + avaColor(r.name) + '">' + vxAva(r.name) + '</span>' +
+            '<span class="vx-body"><b>' + esc(r.name) + (r.me ? " (أنت)" : "") + '</b><small>' + esc(r.sub) + '</small></span>' +
+            '<span class="vx-val">🪙 ' + fmt(r.val) + '</span>';
+          d.addEventListener("click", function(){ if(r.me) showView("profile"); else openUserProfile(r.name); });
+          list.appendChild(d);
+        });
+      } else {
+        AGENCIES.slice().sort(function(a, b){ return b.points - a.points; }).forEach(function(ag, i){
+          var d = document.createElement("button");
+          d.type = "button"; d.className = "vx-row" + (ag.id === myAgencyId ? " me" : "");
+          d.innerHTML = '<span class="vx-rank">' + (i + 1) + '</span>' +
+            '<span class="vx-ava" style="background:' + avaColor(ag.name) + '">' + esc(vx.agencyLogo[ag.id] || ag.name.charAt(4) || ag.name.charAt(0)) + '</span>' +
+            '<span class="vx-body"><b>' + esc(ag.name) + (ag.id === myAgencyId ? " (وكالتك)" : "") + '</b><small>الصاحب: ' + esc(ag.owner) + ' · ' + ag.members.length + ' عضو</small></span>' +
+            '<span class="vx-val">🪙 ' + fmt(ag.points * 10) + '</span>';
+          d.addEventListener("click", function(){ showView("agencies"); });
+          list.appendChild(d);
+        });
+      }
+    }
+    var myRank = rows.findIndex(function(r){ return r.me; }) + 1;
+    var myVal = rows[myRank - 1] ? rows[myRank - 1].val : 0;
+    var bar = $("wealthMyBar");
+    if(bar) bar.innerHTML = '<div class="vx-mybar"><span style="font-size:26px" aria-hidden="true">💎</span>' +
+      '<span><b>مركزي بالثروة: #' + myRank + '</b><small>' + esc(ME) + ' · كمّل دعمك وهداياك لتطلع بالمنصة الكونية</small></span>' +
+      '<span class="vx-val">🪙 ' + fmt(myVal) + '</span></div>';
+  }
+  if($("wealthTabUsers")) $("wealthTabUsers").addEventListener("click", function(){ wealthTab = "users"; renderWealth(); });
+  if($("wealthTabAgencies")) $("wealthTabAgencies").addEventListener("click", function(){ wealthTab = "agencies"; renderWealth(); });
+
+  /* ----- مركز الأعمال: تسجيل يومي + تحدي مضيف ----- */
+  var SIGNIN_REWARDS = [100, 150, 200, 300, 400, 600, 1000];
+  var HOST_TIERS = [
+    { min:15, reward:200, name:"ربع ساعة مايك" }, { min:30, reward:450, name:"نص ساعة مايك" },
+    { min:60, reward:1000, name:"ساعة مايك كاملة" }, { min:120, reward:2400, name:"ساعتين مايك" },
+    { min:240, reward:6000, name:"أربع ساعات — مضيف أسطوري" }
+  ];
+  function hostLevelName(min){
+    return min >= 240 ? "مضيف أسطوري 👑" : min >= 120 ? "مضيف محترف 💎" : min >= 60 ? "مضيف ذهبي 🥇" : min >= 30 ? "مضيف صاعد ⭐" : min >= 15 ? "مضيف جديد 🎙️" : "لسا ما بلّشت التحدي";
+  }
+  function renderBusiness(){
+    var wrap = $("bizSignin");
+    if(wrap){
+      var today = vxToday();
+      var claimedToday = vx.signin.claimed === today;
+      var streak = vx.signin.streak || 0;
+      var dayIdx = claimedToday ? (streak - 1) % 7 : streak % 7;
+      var html = '<div class="vx-grid7">';
+      SIGNIN_REWARDS.forEach(function(r, i){
+        var done = claimedToday ? i <= dayIdx : i < dayIdx;
+        var isToday = i === dayIdx && !claimedToday;
+        html += '<div class="vx-day' + (done ? " done" : "") + (isToday ? " today" : "") + '">' +
+          '<div class="vd-ic" aria-hidden="true">' + (done ? "✅" : i === 6 ? "🎁" : "🪙") + '</div>' +
+          '<b>يوم ' + (i + 1) + '</b><small>' + fmt(r) + ' عملة</small></div>';
+      });
+      html += '</div>';
+      html += '<div class="vx-row"><span style="font-size:28px" aria-hidden="true">📅</span>' +
+        '<span class="vx-body"><b>سلسلة أيامك: ' + streak + ' يوم</b><small>' +
+        (claimedToday ? "استلمت مكافأة اليوم — ارجع بكرا لتكبر السلسلة والمكافأة." :
+          "مكافأة اليوم " + fmt(SIGNIN_REWARDS[dayIdx]) + " عملة، وبتنضاف لرصيدك المحفوظ فوراً.") + '</small></span></div>';
+      wrap.innerHTML = html;
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "btn-primary";
+      btn.style.cssText = "width:100%;min-height:3.3rem";
+      btn.textContent = claimedToday ? "✅ سجّلت دخولك اليوم" : "📅 سجّل دخول اليوم وخد " + fmt(SIGNIN_REWARDS[dayIdx]) + " عملة";
+      btn.disabled = claimedToday;
+      if(claimedToday) btn.style.opacity = ".65";
+      btn.addEventListener("click", function(){
+        var y = new Date(); y.setDate(y.getDate() - 1);
+        var yKey = y.getFullYear() + "-" + (y.getMonth() + 1) + "-" + y.getDate();
+        vx.signin.streak = (vx.signin.last === yKey) ? (vx.signin.streak || 0) + 1 : 1;
+        vx.signin.last = today; vx.signin.claimed = today;
+        var reward = SIGNIN_REWARDS[(vx.signin.streak - 1) % 7];
+        vxSave();
+        vxCoinsAdd(reward, "📅 مكافأة تسجيل الدخول: +" + fmt(reward) + " عملة انضافت لرصيدك المحفوظ — سلسلتك " + vx.signin.streak + " يوم");
+        addNotification("📅 مكافأة تسجيل الدخول", "استلمت " + fmt(reward) + " عملة من مركز الأعمال، وسلسلة أيامك صارت " + vx.signin.streak + ".", "💼", "business");
+        renderBusiness();
+      });
+      wrap.appendChild(btn);
+    }
+    var host = $("bizHost");
+    if(host){
+      var mins = Math.floor(vx.host.micMin || 0);
+      host.innerHTML = '<div class="vx-row"><span style="font-size:28px" aria-hidden="true">🎙️</span>' +
+        '<span class="vx-body"><b>' + hostLevelName(mins) + '</b><small>مدة مايكك المحفوظة: ' + fmt(mins) + ' دقيقة' +
+        (mySeat >= 0 ? " · أنت عالمايك هلأ والعدّاد شغال 🔴" : " · اطلع على مقعد مايك بأي غرفة ليبلّش العدّاد") + '</small></span>' +
+        '<span class="vx-val">' + fmt(mins) + ' د</span></div>';
+      HOST_TIERS.forEach(function(t){
+        var done = !!vx.host.claimed[t.min];
+        var ready = mins >= t.min && !done;
+        var pct = Math.min(100, Math.round(mins / t.min * 100));
+        var row = document.createElement("div");
+        row.className = "vx-row";
+        row.innerHTML = '<span style="font-size:26px" aria-hidden="true">' + (done ? "✅" : "🎙️") + '</span>' +
+          '<span class="vx-body"><b>' + t.name + '</b><small>' + fmt(Math.min(mins, t.min)) + ' / ' + fmt(t.min) + ' دقيقة · المكافأة ' + fmt(t.reward) + ' عملة</small>' +
+          '<span class="vx-bar" style="display:block"><i style="width:' + pct + '%"></i></span></span>';
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "vx-claim" + (done ? " done" : "");
+        b.textContent = done ? "استلمتها ✓" : ready ? "استلم 🎁" : "لسا";
+        b.disabled = done || !ready;
+        b.setAttribute("aria-label", t.name + " — مكافأة " + t.reward + " عملة");
+        b.addEventListener("click", function(){
+          vx.host.claimed[t.min] = true; vxSave();
+          vxCoinsAdd(t.reward, "🎙️ مكافأة تحدي المضيف («" + t.name + "»): +" + fmt(t.reward) + " عملة لرصيدك المحفوظ");
+          renderBusiness();
+        });
+        row.appendChild(b);
+        host.appendChild(row);
+      });
+    }
+  }
+  /* عدّاد دقائق المايك الحقيقي */
+  setInterval(function(){
+    if(currentRoom && mySeat >= 0){
+      vx.host.micMin = (vx.host.micMin || 0) + 0.5;
+      vxSave();
+      var bv = $("viewBusiness");
+      if(bv && !bv.classList.contains("hidden")) renderBusiness();
+    }
+  }, 30000);
+
+  /* ----- صفحة المستوى ----- */
+  var LEVEL_PRIZES = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15].map(function(l){
+    return { lvl:l, reward:l * 250 };
+  });
+  var LEVEL_PERKS = [
+    ["🌱", "Lv.1–2 · البداية", "دخول كل الغرف، طلب المايك، إرسال الهدايا والرسائل الخاصة."],
+    ["🎙️", "Lv.3–4 · صوت معروف", "أولوية خفيفة بطلب المايك ولقب يظهر جنب اسمك بالغرف."],
+    ["⭐", "Lv.5–6 · نجم الغرف", "إطارات ودخوليات أقوى بالمتجر، وشارة مستوى ذهبية ببروفايلك."],
+    ["🔥", "Lv.7–8 · أسطورة صاعدة", "أولوية عالية عالمايك، دخولية متحركة، ومكافآت مستوى أكبر."],
+    ["👑", "Lv.9+ · ملك المايك", "أعلى أولوية، لقب أسطوري، وأقوى إطارات ودخوليات حلا شات."]
+  ];
+  function renderLevelPage(){
+    if($("levelHeroTitle")) $("levelHeroTitle").textContent = "⭐ Lv." + xpLevel + " — " + xpTitle();
+    if($("levelHeroSub")) $("levelHeroSub").textContent =
+      "XP هالمستوى: " + fmt(xpInLevel) + " / 1,000 · مجموع XP: " + fmt(xpTotal) + " · XP اليوم: " + fmt(xpToday) +
+      " — بتكسب XP من المايك والهدايا والألعاب والرسائل ونادي المعجبين.";
+    if($("levelHeroBar")) $("levelHeroBar").style.width = Math.min(100, Math.round(xpInLevel / 10)) + "%";
+    var wrap = $("levelPrizes");
+    if(wrap){
+      wrap.innerHTML = "";
+      LEVEL_PRIZES.forEach(function(p){
+        var done = !!vx.levelClaimed[p.lvl];
+        var ready = xpLevel >= p.lvl && !done;
+        var row = document.createElement("div");
+        row.className = "vx-row" + (xpLevel === p.lvl ? " me" : "");
+        row.innerHTML = '<span class="vx-rank">Lv.' + p.lvl + '</span>' +
+          '<span class="vx-body"><b>جائزة الوصول للمستوى ' + p.lvl + '</b><small>' +
+          (done ? "استلمتها وانضافت لرصيدك ✓" : ready ? "وصلت لهالمستوى — جائزتك جاهزة" : "لسا بدك توصل Lv." + p.lvl + " (أنت Lv." + xpLevel + ")") +
+          '</small></span><span class="vx-val">🪙 ' + fmt(p.reward) + '</span>';
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "vx-claim" + (done ? " done" : "");
+        b.textContent = done ? "استلمتها ✓" : ready ? "استلم 🎁" : "🔒";
+        b.disabled = done || !ready;
+        b.setAttribute("aria-label", "جائزة المستوى " + p.lvl + " — " + p.reward + " عملة");
+        b.addEventListener("click", function(){
+          vx.levelClaimed[p.lvl] = true; vxSave();
+          vxCoinsAdd(p.reward, "⭐ جائزة المستوى Lv." + p.lvl + ": +" + fmt(p.reward) + " عملة لرصيدك المحفوظ");
+          renderLevelPage();
+        });
+        row.appendChild(b);
+        wrap.appendChild(row);
+      });
+    }
+    var perks = $("levelPerks");
+    if(perks){
+      perks.innerHTML = '<ul class="vx-perks">' + LEVEL_PERKS.map(function(p){
+        return '<li><span aria-hidden="true">' + p[0] + '</span><span style="font-size:14px"><b>' + p[1] + '</b><br>' + p[2] + '</span></li>';
+      }).join("") + '</ul>';
+    }
+  }
+
+  /* ----- صفحة الأوسمة ----- */
+  function renderBadgesPage(){
+    var grid = $("badgesPageGrid"); if(!grid) return;
+    var unlocked = unlockedBadges();
+    if($("badgesHeroSub")) $("badgesHeroSub").textContent =
+      "فتحت " + unlocked.length + " من " + BADGES.length + " وسام. كل وسام مفتوح إلو مكافأة 100 عملة تستلمها مرة وحدة، وأيقونته بتظهر جنب اسمك.";
+    grid.innerHTML = "";
+    BADGES.forEach(function(bd){
+      var open = false;
+      try{ open = !!bd.test(); }catch(e){}
+      var done = !!vx.badgeClaimed[bd.id];
+      var card = document.createElement("div");
+      card.className = "vx-badge" + (open ? "" : " locked");
+      card.innerHTML = '<div class="vb2-ic" aria-hidden="true">' + bd.icon + '</div>' +
+        '<b>' + esc(bd.name) + '</b><small>' + esc(bd.desc) + (open ? "" : " — لسا مقفل 🔒") + '</small>';
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "vx-claim" + (done ? " done" : "");
+      btn.textContent = done ? "استلمت مكافأته ✓" : open ? "استلم 100 🪙" : "🔒 مقفل";
+      btn.disabled = done || !open;
+      btn.setAttribute("aria-label", "وسام " + bd.name + " — " + bd.desc);
+      btn.addEventListener("click", function(){
+        vx.badgeClaimed[bd.id] = true; vxSave();
+        vxCoinsAdd(100, "🎖️ مكافأة وسام «" + bd.name + "»: +100 عملة لرصيدك المحفوظ");
+        renderBadgesPage();
+      });
+      card.appendChild(btn);
+      grid.appendChild(card);
+    });
+  }
+
+  /* ----- صفحات VIP الفخمة ----- */
+  var VIP_LOOKS = {
+    bronze:"linear-gradient(150deg,#451a03,#b45309 60%,#f59e0b)",
+    silver:"linear-gradient(150deg,#1e293b,#64748b 60%,#cbd5e1)",
+    gold:"linear-gradient(150deg,#422006,#b45309 45%,#facc15 130%)",
+    platinum:"linear-gradient(150deg,#082f49,#0284c7 55%,#67e8f9 130%)",
+    royal:"linear-gradient(150deg,#2e1065,#7c3aed 50%,#db2777 125%)"
+  };
+  var vipPageTier = null;
+  function vipDaysLeft(tierId){
+    var until = vx.vipUntil[tierId] || 0;
+    return Math.max(0, Math.ceil((until - Date.now()) / 86400000));
+  }
+  function renderVipPage(){
+    if(!vipPageTier) vipPageTier = vipTier || "royal";
+    var tabs = $("vipPageTabs"), body = $("vipPageBody");
+    if(!tabs || !body) return;
+    tabs.innerHTML = "";
+    VIP_TIERS.forEach(function(t){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "vx-vip-tab" + (vipPageTier === t.id ? " on" : "");
+      b.setAttribute("role", "tab");
+      b.textContent = t.icon + " VIP" + t.lvl + (vipTier === t.id ? " ✓" : "");
+      b.addEventListener("click", function(){ vipPageTier = t.id; renderVipPage(); });
+      tabs.appendChild(b);
+    });
+    var t = VIP_TIERS.filter(function(x){ return x.id === vipPageTier; })[0];
+    var mine = vipTier === t.id;
+    var days = vipDaysLeft(t.id);
+    var albumSlots = 8 + t.lvl * 2;
+    var extraPerks = [
+      ["🖼️", "مظهر حصري " + t.name.split("·")[1] + ": إطار ودخولية وشارة بنفس هوية المستوى بكل الغرف."],
+      ["✨", "صورة متحركة: صورتك بتطفو وتلمع بإطار " + t.icon + " ببروفايلك وبدخوليتك."],
+      ["📸", "مساحات ألبوم إضافية: ألبومك بيوسع " + albumSlots + " صورة بهالمستوى (الأساسي 8)."],
+      ["🎙️", t.lvl >= 4 ? "أولوية عالية عالمايك ودخولية متحركة فخمة قدام الكل." : "أولوية بطلب المايك حسب مستوى VIP تبعك."]
+    ];
+    body.innerHTML =
+      '<section class="vx-vip-hero" style="background:' + VIP_LOOKS[t.id] + '" aria-label="' + esc(t.name) + '">' +
+      '<div class="vx-anim-ava">' + vxAva(ME) + '</div>' +
+      '<h3>' + t.icon + ' ' + esc(t.name) + '</h3>' +
+      '<p>' + esc(t.desc) + '</p>' +
+      '<p style="margin-top:10px;font-weight:900">🪙 ' + fmt(t.price) + ' عملة / 30 يوم · رصيدك المحفوظ: ' + fmt(coins) + ' عملة' +
+      (mine ? '<br>✅ هاد مستواك الحالي' + (days ? " · باقي " + days + " يوم" : "") : "") + '</p></section>' +
+      '<div class="sec-title">✨ مزايا ' + esc(t.name) + '</div>' +
+      '<ul class="vx-perks">' +
+      t.perks.map(function(p){ return '<li><span aria-hidden="true">✓</span><span style="font-size:14px">' + esc(p) + '</span></li>'; }).join("") +
+      extraPerks.map(function(p){ return '<li><span aria-hidden="true">' + p[0] + '</span><span style="font-size:14px">' + esc(p[1]) + '</span></li>'; }).join("") +
+      '</ul>' +
+      '<label for="vipGiftFriend" style="font-weight:900;font-size:14px">🎁 إهداء هالمستوى لصديق</label>' +
+      '<select class="vx-select" id="vipGiftFriend" aria-label="اختر صديق لإهداء VIP"></select>' +
+      '<div class="vx-actions">' +
+      '<button type="button" class="vx-buy" id="vipBuyBtn">' + (mine ? "🔄 تجديد 30 يوم — " + fmt(t.price) + " 🪙" : "👑 تفعيل " + esc(t.name) + " — " + fmt(t.price) + " 🪙") + '</button>' +
+      '<button type="button" class="vx-giftb" id="vipGiftBtn">🎁 إهداء لصديق — ' + fmt(t.price) + ' 🪙</button>' +
+      '</div>' +
+      '<p class="sound-hint" style="margin-top:11px">التفعيل والتجديد والإهداء بينخصموا من رصيدك المحفوظ فوراً، ومدة الاشتراك بتنحفظ على حسابك.</p>';
+    var sel = $("vipGiftFriend");
+    if(sel){
+      var names = FRIENDS.map(function(f){ return f.name; });
+      if(cpPartner && names.indexOf(cpPartner) < 0) names.unshift(cpPartner);
+      sel.innerHTML = names.map(function(n){
+        return '<option value="' + esc(n) + '">' + esc(n) + (n === cpPartner ? " 💞 الـCP" : "") + '</option>';
+      }).join("");
+    }
+    var buy = $("vipBuyBtn");
+    if(buy) buy.addEventListener("click", function(){
+      if(!vxCoinsSpend(t.price, t.name)) return;
+      vipTier = t.id;
+      var base = Math.max(Date.now(), vx.vipUntil[t.id] || 0);
+      vx.vipUntil[t.id] = base + 30 * 86400000;
+      vxSave();
+      FRAMES.forEach(function(f){ if(f.needVip <= t.lvl) ownedFrames[f.id] = true; });
+      ENTRIES.forEach(function(e){ if(e.needVip <= t.lvl) ownedEntries[e.id] = true; });
+      renderShop(); renderProfileBadges(); applyFrames(); renderVipPage();
+      toast((mine ? "🔄 تجدد " : "👑 تفعّل ") + t.name + " لمدة 30 يوم — باقي " + vipDaysLeft(t.id) + " يوم");
+      sndGift();
+      addNotification("👑 " + t.name, (mine ? "جدّدت" : "فعّلت") + " اشتراكك 30 يوم بـ" + fmt(t.price) + " عملة من رصيدك المحفوظ.", "👑", "vip");
+    });
+    var gift = $("vipGiftBtn");
+    if(gift) gift.addEventListener("click", function(){
+      var friend = sel ? sel.value : "";
+      if(!friend){ toast("اختر صديق أولاً 🎁"); sndError(); return; }
+      if(!vxCoinsSpend(t.price, "إهداء " + t.name)) return;
+      if(friend === cpPartner && typeof addCpWeekPoints === "function"){ cpPoints += 100; addCpWeekPoints(100); }
+      toast("🎁 أهديت " + t.name + " إلى " + friend + " بـ" + fmt(t.price) + " عملة — وصله الاشتراك 30 يوم" + (friend === cpPartner ? " و+100 نقطة قرب 💞" : ""));
+      sndGift();
+      addNotification("🎁 أهديت VIP", "أهديت " + t.name + " إلى " + friend + " بـ" + fmt(t.price) + " عملة.", "👑", "vip");
+      renderVipPage();
+    });
+  }
+
+  /* ----- مكافأة الشحن الشهرية ----- */
+  var RECHARGE_BOXES = [
+    { need:1000, reward:200, icon:"📦", name:"صندوق البرونز" },
+    { need:5000, reward:800, icon:"🎁", name:"صندوق الفضة" },
+    { need:15000, reward:2500, icon:"🧰", name:"صندوق الذهب" },
+    { need:40000, reward:8000, icon:"💎", name:"صندوق الماس" },
+    { need:100000, reward:25000, icon:"👑", name:"صندوق الملك" }
+  ];
+  var vxChargeSeen = 0;
+  function vxSyncRecharge(){
+    var m = vxMonth();
+    if(vx.recharge.month !== m){
+      vx.recharge = { month:m, total:0, claimed:{} };
+      vxChargeSeen = chargeLog.length;
+      vxSave();
+    }
+    if(chargeLog.length > vxChargeSeen){
+      for(var i = vxChargeSeen; i < chargeLog.length; i++){
+        var match = String(chargeLog[i]).match(/([\d,]+)\s*عملة/);
+        if(match) vx.recharge.total += parseInt(match[1].replace(/,/g, ""), 10) || 0;
+      }
+      vxChargeSeen = chargeLog.length;
+      vxSave();
+    }
+  }
+  function renderRecharge(){
+    vxSyncRecharge();
+    var total = vx.recharge.total || 0;
+    var top = RECHARGE_BOXES[RECHARGE_BOXES.length - 1].need;
+    if($("rechargeBar")) $("rechargeBar").style.width = Math.min(100, Math.round(total / top * 100)) + "%";
+    var next = RECHARGE_BOXES.filter(function(bx){ return total < bx.need; })[0];
+    if($("rechargeSub")) $("rechargeSub").textContent =
+      "شحنت هالشهر: 🪙 " + fmt(total) + " عملة" +
+      (next ? " · بعد " + fmt(next.need - total) + " عملة شحن لصندوق «" + next.name + "»" : " · فتحت كل صناديق هالشهر 👑");
+    var boxes = $("rechargeBoxes");
+    if(boxes){
+      boxes.innerHTML = "";
+      RECHARGE_BOXES.forEach(function(bx){
+        var done = !!vx.recharge.claimed[bx.need];
+        var ready = total >= bx.need && !done;
+        var pct = Math.min(100, Math.round(total / bx.need * 100));
+        var card = document.createElement("div");
+        card.className = "vx-box" + (ready ? " ready" : "");
+        card.innerHTML = '<div class="vb-ic" aria-hidden="true">' + (done ? "✅" : bx.icon) + '</div>' +
+          '<b>' + bx.name + '</b>' +
+          '<small>اشحن ' + fmt(bx.need) + ' عملة هالشهر<br>المكافأة: 🪙 ' + fmt(bx.reward) + ' عملة تطبيق<br>تقدمك: ' + fmt(Math.min(total, bx.need)) + ' / ' + fmt(bx.need) + '</small>' +
+          '<div class="vx-bar" style="margin-bottom:11px"><i style="width:' + pct + '%"></i></div>';
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "vx-claim" + (done ? " done" : "");
+        b.textContent = done ? "استلمته ✓" : ready ? "افتح الصندوق 🎁" : "🔒 لسا";
+        b.disabled = done || !ready;
+        b.setAttribute("aria-label", bx.name + " — مكافأة " + bx.reward + " عملة");
+        b.addEventListener("click", function(){
+          vx.recharge.claimed[bx.need] = true; vxSave();
+          vxCoinsAdd(bx.reward, "🎁 فتحت «" + bx.name + "»: +" + fmt(bx.reward) + " عملة تطبيق انضافت لرصيدك المحفوظ");
+          addNotification("🎁 مكافأة الشحن الشهرية", "فتحت «" + bx.name + "» وأخدت " + fmt(bx.reward) + " عملة.", "🎁", "recharge");
+          renderRecharge();
+        });
+        card.appendChild(b);
+        boxes.appendChild(card);
+      });
+    }
+    var list = $("rechargeList");
+    if(list){
+      list.innerHTML = RECHARGE_BOXES.map(function(bx){
+        var done = !!vx.recharge.claimed[bx.need];
+        return '<div class="vx-row"><span style="font-size:26px" aria-hidden="true">' + (done ? "✅" : bx.icon) + '</span>' +
+          '<span class="vx-body"><b>' + bx.name + '</b><small>شحن ' + fmt(bx.need) + ' عملة هالشهر — ' +
+          (done ? "انستلمت مكافأته" : total >= bx.need ? "جاهز للفتح فوق" : "لسا بدك " + fmt(bx.need - total) + " عملة شحن") +
+          '</small></span><span class="vx-val">🪙 +' + fmt(bx.reward) + '</span></div>';
+      }).join("");
+    }
+  }
+  setInterval(function(){
+    var before = vx.recharge.total;
+    vxSyncRecharge();
+    if(vx.recharge.total !== before){
+      var rv = $("viewRecharge");
+      if(rv && !rv.classList.contains("hidden")) renderRecharge();
+    }
+  }, 4000);
+
+  /* ----- تطوير فعالية CP: أفضل الأسبوع الماضي + خاتم + TOP1 + تبويبات ----- */
+  var cpTab = "rewards";
+  function vxInjectCp(){
+    var mine = $("cpEventMine");
+    if(!mine || $("vxCpExtra")) return;
+    var extra = document.createElement("div");
+    extra.id = "vxCpExtra";
+    mine.parentNode.insertBefore(extra, mine.nextSibling);
+    renderVxCpExtra();
+  }
+  function renderVxCpExtra(){
+    var extra = $("vxCpExtra"); if(!extra) return;
+    var ring = cpLevelObj().ring;
+    var lastWeek = cpPartner ?
+      { a:"خالد", b:"رنا", pts:5120 } : { a:"خالد", b:"رنا", pts:5120 };
+    var topPts = Math.max(CP_RIVAL_WEEK_PTS[0], cpWeekPoints);
+    var topIsMe = cpPartner && cpWeekPoints >= CP_RIVAL_WEEK_PTS[0];
+    extra.innerHTML =
+      '<div class="vx-cp-top"><span class="vc-ic" aria-hidden="true">🏆</span><span>' +
+      '<b>أفضل CP الأسبوع الماضي: ' + lastWeek.a + ' 💞 ' + lastWeek.b + '</b>' +
+      '<small>جمعوا ' + fmt(lastWeek.pts) + ' نقطة قرب وأخدوا لقب «قلبان من ذهب» وخاتم الارتباط 💍 — دوركم هالأسبوع!</small></span></div>' +
+      '<div class="vx-cp-top" style="background:linear-gradient(130deg,#422006,#b45309 55%,#db2777 135%)"><span class="vc-ic" aria-hidden="true">' + ring + '</span><span>' +
+      '<b>TOP1 هالأسبوع: ' + (topIsMe ? esc(ME) + " 💞 " + esc(cpPartner) + " (أنتما!)" : "خالد 💞 رنا") + '</b>' +
+      '<small>' + fmt(topPts) + ' نقطة قرب · خاتم ارتباطك الحالي: ' + ring + ' CP Lv.' + cpLevelObj().lvl + " (" + cpLevelObj().name + ")</small></span></div>" +
+      '<div class="vx-tabs" role="tablist" aria-label="أقسام فعالية CP">' +
+      '<button class="chip' + (cpTab === "rewards" ? " on" : "") + '" type="button" id="cpTabRewards">🎁 المكافأة والمهام</button>' +
+      '<button class="chip' + (cpTab === "rank" ? " on" : "") + '" type="button" id="cpTabRank">🏆 التصنيف</button></div>';
+    var rBtn = $("cpTabRewards"), kBtn = $("cpTabRank");
+    if(rBtn) rBtn.addEventListener("click", function(){ cpTab = "rewards"; renderVxCpExtra(); });
+    if(kBtn) kBtn.addEventListener("click", function(){ cpTab = "rank"; renderVxCpExtra(); });
+    /* إظهار/إخفاء أقسام المكافأة مقابل التصنيف بدون حذف أي محتوى */
+    var missions = $("cpEventMissions"), leaders = $("cpLeaders");
+    function secOf(el){
+      var n = el;
+      while(n && n.previousElementSibling){
+        n = n.previousElementSibling;
+        if(n.classList && n.classList.contains("sec-title")) return n;
+      }
+      return null;
+    }
+    var showRewards = cpTab === "rewards";
+    [missions, secOf(missions)].forEach(function(el){ if(el) el.classList.toggle("hidden", !showRewards); });
+    [leaders, secOf(leaders)].forEach(function(el){ if(el) el.classList.toggle("hidden", showRewards); });
+    var rewardsGrid = document.querySelector(".cp-rewards");
+    if(rewardsGrid){
+      rewardsGrid.classList.toggle("hidden", !showRewards);
+      var rs = secOf(rewardsGrid);
+      if(rs) rs.classList.toggle("hidden", !showRewards);
+    }
+  }
+  var _renderCpEventOrig = renderCpEvent;
+  renderCpEvent = function(){ _renderCpEventOrig(); vxInjectCp(); renderVxCpExtra(); };
+
+  /* ----- الوكالات: شعار + إدارة أعضاء + طلبات انضمام + قائمة أعضاء ----- */
+  var AGENCY_LOGOS = ["⭐", "👑", "🌙", "🔥", "💎", "🌹", "🦅", "🎙️"];
+  var AGENCY_REQUEST_SEED = ["عمر", "هيا", "زياد", "فرح"];
+  function vxAgencyPanel(){
+    var box = $("myAgencyBox"); if(!box) return;
+    var old = $("vxAgencyPanel"); if(old) old.remove();
+    var my = AGENCIES.filter(function(x){ return x.id === myAgencyId; })[0];
+    if(!my) return;
+    var panel = document.createElement("div");
+    panel.id = "vxAgencyPanel";
+    var isOwnerAg = my.owner === ME;
+    var reqKey = my.id;
+    if(!vx.agencyReq[reqKey]) vx.agencyReq[reqKey] = {};
+    var requests = AGENCY_REQUEST_SEED.filter(function(n){
+      return my.members.indexOf(n) < 0 && !vx.agencyReq[reqKey][n];
+    });
+    var html = '<div class="admin-sec">🛠️ إدارة وكالتي — ' + esc(my.name) + '</div>' +
+      '<div class="agent-card"><div style="display:flex;align-items:center;gap:11px;flex-wrap:wrap">' +
+      '<span class="vx-ava" style="background:' + avaColor(my.name) + ';font-size:24px">' + esc(vx.agencyLogo[my.id] || my.name.charAt(4) || my.name.charAt(0)) + '</span>' +
+      '<span class="vx-body"><b>شعار الوكالة</b><small>اختر شعار وكالتك وبيظهر ببطاقتها وبترتيب الثروة</small></span></div>' +
+      '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:11px">' +
+      AGENCY_LOGOS.map(function(lg){
+        return '<button type="button" class="mini-btn' + (vx.agencyLogo[my.id] === lg ? " good" : "") + '" data-vx-logo="' + lg + '" aria-label="شعار ' + lg + '" style="font-size:19px;min-width:46px">' + lg + '</button>';
+      }).join("") + '</div></div>';
+    html += '<div class="admin-sec">📨 طلبات الانضمام (' + requests.length + ')</div>';
+    if(!requests.length) html += '<p class="sound-hint">ما في طلبات انضمام جديدة لوكالتك حالياً.</p>';
+    requests.forEach(function(n){
+      html += '<div class="vx-row"><span class="vx-ava" style="background:' + avaColor(n) + '">' + esc(n.charAt(0)) + '</span>' +
+        '<span class="vx-body"><b>' + esc(n) + '</b><small>طلب ينضم لوكالة ' + esc(my.name) + ' · ID: ' + getUserId(n) + '</small></span>' +
+        '<button type="button" class="mini-btn good" data-vx-req-ok="' + esc(n) + '">قبول ✓</button>' +
+        '<button type="button" class="mini-btn danger" data-vx-req-no="' + esc(n) + '">رفض</button></div>';
+    });
+    html += '<div class="admin-sec">👥 قائمة أعضاء الوكالة (' + my.members.length + ')</div>';
+    my.members.forEach(function(n){
+      html += '<div class="vx-row' + (n === ME ? " me" : "") + '"><span class="vx-ava" style="background:' + avaColor(n) + '">' + vxAva(n) + '</span>' +
+        '<span class="vx-body"><b>' + esc(n) + (n === ME ? " (أنت)" : "") + (n === my.owner ? " 👑 صاحب الوكالة" : "") + '</b>' +
+        '<small>ID: ' + getUserId(n) + ' · عضو بوكالة ' + esc(my.name) + '</small></span>' +
+        (isOwnerAg && n !== ME ? '<button type="button" class="mini-btn danger" data-vx-kick="' + esc(n) + '">إزالة</button>' : "") +
+        '</div>';
+    });
+    panel.innerHTML = html;
+    box.parentNode.insertBefore(panel, box.nextSibling);
+    panel.querySelectorAll("[data-vx-logo]").forEach(function(b){
+      b.addEventListener("click", function(){
+        vx.agencyLogo[my.id] = b.getAttribute("data-vx-logo"); vxSave();
+        renderAgencies();
+        toast("صار شعار وكالتك " + vx.agencyLogo[my.id] + " وبيظهر ببطاقتها 🏢");
+      });
+    });
+    panel.querySelectorAll("[data-vx-req-ok]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var n = b.getAttribute("data-vx-req-ok");
+        vx.agencyReq[reqKey][n] = "ok"; vxSave();
+        if(my.members.indexOf(n) < 0) my.members.push(n);
+        my.points += 150;
+        renderAgencies();
+        toast("قبلت انضمام " + n + " لوكالتك 🏢 +150 نقطة وكالة");
+        sndGift();
+      });
+    });
+    panel.querySelectorAll("[data-vx-req-no]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var n = b.getAttribute("data-vx-req-no");
+        vx.agencyReq[reqKey][n] = "no"; vxSave();
+        renderAgencies();
+        toast("رفضت طلب انضمام " + n);
+      });
+    });
+    panel.querySelectorAll("[data-vx-kick]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var n = b.getAttribute("data-vx-kick");
+        my.members = my.members.filter(function(x){ return x !== n; });
+        renderAgencies();
+        toast("أزلت " + n + " من وكالتك");
+      });
+    });
+  }
+  var _renderAgenciesOrig = renderAgencies;
+  renderAgencies = function(){ _renderAgenciesOrig(); vxAgencyPanel(); };
+
+  /* ----- الداعمين: مركزي ثابت بالأسفل ----- */
+  var _renderGlobalRanksOrig = renderGlobalRanks;
+  renderGlobalRanks = function(){
+    _renderGlobalRanksOrig();
+    var wrap = $("globalRanks"); if(!wrap) return;
+    var old = $("vxRanksMyBar"); if(old) old.remove();
+    var rank = 0, val = 0, label = "";
+    if(rankMode === "supporters"){
+      var agg = {};
+      rooms.forEach(function(r){ (r.supporters || []).forEach(function(s){ agg[s.name] = (agg[s.name] || 0) + s.value; }); });
+      agg[ME] = (agg[ME] || 0) + myRoomCupGiven;
+      var sorted = Object.keys(agg).sort(function(a, b){ return agg[b] - agg[a]; });
+      rank = sorted.indexOf(ME) + 1; val = agg[ME] || 0; label = "عملة دعم";
+    } else if(rankMode === "stars"){
+      var stars = [["أم فادي", 9640], ["كابتن سمير", 8870], [ME, myCupPoints + 2400], ["سارة", 6210], ["نور", 5480], ["خالد", 4920], ["ليث", 4310]]
+        .sort(function(a, b){ return b[1] - a[1]; });
+      rank = stars.findIndex(function(s){ return s[0] === ME; }) + 1;
+      val = myCupPoints + 2400; label = "نقطة نجم";
+    } else {
+      var mineRooms = rooms.filter(function(r){ return r.mine; });
+      var best = mineRooms.sort(function(a, b){ return (b.cupPoints || 0) - (a.cupPoints || 0); })[0];
+      var sortedRooms = rooms.slice().sort(function(a, b){ return (b.cupPoints || 0) - (a.cupPoints || 0); });
+      rank = best ? sortedRooms.indexOf(best) + 1 : 0;
+      val = best ? (best.cupPoints || 0) : 0; label = "نقطة كأس غرفتي";
+    }
+    var bar = document.createElement("div");
+    bar.id = "vxRanksMyBar";
+    bar.innerHTML = '<div class="vx-mybar"><span style="font-size:26px" aria-hidden="true">👑</span>' +
+      '<span><b>مركزي: ' + (rank ? "#" + rank : "لسا برا الترتيب") + '</b><small>' + esc(ME) + ' · لوحة الشرف الذهبية — كمّل دعمك لتطلع</small></span>' +
+      '<span class="vx-val">🪙 ' + fmt(val) + ' <small>' + label + '</small></span></div>';
+    wrap.appendChild(bar);
+  };
+
+  /* ----- إشعارات النظام: بذرة + فلتر ----- */
+  var vxNotifFilter = "all";
+  (function vxSeedSystemNotifs(){
+    var has = notifications.some(function(n){ return n.sys; });
+    if(!has){
+      notifications.splice(1, 0,
+        { id:++notifSeq, icon:"📣", sys:true, title:"إشعار نظام: فعالية أسبوع القرب شغالة",
+          txt:"فعالية CP الأسبوعية مفتوحة: اجمعوا نقاط قرب وافتحوا مكافآت ودخولية فخمة من صفحة أقوى CP.",
+          time:"قبل ١٠ دقائق", unread:true, go:"cp" },
+        { id:++notifSeq, icon:"🛡️", sys:true, title:"إشعار نظام: مكافأة الشحن الشهرية",
+          txt:"صناديق مكافأة هالشهر بعملات التطبيق صارت جاهزة — شوف تقدمك من بانر مكافأة الشحن باللوبي.",
+          time:"قبل ساعة", unread:false, go:"recharge" });
+      updateNotifBadge();
+    }
+  })();
+  function vxNotifChips(){
+    var list = $("notifList"); if(!list || $("vxNotifChips")) return;
+    var chips = document.createElement("div");
+    chips.id = "vxNotifChips"; chips.className = "vx-tabs";
+    chips.innerHTML =
+      '<button type="button" class="chip' + (vxNotifFilter === "all" ? " on" : "") + '" data-vx-nf="all">🔔 الكل</button>' +
+      '<button type="button" class="chip' + (vxNotifFilter === "sys" ? " on" : "") + '" data-vx-nf="sys">📣 إشعارات النظام</button>' +
+      '<button type="button" class="chip' + (vxNotifFilter === "social" ? " on" : "") + '" data-vx-nf="social">💬 اجتماعي</button>';
+    list.parentNode.insertBefore(chips, list);
+    chips.querySelectorAll("[data-vx-nf]").forEach(function(b){
+      b.addEventListener("click", function(){
+        vxNotifFilter = b.getAttribute("data-vx-nf");
+        chips.querySelectorAll(".chip").forEach(function(c){ c.classList.toggle("on", c === b); });
+        renderNotifications();
+      });
+    });
+  }
+  var _renderNotificationsOrig = renderNotifications;
+  renderNotifications = function(){
+    _renderNotificationsOrig();
+    vxNotifChips();
+    if(vxNotifFilter === "all") return;
+    var items = document.querySelectorAll("#notifList .notif-item");
+    items.forEach(function(item, i){
+      var n = notifications[i];
+      if(!n) return;
+      var isSys = !!n.sys || n.icon === "📣" || n.icon === "🛡️";
+      item.classList.toggle("hidden", vxNotifFilter === "sys" ? !isSys : isSys);
+    });
+  };
+
+  /* ----- معاينة الإطار/الموجة على مسرح المايك ----- */
+  var _openStorePreviewOrig = openStorePreview;
+  openStorePreview = function(cat, prod){
+    _openStorePreviewOrig(cat, prod);
+    if(cat !== "frame" && cat !== "profileframe" && cat !== "wave") return;
+    var stage = $("spStage"); if(!stage) return;
+    var bars = "";
+    [16, 26, 12, 30, 20, 28, 14].forEach(function(h, i){
+      bars += '<i style="height:' + h + 'px;animation-delay:' + (i * 0.11) + 's"></i>';
+    });
+    stage.innerHTML = '<div class="vx-mic-stage" aria-label="معاينة على مسرح المايك">' +
+      '<div style="font-size:12.5px;font-weight:900;color:#ffe9b8;margin-bottom:8px">🎙️ هيك بيبين على مقعدك بمسرح المايك</div>' +
+      '<div class="vx-mic-seat">' + storePreviewHTML(cat === "wave" ? "frame" : cat,
+        cat === "wave" ? { icon:"〰️", c1:prod.c1, c2:prod.c2 } : prod, true) + '</div>' +
+      '<div class="vx-mic-name">' + esc(ME) + vipBadgeHTML() + '</div>' +
+      '<div class="vx-mic-bars" aria-hidden="true">' + bars + '</div>' +
+      '<div style="font-size:12px;font-weight:800;opacity:.9;margin-top:7px">' + esc(prod.name) + ' · مقعد مايك رقم 1</div></div>';
+  };
+
+  /* ----- بانرات اللوبي + روابط البروفايل + تعليقي ----- */
+  (function vxLobbyAndProfile(){
+    var extras = $("lobbyTopExtras");
+    if(extras && !$("vxLobbyBanners")){
+      var row = document.createElement("div");
+      row.id = "vxLobbyBanners";
+      row.className = "event-banners";
+      row.setAttribute("aria-label", "ترتيب الثروة ومركز الأعمال");
+      row.innerHTML =
+        '<button class="event-banner" type="button" data-vx-go="wealth" aria-label="افتح ترتيب الثروة" style="background:linear-gradient(130deg,#0b0620,#312e81 55%,#b45309 140%)">' +
+        '<span class="eb-ic" aria-hidden="true">💎</span><span class="eb-txt">' +
+        '<span class="eb-live"><i></i>منصة كونية</span><b>ترتيب الثروة</b>' +
+        '<span>TOP1–3 على منصة النجوم وجاكبوت هدية الحظ</span></span><span class="eb-go">شوف مركزك ‹</span></button>' +
+        '<button class="event-banner" type="button" data-vx-go="business" aria-label="افتح مركز الأعمال" style="background:linear-gradient(130deg,#052e2b,#0f766e 60%,#b45309 145%)">' +
+        '<span class="eb-ic" aria-hidden="true">💼</span><span class="eb-txt">' +
+        '<span class="eb-live"><i></i>مكافآت يومية</span><b>مركز الأعمال</b>' +
+        '<span>تسجيل دخول يومي وتحدي مضيف بمدة مايكك</span></span><span class="eb-go">استلم ‹</span></button>';
+      extras.appendChild(row);
+    }
+    /* بانر مكافأة الشحن بيفتح صفحة الفعالية بدل وكلاء الشحن مباشرة */
+    var rb = $("rechargeBanner");
+    if(rb){
+      var clone = rb.cloneNode(true);
+      rb.parentNode.replaceChild(clone, rb);
+      clone.addEventListener("click", function(){ showView("recharge"); });
+    }
+    var meList = document.querySelector(".me-list");
+    if(meList && !$("vxProfileRows")){
+      var holder = document.createElement("div");
+      holder.id = "vxProfileRows";
+      holder.style.display = "contents";
+      holder.innerHTML =
+        '<button class="me-row" type="button" data-vx-go="wealth"><span class="mr-ic" style="background:linear-gradient(135deg,#312e81,#b45309)">💎</span><span>ترتيب الثروة<span class="mr-sub">منصة TOP1–3 وجاكبوت الحظ</span></span><span class="mr-end">‹</span></button>' +
+        '<button class="me-row" type="button" data-vx-go="business"><span class="mr-ic" style="background:linear-gradient(135deg,#0f766e,#34d399)">💼</span><span>مركز الأعمال<span class="mr-sub">تسجيل يومي وتحدي مضيف</span></span><span class="mr-end">‹</span></button>' +
+        '<button class="me-row" type="button" data-vx-go="level"><span class="mr-ic" style="background:linear-gradient(135deg,#7c3aed,#db2777)">⭐</span><span>صفحة المستوى<span class="mr-sub">EXP وامتيازات وجوائز المستويات</span></span><span class="mr-end">‹</span></button>' +
+        '<button class="me-row" type="button" data-vx-go="badges"><span class="mr-ic" style="background:linear-gradient(135deg,#b45309,#dc2626)">🎖️</span><span>الأوسمة<span class="mr-sub">شاراتك ومكافأة كل وسام</span></span><span class="mr-end">‹</span></button>' +
+        '<button class="me-row" type="button" data-vx-go="vip"><span class="mr-ic" style="background:linear-gradient(135deg,#dc2626,#f59e0b)">👑</span><span>صفحات VIP<span class="mr-sub">مزايا وتجديد وإهداء كل مستوى</span></span><span class="mr-end">‹</span></button>' +
+        '<button class="me-row" type="button" data-vx-go="recharge"><span class="mr-ic" style="background:linear-gradient(135deg,#be185d,#f59e0b)">🎁</span><span>مكافأة الشحن الشهرية<span class="mr-sub">صناديق بعملات التطبيق</span></span><span class="mr-end">‹</span></button>';
+      meList.appendChild(holder);
+    }
+    var fav = $("favRoomsBox");
+    if(fav && !$("vxCommentBox")){
+      var cbox = document.createElement("div");
+      cbox.id = "vxCommentBox";
+      cbox.style.marginTop = "16px";
+      cbox.innerHTML = '<div class="sec-title">💬 تعليقي على بروفايلي</div>' +
+        '<p class="sound-hint" style="margin-top:-6px">اكتب تعليق يبين ببروفايلك لزوارك، وبينحفظ على حسابك.</p>' +
+        '<div id="vxCommentShown"></div>' +
+        '<input class="vx-comment" id="vxCommentInput" maxlength="120" placeholder="اكتب تعليقك هون…" aria-label="تعليقي على بروفايلي" />' +
+        '<button class="btn-primary" type="button" id="vxCommentSave" style="width:100%;margin-top:9px;min-height:3rem">حفظ التعليق</button>';
+      fav.parentNode.insertBefore(cbox, fav.nextSibling);
+      var renderComment = function(){
+        var shown = $("vxCommentShown");
+        if(shown) shown.innerHTML = vx.comment ?
+          '<div class="vx-row"><span class="vx-ava" style="background:' + avaColor(ME) + '">' + vxAva(ME) + '</span>' +
+          '<span class="vx-body"><b>' + esc(ME) + '</b><small>' + esc(vx.comment) + '</small></span></div>' : "";
+        var inp = $("vxCommentInput");
+        if(inp && document.activeElement !== inp) inp.value = vx.comment || "";
+      };
+      renderComment();
+      var saveBtn = $("vxCommentSave");
+      if(saveBtn) saveBtn.addEventListener("click", function(){
+        vx.comment = ($("vxCommentInput").value || "").trim();
+        vxSave(); renderComment();
+        toast(vx.comment ? "انحفظ تعليقك على بروفايلك 💬" : "انشال تعليقك من بروفايلك");
+      });
+    }
+  })();
+
+  /* ----- تنقّل الصفحات الجديدة ----- */
+  var VX_VIEWS = ["wealth", "business", "level", "badges", "vip", "recharge"];
+  document.addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("[data-vx-go]") : null;
+    if(b) showView(b.getAttribute("data-vx-go"));
+  });
+  var _showViewVx = showView;
+  showView = function(name){
+    _showViewVx(name);
+    var isVx = VX_VIEWS.indexOf(name) >= 0;
+    VX_VIEWS.forEach(function(v){
+      var el = $("view" + v.charAt(0).toUpperCase() + v.slice(1));
+      if(el) el.classList.toggle("hidden", v !== name);
+    });
+    if(isVx){
+      var mn = $("mainNav"); if(mn) mn.classList.add("hidden");
+      var ah = document.querySelector(".app-head"); if(ah) ah.classList.add("hidden");
+      if(name === "wealth") renderWealth();
+      if(name === "business") renderBusiness();
+      if(name === "level") renderLevelPage();
+      if(name === "badges") renderBadgesPage();
+      if(name === "vip") renderVipPage();
+      if(name === "recharge") renderRecharge();
+      window.scrollTo(0, 0);
+    }
+  };
+  vxSyncRecharge();
+  renderCpEvent();
 
   liveConnect();
 })();
