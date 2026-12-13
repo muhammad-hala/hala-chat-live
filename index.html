@@ -3249,15 +3249,152 @@
       inset 0 2px 4px rgba(255,255,255,.8);
   }
 
-  /* إصلاح مقاس الهاتف: التطبيق يملأ عرض الشاشة متل تطبيق أصلي، بدون تكبير/تصغير */
+  /* ============================================================
+     إصلاح مقاس الهاتف الحقيقي: العرض = عرض الشاشة بالضبط،
+     بلا قصّ من الجوانب، بلا سكرول أفقي، وبلا تكبير/تصغير.
+     هالكتلة آخر وحدة بالستايل حتى تغلب كل التعريفات اللي قبلها.
+     ============================================================ */
   html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
-  html,body{ width:100%; max-width:100%; overflow-x:hidden; }
-  body{ touch-action:manipulation; overscroll-behavior-y:none; }
-  button,a,input,select,textarea,label{ touch-action:manipulation; }
-  .lobby,.room-view{ width:100%; }
+  *,*::before,*::after{ box-sizing:border-box; }
+  html,body{
+    width:100%; max-width:100vw; min-width:0;
+    overflow-x:hidden; overflow-x:clip;
+  }
+  body{
+    /* pan-y بس: سكرول عمودي مسموح، pinch-zoom و double-tap zoom ممنوعين */
+    touch-action:pan-y; overscroll-behavior-y:none;
+    overflow-wrap:break-word;
+  }
+  button,a,input,select,textarea,label{ touch-action:manipulation; max-width:100%; }
+  img,video,canvas{ max-width:100%; height:auto; }
+  .gift-tabs,.recip-row,.room-tools,.vx-vip-tabs{ touch-action:pan-x pan-y; max-width:100%; }
+
+  /* الحاويات الرئيسية: ما بتتجاوز عرض الشاشة أبداً */
+  .lobby,.room-view{
+    width:100%; max-width:min(600px,100vw); margin-inline:auto; min-width:0;
+  }
+  .portal-page{ width:100%; max-width:min(920px,100vw); margin-inline:auto; min-width:0; }
+  #pageAdmin.portal-page{ max-width:min(1260px,100vw); }
+  .sheet{ width:100%; max-width:min(600px,100vw); }
+  .modal{ width:100%; max-width:min(420px,calc(100vw - 24px)); }
+  .modal-wrap{ padding:12px; }
+  .toast{ max-width:calc(100vw - 24px); }
+  .nav-mini-room{ max-width:calc(100vw - 20px); }
+  .entry-banner{ inset-inline:10px; max-width:calc(100% - 20px); }
+
+  /* كل الشبكات: أعمدة minmax(0,1fr) حتى المحتوى ما يدفع العرض لبرا */
+  .rooms,.event-banners,.rank-cross,.me-cards,.hs-grid,
+  .shop-grid2,.vip-grid,.pkg-grid,.theme-grid,.rs-bg-grid,
+  .rs-pattern-grid,.rank-page .rank-tabs{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .badges-grid,.games-grid,.rs-games-row,.rs-tool-grid,.rs-counts,
+  .rank-entry-grid,.rs-chair-grid,
+  .nav-browse-grid,.cp-rewards,.me-menu-grid,.portal-links,.pick-grid.c3{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+  .gift-grid,#giftOverlay .gift-grid,.stat-grid,.me-stats,.sticker-grid,
+  .album-grid,.rs-tools-row,.pick-grid.c4,.seats{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+  .hs-tabs,.seats.layout-big{ grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .luxe-podium,.vx-podium{ grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) minmax(0,1fr); }
+  .vx-grid7{ grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .console{ grid-template-columns:minmax(0,1fr); }
+  [class*="grid"] > *{ min-width:0; }
+
+  /* صفوف مرنة: بتلفّ وما بتطلع برا الشاشة */
+  .chips,.main-nav,.region-row,.rank-tabs,.target-row,.qty-row,.voice-phrases{
+    flex-wrap:wrap; max-width:100%;
+  }
+  .main-nav{ margin-inline:0; padding-inline:0; overflow-x:visible; }
+  .nav-tab,.chip,.region-chip,.gtab,.tchip,.qchip{ max-width:100%; white-space:normal; }
+  .search-box{ max-width:100%; }
+  .search-box input{ min-width:0; flex:1 1 0; }
+  .brand-row,.topbar,.me-top,.room-head,.games-head,.hs-head{ min-width:0; max-width:100%; }
+  .topbar .who,.me-idcol,.room-head .rh-info{ min-width:0; }
+  .install-card .ic-txt{ flex:1 1 180px; min-width:0; }
+  .install-card .ic-btns{ flex:1 1 100%; }
+  .install-card .ic-btns button{ flex:1 1 0; min-width:0; }
+  .recharge-banner{ gap:10px; padding:14px; }
+  .rb-ic{ font-size:36px; }
+  .rb-cta{ padding:9px 12px; }
+  .event-banner{ padding:13px 12px; gap:9px; min-width:0; }
+  .event-banner .eb-ic{ font-size:30px; }
+  .event-banner .eb-go{ padding:6px 10px; }
+
+  /* الشريط السفلي: كامل داخل الشاشة دايماً */
+  .bottom-nav{
+    width:100%; max-width:min(600px,100vw);
+    inset-inline:0; margin-inline:auto; gap:0;
+    padding-inline:6px;
+  }
+  .bnav-btn{ flex:1 1 0; min-width:0; padding-inline:1px; white-space:nowrap; }
+  .bnav-create{ flex:0 0 64px; width:64px; }
+  .bnav-create .bn-plus{ width:50px; height:50px; }
+
+  /* الغرفة: المايكات والشريط الذهبي على قد الشاشة */
+  .stage{ margin-inline:10px; padding-inline:8px; }
+  .seat .ring{ width:min(64px,16.5vw); height:min(64px,16.5vw); }
+  .seats.layout-big .seat .ring{ width:min(54px,13.5vw); height:min(54px,13.5vw); }
+  .host-seat .ring{ width:min(94px,26vw); height:min(94px,26vw); }
+  .seat .sname{ max-width:100%; }
+  .room-bar{ max-width:100%; padding-inline:8px; }
+  .gold-bar{ max-width:100%; }
+  .gold-bar .bar-btn{ flex:1 1 0; min-width:0; }
+  .gold-bar .bar-btn .bb-ic{ width:min(46px,12vw); height:min(46px,12vw); }
+  .gold-bar .bar-btn.gift .bb-ic{ width:min(62px,16vw); height:min(62px,16vw); }
+  .chat,.msg,.dm{ max-width:100%; }
+  .msg{ max-width:94%; }
+
   @media (max-width:700px){
     input,select,textarea{ font-size:16px !important; }
-    .lobby{ padding-inline:12px; }
+    .lobby{ padding-inline:12px; padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 112px); }
+    .portal-page{ padding-inline:12px; }
+    /* الهيدرات الممتدة لحواف الشاشة: هامش سالب = حشوة اللوبي بالضبط (12) مو أكتر */
+    .app-head,.me-hero,.hala-store{ margin-inline:-12px; }
+    .app-head{ padding-inline:14px; }
+    .hero{ padding:18px 15px; }
+    .hero h1{ font-size:22px; }
+    .rooms{ gap:10px; }
+    .room-cover{ height:118px; }
+    .rank-entry-grid{ gap:8px; }
+    .rank-entry-card{ padding:12px 6px 10px; }
+    .rank-entry-card b{ font-size:13.5px; }
+    .rank-entry-card small{ font-size:10.5px; }
+    .rb-txt b{ font-size:17px; }
+    .me-ava{ width:70px; height:70px; }
+    .me-name{ font-size:19px; }
+    .gold-bar .bar-btn{ font-size:9.5px; }
+  }
+  @media (max-width:430px){
+    .event-banners,.cp-rewards{ grid-template-columns:minmax(0,1fr); }
+    .rs-chair-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .event-banner .eb-txt b{ font-size:15.5px; }
+  }
+  @media (max-width:380px){
+    .me-cards{ grid-template-columns:minmax(0,1fr); }
+    .album-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .brand-row .coins{ padding:6px 9px; font-size:13.5px; }
+    .coins small{ display:none; }
+    .topbar .who .name{ font-size:18px; }
+    .id-chip{ font-size:10px; }
+  }
+  @media (min-width:640px){
+    .rooms,.vip-grid,.shop-grid2{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .gift-grid,#giftOverlay .gift-grid,.pkg-grid,.theme-grid,.games-grid{
+      grid-template-columns:repeat(4,minmax(0,1fr));
+    }
+    .badges-grid{ grid-template-columns:repeat(5,minmax(0,1fr)); }
+    .rs-bg-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .vx-grid7{ grid-template-columns:repeat(7,minmax(0,1fr)); }
+  }
+  @media (min-width:760px){
+    .seats{ grid-template-columns:repeat(4,minmax(0,1fr)); }
+  }
+  @media (min-width:900px){
+    .vip-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .console{ grid-template-columns:252px minmax(0,1fr); }
   }
 
 </style>
@@ -16231,7 +16368,7 @@
 
     /* Offline shell for the installed app. The service worker must sit at the
        site root (sw.js next to index.html) on the live host; sw.js ships at
-       the source root (data:application/javascript;base64,Lyog2K3ZhNinINi02KfYqiDigJQgc2VydmljZSB3b3JrZXIgZm9yIHRoZSBpbnN0YWxsZWQgcGhvbmUgYXBwIChQV0EpLgogICBUaGlzIGZpbGUgc2hpcHMgYXQgdGhlIHNpdGUgUk9PVCBhcyAvc3cuanMgKG5leHQgdG8gaW5kZXguaHRtbCkgYW5kIG11c3QKICAgYmUgcHVibGlzaGVkIHRoZXJlIG9uIHRoZSBsaXZlIGhvc3QgKEdpdEh1YiBQYWdlcyByZXBvIHJvb3QpLCBiZWNhdXNlIGEKICAgc2VydmljZSB3b3JrZXIgY2FuIG9ubHkgY29udHJvbCBwYWdlcyBhdCBvciBiZWxvdyBpdHMgb3duIHBhdGguCiAgIFRoZSBwYWdlIHJlZ2lzdGVycyAic3cuanMiIGZyb20gdGhlIHJvb3Qgd2hlbiBzZXJ2ZWQgZnJvbSBnaXRodWIuaW8uICovCnZhciBDQUNIRSA9ICJoYWxhLWNoYXQtdjEiOwp2YXIgQ09SRSA9IFsKICAiLi8iLAogICIuL2luZGV4Lmh0bWwiLAogICIuL2Fzc2V0cy9pY29uLTE5Mi5wbmciLAogICIuL2Fzc2V0cy9pY29uLTUxMi5wbmciLAogICIuL2Fzc2V0cy9pY29uLW1hc2thYmxlLTUxMi5wbmciLAogICIuL2Fzc2V0cy9hcHBsZS10b3VjaC1pY29uLnBuZyIsCiAgIi4vYXNzZXRzL21hbmlmZXN0LndlYm1hbmlmZXN0IgpdOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjKSB7IHJldHVybiBjLmFkZEFsbChDT1JFKTsgfSkKICAgICAgLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5za2lwV2FpdGluZygpOyB9KQogICAgICAuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5za2lwV2FpdGluZygpOyB9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpLnRoZW4oZnVuY3Rpb24gKGtleXMpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKGtleXMubWFwKGZ1bmN0aW9uIChrKSB7CiAgICAgICAgcmV0dXJuIGsgPT09IENBQ0hFID8gbnVsbCA6IGNhY2hlcy5kZWxldGUoayk7CiAgICAgIH0pKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7IH0pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImZldGNoIiwgZnVuY3Rpb24gKGUpIHsKICB2YXIgcmVxID0gZS5yZXF1ZXN0OwogIGlmIChyZXEubWV0aG9kICE9PSAiR0VUIikgcmV0dXJuOwogIHZhciB1cmwgPSBuZXcgVVJMKHJlcS51cmwpOwogIC8qIExpdmUgc2VydmVyIC8gc29ja2V0cyAvIGZvbnRzOiBhbHdheXMgc3RyYWlnaHQgdG8gdGhlIG5ldHdvcmsuICovCiAgaWYgKHVybC5vcmlnaW4gIT09IHNlbGYubG9jYXRpb24ub3JpZ2luKSByZXR1cm47CgogIC8qIFBhZ2UgbG9hZHM6IG5ldHdvcmsgZmlyc3Qgc28gdXBkYXRlcyBhcnJpdmUsIGNhY2hlIGFzIG9mZmxpbmUgZmFsbGJhY2suICovCiAgaWYgKHJlcS5tb2RlID09PSAibmF2aWdhdGUiKSB7CiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBmZXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsgYy5wdXQoIi4vaW5kZXguaHRtbCIsIGNvcHkpOyB9KTsKICAgICAgICByZXR1cm4gcmVzOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7CiAgICAgICAgcmV0dXJuIGNhY2hlcy5tYXRjaCgiLi9pbmRleC5odG1sIik7CiAgICAgIH0pCiAgICApOwogICAgcmV0dXJuOwogIH0KCiAgLyogU2FtZS1vcmlnaW4gYXNzZXRzOiBjYWNoZSBmaXJzdCwgdGhlbiBuZXR3b3JrIChhbmQgcmVtZW1iZXIgaXQpLiAqLwogIGUucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMubWF0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgaWYgKGhpdCkgcmV0dXJuIGhpdDsKICAgICAgcmV0dXJuIGZldGNoKHJlcSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIHsKICAgICAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgeyBjLnB1dChyZXEsIGNvcHkpOyB9KTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIHJlczsKICAgICAgfSk7CiAgICB9KQogICk7Cn0pOwo= is an identical copy) to publish there. Only attempted on the live GitHub Pages host
+       the source root (data:application/javascript;base64,Lyog2K3ZhNinINi02KfYqiDigJQgc2VydmljZSB3b3JrZXIgZm9yIHRoZSBpbnN0YWxsZWQgcGhvbmUgYXBwIChQV0EpLgogICBUaGlzIGZpbGUgc2hpcHMgYXQgdGhlIHNpdGUgUk9PVCBhcyAvc3cuanMgKG5leHQgdG8gaW5kZXguaHRtbCkgYW5kIG11c3QKICAgYmUgcHVibGlzaGVkIHRoZXJlIG9uIHRoZSBsaXZlIGhvc3QgKEdpdEh1YiBQYWdlcyByZXBvIHJvb3QpLCBiZWNhdXNlIGEKICAgc2VydmljZSB3b3JrZXIgY2FuIG9ubHkgY29udHJvbCBwYWdlcyBhdCBvciBiZWxvdyBpdHMgb3duIHBhdGguCiAgIFRoZSBwYWdlIHJlZ2lzdGVycyAic3cuanMiIGZyb20gdGhlIHJvb3Qgd2hlbiBzZXJ2ZWQgZnJvbSBnaXRodWIuaW8uICovCnZhciBDQUNIRSA9ICJoYWxhLWNoYXQtdjIiOwp2YXIgQ09SRSA9IFsKICAiLi8iLAogICIuL2luZGV4Lmh0bWwiLAogICIuL2Fzc2V0cy9pY29uLTE5Mi5wbmciLAogICIuL2Fzc2V0cy9pY29uLTUxMi5wbmciLAogICIuL2Fzc2V0cy9pY29uLW1hc2thYmxlLTUxMi5wbmciLAogICIuL2Fzc2V0cy9hcHBsZS10b3VjaC1pY29uLnBuZyIsCiAgIi4vYXNzZXRzL21hbmlmZXN0LndlYm1hbmlmZXN0IgpdOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjKSB7IHJldHVybiBjLmFkZEFsbChDT1JFKTsgfSkKICAgICAgLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5za2lwV2FpdGluZygpOyB9KQogICAgICAuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5za2lwV2FpdGluZygpOyB9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJhY3RpdmF0ZSIsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpLnRoZW4oZnVuY3Rpb24gKGtleXMpIHsKICAgICAgcmV0dXJuIFByb21pc2UuYWxsKGtleXMubWFwKGZ1bmN0aW9uIChrKSB7CiAgICAgICAgcmV0dXJuIGsgPT09IENBQ0hFID8gbnVsbCA6IGNhY2hlcy5kZWxldGUoayk7CiAgICAgIH0pKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7IH0pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImZldGNoIiwgZnVuY3Rpb24gKGUpIHsKICB2YXIgcmVxID0gZS5yZXF1ZXN0OwogIGlmIChyZXEubWV0aG9kICE9PSAiR0VUIikgcmV0dXJuOwogIHZhciB1cmwgPSBuZXcgVVJMKHJlcS51cmwpOwogIC8qIExpdmUgc2VydmVyIC8gc29ja2V0cyAvIGZvbnRzOiBhbHdheXMgc3RyYWlnaHQgdG8gdGhlIG5ldHdvcmsuICovCiAgaWYgKHVybC5vcmlnaW4gIT09IHNlbGYubG9jYXRpb24ub3JpZ2luKSByZXR1cm47CgogIC8qIFBhZ2UgbG9hZHM6IG5ldHdvcmsgZmlyc3Qgc28gdXBkYXRlcyBhcnJpdmUsIGNhY2hlIGFzIG9mZmxpbmUgZmFsbGJhY2suICovCiAgaWYgKHJlcS5tb2RlID09PSAibmF2aWdhdGUiKSB7CiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBmZXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsgYy5wdXQoIi4vaW5kZXguaHRtbCIsIGNvcHkpOyB9KTsKICAgICAgICByZXR1cm4gcmVzOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7CiAgICAgICAgcmV0dXJuIGNhY2hlcy5tYXRjaCgiLi9pbmRleC5odG1sIik7CiAgICAgIH0pCiAgICApOwogICAgcmV0dXJuOwogIH0KCiAgLyogU2FtZS1vcmlnaW4gYXNzZXRzOiBjYWNoZSBmaXJzdCwgdGhlbiBuZXR3b3JrIChhbmQgcmVtZW1iZXIgaXQpLiAqLwogIGUucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMubWF0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgaWYgKGhpdCkgcmV0dXJuIGhpdDsKICAgICAgcmV0dXJuIGZldGNoKHJlcSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIHsKICAgICAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgeyBjLnB1dChyZXEsIGNvcHkpOyB9KTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIHJlczsKICAgICAgfSk7CiAgICB9KQogICk7Cn0pOwo= is an identical copy) to publish there. Only attempted on the live GitHub Pages host
        so preview iframes stay clean. */
     if("serviceWorker" in navigator && /\.github\.io$/i.test(location.hostname)){
       window.addEventListener("load", function(){
@@ -16367,6 +16504,20 @@
       return m.country + " " + m.device + " " + OS_LABEL[m.os] + " " + m.entry + " " + (m.entryKind === "app" ? "تطبيق مثبت" : "متصفح");
     };
 
+  })();
+</script>
+<script>
+  /* منع التكبير/التصغير نهائياً متل التطبيقات الأصلية:
+     بعض المتصفحات بتتجاهل user-scalable=no، فمنوقف الإيماءات هون كمان. */
+  (function(){
+    var meta = document.querySelector('meta[name="viewport"]');
+    if(meta) meta.setAttribute("content",
+      "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover");
+    document.addEventListener("gesturestart", function(e){ e.preventDefault(); }, { passive:false });
+    document.addEventListener("gesturechange", function(e){ e.preventDefault(); }, { passive:false });
+    document.addEventListener("touchmove", function(e){
+      if(e.touches && e.touches.length > 1) e.preventDefault();
+    }, { passive:false });
   })();
 </script>
 </body>
