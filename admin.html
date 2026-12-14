@@ -45,4 +45,14 @@ async function agentReset(id){const password=prompt('كلمة السر الجد�
 async function downloadBackup(){const b=await api('/admin/backup');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(b,null,2)],{type:'application/json'}));a.download='hala-chat-backup.json';a.click()}
 async function resetPass(){const p1=$('newpass').value,p2=$('newpass2').value;if(p1.length<8)return $('rmsg').textContent='كلمة السر لازم 8 أحرف على الأقل';if(p1!==p2)return $('rmsg').textContent='كلمتا السر مو متطابقتين';try{await api('/admin/reset-password',{method:'POST',body:JSON.stringify({token:new URLSearchParams(location.search).get('reset'),password:p1})});$('rmsg').textContent='✅ تم تغيير كلمة السر، سجّل دخول فيها هلأ';history.replaceState(null,'',location.pathname);$('reset').classList.add('hidden');$('login').classList.remove('hidden')}catch(e){$('rmsg').textContent='❌ رابط التغيير منتهي أو غلط'}}
 const resetToken=new URLSearchParams(location.search).get('reset');if(resetToken){$('login').classList.add('hidden');$('reset').classList.remove('hidden')}else if(token)show();
+</script><div class="card"><h2>تحكم كامل بالمستخدم</h2>
+<input id="ctlId" placeholder="آيدي المستخدم" inputmode="numeric">
+<input id="ctlNewId" placeholder="آيدي جديد (لتغيير الآيدي)" inputmode="numeric">
+<button onclick="changeId()">تغيير الآيدي</button>
+<select id="ctlItem"><option value="vip5-frame">إطار VIP5</option><option value="welcome-lion">إطار الأسد الترحيبي</option><option value="queen-frame">إطار الملكة</option><option value="top1-frame">إطار بطل الشحن</option><option value="top-girl-frame">عرش ملكة الشحن</option><option value="agency-frame">إطار وكالة المضيفين</option><option value="royal-badge">شارة الملكية</option><option value="chess-king">دخولية ملك الشطرنج</option><option value="horse-king">دخولية الحصان الملكي</option></select>
+<button onclick="grantItem(false)">إعطاء</button><button onclick="grantItem(true)">سحب</button>
+<div id="ctlMsg"></div></div>
+<script>
+async function changeId(){const r=await api('/admin/assign-id',{method:'POST',body:JSON.stringify({fromId:ctlId.value,toId:ctlNewId.value})});ctlMsg.textContent=r.ok?'تم تغيير الآيدي إلى '+r.id:('خطأ: '+(r.error||''));load();}
+async function grantItem(revoke){const r=await api('/admin/grant',{method:'POST',body:JSON.stringify({id:ctlId.value,item:ctlItem.value,revoke})});ctlMsg.textContent=r.ok?(revoke?'تم السحب':'تم الإعطاء'):('خطأ: '+(r.error||''));load();}
 </script></body></html>
