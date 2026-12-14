@@ -12580,7 +12580,7 @@
   togglePanel("setOtherBtn", "otherPanel");
   togglePanel("setAboutBtn", "aboutPanel");
   if($("setVipBtn")) $("setVipBtn").addEventListener("click", function(){ showView("vip"); });
-  if($("setAccountBtn")) $("setAccountBtn").addEventListener("click", function(){ showView("editProfile"); });
+  if($("setAccountBtn")) $("setAccountBtn").addEventListener("click", function(){ showView("account"); });
   function blockedNames(){
     var seen = {}, out = [];
     try{ (JSON.parse(localStorage.getItem("hala-blocked-v1") || "[]") || []).forEach(function(n){ if(n && !seen[n]){ seen[n] = true; out.push(n); } }); }catch(e){}
@@ -13787,11 +13787,21 @@
     if(!block) return;
     block.querySelectorAll("button").forEach(function(b){ b.disabled = !!busy; });
   }
-  function adoptProviderAccount(block, data){
+  var LINKED_PROVIDERS_KEY = "hala-linked-providers-v1";
+  function recordProviderLink(provider, acct){
+    if(!provider || !acct || !acct.id) return;
+    var rec = lsReadJSON(LINKED_PROVIDERS_KEY) || {};
+    if(Number(rec.accountId) !== Number(acct.id)) rec = { accountId:Number(acct.id) };
+    rec[provider] = { linked:true, email:(acct.email || (rec[provider] && rec[provider].email) || "") };
+    lsWriteJSON(LINKED_PROVIDERS_KEY, rec);
+    if(window.HALA_ACCOUNT) window.HALA_ACCOUNT.render();
+  }
+  function adoptProviderAccount(block, data, provider){
     var acct = (data && (data.account || data.user)) || data || {};
     if(data && data.token && !acct.token) acct.token = data.token;
     var preserveLocal = !!(block && block.closest && block.closest("#authCardForm") && myRole);
     if(acct.token && adoptServerAccount(acct, preserveLocal)){
+      recordProviderLink(provider, acct);
       setTimeout(function(){
         toast("يمكنك ربط رقم هاتفك من الإعدادات ← «ربط رقم الهاتف» لتسجيل الدخول به وكلمة المرور لاحقاً.");
       }, 3000);
@@ -13848,7 +13858,7 @@
             altBusy(block, false);
             if((res.status === 200 || res.status === 201) && res.data && (res.data.token || (res.data.account && res.data.account.token) || (res.data.user && res.data.user.token))){
               altMsg(block, "", true);
-              adoptProviderAccount(block, res.data);
+              adoptProviderAccount(block, res.data, "google");
             } else providerServerMsg(block, "Google", res);
           }).catch(function(){
             altBusy(block, false);
@@ -13892,7 +13902,7 @@
           altBusy(block, false);
           if((res.status === 200 || res.status === 201) && res.data && (res.data.token || (res.data.account && res.data.account.token) || (res.data.user && res.data.user.token))){
             altMsg(block, "", true);
-            adoptProviderAccount(block, res.data);
+            adoptProviderAccount(block, res.data, "facebook");
           } else providerServerMsg(block, "Facebook", res);
         }).catch(function(){
           altBusy(block, false);
@@ -14186,6 +14196,186 @@
       meList.appendChild(row);
     }
     window.HALA_LINK_PHONE = { open:openLinkPhone, render:renderLinkPhone };
+  })();
+  /* ---------- صفحة «الحساب»: ربط Google / Facebook / الهاتف ---------- */
+  (function(){
+    var style = document.createElement("style");
+    style.textContent =
+      "#viewAccount .acct-card{background:var(--card);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}" +
+      "#viewAccount .acct-row{display:flex;align-items:center;gap:14px;width:100%;min-height:88px;padding:14px 18px;" +
+      "background:none;border:none;border-bottom:1px solid var(--line,rgba(127,127,127,.18));cursor:pointer;text-align:start;" +
+      "font:inherit;color:var(--ink)}" +
+      "#viewAccount .acct-row:last-child{border-bottom:none}" +
+      "#viewAccount .acct-row:active{background:var(--card2)}" +
+      "#viewAccount .acct-ic{flex:0 0 52px;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;" +
+      "justify-content:center;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.14)}" +
+      "#viewAccount .acct-ic.fb{background:#1877f2}" +
+      "#viewAccount .acct-ic.ph{background:linear-gradient(135deg,#059669,#34d399)}" +
+      "#viewAccount .acct-name{flex:1;font-size:20px;font-weight:900;line-height:1.35}" +
+      "#viewAccount .acct-sub{display:block;font-size:13.5px;font-weight:700;color:var(--ink2);direction:ltr;text-align:end}" +
+      "#viewAccount .acct-end{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;color:var(--ink2);white-space:nowrap}" +
+      "#viewAccount .acct-check{flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:#22c55e;color:#fff;" +
+      "display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900}" +
+      "#viewAccount .acct-chev{font-size:26px;line-height:1;color:var(--ink2)}" +
+      "#viewAccount .acct-id{text-align:center;color:var(--ink2);font-size:15px;font-weight:800;margin:2px 0 14px}" +
+      "#viewAccount .alt-msg{margin-top:14px}";
+    document.head.appendChild(style);
+
+    var G_SVG = '<svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true">' +
+      '<path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/>' +
+      '<path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>' +
+      '<path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>' +
+      '<path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
+    var F_SVG = '<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H8.3v3h2.4v7h2.8z"/></svg>';
+    var P_SVG = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true">' +
+      '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><line x1="10.5" y1="18.5" x2="13.5" y2="18.5"/></svg>';
+
+    var view = document.createElement("div");
+    view.id = "viewAccount";
+    view.className = "hidden";
+    view.innerHTML =
+      '<div class="page-head"><button class="page-back" type="button" aria-label="رجوع">›</button>' +
+      '<h2>الحساب</h2><span style="width:44px"></span></div>' +
+      '<div class="acct-id"><span class="js-me-name"></span> · ID: <span class="js-me-id"></span></div>' +
+      '<div class="acct-card">' +
+      '<button class="acct-row" type="button" id="acctGoogleRow"><span class="acct-ic">' + G_SVG + '</span>' +
+      '<span class="acct-name">Google<span class="acct-sub" id="acctGoogleSub"></span></span>' +
+      '<span class="acct-end" id="acctGoogleEnd"></span></button>' +
+      '<button class="acct-row" type="button" id="acctFacebookRow"><span class="acct-ic fb">' + F_SVG + '</span>' +
+      '<span class="acct-name">Facebook<span class="acct-sub" id="acctFacebookSub"></span></span>' +
+      '<span class="acct-end" id="acctFacebookEnd"></span></button>' +
+      '<button class="acct-row" type="button" id="acctPhoneRow"><span class="acct-ic ph">' + P_SVG + '</span>' +
+      '<span class="acct-name">الهاتف<span class="acct-sub" id="acctPhoneSub"></span></span>' +
+      '<span class="acct-end" id="acctPhoneEnd"></span></button>' +
+      '</div>' +
+      '<div id="acctAltBlock"><div class="alt-msg hidden" role="status"></div></div>';
+    var lobby = $("lobby");
+    if(lobby) lobby.appendChild(view);
+
+    function providerRec(provider){
+      var rec = lsReadJSON(LINKED_PROVIDERS_KEY);
+      if(!rec || Number(rec.accountId) !== Number(myAccountId)) return null;
+      var p = rec[provider];
+      return (p && p.linked) ? p : null;
+    }
+    function phoneRec(){
+      var rec = lsReadJSON("hala-linked-phone-v1");
+      return (rec && Number(rec.accountId) === Number(myAccountId) && rec.phone) ? rec : null;
+    }
+    function maskPhone(phone){
+      var v = String(phone || "");
+      return v.length > 6 ? v.slice(0, 4) + "•••" + v.slice(-3) : v;
+    }
+    function endHTML(linked, unlinkedTxt){
+      return linked
+        ? '<span class="acct-check" aria-hidden="true">✓</span><span>مرتبط</span><span class="acct-chev">‹</span>'
+        : '<span>' + unlinkedTxt + '</span><span class="acct-chev">‹</span>';
+    }
+    /* حالة الربط الحقيقية: من جلسة الخادم الحالية (توكن الدخول و/auth/me
+       إذا الخادم بيدعمه) حتى اللي دخل بـGoogle قبل هالصفحة يبين ✓ */
+    var acctSyncDone = false;
+    function applyProviderEvidence(provider, email){
+      var rec = lsReadJSON(LINKED_PROVIDERS_KEY) || {};
+      if(Number(rec.accountId) !== Number(myAccountId)) rec = { accountId:Number(myAccountId) };
+      if(rec[provider] && rec[provider].linked && (!email || rec[provider].email)) return;
+      rec[provider] = { linked:true, email:email || (rec[provider] && rec[provider].email) || "" };
+      lsWriteJSON(LINKED_PROVIDERS_KEY, rec);
+    }
+    function scanProviderData(d){
+      if(!d || typeof d !== "object") return;
+      var a = d.account || d.user || d;
+      var prov = String(a.provider || a.authProvider || a.loginProvider || "").toLowerCase();
+      if(prov === "google" || a.googleLinked || a.google || a.googleId || a.googleSub)
+        applyProviderEvidence("google", a.googleEmail || (prov === "google" ? a.email : ""));
+      if(prov === "facebook" || a.facebookLinked || a.facebook || a.facebookId)
+        applyProviderEvidence("facebook", a.facebookEmail || (prov === "facebook" ? a.email : ""));
+      var list = a.providers || a.linkedProviders;
+      if(Array.isArray(list)) list.forEach(function(p){
+        var n = String((p && (p.provider || p.name)) || p || "").toLowerCase();
+        if(n === "google" || n === "facebook") applyProviderEvidence(n, (p && p.email) || "");
+      });
+    }
+    function syncProviderState(){
+      if(acctSyncDone) return;
+      acctSyncDone = true;
+      try{
+        var parts = String(myAuthToken || "").split(".");
+        if(parts.length === 3){
+          var payload = JSON.parse(decodeURIComponent(escape(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")))));
+          scanProviderData(payload);
+        }
+      }catch(e){}
+      if(!myAuthToken || typeof authHeaders !== "function") return;
+      fetch(HALA_SERVER + "/auth/me", { headers:authHeaders({}) })
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(d){ if(d){ scanProviderData(d); renderAccount(); } })
+        .catch(function(){});
+    }
+    function renderAccount(){
+      var g = providerRec("google"), f = providerRec("facebook"), ph = phoneRec();
+      if($("acctGoogleEnd")) $("acctGoogleEnd").innerHTML = endHTML(!!g, "غير مرتبط");
+      if($("acctGoogleSub")) $("acctGoogleSub").textContent = (g && g.email) ? g.email : "";
+      if($("acctFacebookEnd")) $("acctFacebookEnd").innerHTML =
+        endHTML(!!f, window.HALA_FACEBOOK_APP_ID ? "غير مرتبط" : "غير مرتبط · قريباً");
+      if($("acctFacebookSub")) $("acctFacebookSub").textContent = (f && f.email) ? f.email : "";
+      if($("acctPhoneEnd")) $("acctPhoneEnd").innerHTML = endHTML(!!ph, "غير مرتبط");
+      if($("acctPhoneSub")) $("acctPhoneSub").textContent = ph ? maskPhone(ph.phone) : "";
+      view.querySelectorAll(".js-me-name").forEach(function(el){ el.textContent = ME; });
+      view.querySelectorAll(".js-me-id").forEach(function(el){ el.textContent = myId; });
+    }
+    $("acctGoogleRow").addEventListener("click", function(){
+      var g = providerRec("google");
+      if(g){ toast("حساب Google مرتبط بحسابك ✓" + (g.email ? " (" + g.email + ")" : "")); return; }
+      googleLogin($("acctAltBlock"));
+    });
+    $("acctFacebookRow").addEventListener("click", function(){
+      var f = providerRec("facebook");
+      if(f){ toast("حساب Facebook مرتبط بحسابك ✓" + (f.email ? " (" + f.email + ")" : "")); return; }
+      if(!window.HALA_FACEBOOK_APP_ID){
+        altMsg($("acctAltBlock"), "ربط Facebook قريباً — لسا ما تفعّل تطبيق Facebook الخاص بحلا شات. حسابك ورصيدك متل ما هني.");
+        return;
+      }
+      facebookLogin($("acctAltBlock"));
+    });
+    $("acctPhoneRow").addEventListener("click", function(){
+      if(window.HALA_LINK_PHONE) window.HALA_LINK_PHONE.open();
+    });
+
+    var _showViewAccount = showView;
+    showView = function(name){
+      _showViewAccount(name);
+      var isAcct = name === "account";
+      view.classList.toggle("hidden", !isAcct);
+      if(isAcct){
+        ["rooms","cup","ranks","cp","messages","notifications","shop","games","tasks","agencies",
+         "agents","profile","wealth","business","level","badges","vip","recharge","settings","editProfile",
+         "browse","subPage","privacy","linkPhone"]
+        .forEach(function(v){
+          var el = document.getElementById("view" + v.charAt(0).toUpperCase() + v.slice(1));
+          if(el) el.classList.add("hidden");
+        });
+        var mn = document.getElementById("mainNav"); if(mn) mn.classList.add("hidden");
+        var ah = document.querySelector(".app-head"); if(ah) ah.classList.add("hidden");
+        altMsg($("acctAltBlock"), "");
+        acctSyncDone = false;
+        renderAccount();
+        syncProviderState();
+        renderAccount();
+        window.scrollTo(0, 0);
+      }
+    };
+    /* مدخل من بروفايلي كمان */
+    var meList = document.querySelector(".me-list");
+    if(meList && !document.getElementById("meAccountRow")){
+      var row = document.createElement("button");
+      row.className = "me-row"; row.type = "button"; row.id = "meAccountRow";
+      row.innerHTML = '<span class="mr-ic" style="background:linear-gradient(135deg,#7b2ff7,#a855f7)">🔗</span>' +
+        '<span>الحساب<span class="mr-sub">ربط Google وفيسبوك والهاتف</span></span>' +
+        '<span class="mr-end">‹</span>';
+      row.addEventListener("click", function(){ showView("account"); });
+      meList.appendChild(row);
+    }
+    window.HALA_ACCOUNT = { open:function(){ showView("account"); }, render:renderAccount };
   })();
   /* تبديل الحساب: الحل إذا حدا دخل بحساب مو حسابه على هالجهاز */
   if($("switchAccountBtn")) $("switchAccountBtn").addEventListener("click", function(){
