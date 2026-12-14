@@ -4262,7 +4262,7 @@
   </div>
   <div class="region-row hidden" id="regionRow" aria-label="اختر بلد الغرفة"></div>
   <div class="search-box">
-    <input type="number" id="searchIdInput" placeholder="🔍 ابحث بالآيدي: آيدي غرفة أو آيدي شخص…" inputmode="numeric" aria-label="بحث بالآيدي" />
+    <input type="text" id="searchIdInput" placeholder="🔍 ابحث بالآيدي (1 أو ٨٨٨٠٠١) أو بالاسم…" autocomplete="off" aria-label="بحث بالآيدي أو الاسم" />
     <button id="searchIdBtn">بحث</button>
   </div>
   <div id="searchResults" style="margin-top:10px"></div>
@@ -5962,6 +5962,9 @@
         (rec.owner && rec.owner.id) || 0) || 0;
       var ownerName = rec.ownerName || rec.hostName ||
         (rec.host && rec.host.name) || (rec.owner && rec.owner.name) || "مضيف";
+      if(ownerId && ownerName !== "مضيف" && typeof registerServerUserId === "function")
+        registerServerUserId(String(ownerName).slice(0, 24), ownerId,
+          rec.ownerPhoto || (rec.owner && rec.owner.photo) || (rec.host && rec.host.photo));
       var cat = CATS[rec.cat] ? rec.cat : (CATS[rec.category] ? rec.category : "chat");
       var existing = rooms.filter(function(r){ return Number(r.roomId || r.id) === rid; })[0];
       var isMine = !!myRole && ownerId > 0 && Number(ownerId) === Number(serverAccountId());
@@ -7817,8 +7820,9 @@
   $("createGo").addEventListener("click", function(){
     var name = $("newRoomName").value.trim();
     if(!name){ toast("اكتب اسم الغرفة أولاً"); return; }
+    ensureRoomIds();
     var newRoomId = 900000 + Math.floor(Math.random() * 8999) + 1;
-    while(rooms.some(function(r){ return r.roomId === newRoomId; })) newRoomId++;
+    while(roomIdTaken(newRoomId, null) || idTaken(newRoomId, "__room__")) newRoomId++;
     var room = {
       id: Date.now(), name: name, cat: $("newRoomCat").value, mood: "fun", hot:false, listeners: 1,
       mine:true, ownerId:myAccountId || 0, createdAt:Date.now(), country:"سوريا", flag:"🇸🇾",
@@ -7879,25 +7883,74 @@
     var special = (id === 1 || /^(\d)\1+$/.test(String(id)) || [100,1000,111,777,999].indexOf(id) !== -1);
     return '<span class="id-chip ' + (id === 1 ? 'goldid' : special ? 'royalid' : '') + '">ID: ' + id + '</span>';
   }
-  /* IDs: محمد = 1 دائماً، وكل حساب جديد إله آيدي فريد خاص فيه بينحفظ على جهازه */
+  /* IDs: كل آيدي لحساب واحد بس وما بيتكرر أبداً بين شخصين أو حسابين.
+     محمد السوبر أدمن = 1 دائماً (محجوز إله بس)، وكل حساب/شخص معروف إله
+     آيدي فريد خاص فيه، وآيديات الغرف ما بتتصادم مع آيديات الحسابات حتى
+     البحث بالآيدي يلاقي صاحباً واحداً بس. */
   var myId = myAccountId || 0;
   var userIds = { "محمد":1, "أم فادي":2, "خالد":3, "سارة":4, "كابتن سمير":5, "نور":6, "د. هبة":7, "يوسف":8, "ليان":9, "عمر":10, "رنا":11, "زياد":12, "مريم":13, "هيا":14, "ليث":15, "فرح":16 };
-  if(myRole === "member"){ userIds[ME] = myId; }
-  else if(isOwner()){ userIds[ME] = myId; if(ME !== "محمد") delete userIds["محمد"]; }   // آيدي السوبر أدمن المختار بيضل ثابت
-  /* الآيديات المعيّنة لأي حساب بتنحفظ على الجهاز وما بتتغير لحالها بعد إعادة الفتح */
+  var knownUserPhotos = {};   // صور حسابات حقيقية وصلت من بحث الخادم/الغرف الحية
   var USER_IDS_LS_KEY = "hala-chat-user-ids-v1";
+  function normalizeIdDigits(value){
+    return String(value == null ? "" : value)
+      .replace(/[٠-٩]/g, function(d){ return String(d.charCodeAt(0) - 0x660); })
+      .replace(/[۰-۹]/g, function(d){ return String(d.charCodeAt(0) - 0x6f0); });
+  }
+  /* « ١٢٣ » و«ID: 123» و«1 23» كلها نفس الآيدي 123 */
+  function parseIdInput(value){
+    var t = normalizeIdDigits(value).trim()
+      .replace(/^(id|آيدي|الآيدي)\s*[:#]?\s*/i, "")
+      .replace(/[\s,،_-]+/g, "");
+    if(!/^\d+$/.test(t)) return NaN;
+    var v = parseInt(t, 10);
+    return v >= 1 ? v : NaN;
+  }
+  function roomIdsInUse(){
+    var used = {};
+    rooms.forEach(function(r){ if(Number(r.roomId) >= 1) used[Number(r.roomId)] = true; });
+    if(typeof ROOM_ID_BASE !== "undefined" && Array.isArray(ROOM_ID_BASE))
+      ROOM_ID_BASE.forEach(function(v){ used[v] = true; });
+    return used;
+  }
+  /* الآيدي مستخدم؟ عند حساب تاني، أو عندي أنا، أو لغرفة، أو هو 1 المحجوز لمحمد */
+  function idTaken(id, exceptName){
+    id = Number(id);
+    if(!id || id < 1) return true;
+    if(id === OWNER_ID) return !(exceptName === OWNER_NAME || (exceptName === ME && isOwner()));
+    if(exceptName !== ME && myId === id) return true;
+    if(Object.keys(userIds).some(function(n){ return n !== exceptName && Number(userIds[n]) === id; })) return true;
+    if(roomIdsInUse()[id]) return true;
+    return false;
+  }
+  function saveUserIdOverrides(){ lsWriteJSON(USER_IDS_LS_KEY, userIds); }
+  /* حسابي أنا بيكسب أي تعارض قديم: إذا آيديي كان مكرراً عند شخص تجريبي
+     بينشال من عنده وبيتخصصله آيدي فريد جديد لحاله */
+  if(myRole && myId >= 1){
+    Object.keys(userIds).forEach(function(n){
+      if(n !== ME && Number(userIds[n]) === myId) delete userIds[n];
+    });
+    userIds[ME] = myId;
+    if(isOwner() && ME !== OWNER_NAME) delete userIds[OWNER_NAME];
+  }
+  /* الآيديات المعيّنة بتنحفظ على الجهاز، بس أي آيدي مكرر أو محجوز
+     (1 لغير محمد، أو آيديي، أو آيدي غرفة) بينرفض عند الاسترجاع */
   (function restoreUserIds(){
     var saved = lsReadJSON(USER_IDS_LS_KEY);
     if(!saved || typeof saved !== "object") return;
     Object.keys(saved).forEach(function(n){
       var v = Number(saved[n]);
-      if(n !== ME && v >= 1) userIds[n] = v;   // آيدي حسابي من هويتي المحفوظة، مو من هون
+      if(n === ME || !v || v < 1) return;   // آيدي حسابي من هويتي المحفوظة، مو من هون
+      if(n === OWNER_NAME && !isOwner() && v !== OWNER_ID) return;
+      if(n === OWNER_NAME && isOwner() && ME !== OWNER_NAME) return;
+      if(idTaken(v, n)) return;
+      userIds[n] = v;
     });
   })();
-  function saveUserIdOverrides(){ lsWriteJSON(USER_IDS_LS_KEY, userIds); }
   /* تغيير آيدي حسابي: بينحفظ بالهوية وبحساب الجهاز وبينزرع عند الخادم بالآيدي الجديد
      بنفس الرصيد والاسم والصورة، فما بيرجع للقديم ولا بيتغير لحاله أبداً */
   function setMyAccountId(v){
+    v = Number(v);
+    if(!v || v < 1 || idTaken(v, ME)) return false;
     myId = v; myAccountId = v; userIds[ME] = v;
     persistIdentity();
     saveUserIdOverrides();
@@ -7906,15 +7959,105 @@
     lastSyncedCoins = null; lastSyncedName = null; lastSyncedPhoto = null;
     accountDirty = true;
     saveAccountNow(false);
+    return true;
   }
+  /* آيدي أي شخص: ثابت إله وحده. إذا كان عنده آيدي مكرر/محجوز من قبل
+     بينشال وبيتخصصله أول آيدي فريد فاضي، وما بيشاركه فيه حدا */
   function getUserId(name){
-    if(name === ME) return myId;
-    if(userIds[name]) return userIds[name];
-    var h = 100; for(var i=0;i<name.length;i++) h += name.charCodeAt(i);
-    userIds[name] = h; return h;
+    if(!name) return 0;
+    if(name === ME && myId >= 1) return myId;
+    if(name === OWNER_NAME){
+      if(isOwner()) return myId;          // أنا محمد حتى لو غيّرت اسمي الظاهر
+      userIds[name] = OWNER_ID; return OWNER_ID;
+    }
+    var cur = Number(userIds[name]);
+    if(cur >= 1 && !idTaken(cur, name)) return cur;
+    if(cur) delete userIds[name];
+    var v = 17;
+    while(idTaken(v, name)) v++;
+    userIds[name] = v;
+    saveUserIdOverrides();
+    return v;
   }
-  function idTaken(id, exceptName){
-    return Object.keys(userIds).some(function(n){ return n !== exceptName && userIds[n] === id; }) || (exceptName !== ME && myId === id);
+  /* حساب حقيقي من الخادم (بحث/غرفة حية/سجل غرف): آيديه هو الحقيقة،
+     وأي شخص محلي كان آخد نفس الآيدي بينشال وبيتخصصله بديل فريد */
+  function registerServerUserId(name, id, photo){
+    id = Number(id);
+    name = (typeof name === "string") ? name.trim().slice(0, 24) : "";
+    if(!name || !id || id < 1) return false;
+    if(photo && validCoverUrl(photo)) knownUserPhotos[name] = photo;
+    if(name === ME) return myId === id;
+    if(id === OWNER_ID && name !== OWNER_NAME) return false;
+    Object.keys(userIds).forEach(function(n){
+      if(n !== name && Number(userIds[n]) === id) delete userIds[n];
+    });
+    userIds[name] = id;
+    saveUserIdOverrides();
+    return true;
+  }
+  /* كل الأشخاص المعروفين من الأول بياخدوا آيديات فريدة بترتيب ثابت،
+     فما بيظهر شخصان بنفس الآيدي بأي قائمة أو بحث أو هدية أو شحن */
+  (function allocateKnownUserIds(){
+    var seen = {};
+    function alloc(n){ if(n && !seen[n]){ seen[n] = true; getUserId(n); } }
+    rooms.forEach(function(r){
+      if(r.host) alloc(r.host.name);
+      (r.seaters || []).forEach(function(p){ if(p) alloc(p.name); });
+    });
+    NAMES_POOL.forEach(alloc);
+    saveUserIdOverrides();
+  })();
+  function fetchWithTimeout(url, opts, ms){
+    if(typeof AbortController === "undefined") return fetch(url, opts);
+    var ctrl = new AbortController();
+    opts = opts || {}; opts.signal = ctrl.signal;
+    var t = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, ms || 4000);
+    return fetch(url, opts).then(function(r){ clearTimeout(t); return r; },
+      function(e){ clearTimeout(t); throw e; });
+  }
+  /* تعيين آيدي من الإدارة: فحص محلي أولاً (مكرر/محجوز/غرفة)، وبعدين
+     تحقق من الخادم GET /auth/id-available وتعيين POST /admin/assign-id.
+     إذا الخادم قال مستخدم بينرفض، وإذا مو متاح بيكفي الفحص المحلي. */
+  function assignIdChecked(name, v, done){
+    v = Number(v);
+    if(!v || v < 1){ done(false, "حط رقم آيدي صحيح أكبر من صفر"); return; }
+    if(v === getUserId(name)){ done(true, null); return; }
+    if(idTaken(v, name)){
+      done(false, v === OWNER_ID
+        ? "هذا الآيدي مستخدم لحساب آخر — الآيدي 1 محجوز لمحمد السوبر أدمن بس 👑"
+        : "هذا الآيدي مستخدم لحساب آخر — اختر رقم تاني");
+      return;
+    }
+    fetchWithTimeout(HALA_SERVER + "/auth/id-available?id=" + encodeURIComponent(v),
+      { headers:authHeaders({}) }, 4000)
+      .then(function(r){
+        return r.json().catch(function(){ return {}; })
+          .then(function(d){ return { status:r.status, data:d || {} }; });
+      })
+      .then(function(res){
+        var d = res.data;
+        var avail = (typeof d.available === "boolean") ? d.available
+          : (typeof d.free === "boolean") ? d.free
+          : (typeof d.taken === "boolean") ? !d.taken : null;
+        if(res.status === 409 || avail === false){
+          done(false, "هذا الآيدي مستخدم لحساب آخر"); return null;
+        }
+        return fetchWithTimeout(HALA_SERVER + "/admin/assign-id", {
+          method:"POST",
+          headers:authHeaders({ "Content-Type":"application/json" }),
+          body:JSON.stringify({ id:v, newId:v, name:name,
+            currentId:getUserId(name), userId:getUserId(name) })
+        }, 4000)
+        .then(function(r){
+          return r.json().catch(function(){ return {}; })
+            .then(function(d2){ return { status:r.status, data:d2 || {} }; });
+        })
+        .then(function(res2){
+          if(res2.status === 409){ done(false, "هذا الآيدي مستخدم لحساب آخر"); return; }
+          done(true, null);
+        });
+      })
+      .catch(function(){ done(true, null); });
   }
   /* Frames */
   var FRAMES = [
@@ -8205,13 +8348,17 @@
       input.setAttribute("aria-label", "آيدي جديد لـ " + name);
       var btn = document.createElement("button"); btn.className = "mini-btn good"; btn.textContent = "تعيين";
       btn.addEventListener("click", function(){
-        var v = parseInt(input.value, 10);
-        if(!v || v < 1){ toast("حط رقم آيدي صحيح أكبر من صفر"); sndError(); return; }
-        if(v !== curId && idTaken(v, name)){ toast("هالآيدي " + v + " محجوز لحساب تاني — اختر رقم تاني"); sndError(); return; }
-        if(isMeRow){ setMyAccountId(v); }
-        else { userIds[name] = v; saveUserIdOverrides(); }
-        renderProfileBadges(); if(currentRoom) renderSeats();
-        toast("صار آيدي " + name + " هو " + v + " 🪪"); sndGift();
+        var v = parseIdInput(input.value);
+        if(isNaN(v)){ toast("حط رقم آيدي صحيح أكبر من صفر"); sndError(); return; }
+        btn.disabled = true;
+        assignIdChecked(name, v, function(ok, msg){
+          btn.disabled = false;
+          if(!ok){ toast(msg); sndError(); return; }
+          if(isMeRow){ if(!setMyAccountId(v)){ toast("هذا الآيدي مستخدم لحساب آخر"); sndError(); return; } }
+          else { userIds[name] = v; saveUserIdOverrides(); }
+          renderProfileBadges(); if(currentRoom) renderSeats();
+          toast("صار آيدي " + name + " هو " + v + " 🪪"); sndGift();
+        });
       });
       row.appendChild(input); row.appendChild(btn);
       wrap.appendChild(row);
@@ -8238,12 +8385,16 @@
   var saveIdBtn = $("saveMyIdBtn");
   if(saveIdBtn) saveIdBtn.addEventListener("click", function(){
     if(!isOwner()){ toast("آيديك ثابت لحسابك: " + myId + " 🪪"); return; }
-    var v = parseInt($("myIdInput").value, 10);
-    if(!v || v < 1){ toast("حط رقم آيدي صحيح"); sndError(); return; }
-    if(v !== myId && idTaken(v, ME)){ toast("هالآيدي محجوز لحساب تاني"); sndError(); return; }
-    setMyAccountId(v);
-    renderProfileBadges(); if(currentRoom) renderSeats();
-    toast(v === 1 ? "آيديك رجع 1 👑 الآيدي الذهبي الأول" : "صار آيدي حسابك " + v + " وانحفظ ثابت 🪪"); sndGift();
+    var v = parseIdInput($("myIdInput").value);
+    if(isNaN(v)){ toast("حط رقم آيدي صحيح"); sndError(); return; }
+    saveIdBtn.disabled = true;
+    assignIdChecked(ME, v, function(ok, msg){
+      saveIdBtn.disabled = false;
+      if(!ok){ toast(msg); sndError(); return; }
+      if(!setMyAccountId(v)){ toast("هذا الآيدي مستخدم لحساب آخر"); sndError(); return; }
+      renderProfileBadges(); if(currentRoom) renderSeats();
+      toast(v === 1 ? "آيديك رجع 1 👑 الآيدي الذهبي الأول" : "صار آيدي حسابك " + v + " وانحفظ ثابت 🪪"); sndGift();
+    });
   });
 
   /* ---------- Cups, CP, badges rendering ---------- */
@@ -8573,19 +8724,34 @@
   }
   function ensureRoomIds(){
     var savedRoomIds = lsReadJSON(ROOM_IDS_LS_KEY) || {};
+    /* آيدي الغرفة فريد: ما بيتكرر بين غرفتين وما بيتصادم مع آيدي حساب،
+       فالبحث بالآيدي بيلاقي غرفة وحدة بس. غرفة الخادم بتضل بآيديها. */
+    var seen = {};
+    Object.keys(userIds).forEach(function(n){ seen[Number(userIds[n])] = true; });
+    if(myId >= 1) seen[myId] = true;
+    seen[OWNER_ID] = true;
+    var changed = false;
     rooms.forEach(function(r, i){
       /* آيدي معيّن لأي غرفة بيضل ثابت بعد إعادة الفتح، والأساسي مربوط بآيدي الغرفة مو بترتيبها */
       if(savedRoomIds[r.id]) r.roomId = Number(savedRoomIds[r.id]);
       if(!r.roomId) r.roomId = ((r.id >= 1 && r.id <= ROOM_ID_BASE.length) ? ROOM_ID_BASE[r.id - 1] : null) || (900000 + (Math.abs(r.id) % 9000));
+      if(seen[r.roomId] && !r.serverRoom){
+        var v = r.roomId;
+        while(seen[v]) v++;
+        r.roomId = v; changed = true;
+      }
+      seen[r.roomId] = true;
       if(!r.supporters){
         var names = [r.host ? r.host.name : "ضيف"].concat(r.seaters.filter(Boolean).map(function(p){ return p.name; }));
         r.supporters = names.map(function(n, k){ return { name:n, value: Math.max(60, (r.cupPoints || 1000) - k * 173 - (k * k * 7)) }; });
         r.supporters.push({ name:ME, value: 420 });
       }
     });
+    if(changed) saveRoomIdOverrides();
   }
   function roomIdTaken(id, exceptRoom){
-    return rooms.some(function(r){ return r !== exceptRoom && r.roomId === id; });
+    id = Number(id);
+    return rooms.some(function(r){ return r !== exceptRoom && Number(r.roomId) === id; });
   }
   /* Wrap admin panel: room ID management */
   var _openAdminOrig = openAdmin;
@@ -8602,9 +8768,10 @@
     inp.setAttribute("aria-label", "آيدي الغرفة الجديد");
     var btn = document.createElement("button"); btn.className = "mini-btn good"; btn.textContent = "تعيين الآيدي";
     btn.addEventListener("click", function(){
-      var v = parseInt(inp.value, 10);
-      if(!v || v < 1){ toast("حط رقم آيدي صحيح للغرفة"); sndError(); return; }
-      if(roomIdTaken(v, currentRoom)){ toast("هالآيدي محجوز لغرفة تانية"); sndError(); return; }
+      var v = parseIdInput(inp.value);
+      if(isNaN(v)){ toast("حط رقم آيدي صحيح للغرفة"); sndError(); return; }
+      if(roomIdTaken(v, currentRoom)){ toast("هذا الآيدي مستخدم لغرفة أخرى — اختر رقم تاني"); sndError(); return; }
+      if(idTaken(v, "__room__")){ toast("هذا الآيدي مستخدم لحساب آخر — اختر رقم تاني للغرفة"); sndError(); return; }
       var oldRoomId = currentRoom.roomId;
       currentRoom.roomId = v;
       saveRoomIdOverrides(); saveMyRooms();
@@ -8745,7 +8912,7 @@
     var agencyName = agencyOf(name);
     var body = $("userProfileBody"); if(!body) return;
     body.innerHTML =
-      '<div style="text-align:center"><div class="profile-pop-ava framed' + (isMe ? " " + frameObj().cls : "") + '" style="background:linear-gradient(135deg,' + p.color + ',' + p.color + 'cc)">' + (isMe && myPhoto ? '<img src="' + myPhoto + '" alt="صورة بروفايلي" />' : esc(name.charAt(0))) + '</div>' +
+      '<div style="text-align:center"><div class="profile-pop-ava framed' + (isMe ? " " + frameObj().cls : "") + '" style="background:linear-gradient(135deg,' + p.color + ',' + p.color + 'cc)">' + ((isMe && myPhoto) ? '<img src="' + myPhoto + '" alt="صورة بروفايلي" />' : knownUserPhotos[name] ? '<img src="' + knownUserPhotos[name] + '" alt="صورة ' + esc(name) + '" />' : esc(name.charAt(0))) + '</div>' +
       '<div style="font-size:19px;font-weight:900">' + esc(name) + (isMe ? adminBadgeHTML() + vipBadgeHTML() + cpBadgeHTML() : (name === OWNER_NAME ? ownerBadgeHTML() : "") + (typeof vipBadgeFor === "function" ? vipBadgeFor(name) : "")) + '</div>' +
       '<div style="margin-top:5px">' + idChipHTML(name, getUserId(name)) + ' <span class="lvl">Lv.' + lvl + '</span>' + (agencyName ? ' <span class="tag">🏢 ' + esc(agencyName) + '</span>' : '') + '</div>' +
       '<p class="profile-bio">' + esc(bio) + '</p>' +
@@ -9109,40 +9276,204 @@
     else toast(txt);
   }
   function inviteTextRoom(r){ return "🎙️ تعال على غرفتي بحلا شات: «" + r.name + "» — ابحث بالآيدي " + (r.roomId || r.id) + " وادخل فوراً! كود الدعوة: HALA-" + (r.roomId || r.id); }
+  var searchSeq = 0;
+  function knownSearchNames(){
+    var map = {}, list = [];
+    function add(n){ if(n && !map[n]){ map[n] = true; list.push(n); } }
+    add(ME); add(OWNER_NAME);
+    if(typeof FRIENDS !== "undefined") FRIENDS.forEach(function(f){ add(f.name); });
+    NAMES_POOL.forEach(add);
+    Object.keys(userIds).forEach(add);
+    rooms.forEach(function(r){
+      if(r.host) add(r.host.name);
+      (r.seaters || []).forEach(function(p){ if(p) add(p.name); });
+    });
+    if(typeof conversations !== "undefined") conversations.forEach(function(c){ add(c.name); });
+    list.forEach(function(n){ getUserId(n); });   // كل معروف إله آيدي فريد قبل البحث
+    return list;
+  }
+  function searchPersonCard(name, id, photo){
+    var p = person(name, 10);
+    var isMe = name === ME;
+    var img = (isMe && myPhoto) ? myPhoto
+      : (photo && validCoverUrl(photo)) ? photo : knownUserPhotos[name];
+    var d = document.createElement("div"); d.className = "conv-item";
+    d.style.flexWrap = "wrap"; d.style.color = "#241b3a";
+    d.innerHTML = '<div class="conv-ava" style="background:' + p.color + '">' +
+      (img ? '<img src="' + img + '" alt="صورة ' + esc(name) + '" />' : esc(name.charAt(0))) + '</div>' +
+      '<div class="ci-body"><div class="ci-name">' + esc(name) + (isMe ? " (أنت)" : "") + ' ' + idChipHTML(name, id) + '</div>' +
+      '<div class="ci-last" style="color:#6b6480;white-space:normal">حساب · ID: ' + id + '</div></div>';
+    var acts = document.createElement("div");
+    acts.style.cssText = "flex:1 1 100%;display:flex;gap:6px;flex-wrap:wrap";
+    function actBtn(label, cls, fn){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "follow-btn" + (cls ? " " + cls : "");
+      b.textContent = label;
+      b.addEventListener("click", function(){ fn(b); });
+      acts.appendChild(b);
+      return b;
+    }
+    actBtn("👤 الملف الشخصي", "", function(){ openUserProfile(name); });
+    if(!isMe){
+      actBtn("💬 رسالة", "on", function(){
+        var c = conversations.filter(function(x){ return x.name === name; })[0];
+        if(!c){
+          c = { name:name, lvl:10, unread:0, msgs:[] };
+          conversations.push(c); renderConvs();
+        }
+        showView("messages"); openThread(c);
+      });
+      actBtn(following[name] ? "أتابعُه ✓" : "متابعة +", "on", function(b){
+        following[name] = !following[name];
+        if(!following[name]) delete following[name];
+        b.textContent = following[name] ? "أتابعُه ✓" : "متابعة +";
+        renderFriends(); renderProfileStats(); checkBadges();
+        toast(following[name] ? "صرت تتابع " + name : "ألغيت متابعة " + name);
+      });
+      actBtn("🎁 هدية", "on", function(){
+        var idx = currentRoom ? currentRoom.seaters.findIndex(function(x){ return x && x.name === name; }) : -1;
+        var isHost = !!(currentRoom && currentRoom.host && currentRoom.host.name === name);
+        if(!currentRoom || (!isHost && idx < 0)){
+          toast("لتهدي " + name + " ادخل غرفة هو مضيفها أو قاعد فيها عالمايك 🎁");
+          return;
+        }
+        giftTarget = isHost ? "host" : idx;
+        renderGiftGrid(); renderTargets(); renderRecipRow(); applyGiftFilter(); updateCoins();
+        $("giftOverlay").classList.remove("hidden");
+      });
+      actBtn("🪙 شحن", "on", function(){
+        showView("agents");
+        setTimeout(function(){
+          var inp = document.getElementById("topupRecipientId");
+          if(inp){
+            inp.value = id;
+            inp.dispatchEvent(new Event("input", { bubbles:true }));
+            inp.scrollIntoView({ behavior:"smooth", block:"center" });
+          }
+          toast("شحن لحساب " + name + " · ID: " + id + " — تأكد من الاسم قبل الاعتماد 🪙");
+        }, 120);
+      });
+    }
+    d.appendChild(acts);
+    return d;
+  }
+  function searchRoomCard(r){
+    var rid = r.roomId || r.id;
+    var d = document.createElement("div"); d.className = "conv-item";
+    d.style.flexWrap = "wrap"; d.style.color = "#241b3a";
+    d.innerHTML = '<div class="conv-ava" style="background:' + avaColor(r.name) + '">' +
+      (r.cover && validCoverUrl(r.cover) ? '<img src="' + r.cover + '" alt="صورة غرفة ' + esc(r.name) + '" />' : "🎙️") + '</div>' +
+      '<div class="ci-body"><div class="ci-name">' + esc(r.name) + '</div>' +
+      '<div class="ci-last" style="color:#6b6480;white-space:normal">غرفة · Room ID: ' + rid + ' · المضيف: ' + esc(r.host ? r.host.name : "—") +
+      (r.host ? " (ID: " + getUserId(r.host.name) + ")" : "") +
+      ((r.passcode || r.hasPasscode) ? ' · 🔑 بدها كلمة سر' : '') + '</div></div>';
+    var acts = document.createElement("div");
+    acts.style.cssText = "flex:1 1 100%;display:flex;gap:6px;flex-wrap:wrap";
+    var jb = document.createElement("button"); jb.className = "follow-btn"; jb.textContent = "دخول";
+    jb.addEventListener("click", function(){ enterRoom(r, false); });
+    var ib = document.createElement("button"); ib.className = "follow-btn on"; ib.textContent = "🔗 دعوة";
+    ib.addEventListener("click", function(){ copyText(inviteTextRoom(r), "اننسخ رابط/كود الدعوة — ابعته لرفقاتك 🔗"); });
+    acts.appendChild(jb); acts.appendChild(ib);
+    d.appendChild(acts);
+    return d;
+  }
+  /* بحث بالآيدي المضبوط (أرقام عربية ومسافات بتنظّف) بيلاقي الحساب/الغرفة
+     الوحيدة صاحبة الآيدي، وبحث بجزء من الاسم، وبيتحقق من الخادم كمان
+     GET /auth/lookup?id= أو ?name= للحسابات الحقيقية مو الموجودة محلياً */
   function doSearch(){
-    var v = parseInt($("searchIdInput").value, 10);
-    var box = $("searchResults"); box.innerHTML = "";
-    if(!v){ box.innerHTML = '<p class="sound-hint">حط رقم آيدي بالأول: آيدي غرفة (متل 888001) أو آيدي شخص (متل 1).</p>'; return; }
-    var found = false;
-    rooms.filter(function(r){ return (r.roomId || r.id) === v; }).forEach(function(r){
-      found = true;
-      var d = document.createElement("div"); d.className = "conv-item";
-      d.innerHTML = '<div class="conv-ava" style="background:' + avaColor(r.name) + '">🎙️</div><div class="ci-body"><div class="ci-name">' + esc(r.name) + '</div><div class="ci-last">غرفة · Room ID: ' + (r.roomId || r.id) + ' · المضيف: ' + esc(r.host ? r.host.name : "—") + (r.passcode ? ' · 🔑 بدها كلمة سر' : '') + '</div></div>';
-      var jb = document.createElement("button"); jb.className = "follow-btn"; jb.textContent = "دخول";
-      jb.addEventListener("click", function(){ enterRoom(r, false); });
-      var ib = document.createElement("button"); ib.className = "follow-btn on"; ib.textContent = "🔗 دعوة";
-      ib.addEventListener("click", function(){ copyText(inviteTextRoom(r), "اننسخ رابط/كود الدعوة — ابعته لرفقاتك 🔗"); });
-      d.appendChild(jb); d.appendChild(ib);
-      box.appendChild(d);
-    });
-    var allNames = {};
-    allNames[ME] = true;
-    FRIENDS.forEach(function(f){ allNames[f.name] = true; });
-    NAMES_POOL.forEach(function(n){ allNames[n] = true; });
-    rooms.forEach(function(r){ if(r.host) allNames[r.host.name] = true; r.seaters.forEach(function(s){ if(s) allNames[s.name] = true; }); });
-    Object.keys(allNames).filter(function(n){ return getUserId(n) === v; }).forEach(function(n){
-      found = true;
-      var p = person(n, 10);
-      var d = document.createElement("div"); d.className = "conv-item";
-      d.innerHTML = '<div class="conv-ava" style="background:' + p.color + '">' + esc(n.charAt(0)) + '</div><div class="ci-body"><div class="ci-name">' + esc(n) + (n === ME ? " (أنت)" : "") + '</div><div class="ci-last">شخص · ID: ' + v + '</div></div>';
-      var pb = document.createElement("button"); pb.className = "follow-btn"; pb.textContent = "👤 الملف الشخصي";
-      pb.addEventListener("click", function(){ openUserProfile(n); });
-      var ib2 = document.createElement("button"); ib2.className = "follow-btn on"; ib2.textContent = "🔗 دعوة";
-      ib2.addEventListener("click", function(){ copyText("🎙️ تعال على حلا شات! أنا " + ME + " (ID: " + myId + ") — ابحث بالآيدي " + myId + " وتابعني. كود الدعوة: HALA-USER-" + myId, "اننسخت دعوتك الشخصية 🔗"); });
-      d.appendChild(pb); d.appendChild(ib2);
-      box.appendChild(d);
-    });
-    if(!found) box.innerHTML = '<p class="sound-hint">ما لقيت لا غرفة ولا شخص بهالآيدي ' + v + ' — تأكد من الرقم. (جرّب 888001 لغرفة، أو 1 لحسابك أنت)</p>';
+    var raw = $("searchIdInput").value || "";
+    var q = normalizeIdDigits(raw).trim().replace(/\s+/g, " ");
+    var box = $("searchResults");
+    var seq = ++searchSeq;
+    box.innerHTML = "";
+    if(!q){
+      box.innerHTML = '<p class="sound-hint">ابحث بالآيدي (متل 1 أو ٨٨٨٠٠١) أو بجزء من الاسم (متل سار).</p>';
+      return;
+    }
+    ensureRoomIds();
+    var names = knownSearchNames();
+    var idQuery = parseIdInput(q);
+    var byId = {}, byName = {}, shownRooms = {}, found = 0;
+    function addPerson(name, id, photo, fromServer){
+      var existing = byId[id] || byName[name];
+      if(existing){
+        if(fromServer){
+          var card = searchPersonCard(name, id, photo);
+          existing.replaceWith(card);
+          byId[id] = card; byName[name] = card;
+        }
+        return;
+      }
+      var c = searchPersonCard(name, id, photo);
+      byId[id] = c; byName[name] = c; found++;
+      box.appendChild(c);
+    }
+    function addRoom(r){
+      var rid = Number(r.roomId || r.id);
+      if(shownRooms[rid]) return;
+      shownRooms[rid] = true; found++;
+      box.appendChild(searchRoomCard(r));
+    }
+    if(!isNaN(idQuery)){
+      names.filter(function(n){ return getUserId(n) === idQuery; })
+        .slice(0, 1).forEach(function(n){ addPerson(n, idQuery); });
+      rooms.filter(function(r){ return Number(r.roomId || r.id) === idQuery; })
+        .slice(0, 1).forEach(addRoom);
+    } else {
+      var ql = q.toLowerCase();
+      names.filter(function(n){ return n.toLowerCase().indexOf(ql) !== -1; })
+        .slice(0, 20).forEach(function(n){ addPerson(n, getUserId(n)); });
+      rooms.filter(function(r){ return r.name.toLowerCase().indexOf(ql) !== -1; })
+        .slice(0, 10).forEach(addRoom);
+    }
+    var loading = document.createElement("p");
+    loading.className = "sound-hint";
+    loading.textContent = found ? "عم نتحقق من خادم حلا شات كمان…" : "عم نبحث بخادم حلا شات…";
+    box.appendChild(loading);
+    function notFound(){
+      if(found) return;
+      box.innerHTML = '<p class="sound-hint">ما لقينا ' +
+        (!isNaN(idQuery)
+          ? 'حساب أو غرفة بهالآيدي ' + idQuery + ' — تأكد من الرقم'
+          : 'حساب أو غرفة بهالاسم «' + esc(q) + '» — تأكد من الاسم') +
+        ' وحاول مرة تانية.</p>';
+    }
+    var url = HALA_SERVER + "/auth/lookup?" +
+      (!isNaN(idQuery) ? "id=" + encodeURIComponent(idQuery)
+                       : "name=" + encodeURIComponent(q));
+    fetchWithTimeout(url, { headers:authHeaders({}) }, 4000)
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(data){
+        if(seq !== searchSeq) return;
+        if(loading.parentNode) loading.remove();
+        var list = [];
+        if(data){
+          if(Array.isArray(data.accounts)) list = data.accounts;
+          else if(Array.isArray(data.users)) list = data.users;
+          else if(Array.isArray(data.results)) list = data.results;
+          else if(data.user) list = [data.user];
+          else if(data.account) list = [data.account];
+          else if(data.result) list = [data.result];
+          else if(data.id && data.name) list = [data];
+        }
+        list.forEach(function(a){
+          if(!a) return;
+          var aid = Number(a.id || a.userId || a.accountId);
+          var aname = (typeof (a.name || a.username) === "string")
+            ? (a.name || a.username).trim().slice(0, 24) : "";
+          if(!aid || aid < 1 || !aname) return;
+          if(!isNaN(idQuery) && aid !== idQuery) return;
+          var photo = a.photo || a.avatar || a.avatarUrl || a.image || null;
+          registerServerUserId(aname, aid, photo);
+          addPerson(aname, aid, photo, true);
+        });
+        notFound();
+      })
+      .catch(function(){
+        if(seq !== searchSeq) return;
+        if(loading.parentNode) loading.remove();
+        notFound();
+      });
   }
   var invMe = $("inviteMeBtn");
   if(invMe) invMe.addEventListener("click", function(){
@@ -9155,6 +9486,12 @@
   });
   $("searchIdBtn").addEventListener("click", doSearch);
   $("searchIdInput").addEventListener("keydown", function(e){ if(e.key === "Enter") doSearch(); });
+  var searchDebounce = null;
+  $("searchIdInput").addEventListener("input", function(){
+    clearTimeout(searchDebounce);
+    if(!this.value.trim()){ searchSeq++; $("searchResults").innerHTML = ""; return; }
+    searchDebounce = setTimeout(doSearch, 350);
+  });
 
   /* ----- Global rankings ----- */
   var rankMode = "supporters";
@@ -10488,12 +10825,20 @@
   function allUsers(){
     var map = {};
     map[ME] = { name: ME, lvl: 8 };
+    if(!map[OWNER_NAME]) map[OWNER_NAME] = { name: OWNER_NAME, lvl: 8 };
     FRIENDS.forEach(function(f){ map[f.name] = { name: f.name, lvl: f.lvl }; });
     rooms.forEach(function(r){
       if(r.host && !map[r.host.name]) map[r.host.name] = { name: r.host.name, lvl: r.host.lvl };
       r.seaters.forEach(function(p){ if(p && !map[p.name]) map[p.name] = { name: p.name, lvl: p.lvl }; });
     });
-    return Object.keys(map).map(function(k){ return map[k]; }).sort(function(a, b){
+    Object.keys(userIds).forEach(function(n){ if(!map[n]) map[n] = { name: n, lvl: 10 }; });
+    var seenIds = {};
+    return Object.keys(map).map(function(k){ return map[k]; }).filter(function(u){
+      var uid = getUserId(u.name);   // ما بيظهر حسابان بنفس الآيدي بأي قائمة
+      if(seenIds[uid]) return false;
+      seenIds[uid] = true;
+      return true;
+    }).sort(function(a, b){
       if(a.name === ME) return -1;
       if(b.name === ME) return 1;
       return b.lvl - a.lvl;
@@ -10622,7 +10967,7 @@
         : '<p class="hint">لسا ما عملت إجراءات إدارة هالجلسة — جرّب منح VIP أو عملات من تبويب المستخدمين.</p>') + "</div>";
   }
   function adminUsersListHTML(){
-    var q = adminUserQuery.trim();
+    var q = normalizeIdDigits(adminUserQuery).trim().replace(/\s+/g, " ");
     var users = allUsers().filter(function(u){ return !q || u.name.indexOf(q) !== -1 || String(getUserId(u.name)) === q || (window.HALA_META_SEARCH && window.HALA_META_SEARCH(u.name).indexOf(q) !== -1); });
     if(!users.length) return '<p class="hint">ما في مستخدمين مطابقين للبحث.</p>';
     var rows = users.map(function(u){
@@ -11095,13 +11440,19 @@
         return;
       }
       if(act === "user-id" && name){
-        var v = parseInt(rowField(b, "newid"), 10);
-        if(!v || v < 1){ toast("حط آيدي صحيح أكبر من صفر"); sndError(); return; }
-        if(v !== getUserId(name) && idTaken(v, name)){ toast("هالآيدي محجوز لحساب تاني"); sndError(); return; }
-        if(name === ME){ setMyAccountId(v); } else { userIds[name] = v; saveUserIdOverrides(); }
-        logAdmin("تعيين آيدي " + name + " = " + v);
-        renderProfileBadges();
-        afterAdminChange("صار آيدي " + name + " هو " + v + " 🪪"); sndGift(); return;
+        var v = parseIdInput(rowField(b, "newid"));
+        if(isNaN(v)){ toast("حط آيدي صحيح أكبر من صفر"); sndError(); return; }
+        b.disabled = true;
+        assignIdChecked(name, v, function(ok, msg){
+          b.disabled = false;
+          if(!ok){ toast(msg); sndError(); return; }
+          if(name === ME){ if(!setMyAccountId(v)){ toast("هذا الآيدي مستخدم لحساب آخر"); sndError(); return; } }
+          else { userIds[name] = v; saveUserIdOverrides(); }
+          logAdmin("تعيين آيدي " + name + " = " + v);
+          renderProfileBadges();
+          afterAdminChange("صار آيدي " + name + " هو " + v + " 🪪"); sndGift();
+        });
+        return;
       }
       if(act === "user-profile" && name){ openUserProfile(name); return; }
       if(act === "user-msg" && name){
@@ -11351,9 +11702,10 @@
       if(act === "portal-charge"){
         var ag2 = portalAgent();
         if(!ag2) return;
-        var targetId = parseInt($("chargeUserId").value, 10);
-        if(!targetId || targetId < 1){ toast("حط آيدي المستخدم اللي بدك تشحنله"); sndError(); return; }
-        var targetName = targetId === myId ? ME : Object.keys(userIds).filter(function(n){ return userIds[n] === targetId; })[0];
+        var targetId = parseIdInput($("chargeUserId").value);
+        if(isNaN(targetId)){ toast("حط آيدي المستخدم اللي بدك تشحنله"); sndError(); return; }
+        knownSearchNames();
+        var targetName = targetId === myId ? ME : Object.keys(userIds).filter(function(n){ return Number(userIds[n]) === targetId; })[0];
         if(!targetName){ toast("ما لقيت مستخدم بهالآيدي " + targetId + " — تأكد من الرقم"); sndError(); return; }
         var custom = parseInt($("chargeCustom").value, 10);
         var pkg = PKGS[parseInt($("chargePkg").value, 10)] || PKGS[0];
@@ -12563,17 +12915,21 @@
     var name = (inp ? inp.value : "").trim().replace(/\s+/g, " ").slice(0, 24);
     if(name.length < 2){ signupError("اكتب اسمك أولاً — حرفين على الأقل ✏️"); if(inp) inp.focus(); return; }
     if(name === OWNER_NAME){ signupError("اسم «محمد» محجوز للسوبر أدمن — اختر اسمك الخاص"); if(inp) inp.focus(); return; }
-    var taken = FRIENDS.some(function(f){ return f.name === name; }) ||
+    knownSearchNames();   // كل معروف بياخد آيديه الفريد قبل ما نولّد آيدي جديد
+    ensureRoomIds();
+    var taken = !!userIds[name] || FRIENDS.some(function(f){ return f.name === name; }) ||
       rooms.some(function(r){
         return (r.host && r.host.name === name) || r.seaters.some(function(p){ return p && p.name === name; });
       });
     if(taken){ signupError("هالاسم مستخدم من شخص تاني بحلا شات — اختر اسم تاني"); if(inp) inp.focus(); return; }
-    /* آيدي فريد خاص بالحساب الجديد، مو 1 أبداً ومو محجوز لحدا */
+    /* آيدي فريد خاص بالحساب الجديد: بينفحص ضد كل الحسابات المعروفة
+       وآيديات الغرف والآيدي 1 المحجوز، وبيتولّد من جديد عند أي تصادم */
     var id = 0, guard = 0;
     do{
       id = 100000 + Math.floor(Math.random() * 900000);
       guard++;
-    }while(idTaken(id, name) && guard < 60);
+    }while(idTaken(id, name) && guard < 200);
+    while(idTaken(id, name)) id++;
     myRole = "member";
     myAccountId = id;
     myId = id;
@@ -12724,6 +13080,8 @@
     prevCoins = coins; prevName = ME; prevPhoto = myPhoto;
     Object.keys(userIds).forEach(function(n){ if(n !== ME && userIds[n] === id) delete userIds[n]; });
     userIds[ME] = id;
+    saveUserIdOverrides();
+    if(typeof ensureRoomIds === "function") ensureRoomIds();   // غرفة محلية بنفس آيدي حسابي بتاخد آيدي فريد تاني
     persistIdentity();
     saveMyRooms();
     persistLocalAccount();
@@ -14015,7 +14373,7 @@
     liveSocket.on("room-state", function(st){
       if(!currentRoom) return;
       liveUsers = {};
-      (st.users || []).forEach(function(u){ liveUsers[u.id] = { name:u.name, seat:(u.seat === undefined ? null : u.seat) }; if(u.meta && window.HALA_SET_USER_META) window.HALA_SET_USER_META(u.name, u.meta); });
+      (st.users || []).forEach(function(u){ liveUsers[u.id] = { name:u.name, seat:(u.seat === undefined ? null : u.seat) }; if(u.userId || u.accountId) registerServerUserId(u.name, u.userId || u.accountId, u.photo || u.avatar); if(u.meta && window.HALA_SET_USER_META) window.HALA_SET_USER_META(u.name, u.meta); });
       liveSeatsArr = (st.seats || []).slice();
       while(liveSeatsArr.length < 8) liveSeatsArr.push(null);
       liveJoined = true;
@@ -14027,6 +14385,7 @@
     });
     liveSocket.on("user-joined", function(u){
       liveUsers[u.id] = { name:u.name, seat:null };
+      if(u.userId || u.accountId) registerServerUserId(u.name, u.userId || u.accountId, u.photo || u.avatar);
       if(u.meta && window.HALA_SET_USER_META) window.HALA_SET_USER_META(u.name, u.meta);
       if(currentRoom && liveJoined){
         sysMsg("انضم " + u.name + " إلى الغرفة 🟢");
@@ -18686,22 +19045,42 @@
       return Number(store.agentBalance[agentId] || 0);
     }
     function lookupLocalName(id){
-      id = Number(id);
-      if(!id) return null;
+      id = parseIdInput(id);
+      if(isNaN(id)) return null;
       if(id === myTopupId() || id === Number(myAccountId)) return { name:ME, verified:true };
+      if(typeof knownSearchNames === "function") knownSearchNames();
       var names = Object.keys(typeof userIds !== "undefined" ? userIds : {});
       for(var i = 0; i < names.length; i++)
         if(Number(userIds[names[i]]) === id) return { name:names[i], verified:true };
       return null;
     }
     function lookupServerName(id){
-      return fetch(HALA_SERVER + "/account/state?id=" + encodeURIComponent(id),
-        { headers:authHeaders({}) })
+      id = parseIdInput(id);
+      if(isNaN(id)) return Promise.resolve(null);
+      return fetchWithTimeout(HALA_SERVER + "/auth/lookup?id=" + encodeURIComponent(id),
+        { headers:authHeaders({}) }, 4000)
         .then(function(r){ return r.ok ? r.json() : null; })
         .then(function(data){
-          var st = data && data.state ? data.state : data;
-          var nm = st && typeof st.name === "string" ? st.name.trim() : "";
-          return nm ? { name:nm.slice(0, 24), verified:true } : null;
+          var a = data && (data.user || data.account || data.result ||
+            (Array.isArray(data.accounts) && data.accounts[0]) ||
+            (Array.isArray(data.users) && data.users[0]) || data);
+          var nm = a && typeof (a.name || a.username) === "string"
+            ? (a.name || a.username).trim() : "";
+          var aid = a ? Number(a.id || a.userId || a.accountId) : 0;
+          if(nm && (!aid || aid === id)){
+            registerServerUserId(nm.slice(0, 24), id,
+              a.photo || a.avatar || a.avatarUrl || a.image);
+            return { name:nm.slice(0, 24), verified:true };
+          }
+          return fetch(HALA_SERVER + "/account/state?id=" + encodeURIComponent(id),
+            { headers:authHeaders({}) })
+            .then(function(r){ return r.ok ? r.json() : null; })
+            .then(function(data2){
+              var st = data2 && data2.state ? data2.state : data2;
+              var nm2 = st && typeof st.name === "string" ? st.name.trim() : "";
+              if(nm2) registerServerUserId(nm2.slice(0, 24), id, st.photo || st.avatar);
+              return nm2 ? { name:nm2.slice(0, 24), verified:true } : null;
+            });
         }).catch(function(){ return null; });
     }
 
@@ -19000,7 +19379,7 @@
         '<section class="topup-card"><h3>🧾 ٢) لمين الشحن وكيف؟</h3>' +
         '<div class="topup-form">' +
         '<div class="topup-field"><label for="topupRecipientId">آيدي المستلم</label>' +
-        '<input class="topup-input" id="topupRecipientId" type="number" min="1" inputmode="numeric" ' +
+        '<input class="topup-input" id="topupRecipientId" type="text" inputmode="numeric" autocomplete="off" ' +
         'placeholder="مثال: 1" aria-label="آيدي المستلم" /></div>' +
         '<div class="topup-field"><label for="topupChannel">جهة الاعتماد</label>' +
         '<select class="topup-select" id="topupChannel" aria-label="جهة اعتماد الشحن"></select></div>' +
@@ -19065,7 +19444,7 @@
       });
       viewAgents.addEventListener("input", function(e){
         if(e.target.id === "topupRecipientId"){
-          form.recipientId = e.target.value;
+          form.recipientId = normalizeIdDigits(e.target.value).replace(/\s+/g, "");
           form.confirmed = false;
           var cb = document.getElementById("topupConfirm");
           if(cb) cb.checked = false;
