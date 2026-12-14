@@ -4279,8 +4279,50 @@
   .e3d-picker button{ display:flex; align-items:center; gap:10px; width:100%; text-align:start; background:rgba(255,255,255,.08);
     border:1px solid rgba(255,255,255,.16); color:#fff; font-weight:800; font-size:15px; border-radius:14px; padding:9px 12px; margin-bottom:8px; min-height:3rem; }
   .e3d-picker .lg-ava{ width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:900; color:#fff; flex:0 0 auto; }
+
+  /* دخولية «ملك الشطرنج» الحصرية — مو للبيع، للمالك أو شحن شهري 3000$+ */
+  .chess-card{ border:1.5px solid rgba(255,201,77,.75);
+    background:radial-gradient(320px 160px at 50% -20px, rgba(245,166,35,.38), transparent 65%),rgba(255,255,255,.07);
+    box-shadow:0 16px 36px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.25); }
+  .chess-thumb{ position:relative; height:118px; border-radius:14px; overflow:hidden; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(220px 120px at 50% 8%, rgba(255,217,122,.55), transparent 62%),linear-gradient(165deg,#2a1060,#0d0430 80%); }
+  .chess-thumb::before{ content:""; position:absolute; inset:auto 0 0 0; height:38px; opacity:.45;
+    background:repeating-conic-gradient(#f5a623 0% 25%, #1c0a4a 0% 50%); background-size:38px 38px;
+    -webkit-mask-image:linear-gradient(180deg,transparent,#000); mask-image:linear-gradient(180deg,transparent,#000); }
+  .chess-king{ font-size:78px; line-height:1; color:#ffd97a; position:relative; z-index:1;
+    text-shadow:0 0 26px rgba(245,166,35,.85),0 14px 24px rgba(0,0,0,.6);
+    animation:e3dThumbSway 2.6s ease-in-out infinite alternate; }
+  .chess-lock{ position:absolute; top:8px; inset-inline-end:8px; z-index:3; font-size:18px;
+    background:rgba(10,4,30,.72); border:1.5px solid rgba(255,201,77,.7); border-radius:50%;
+    width:38px; height:38px; display:flex; align-items:center; justify-content:center; }
+  .chess-prog{ height:10px; border-radius:99px; background:rgba(255,255,255,.16); overflow:hidden; }
+  .chess-prog i{ display:block; height:100%; border-radius:99px;
+    background:linear-gradient(90deg,#f5a623,#ff4d8d); transition:width .5s ease; }
+  .chess-prog-txt{ font-size:12.5px; font-weight:800; color:rgba(255,255,255,.88); line-height:1.75; }
+  .h3d-btns button[disabled]{ opacity:.55; }
+  /* مشهد فيديو ملك الشطرنج بملء الشاشة مع الصوت */
+  .chess-ov{ position:fixed; inset:0; z-index:170; overflow:hidden; color:#fff; background:#0a0224; }
+  .chess-ov video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .chess-ov::after{ content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(180deg,rgba(10,2,36,.42),transparent 30%,transparent 52%,rgba(10,2,36,.8)); }
+  .chess-fallback{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:min(52vw,300px); color:#ffd97a;
+    text-shadow:0 0 60px rgba(245,166,35,.9),0 24px 44px rgba(0,0,0,.65);
+    background:radial-gradient(560px 360px at 50% 38%, rgba(245,166,35,.4), transparent 65%),linear-gradient(180deg,#1c0a4a,#0a0224); }
+  .chess-ov .e3d-tag,.chess-ov .e3d-close{ z-index:9; }
+  .chess-ov .e3d-plate{ z-index:8; }
+  .chess-ov .e3d-progress i{ animation-duration:4.5s; }
+  .chess-ov.preview .e3d-plate{ bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 158px); }
+  .chess-ov.preview .e3d-progress i{ animation:e3dProg 4.5s linear infinite; }
+  .chess-bar{ position:absolute; inset-inline:0; bottom:0; z-index:9;
+    padding:14px 16px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 16px);
+    background:linear-gradient(180deg,transparent,rgba(10,3,32,.94) 36%);
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .chess-sound{ position:absolute; top:calc(env(safe-area-inset-top,0px) + 72px); inset-inline-end:14px; z-index:9;
+    min-height:2.9rem; border-radius:999px; padding:9px 16px; font-weight:900; font-size:14px; color:#422006;
+    background:linear-gradient(135deg,#ffe9b8,#f5a623); box-shadow:0 12px 26px rgba(0,0,0,.5); }
   @media (prefers-reduced-motion: reduce){
-    .e3d-vehicle,.e3d-bob,.e3d-shadow,.e3d-rays,.e3d-thumb .e3d-thumb-veh,.g3d-thumb,
+    .e3d-vehicle,.e3d-bob,.e3d-shadow,.e3d-rays,.e3d-thumb .e3d-thumb-veh,.g3d-thumb,.chess-king,
     .frame-st_frame_3d_crown::before,.frame-st_frame_3d_crown::after,
     .e3d .wheel,.e3d .leg,.e3d .wing,.e3d .flagwave,.e3d .tailflow,.e3d-cloud,.e3d-wave{ animation:none !important; }
     .e3d.live,.e3d.gift-live{ animation-duration:.1s; }
@@ -8646,9 +8688,14 @@
         var item = document.createElement("div"); item.className = "entry-item" + (selE ? " sel" : "");
         item.innerHTML = '<div class="entry-preview">' + e.icon + '</div><div class="fname">' + e.name + '</div><div class="fdesc">' + e.desc + (lockedE ? '<br>🔒 بدها VIP' + e.needVip : '') + '</div>';
         var bb = document.createElement("button"); bb.className = "buy-btn";
-        bb.textContent = selE ? "مُختارة حالياً ✓" : lockedE ? "مقفلة — VIP" + e.needVip : ownedE ? "استخدم هالدخولية" : "شراء " + fmt(e.price) + " عملة";
+        bb.textContent = selE ? "مُختارة حالياً ✓" : e.id === "st_entry_chess_king" ? "حصري · شحن شهري 3000$+" : lockedE ? "مقفلة — VIP" + e.needVip : ownedE ? "استخدم هالدخولية" : "شراء " + fmt(e.price) + " عملة";
         bb.disabled = selE;
         bb.addEventListener("click", function(){
+          if(e.id === "st_entry_chess_king"){
+            /* حصرية ومو للبيع: التفعيل بس بعد تحقق الأهلية من الخادم */
+            if(typeof activateChess === "function") activateChess();
+            return;
+          }
           if(lockedE){ toast("هالدخولية بدها VIP" + e.needVip); sndError(); return; }
           if(!ownedE){
             if(coins < e.price){ toast("رصيدك ما بيكفي"); sndError(); return; }
@@ -12792,6 +12839,8 @@
       var prod = (STORE_PRODUCTS[c[0]] || []).filter(function(x){ return x.id === id; })[0];
       if(prod) rows.push({ cat:c[1], prod:prod });
     });
+    if(storeActive.entry === "st_entry_chess_king")
+      rows.push({ cat:"دخولية حصرية", prod:{ icon:"♟️", name:"ملك الشطرنج" } });
     list.innerHTML = rows.length ? "" : '<div class="bag-row">حقيبتك فاضية — اشتري إطار أو دخولية وبيظهروا هون مفعّلين على حسابك.</div>';
     rows.forEach(function(r){
       var d = document.createElement("div"); d.className = "bag-row";
@@ -12837,6 +12886,10 @@
     if(typeof persistStoreState === "function") persistStoreState();
   }
   function buyStoreProduct(cat, prod, fromPreview){
+    if(prod && prod.id === "st_entry_chess_king"){
+      toast("♟️ «ملك الشطرنج» حصري ومو للبيع — للمالك أو أي حساب شحنه الشهري 3000$+");
+      sndError(); return;
+    }
     if(storeActive[cat] === prod.id){ toast("«" + prod.name + "» مفعّلة عندك أصلاً ✓"); return; }
     if(storeOwned[prod.id]){
       activateStoreProduct(cat, prod);
@@ -13573,7 +13626,7 @@
        POST /auth/google   {credential}   -> {id,name,token}
        POST /auth/facebook {accessToken}  -> {id,name,token}
      الآيديات فريدة من الخادم، وآيدي 1 بيضل للسوبر أدمن بس. */
-  window.HALA_GOOGLE_CLIENT_ID = window.HALA_GOOGLE_CLIENT_ID || "";
+  window.HALA_GOOGLE_CLIENT_ID = window.HALA_GOOGLE_CLIENT_ID || "712919767026-m6b6f6n4e1v1m4r6a4n2gafj0p3r7h7p.apps.googleusercontent.com";
   window.HALA_FACEBOOK_APP_ID = window.HALA_FACEBOOK_APP_ID || "";
   function altMsg(block, msg, ok){
     var el = block ? block.querySelector(".alt-msg") : null;
@@ -21648,16 +21701,264 @@
   /* معاينة الدخولية 3D بملء الشاشة بدل المعاينة العادية */
   var _openLuxOrig3d = openLuxuryEntryPreview;
   openLuxuryEntryPreview = function(cat, prod){
+    if(prod && prod.id === "st_entry_chess_king"){ openChessPreview(); return; }
     if(prod && prod.kind && cat === "entry"){ openE3DPreview(prod); return; }
     _openLuxOrig3d(cat, prod);
   };
   /* تشغيل الدخولية 3D عند دخول الغرفة وبعد الشراء/التفعيل */
   var _playEntryOrig3d = playEntryAnimation;
   playEntryAnimation = function(icon, entryName, c1, c2){
+    if(entryName === "ملك الشطرنج"){ playChessOnEntry(icon, c1, c2); return; }
     var prod = e3dProdByName(entryName);
     if(prod){ playE3DEntrance(prod); return; }
     _playEntryOrig3d(icon, entryName, c1, c2);
   };
+
+
+  /* ============================================================
+     دخولية «ملك الشطرنج» الحصرية — مو للبيع أبداً، بلا شراء وبلا إهداء.
+     بس للمالك ID 1 أو أي حساب شحنه الشهري 3000$ فأكثر
+     (30,000,000 عملة بسعر 1$ = 10,000 عملة).
+     الأهلية من الخادم: GET /entrance/chess-king بتوكن الحساب
+       -> { eligible, monthlyTopupCoins, requiredCoins, requiredUsd }
+     الفيديو بملء الشاشة مع الصوت (~٤ ثوانٍ) واسم/صورة/آيدي فوقه،
+     وبيشتغل بس تدخل الغرفة إذا مفعّلة ولسا مستحقها.
+     ============================================================ */
+  var CHESS_ID = "st_entry_chess_king";
+  var CHESS_NAME = "ملك الشطرنج";
+  var CHESS_VIDEO = "https://muhammad-hala.github.io/hala-chat-live/chess-king.mp4";
+  var CHESS_REQUIRED_COINS = 30000000;
+  var CHESS_REQUIRED_USD = 3000;
+  var CHESS_PROD = sp(CHESS_ID, CHESS_NAME, 0, "♟️", "#92400e", "#facc15",
+    "دخولية حصرية مو للبيع — للمالك أو أي حساب شحنه الشهري 3000$ فأكثر.", 0, true);
+  CHESS_PROD.exclusive = true;
+  var chessElig = { eligible:null, monthly:0, required:CHESS_REQUIRED_COINS,
+                    requiredUsd:CHESS_REQUIRED_USD, at:0, loading:false };
+  function chessIsOwner(){
+    return Number(myAccountId) === OWNER_ID || Number(serverAccountId()) === OWNER_ID;
+  }
+  function chessEligibleNow(){
+    if(chessIsOwner()) return true;
+    return chessElig.eligible === true;
+  }
+  function deactivateChess(){
+    if(storeActive.entry === CHESS_ID) delete storeActive.entry;
+    if(selectedEntry === CHESS_ID){
+      selectedEntry = isOwner() ? "royal" : "bronze";
+      applyFrames();
+    }
+    if(typeof persistStoreState === "function") persistStoreState();
+  }
+  function fetchChessEligibility(force){
+    if(chessIsOwner()){
+      chessElig.eligible = true; chessElig.at = Date.now();
+      return Promise.resolve(chessElig);
+    }
+    if(chessElig.loading) return Promise.resolve(chessElig);
+    if(!force && chessElig.at && Date.now() - chessElig.at < 60000)
+      return Promise.resolve(chessElig);
+    if(!myAuthToken){
+      chessElig.eligible = false; chessElig.monthly = 0; chessElig.at = Date.now();
+      return Promise.resolve(chessElig);
+    }
+    chessElig.loading = true;
+    return fetchWithTimeout(HALA_SERVER + "/entrance/chess-king",
+        { headers:authHeaders({}) }, 6000)
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        chessElig.loading = false;
+        chessElig.at = Date.now();
+        if(d && typeof d === "object"){
+          chessElig.eligible = d.eligible === true;
+          chessElig.monthly = Math.max(0, Math.floor(Number(d.monthlyTopupCoins) || 0));
+          chessElig.required = Math.max(1, Math.floor(Number(d.requiredCoins) || CHESS_REQUIRED_COINS));
+          chessElig.requiredUsd = Math.max(1, Math.floor(Number(d.requiredUsd) || CHESS_REQUIRED_USD));
+          /* خلص الشهر ونزل الشحن عن الحد: بتنطفى لحالها */
+          if(!chessElig.eligible && storeActive.entry === CHESS_ID) deactivateChess();
+        } else if(chessElig.eligible === null){
+          chessElig.eligible = false;
+        }
+        return chessElig;
+      })
+      .catch(function(){
+        chessElig.loading = false; chessElig.at = Date.now();
+        if(chessElig.eligible === null) chessElig.eligible = false;
+        return chessElig;
+      });
+  }
+  function chessLockedToast(){
+    toast("🔒 «ملك الشطرنج» حصرية ومو للبيع — للمالك أو أي حساب شحنه الشهري 3000$+ (30,000,000 عملة)");
+    sndError();
+  }
+  function activateChess(){
+    return fetchChessEligibility(true).then(function(){
+      if(!chessEligibleNow()){
+        chessLockedToast(); renderHala3D();
+        return false;
+      }
+      activateStoreProduct("entry", CHESS_PROD);
+      renderStore(); renderShop();
+      toast("♟️ تفعّلت دخولية «ملك الشطرنج» الحصرية على حسابك ✓");
+      sndGift();
+      return true;
+    });
+  }
+  var chessTimer = null;
+  function closeChess(){
+    clearTimeout(chessTimer);
+    var old = document.querySelector(".chess-ov");
+    if(old){
+      var v = old.querySelector("video");
+      if(v){ try{ v.pause(); }catch(e){} }
+      old.remove();
+    }
+  }
+  function playChessEntrance(isPreview){
+    closeChess(); e3dClose();
+    var ov = document.createElement("div");
+    ov.className = "chess-ov" + (isPreview ? " preview" : "");
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-label", "دخولية ملك الشطرنج الحصرية");
+    var sub = "♟️ ملك الشطرنج · حصري · ID: " + myId +
+      (isPreview ? " · معاينة" : " · دخل الغرفة 🎙️");
+    ov.innerHTML =
+      '<video src="' + CHESS_VIDEO + '" autoplay playsinline preload="auto"></video>' +
+      '<span class="e3d-tag">♟️ ملك الشطرنج · حصري</span>' +
+      '<button class="e3d-close" type="button" aria-label="إغلاق">✕</button>' +
+      e3dPlateHTML(sub) +
+      (isPreview
+        ? '<div class="chess-bar">' +
+          '<span class="e3d-price">♟️ حصري · مو للبيع <small>شحن شهري 3000$+</small></span>' +
+          '<span class="e3d-bal">مفتوحة إلك — فعّلها وبتشتغل بملء الشاشة مع الصوت بس تدخل أي غرفة</span>' +
+          '<button class="e3d-buy" id="chessActivateBtn" type="button"></button></div>'
+        : "");
+    document.body.appendChild(ov);
+    var vid = ov.querySelector("video");
+    function fallback(){
+      if(vid && vid.parentNode){
+        var f = document.createElement("div");
+        f.className = "chess-fallback";
+        f.setAttribute("aria-hidden", "true");
+        f.textContent = "♔";
+        vid.replaceWith(f);
+        vid = null;
+      }
+    }
+    vid.addEventListener("error", fallback);
+    vid.addEventListener("ended", function(){ if(!isPreview) closeChess(); });
+    var p = vid.play();
+    if(p && p.catch) p.catch(function(){
+      /* المتصفح منع الصوت التلقائي: منشغّل صامت ومنعرض زر صوت */
+      if(!vid) return;
+      vid.muted = true;
+      var p2 = vid.play();
+      if(p2 && p2.catch) p2.catch(function(){});
+      var sb = document.createElement("button");
+      sb.type = "button"; sb.className = "chess-sound";
+      sb.textContent = "🔊 شغّل الصوت";
+      sb.addEventListener("click", function(){
+        if(vid){
+          vid.muted = false; vid.currentTime = 0;
+          var p3 = vid.play();
+          if(p3 && p3.catch) p3.catch(function(){});
+        }
+        sb.remove();
+      });
+      ov.appendChild(sb);
+    });
+    ov.querySelector(".e3d-close").addEventListener("click", closeChess);
+    if(isPreview){
+      var ab = ov.querySelector("#chessActivateBtn");
+      function refreshAb(){
+        if(!ab) return;
+        var on = storeActive.entry === CHESS_ID;
+        ab.textContent = on ? "مفعّلة عندك ✓" : "تفعيل على حسابي";
+        ab.classList.toggle("owned", on);
+      }
+      refreshAb();
+      if(ab) ab.addEventListener("click", function(){
+        if(storeActive.entry === CHESS_ID){
+          toast("♟️ «ملك الشطرنج» مفعّلة عندك أصلاً ✓"); return;
+        }
+        activateChess().then(function(ok){ if(ok) refreshAb(); });
+      });
+    } else {
+      /* الفيديو ~٤ ثوانٍ وبيسكر على ended، وهاد سقف أمان للتحميل */
+      chessTimer = setTimeout(closeChess, 6500);
+    }
+  }
+  function openChessPreview(){
+    fetchChessEligibility(true).then(function(){
+      if(!chessEligibleNow()){
+        chessLockedToast(); renderHala3D(); return;
+      }
+      playChessEntrance(true);
+    });
+  }
+  /* التشغيل عند دخول الغرفة: تحقق أهلية قبل ما تشتغل، وإلا دخولية عادية */
+  function playChessOnEntry(icon, c1, c2){
+    var fresh = chessElig.at && Date.now() - chessElig.at < 60000;
+    if(chessIsOwner() || (chessEligibleNow() && fresh)){
+      playChessEntrance(false);
+      return;
+    }
+    fetchChessEligibility(false).then(function(){
+      if(chessEligibleNow()) playChessEntrance(false);
+      else{
+        deactivateChess();
+        _playEntryOrig3d(icon, "دخولية برونزية", c1, c2);
+      }
+    });
+  }
+  function chessCardHTML(){
+    var active = storeActive.entry === CHESS_ID;
+    var eligible = chessEligibleNow();
+    var monthly = chessElig.monthly || 0;
+    var req = chessElig.required || CHESS_REQUIRED_COINS;
+    var pct = Math.min(100, Math.floor(monthly * 100 / req));
+    var remaining = Math.max(0, req - monthly);
+    var html = '<div class="h3d-card chess-card h3d-wide">' +
+      '<div class="chess-thumb"><span class="hs-3d-badge">حصري · شحن شهري 3000$+</span>' +
+      (eligible ? "" : '<span class="chess-lock" aria-hidden="true">🔒</span>') +
+      '<span class="chess-king" aria-hidden="true">♔</span></div>' +
+      '<div class="h3d-name">♟️ ملك الشطرنج</div>' +
+      '<div class="h3d-price">حصري · مو للبيع</div>';
+    if(eligible){
+      html += '<div class="h3d-state on">' +
+        (active ? "مفعّلة عندك ✓ — بتشتغل بس تدخل أي غرفة"
+                : "مفتوحة إلك ✓ — فيديو بملء الشاشة مع صوت سحب السيف وقطع الحديد") +
+        '</div>' +
+        '<div class="h3d-btns">' +
+        '<button type="button" class="h3d-prev" data-h3d="chess-preview">▶ معاينة</button>' +
+        '<button type="button" class="h3d-buy' + (active ? " active" : "") +
+        '" data-h3d="chess-activate">' + (active ? "مفعّلة ✓" : "تفعيل") + '</button></div>';
+    } else if(chessElig.eligible === null && myAuthToken){
+      html += '<div class="h3d-state">عم نتحقق من شحنك الشهري…</div>' +
+        '<div class="h3d-btns"><button type="button" class="h3d-buy owned" disabled>عم نتحقق…</button></div>';
+    } else {
+      html += '<div class="h3d-state">🔒 للمالك أو أي حساب شحنه الشهري 3000$ فأكثر</div>' +
+        '<div class="chess-prog" role="progressbar" aria-valuemin="0" aria-valuemax="' + req +
+        '" aria-valuenow="' + Math.min(monthly, req) +
+        '" aria-label="تقدم الشحن الشهري نحو دخولية ملك الشطرنج">' +
+        '<i style="width:' + pct + '%"></i></div>' +
+        '<div class="chess-prog-txt">شحنك هالشهر: <b>' + fmt(monthly) + '</b> / ' +
+        fmt(req) + ' عملة (' + pct + '%)' +
+        (remaining ? ' · باقيلك ' + fmt(remaining) + ' عملة' : '') + '</div>' +
+        '<div class="h3d-btns"><button type="button" class="h3d-buy owned" ' +
+        'data-h3d="chess-locked">🔒 مقفلة — حصري 3000$+</button></div>';
+    }
+    return html + '</div>';
+  }
+  /* استرجاع التفعيل المحفوظ — والتشغيل نفسه بيتحقق من الأهلية كل مرة */
+  (function restoreChess(){
+    try{
+      var saved = lsReadJSON(STORE_LS_KEY);
+      if(saved && saved.active && saved.active.entry === CHESS_ID &&
+         (!saved.id || Number(saved.id) === Number(myAccountId)))
+        activateStoreProduct("entry", CHESS_PROD);
+    }catch(e){}
+  })();
+  fetchChessEligibility(false).then(function(){ renderHala3D(); });
 
   /* ----- قسم «نماذج 3D» الواضح بالمتجر ----- */
   function h3dStateText(cat, prod){
@@ -21668,7 +21969,10 @@
   function renderHala3D(){
     var sec = $("hala3dSec"); if(!sec) return;
     var grid = sec.querySelector(".h3d-grid"); if(!grid) return;
-    var html = "";
+    if(!chessIsOwner() && myAuthToken && !chessElig.loading &&
+       (!chessElig.at || Date.now() - chessElig.at >= 60000))
+      fetchChessEligibility(false).then(function(){ renderHala3D(); });
+    var html = chessCardHTML();
     /* بطاقة الهدية */
     html += '<div class="h3d-card"><div class="e3d-thumb" style="--c1:#92400e;--c2:#facc15"><span class="hs-3d-badge">هدية 3D 👑</span>' +
       '<div class="e3d-thumb-veh">' + svgCrown() + '</div></div>' +
@@ -21705,7 +22009,7 @@
       sec.className = "hala3d"; sec.id = "hala3dSec";
       sec.setAttribute("aria-label", "نماذج 3D — هدية وإطار ودخوليات فخمة");
       sec.innerHTML = '<h3>👑 نماذج 3D <span class="h3d-tag">جديد · فخم</span></h3>' +
-        '<p class="h3d-sub">هدية تاج ذهبي دوّارة، إطار بجواهر بتلف حول صورتك، و٨ دخوليات بملء الشاشة ٨ ثوانٍ باسمك وصورتك. جرّب المعاينة أولاً، وبعدين اشتري وفعّل أو اهدي صديق.</p>' +
+        '<p class="h3d-sub">هدية تاج ذهبي دوّارة، إطار بجواهر بتلف حول صورتك، و٨ دخوليات بملء الشاشة ٨ ثوانٍ باسمك وصورتك، ودخولية «ملك الشطرنج» الحصرية (مو للبيع — شحن شهري 3000$+). جرّب المعاينة أولاً، وبعدين اشتري وفعّل أو اهدي صديق.</p>' +
         '<div class="h3d-grid"></div>';
       var bal = store.querySelector(".hs-bal");
       if(bal && bal.nextSibling) store.insertBefore(sec, bal.nextSibling);
@@ -21722,6 +22026,18 @@
         else if(act === "entry-preview" && prod) openE3DPreview(prod);
         else if(act === "entry-gift" && prod) openE3DPreview(prod, true);
         else if(act === "entry-buy" && prod) buyStoreProduct("entry", prod, false);
+        else if(act === "chess-preview") openChessPreview();
+        else if(act === "chess-activate"){
+          if(storeActive.entry === CHESS_ID) toast("♟️ «ملك الشطرنج» مفعّلة عندك أصلاً ✓");
+          else activateChess();
+        }
+        else if(act === "chess-locked"){
+          chessLockedToast();
+          fetchChessEligibility(true).then(function(){
+            renderHala3D();
+            if(chessEligibleNow()) toast("🎉 صارت «ملك الشطرنج» مفتوحة إلك — فعّلها من بطاقتها ♟️");
+          });
+        }
       });
     }
     /* مدخل واضح من صفحة «لي» */
