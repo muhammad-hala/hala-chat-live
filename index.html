@@ -4076,6 +4076,197 @@
     .bnav-btn{ font-size:14px; }
     .bnav-btn .bn-ic{ font-size:27px; }
   }
+
+  /* ============================================================
+     نماذج 3D — هدية وإطار و٨ دخوليات فخمة بتصميم حلا شات الخاص
+     CSS3D + SVG + Canvas خفيف، سلس على الموبايل
+     ============================================================ */
+  .toast{ z-index:220; }
+  .hs-3d-badge{ position:absolute; top:8px; inset-inline-start:8px; z-index:4; background:linear-gradient(135deg,#ffe9b8,#f5a623); color:#422006; font-size:11.5px; font-weight:900; border-radius:999px; padding:3px 10px; box-shadow:0 6px 16px rgba(0,0,0,.45); pointer-events:none; }
+  .e3d-thumb{ position:relative; width:100%; height:132px; display:flex; align-items:center; justify-content:center; overflow:hidden; border-radius:18px;
+    background:radial-gradient(220px 120px at 50% 12%, var(--c2) 0%, transparent 62%),linear-gradient(165deg,#241055,#12062e 78%); }
+  .e3d-thumb .e3d-thumb-veh{ width:88%; max-width:230px; filter:drop-shadow(0 14px 20px rgba(0,0,0,.55)); animation:e3dThumbSway 2.6s ease-in-out infinite alternate; }
+  .e3d-thumb .e3d-thumb-veh svg{ width:100%; height:auto; display:block; }
+  .e3d-thumb::after{ content:""; position:absolute; inset:0; background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.22) 48%,transparent 62%); background-size:240% 100%; animation:e3dShine 3.4s ease-in-out infinite; pointer-events:none; }
+  @keyframes e3dThumbSway{ from{ transform:perspective(520px) rotateY(-9deg) translateY(3px); } to{ transform:perspective(520px) rotateY(9deg) translateY(-4px); } }
+  @keyframes e3dShine{ 0%{ background-position:120% 0; } 55%,100%{ background-position:-120% 0; } }
+
+  /* قسم نماذج 3D بالمتجر */
+  .hala3d{ position:relative; z-index:1; margin-top:16px; border:1.5px solid rgba(255,201,77,.55); border-radius:22px; padding:16px 14px 14px;
+    background:radial-gradient(340px 170px at 85% -30px, rgba(245,166,35,.4), transparent 65%),radial-gradient(300px 180px at 8% 110%, rgba(168,85,247,.45), transparent 65%),linear-gradient(165deg,#2a1060,#17083d 75%);
+    box-shadow:0 20px 44px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.25); }
+  .hala3d h3{ margin:0; font-size:20px; font-weight:900; color:#ffe9b8; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .hala3d h3 .h3d-tag{ font-size:11.5px; background:linear-gradient(135deg,#ffe9b8,#f5a623); color:#422006; border-radius:999px; padding:3px 11px; }
+  .hala3d .h3d-sub{ color:rgba(255,255,255,.82); font-size:13.5px; font-weight:700; line-height:1.8; margin:6px 0 12px; }
+  .h3d-grid{ display:grid; grid-template-columns:1fr 1fr; gap:11px; }
+  @media (min-width:640px){ .h3d-grid{ grid-template-columns:repeat(4,1fr); } }
+  .h3d-card{ background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16); border-radius:18px; padding:10px 9px 11px; text-align:center; color:#fff; display:flex; flex-direction:column; gap:5px; }
+  .h3d-card .e3d-thumb{ height:96px; border-radius:14px; }
+  .h3d-card .h3d-name{ font-weight:900; font-size:14.5px; line-height:1.45; }
+  .h3d-card .h3d-price{ color:var(--gold2); font-weight:900; font-size:13.5px; }
+  .h3d-card .h3d-state{ font-size:12px; font-weight:800; color:rgba(255,255,255,.75); min-height:17px; }
+  .h3d-card .h3d-state.on{ color:#6ee7b7; }
+  .h3d-btns{ display:flex; gap:7px; margin-top:auto; flex-wrap:wrap; }
+  .h3d-btns .h3d-gift{ flex:1 1 100%; background:rgba(255,201,77,.16); border:1.5px solid rgba(255,201,77,.7); color:#ffe9b8; }
+  .h3d-btns button{ flex:1; min-height:2.55rem; border-radius:999px; font-weight:900; font-size:13px; padding:7px 6px; }
+  .h3d-prev{ background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.4); color:#fff; }
+  .h3d-buy{ background:linear-gradient(135deg,#ff8a3d,#ff4d8d); color:#fff; box-shadow:0 9px 20px rgba(255,77,141,.4); }
+  .h3d-buy.owned{ background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.4); box-shadow:none; }
+  .h3d-buy.active{ background:linear-gradient(135deg,#059669,#34d399); box-shadow:0 9px 20px rgba(5,150,105,.4); }
+  .h3d-wide{ grid-column:1/-1; }
+  @media (min-width:640px){ .h3d-wide{ grid-column:span 2; } }
+  .h3d-frame-prev{ height:96px; display:flex; align-items:center; justify-content:center; border-radius:14px;
+    background:radial-gradient(200px 110px at 50% 20%, rgba(245,166,35,.5), transparent 65%),linear-gradient(165deg,#241055,#12062e); }
+  .h3d-frame-ava{ width:70px; height:70px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:29px; font-weight:900; color:#fff;
+    background:linear-gradient(135deg,#7b2ff7,#ff4d8d); border:2.5px solid rgba(255,255,255,.8); }
+  .h3d-frame-ava img{ width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
+
+  /* إطار التاج الذهبي 3D — حلقة دوّارة وجواهر بتلف حول الصورة */
+  .frame-st_frame_3d_crown{ position:relative; overflow:visible !important;
+    box-shadow:0 0 0 3px #f5a623,0 0 0 6px #ffe9b8,0 0 30px rgba(245,166,35,.85) !important; }
+  .frame-st_frame_3d_crown::before{ content:""; position:absolute; inset:-9px; border-radius:50%; padding:5px; z-index:2; pointer-events:none;
+    background:conic-gradient(from 0deg,#b45309,#ffe9b8,#f5a623,#fff7ed,#d97706,#ffe9b8,#b45309);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude;
+    animation:f3dSpin 3.4s linear infinite; filter:drop-shadow(0 0 7px rgba(245,166,35,.8)); }
+  .frame-st_frame_3d_crown::after{ content:""; position:absolute; inset:-13px; border-radius:50%; z-index:3; pointer-events:none;
+    background:
+      radial-gradient(circle 5px at 50% 0%, #fff7ed 0 3px, #f5a623 4px, transparent 6px),
+      radial-gradient(circle 4.5px at 100% 50%, #fbcfe8 0 2.6px, #ec4899 3.6px, transparent 5.5px),
+      radial-gradient(circle 5px at 50% 100%, #cffafe 0 3px, #06b6d4 4px, transparent 6px),
+      radial-gradient(circle 4.5px at 0% 50%, #ede9fe 0 2.6px, #a855f7 3.6px, transparent 5.5px);
+    animation:f3dSpinRev 5.2s linear infinite; }
+  .frame-st_frame_3d_crown img{ border-radius:50%; }
+  .frame-preview.frame-st_frame_3d_crown{ margin-top:14px; margin-bottom:16px; }
+  @keyframes f3dSpin{ to{ transform:rotate(360deg); } }
+  @keyframes f3dSpinRev{ to{ transform:rotate(-360deg); } }
+
+  /* هدية التاج 3D بصف الهدايا */
+  .gift-item.g3d-item{ border-color:#f5a623 !important; background:linear-gradient(165deg,rgba(245,166,35,.28),rgba(123,47,247,.3)) !important;
+    box-shadow:0 10px 24px rgba(245,166,35,.35), inset 0 1px 0 rgba(255,255,255,.35); position:relative; }
+  .g3d-thumb{ width:56px; height:56px; display:flex; align-items:center; justify-content:center; animation:e3dThumbSway 2.2s ease-in-out infinite alternate;
+    filter:drop-shadow(0 8px 14px rgba(0,0,0,.45)) drop-shadow(0 0 12px rgba(245,166,35,.65)); }
+  .g3d-thumb svg{ width:100%; height:auto; display:block; }
+  .gift-3d-badge{ position:absolute; top:6px; inset-inline-start:6px; background:linear-gradient(135deg,#ffe9b8,#f5a623); color:#422006;
+    font-size:10.5px; font-weight:900; border-radius:999px; padding:2px 8px; box-shadow:0 5px 12px rgba(0,0,0,.4); }
+
+  /* مشهد الدخولية / الهدية 3D بملء الشاشة */
+  .e3d{ position:fixed; inset:0; z-index:160; overflow:hidden; color:#fff;
+    background:radial-gradient(560px 340px at 50% 14%, var(--c2) 0%, transparent 62%),
+      radial-gradient(760px 460px at 50% 112%, var(--c1) 0%, transparent 60%),
+      linear-gradient(180deg,#0d0430 0%,#1c0a4a 52%,#0a0224 100%); }
+  .e3d.live{ animation:eaFade 8s ease forwards; }
+  .e3d.gift-live{ animation:eaFade 6.5s ease forwards; }
+  .e3d-stars{ position:absolute; inset:0; pointer-events:none; opacity:.9;
+    background:radial-gradient(2px 2px at 10% 16%,#fff,transparent 60%),radial-gradient(2.5px 2.5px at 84% 10%,#ffe9b8,transparent 60%),
+      radial-gradient(2px 2px at 64% 28%,#fff,transparent 60%),radial-gradient(2px 2px at 28% 38%,#ffe9b8,transparent 60%),
+      radial-gradient(2.5px 2.5px at 93% 42%,#fff,transparent 60%),radial-gradient(2px 2px at 5% 52%,#fff,transparent 60%),
+      radial-gradient(2px 2px at 44% 8%,#fff,transparent 60%),radial-gradient(2px 2px at 74% 58%,#ffe9b8,transparent 60%); }
+  .e3d-canvas{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  .e3d-tag{ position:absolute; top:calc(env(safe-area-inset-top,0px) + 16px); inset-inline-start:16px; z-index:8;
+    background:linear-gradient(135deg,#ffe9b8,#f5a623); color:#422006; font-size:12.5px; font-weight:900; border-radius:999px; padding:6px 14px; box-shadow:0 9px 22px rgba(0,0,0,.45); }
+  .e3d-close{ position:absolute; top:calc(env(safe-area-inset-top,0px) + 12px); inset-inline-end:14px; z-index:8; width:46px; height:46px; border-radius:50%;
+    background:rgba(10,4,30,.6); border:1.5px solid rgba(255,255,255,.5); color:#fff; font-size:19px; display:flex; align-items:center; justify-content:center; }
+  .e3d-scene{ position:absolute; inset-inline:0; top:9%; height:48%; perspective:950px; pointer-events:none; }
+  .e3d-vehicle{ position:absolute; inset-inline:0; top:50%; margin-top:-24%; display:flex; flex-direction:column; align-items:center; transform-style:preserve-3d; will-change:transform,opacity; }
+  .e3d-bob{ width:min(88vw,540px); transform-style:preserve-3d; animation:e3dBob 2.4s ease-in-out infinite alternate; }
+  .e3d-bob svg{ width:100%; height:auto; display:block; filter:drop-shadow(0 26px 34px rgba(0,0,0,.6)); }
+  .e3d-reflect{ width:min(88vw,540px); margin-top:-4%; transform:scaleY(-1); opacity:.16; pointer-events:none;
+    -webkit-mask-image:linear-gradient(180deg,transparent 30%,#000 95%); mask-image:linear-gradient(180deg,transparent 30%,#000 95%); }
+  .e3d-reflect svg{ width:100%; height:auto; display:block; }
+  .e3d-shadow{ width:min(62vw,380px); height:34px; margin-top:6px; border-radius:50%;
+    background:radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,.62), transparent 70%); animation:e3dShadow 2.4s ease-in-out infinite alternate; }
+  @keyframes e3dBob{ from{ transform:rotateY(-7deg) translateY(5px); } to{ transform:rotateY(7deg) translateY(-7px); } }
+  @keyframes e3dShadow{ from{ transform:scaleX(1); opacity:.85; } to{ transform:scaleX(.86); opacity:.55; } }
+  .e3d-ground{ position:absolute; inset-inline:0; top:55%; height:80px; pointer-events:none; }
+  .e3d-ground.road{ background:linear-gradient(180deg,transparent,rgba(255,201,77,.2) 45%,transparent); }
+  .e3d-ground.road::after{ content:""; position:absolute; inset-inline:0; top:52%; height:5px;
+    background:repeating-linear-gradient(90deg,rgba(255,233,184,.95) 0 48px,transparent 48px 96px); animation:eaRoad .5s linear infinite; }
+  .e3d-ground.carpet{ inset-inline:14%; top:59%; height:140px; transform:perspective(420px) rotateX(58deg); transform-origin:top center;
+    background:linear-gradient(180deg,#7f1d2d,#b91c3f 55%,#7f1d2d); border-inline:6px solid #f5a623; border-radius:6px; box-shadow:0 30px 50px rgba(0,0,0,.5); }
+  .e3d-ground.sea{ top:53%; height:150px; overflow:hidden; }
+  .e3d-wave{ position:absolute; inset-inline:-60px; height:70px; border-radius:50%;
+    background:radial-gradient(60px 26px at 30px 12px, rgba(165,243,252,.5), transparent 70%),radial-gradient(60px 26px at 110px 12px, rgba(165,243,252,.4), transparent 70%);
+    background-size:160px 70px; animation:e3dWaveMove 2.8s linear infinite; }
+  @keyframes e3dWaveMove{ from{ transform:translateX(0); } to{ transform:translateX(-160px); } }
+  .e3d-cloud{ position:absolute; font-size:64px; opacity:.5; filter:blur(1px); animation:e3dCloud 9s linear infinite; pointer-events:none; }
+  @keyframes e3dCloud{ from{ transform:translateX(60vw); } to{ transform:translateX(-70vw); } }
+  .e3d-rays{ position:absolute; left:50%; top:38%; width:min(130vw,720px); aspect-ratio:1; margin:-65vw 0 0 -65vw; border-radius:50%; pointer-events:none; opacity:.5;
+    background:repeating-conic-gradient(from 0deg, rgba(255,217,122,.34) 0 7deg, transparent 7deg 16deg);
+    -webkit-mask-image:radial-gradient(50% 50% at 50% 50%, #000 0%, transparent 68%); mask-image:radial-gradient(50% 50% at 50% 50%, #000 0%, transparent 68%);
+    animation:f3dSpin 26s linear infinite; }
+  @media (min-width:720px){ .e3d-rays{ margin:-360px 0 0 -360px; } }
+  /* حركات الدخول لكل نوع — ٨ ثوانٍ: دخول، عرض بالوسط، خروج/تلاشي */
+  .e3d-vehicle{ animation-duration:8s; animation-timing-function:cubic-bezier(.22,.75,.3,1); animation-fill-mode:both; }
+  .e3d.preview .e3d-vehicle{ animation-iteration-count:infinite; }
+  .kind-car .e3d-vehicle,.kind-horse .e3d-vehicle,.kind-yacht .e3d-vehicle{ animation-name:e3dDrive; }
+  .kind-dragon .e3d-vehicle{ animation-name:e3dFlyArc; }
+  .kind-plane .e3d-vehicle{ animation-name:e3dPlanePath; }
+  .kind-palace .e3d-vehicle{ animation-name:e3dRise; }
+  .kind-crown .e3d-vehicle{ animation-name:e3dDescend; }
+  .kind-fireworks .e3d-vehicle{ animation-name:e3dHaloIn; }
+  .kind-gift .e3d-vehicle{ animation-name:e3dGiftIn; animation-duration:6.5s; }
+  @keyframes e3dDrive{ 0%{ transform:translateX(78vw) rotateY(-16deg) scale(.82); opacity:0; } 9%{ opacity:1; } 26%{ transform:translateX(0) rotateY(0) scale(1); } 74%{ transform:translateX(0) rotateY(0) scale(1.04); opacity:1; } 100%{ transform:translateX(-80vw) rotateY(14deg) scale(.86); opacity:0; } }
+  @keyframes e3dFlyArc{ 0%{ transform:translate(76vw,-16vh) rotate(-7deg) scale(.8); opacity:0; } 10%{ opacity:1; } 30%{ transform:translate(0,-3vh) rotate(0) scale(1); } 55%{ transform:translate(0,2.5vh) scale(1.05); } 76%{ transform:translate(0,-2vh) scale(1.03); opacity:1; } 100%{ transform:translate(-78vw,-18vh) rotate(6deg) scale(.84); opacity:0; } }
+  @keyframes e3dPlanePath{ 0%{ transform:translate(80vw,14vh) rotate(5deg) scale(.8); opacity:0; } 10%{ opacity:1; } 28%{ transform:translate(0,-4vh) rotate(-2deg) scale(1); } 74%{ transform:translate(0,-5vh) rotate(-2deg) scale(1.04); opacity:1; } 100%{ transform:translate(-82vw,-20vh) rotate(-8deg) scale(.86); opacity:0; } }
+  @keyframes e3dRise{ 0%{ transform:translateY(34vh) scale(.62); opacity:0; } 16%{ opacity:1; } 34%{ transform:translateY(0) scale(1); } 78%{ transform:translateY(-1.5vh) scale(1.045); opacity:1; } 100%{ transform:translateY(-4vh) scale(1.08); opacity:0; } }
+  @keyframes e3dDescend{ 0%{ transform:translateY(-46vh) rotateY(160deg) scale(.7); opacity:0; } 14%{ opacity:1; } 36%{ transform:translateY(0) rotateY(0) scale(1); } 78%{ transform:translateY(-2vh) scale(1.05); opacity:1; } 100%{ transform:translateY(-6vh) scale(1.1); opacity:0; } }
+  @keyframes e3dHaloIn{ 0%{ transform:scale(.5) rotateY(120deg); opacity:0; } 18%{ opacity:1; } 38%{ transform:scale(1) rotateY(0); } 78%{ transform:scale(1.06); opacity:1; } 100%{ transform:scale(1.14); opacity:0; } }
+  @keyframes e3dGiftIn{ 0%{ transform:translateY(26vh) rotateY(200deg) scale(.6); opacity:0; } 16%{ opacity:1; } 34%{ transform:translateY(0) rotateY(0) scale(1); } 80%{ transform:translateY(-2vh) scale(1.05); opacity:1; } 100%{ transform:translateY(-7vh) scale(1.1); opacity:0; } }
+  .kind-gift .e3d-bob,.kind-crown .e3d-bob{ animation:e3dSpinY 3.6s ease-in-out infinite; width:min(72vw,420px); }
+  @keyframes e3dSpinY{ 0%{ transform:rotateY(0) translateY(4px); } 50%{ transform:rotateY(180deg) translateY(-8px); } 100%{ transform:rotateY(360deg) translateY(4px); } }
+  /* أجزاء SVG المتحركة */
+  .e3d .wheel{ transform-box:fill-box; transform-origin:center; animation:f3dSpin .55s linear infinite; }
+  .e3d .leg{ transform-box:fill-box; transform-origin:50% 6%; animation:e3dLeg .5s ease-in-out infinite alternate; }
+  .e3d .leg.b{ animation-delay:.25s; }
+  @keyframes e3dLeg{ from{ transform:rotate(17deg); } to{ transform:rotate(-19deg); } }
+  .e3d .wing{ transform-box:fill-box; transform-origin:88% 92%; animation:e3dWing .85s ease-in-out infinite alternate; }
+  .e3d .wing.far{ transform-origin:12% 92%; animation-delay:.12s; }
+  @keyframes e3dWing{ from{ transform:rotate(9deg); } to{ transform:rotate(-21deg); } }
+  .e3d .flagwave{ transform-box:fill-box; transform-origin:0 50%; animation:e3dFlag .9s ease-in-out infinite alternate; }
+  @keyframes e3dFlag{ from{ transform:skewY(-4deg); } to{ transform:skewY(5deg); } }
+  .e3d .tailflow{ transform-box:fill-box; transform-origin:92% 12%; animation:e3dFlag 1.1s ease-in-out infinite alternate; }
+  .e3d .glowpulse{ animation:frameGlow 1.6s ease-in-out infinite; }
+  /* لوحة الاسم والصورة */
+  .e3d-plate{ position:absolute; inset-inline:0; bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 34px); z-index:6;
+    display:flex; flex-direction:column; align-items:center; gap:9px; text-align:center; padding:0 18px; animation:e3dPlateIn 1.1s cubic-bezier(.2,.9,.3,1.2) both .35s; }
+  .e3d.preview .e3d-plate{ bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 172px); transition:bottom .3s ease; }
+  .e3d.preview.gift-open .e3d-plate{ bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 402px); }
+  .e3d.preview .e3d-ava{ width:82px; height:82px; font-size:34px; }
+  @keyframes e3dPlateIn{ from{ opacity:0; transform:translateY(46px) scale(.9); } to{ opacity:1; transform:none; } }
+  .e3d-ava{ width:96px; height:96px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:40px; font-weight:900; color:#fff;
+    background:linear-gradient(135deg,#7b2ff7,#ff4d8d); border:3.5px solid #ffc94d; box-shadow:0 0 0 5px rgba(255,201,77,.3),0 20px 42px rgba(0,0,0,.6); }
+  .e3d-ava img{ width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
+  .e3d-name{ font-size:clamp(27px,7.4vw,38px); font-weight:900; line-height:1.3; text-shadow:0 5px 26px rgba(0,0,0,.75);
+    display:flex; align-items:center; gap:9px; flex-wrap:wrap; justify-content:center; max-width:94vw; }
+  .e3d-sub{ font-size:15.5px; font-weight:900; color:#ffe9b8; background:rgba(18,6,46,.72); border:1.5px solid rgba(255,201,77,.65);
+    border-radius:999px; padding:8px 20px; box-shadow:0 12px 28px rgba(0,0,0,.5); max-width:94vw; }
+  .e3d-progress{ width:min(64vw,340px); height:6px; border-radius:99px; background:rgba(255,255,255,.22); overflow:hidden; }
+  .e3d-progress i{ display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,#f5a623,#ff4d8d); animation:e3dProg 8s linear forwards; }
+  .e3d.gift-live .e3d-progress i{ animation-duration:6.5s; }
+  .e3d.preview .e3d-progress i{ animation:e3dProg 8s linear infinite; }
+  @keyframes e3dProg{ from{ width:0; } to{ width:100%; } }
+  /* شريط المعاينة: شراء / تفعيل / إهداء */
+  .e3d-bar{ position:absolute; inset-inline:0; bottom:0; z-index:7; padding:14px 16px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 16px);
+    background:linear-gradient(180deg,transparent,rgba(10,3,32,.92) 34%); }
+  .e3d-bar-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .e3d-price{ font-size:19px; font-weight:900; color:#ffd97a; }
+  .e3d-price small{ font-size:12.5px; color:rgba(255,255,255,.8); font-weight:800; }
+  .e3d-bal{ font-size:13px; font-weight:800; color:rgba(255,255,255,.82); width:100%; }
+  .e3d-buy,.e3d-giftbtn{ flex:1; min-height:3.2rem; border-radius:999px; font-weight:900; font-size:16px; padding:10px 14px; }
+  .e3d-buy{ background:linear-gradient(135deg,#ff8a3d,#ff4d8d); color:#fff; box-shadow:0 13px 28px rgba(255,77,141,.45); }
+  .e3d-buy.owned{ background:rgba(255,255,255,.16); border:1.5px solid rgba(255,255,255,.45); box-shadow:none; }
+  .e3d-giftbtn{ background:rgba(255,255,255,.13); border:1.5px solid rgba(255,201,77,.7); color:#ffe9b8; }
+  .e3d-picker{ margin-top:12px; background:rgba(24,8,58,.94); border:1.5px solid rgba(255,201,77,.5); border-radius:20px; padding:12px; max-height:238px; overflow-y:auto; }
+  .e3d-picker h4{ margin:0 0 9px; font-size:15.5px; font-weight:900; color:#ffe9b8; }
+  .e3d-picker button{ display:flex; align-items:center; gap:10px; width:100%; text-align:start; background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.16); color:#fff; font-weight:800; font-size:15px; border-radius:14px; padding:9px 12px; margin-bottom:8px; min-height:3rem; }
+  .e3d-picker .lg-ava{ width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:900; color:#fff; flex:0 0 auto; }
+  @media (prefers-reduced-motion: reduce){
+    .e3d-vehicle,.e3d-bob,.e3d-shadow,.e3d-rays,.e3d-thumb .e3d-thumb-veh,.g3d-thumb,
+    .frame-st_frame_3d_crown::before,.frame-st_frame_3d_crown::after,
+    .e3d .wheel,.e3d .leg,.e3d .wing,.e3d .flagwave,.e3d .tailflow,.e3d-cloud,.e3d-wave{ animation:none !important; }
+    .e3d.live,.e3d.gift-live{ animation-duration:.1s; }
+  }
 </style>
 </head>
 <body>
@@ -7049,7 +7240,7 @@
     renderRoomCup();
     renderAppCup();
     renderBadges();
-    showGiftPop(selGift, toName, lastGift.combo);
+    showGiftPop(selGift, toName, lastGift.combo, ME);
     if(liveActive()) liveEmitGift(selGift, toName, totalPrice);
     if(selGift.type === "voice"){
       voiceSentCount++;
@@ -14437,7 +14628,7 @@
       var toName = gv.to || (currentRoom.host ? currentRoom.host.name : "المضيف");
       var g = GIFTS.filter(function(x){ return x.id === gv.gift; })[0];
       if(g){
-        showGiftPop(g, toName, 1);
+        showGiftPop(g, toName, 1, fromName);
         sndGift();
         if(g.type === "voice") addVoiceMsg(g, toName, g.phrase, null);
         else addMsg('<span class="who">' + esc(fromName) + '</span> أهدى <b>' + esc(g.name) + '</b> إلى ' + esc(toName) + ' 🎁', "giftmsg");
@@ -20328,6 +20519,627 @@
     }
   })();
 
+
+  /* ============================================================
+     نماذج 3D بتصميم حلا شات الخاص: هدية تاج ذهبي دوّارة، إطار
+     تاج ذهبي بحلقة وجواهر بتلف حول الصورة، و٨ دخوليات فخمة
+     بملء الشاشة ٨ ثوانٍ (سيارة، حصان، تنين، قصر، ألعاب نارية،
+     تاج ملوك، يخت، طائرة) — SVG مرسوم خصيصاً + CSS3D + Canvas
+     جسيمات خفيف، مع معاينة وشراء وتفعيل وإهداء وحفظ بالمتجر.
+     ============================================================ */
+  var E3D_UID = 0;
+  function e3dUid(){ return "u" + (++E3D_UID); }
+  var E3D_ENTRANCES = [
+    { id:"st_entry_3d_goldcar", kind:"car", icon:"🚗", name:"سيارة حلا الذهبية 3D", price:150000, c1:"#92400e", c2:"#facc15",
+      desc:"سيارة رياضية ذهبية تعبر الشاشة على طريق مضيء مع ألعاب نارية واسمك وصورتك بملء الشاشة ٨ ثوانٍ — ملكية دائمة." },
+    { id:"st_entry_3d_horse", kind:"horse", icon:"🐎", name:"حصان الياسمين 3D", price:180000, c1:"#b45309", c2:"#fde68a",
+      desc:"حصان ياسمين أبيض بسرج ذهبي يعدو بدخوليتك قدام الكل مع شرر ذهبي — ملكية دائمة." },
+    { id:"st_entry_3d_dragon", kind:"dragon", icon:"🐉", name:"تنين الشام 3D", price:260000, c1:"#065f46", c2:"#f59e0b",
+      desc:"تنين شامي مهيب يحلّق فوق الغرفة بأجنحة نارية احتفالاً بدخولك — ملكية دائمة." },
+    { id:"st_entry_3d_palace", kind:"palace", icon:"🏰", name:"قصر حلا الملكي 3D", price:320000, c1:"#7c2d12", c2:"#f59e0b",
+      desc:"قصر ملكي بقباب مضيئة ينهض قدامك وسجادة حمراء تنفرش لاستقبالك مع ألعاب نارية — ملكية دائمة." },
+    { id:"st_entry_3d_fireworks", kind:"fireworks", icon:"🎆", name:"سماء حلا النارية 3D", price:120000, c1:"#9d174d", c2:"#f59e0b",
+      desc:"سماء تنفجر ألعاباً نارية ملوّنة حول هالة تاج ذهبية واسمك وصورتك بنص المشهد — ملكية دائمة." },
+    { id:"st_entry_3d_crown", kind:"crown", icon:"👑", name:"تاج الملوك 3D", price:200000, c1:"#92400e", c2:"#ffe9b8",
+      desc:"تاج ذهبي عملاق يدور وينزل من السما مع أشعة نور وجواهر لامعة فوق صورتك — ملكية دائمة." },
+    { id:"st_entry_3d_yacht", kind:"yacht", icon:"🛥️", name:"يخت حلا اللازوردي 3D", price:380000, c1:"#0c4a6e", c2:"#38bdf8",
+      desc:"يخت لازوردي فخم يبحر على موج مضيء تحت قمر ذهبي ويرسو بدخوليتك — ملكية دائمة." },
+    { id:"st_entry_3d_plane", kind:"plane", icon:"✈️", name:"طائرة حلا الخاصة 3D", price:450000, c1:"#312e81", c2:"#a855f7",
+      desc:"طائرتك الخاصة تعبر السما بين الغيوم بخطوط ذهبية وتهبط بدخوليتك قدام الكل — ملكية دائمة." }
+  ];
+  var FRAME3D = { id:"st_frame_3d_crown", kind:"frame3d", icon:"👑", name:"إطار التاج الذهبي 3D", price:90000, c1:"#f59e0b", c2:"#ffe9b8",
+    desc:"حلقة ذهبية دوّارة وجواهر ملوّنة بتلف حول صورتك بالبروفايل وعالمايك وبالدخولية — ٣٠ يوم." };
+  var GIFT3D_ID = "crown_3d";
+
+  function crownInner(u){
+    return '<defs><linearGradient id="crg' + u + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#fff6d8"/><stop offset=".42" stop-color="#ffc94d"/><stop offset=".78" stop-color="#f59e0b"/><stop offset="1" stop-color="#b45309"/></linearGradient>' +
+      '<radialGradient id="crj' + u + '" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#f472b6"/><stop offset="1" stop-color="#be185d"/></radialGradient></defs>' +
+      '<path d="M42 158 L26 60 L98 108 L128 30 L170 94 L212 30 L242 108 L314 60 L298 158 Z" fill="url(#crg' + u + ')" stroke="#92400e" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M42 158 L98 108 L128 158 Z M128 158 L170 94 L212 158 Z M212 158 L242 108 L298 158 Z" fill="#fff" opacity=".16"/>' +
+      '<path d="M98 108 L128 30 L140 158 L110 158 Z M212 30 L242 108 L230 158 L200 158 Z" fill="#7c2d12" opacity=".14"/>' +
+      '<rect x="38" y="156" width="264" height="30" rx="13" fill="url(#crg' + u + ')" stroke="#92400e" stroke-width="3"/>' +
+      '<circle cx="26" cy="50" r="14" fill="url(#crg' + u + ')" stroke="#92400e" stroke-width="3"/>' +
+      '<circle cx="128" cy="22" r="15" fill="url(#crg' + u + ')" stroke="#92400e" stroke-width="3"/>' +
+      '<circle cx="212" cy="22" r="15" fill="url(#crg' + u + ')" stroke="#92400e" stroke-width="3"/>' +
+      '<circle cx="314" cy="50" r="14" fill="url(#crg' + u + ')" stroke="#92400e" stroke-width="3"/>' +
+      '<circle cx="128" cy="22" r="6" fill="#38bdf8"/><circle cx="212" cy="22" r="6" fill="#a855f7"/>' +
+      '<circle cx="26" cy="50" r="5.5" fill="#ec4899"/><circle cx="314" cy="50" r="5.5" fill="#22c55e"/>' +
+      '<path d="M170 104 L192 130 L170 156 L148 130 Z" fill="url(#crj' + u + ')" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<circle cx="84" cy="132" r="10" fill="#38bdf8" stroke="#fff" stroke-width="2.5"/>' +
+      '<circle cx="256" cy="132" r="10" fill="#22c55e" stroke="#fff" stroke-width="2.5"/>' +
+      '<circle cx="84" cy="171" r="6" fill="#ec4899"/><circle cx="128" cy="171" r="6" fill="#38bdf8"/>' +
+      '<circle cx="170" cy="171" r="7" fill="#fff7ed"/><circle cx="212" cy="171" r="6" fill="#a855f7"/><circle cx="256" cy="171" r="6" fill="#22c55e"/>' +
+      '<path d="M58 148 C90 96 128 66 168 44" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".4"/>';
+  }
+  function svgCrown(){ var u = e3dUid(); return '<svg viewBox="0 0 340 205" role="img" aria-label="تاج حلا الذهبي">' + crownInner(u) + '</svg>'; }
+
+  function svgCar(){
+    var u = e3dUid();
+    return '<svg viewBox="-78 0 424 205" role="img" aria-label="سيارة حلا الذهبية"><defs>' +
+      '<linearGradient id="cbg' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".38" stop-color="#ffc94d"/><stop offset=".75" stop-color="#f59e0b"/><stop offset="1" stop-color="#b45309"/></linearGradient>' +
+      '<linearGradient id="cgl' + u + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bae6fd"/><stop offset=".55" stop-color="#312e81"/><stop offset="1" stop-color="#0f172a"/></linearGradient>' +
+      '<linearGradient id="cbm' + u + '" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fef9c3" stop-opacity=".85"/><stop offset="1" stop-color="#fef9c3" stop-opacity="0"/></linearGradient></defs>' +
+      '<polygon class="glowpulse" points="16,106 -76,84 -76,140 16,124" fill="url(#cbm' + u + ')"/>' +
+      '<path d="M284 84 L332 64 L336 78 L298 94 Z" fill="#92400e"/><path d="M292 92 L300 108 L312 108 L306 90 Z" fill="#78350f"/>' +
+      '<path d="M326 134 C320 108 294 98 260 94 L228 62 C216 49 196 43 166 43 L122 43 C95 43 78 57 56 84 L30 96 C16 102 11 115 13 129 L15 144 L50 144 A36 36 0 0 1 122 144 L218 144 A36 36 0 0 1 290 144 L320 144 C327 144 328 140 326 134 Z" fill="url(#cbg' + u + ')" stroke="#92400e" stroke-width="2.5"/>' +
+      '<path d="M15 130 L326 122 L326 134 C327 141 324 144 318 144 L290 144 A36 36 0 0 0 218 144 L122 144 A36 36 0 0 0 50 144 L15 144 Z" fill="#7c2d12" opacity=".28"/>' +
+      '<path d="M216 68 L196 54 L150 54 L116 90 L200 90 Z" fill="url(#cgl' + u + ')" stroke="#fff7ed" stroke-width="2"/>' +
+      '<path d="M150 54 L142 90 M196 54 L188 90" stroke="#f59e0b" stroke-width="5"/>' +
+      '<path d="M40 108 C110 96 230 94 312 106" stroke="#fff7ed" stroke-width="4" fill="none" opacity=".75" stroke-linecap="round"/>' +
+      '<path d="M128 96 L124 140 M222 96 L226 140" stroke="#92400e" stroke-width="2.5" opacity=".55"/>' +
+      '<rect x="196" y="104" width="20" height="6" rx="3" fill="#78350f"/>' +
+      '<path d="M16 108 L44 102 L40 118 L15 120 Z" fill="#fef9c3" stroke="#f59e0b" stroke-width="2" class="glowpulse"/>' +
+      '<path d="M318 104 L328 110 L327 122 L316 118 Z" fill="#ef4444" class="glowpulse"/>' +
+      '<path d="M14 132 L52 132 L52 142 L15 142 Z" fill="#451a03" opacity=".8"/>' +
+      [86, 254].map(function(cx){
+        var spokes = "";
+        for(var i = 0; i < 5; i++){ var a = i * 72 * Math.PI / 180;
+          spokes += '<line x1="' + cx + '" y1="146" x2="' + (cx + 14 * Math.cos(a)).toFixed(1) + '" y2="' + (146 + 14 * Math.sin(a)).toFixed(1) + '" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>'; }
+        return '<circle cx="' + cx + '" cy="146" r="31" fill="#111827"/><circle cx="' + cx + '" cy="146" r="27" fill="none" stroke="#374151" stroke-width="5"/>' +
+          '<g class="wheel"><circle cx="' + cx + '" cy="146" r="16.5" fill="#1f2937" stroke="#facc15" stroke-width="2.5"/>' + spokes +
+          '<circle cx="' + cx + '" cy="146" r="5.5" fill="#facc15"/></g>';
+      }).join("") + '</svg>';
+  }
+
+  function svgHorse(){
+    var u = e3dUid();
+    return '<svg viewBox="0 0 340 205" role="img" aria-label="حصان الياسمين"><defs>' +
+      '<linearGradient id="hbg' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf5"/><stop offset=".6" stop-color="#f7e3bb"/><stop offset="1" stop-color="#dfae6b"/></linearGradient>' +
+      '<linearGradient id="hmn' + u + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#facc15"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs>' +
+      '<path class="leg b" d="M118 116 L132 116 L128 164 L124 188 L111 188 L114 162 Z" fill="#c99a58"/>' +
+      '<path class="leg" d="M232 116 L246 116 L250 162 L254 188 L241 188 L234 164 Z" fill="#c99a58"/>' +
+      '<path class="tailflow" d="M248 72 C286 80 304 116 294 158 C282 128 266 106 244 94 C240 86 242 78 248 72 Z" fill="url(#hmn' + u + ')"/>' +
+      '<path d="M96 80 C122 58 198 53 234 69 C258 79 264 104 250 121 C234 140 148 144 116 129 C90 117 82 96 96 80 Z" fill="url(#hbg' + u + ')" stroke="#b45309" stroke-width="2.5"/>' +
+      '<path d="M104 118 C140 134 214 134 244 116 C230 138 140 142 116 129 C108 126 104 122 104 118 Z" fill="#b45309" opacity=".18"/>' +
+      '<path d="M112 88 C94 66 76 48 54 39 L31 51 C22 57 24 70 35 72 L59 75 C71 89 85 105 97 118 Z" fill="url(#hbg' + u + ')" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M58 40 L50 18 L68 32 Z" fill="#f7e3bb" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M120 68 C106 44 84 28 56 24 C76 40 92 60 101 86 C107 78 113 72 120 68 Z" fill="url(#hmn' + u + ')"/>' +
+      '<circle cx="56" cy="56" r="4.6" fill="#451a03"/><circle cx="57.6" cy="54.4" r="1.5" fill="#fff"/>' +
+      '<ellipse cx="38" cy="66" rx="4" ry="3" fill="#92400e"/>' +
+      '<path d="M40 52 L84 84 M52 44 L66 78" stroke="#b91c3f" stroke-width="4" stroke-linecap="round"/>' +
+      '<circle cx="66" cy="72" r="5" fill="#facc15" stroke="#b45309" stroke-width="2"/>' +
+      '<path class="leg" d="M98 118 L114 118 L109 166 L105 190 L91 190 L95 164 Z" fill="url(#hbg' + u + ')" stroke="#b45309" stroke-width="2"/>' +
+      '<path class="leg b" d="M214 118 L230 118 L226 166 L222 190 L208 190 L212 164 Z" fill="url(#hbg' + u + ')" stroke="#b45309" stroke-width="2"/>' +
+      '<path d="M146 60 L200 60 L208 92 L140 92 Z" fill="#7b2ff7" stroke="#facc15" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M152 52 C166 44 186 44 198 52 L202 66 L148 66 Z" fill="url(#hmn' + u + ')" stroke="#92400e" stroke-width="2.5"/>' +
+      '<path d="M168 92 L172 126" stroke="#b91c3f" stroke-width="6"/>' +
+      '<circle cx="174" cy="80" r="7" fill="#facc15" stroke="#92400e" stroke-width="2"/></svg>';
+  }
+
+  function svgDragon(){
+    var u = e3dUid();
+    return '<svg viewBox="-64 0 412 205" role="img" aria-label="تنين الشام"><defs>' +
+      '<linearGradient id="dbg' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ee7b7"/><stop offset=".55" stop-color="#059669"/><stop offset="1" stop-color="#064e3b"/></linearGradient>' +
+      '<linearGradient id="dwg' + u + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f472b6"/><stop offset=".6" stop-color="#a855f7"/><stop offset="1" stop-color="#581c87"/></linearGradient>' +
+      '<linearGradient id="dfr' + u + '" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fef08a"/><stop offset=".55" stop-color="#f97316"/><stop offset="1" stop-color="#dc2626" stop-opacity="0"/></linearGradient></defs>' +
+      '<path class="wing far" d="M196 70 C186 24 148 2 104 4 C132 20 146 42 148 66 C164 52 182 58 196 70 Z" fill="url(#dwg' + u + ')" opacity=".65"/>' +
+      '<path class="glowpulse" d="M34 104 L-60 84 L-28 104 L-62 122 L36 118 Z" fill="url(#dfr' + u + ')"/>' +
+      '<path d="M74 98 C112 60 192 50 246 74 C282 90 302 74 324 48 L334 84 C310 118 270 130 226 124 C162 134 98 128 74 98 Z" fill="url(#dbg' + u + ')" stroke="#064e3b" stroke-width="2.5"/>' +
+      '<path d="M96 116 C150 128 220 126 262 108 C236 128 140 134 104 124 Z" fill="#fde68a" opacity=".9"/>' +
+      '<path d="M120 118 q8 8 16 0 M152 122 q8 8 16 0 M184 122 q8 8 16 0 M216 118 q8 8 16 0" stroke="#b45309" stroke-width="2.5" fill="none"/>' +
+      '<path class="wing" d="M176 66 C158 14 108 -4 56 6 C94 24 108 48 108 74 C130 52 154 54 176 66 Z" fill="url(#dwg' + u + ')" stroke="#581c87" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M108 74 C124 44 142 30 164 22 M108 74 C132 58 152 56 176 66" stroke="#581c87" stroke-width="2.5" fill="none" opacity=".6"/>' +
+      '<path d="M84 84 L38 74 L24 94 L40 112 L82 116 C94 106 94 92 84 84 Z" fill="url(#dbg' + u + ')" stroke="#064e3b" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M78 78 L96 44 L104 80 Z M58 74 L66 40 L80 72 Z" fill="#fde68a" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>' +
+      '<circle cx="58" cy="90" r="6" fill="#facc15"/><circle cx="58" cy="90" r="2.8" fill="#451a03"/>' +
+      '<path d="M28 104 L38 104 L33 114 Z M46 108 L56 108 L51 118 Z" fill="#fff"/>' +
+      '<path d="M120 124 L112 150 L128 150 L132 128 Z M226 122 L220 148 L236 148 L238 124 Z" fill="url(#dbg' + u + ')" stroke="#064e3b" stroke-width="2"/>' +
+      '<path d="M108 150 l-8 8 M120 150 l-2 10 M132 150 l6 8 M216 148 l-8 8 M228 148 l-2 10 M240 148 l6 8" stroke="#fde68a" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<path d="M324 48 L344 30 L340 62 L334 84 Z" fill="#f59e0b" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M130 62 l10 -16 l8 18 M170 54 l10 -16 l8 18 M212 56 l10 -15 l8 17" fill="#fde68a" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/></svg>';
+  }
+
+  function svgPalace(){
+    var u = e3dUid();
+    var wins = "";
+    [76, 122, 146, 182, 206, 252].forEach(function(x, i){
+      wins += '<path class="' + (i % 2 ? "glowpulse" : "") + '" d="M' + x + ' 150 v-22 a9 9 0 0 1 18 0 v22 Z" fill="#ffe9b8" stroke="#92400e" stroke-width="2"/>';
+    });
+    return '<svg viewBox="0 0 340 205" role="img" aria-label="قصر حلا الملكي"><defs>' +
+      '<linearGradient id="pbg' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset=".6" stop-color="#f5c97b"/><stop offset="1" stop-color="#b45309"/></linearGradient>' +
+      '<linearGradient id="pdm' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#0f766e"/></linearGradient>' +
+      '<radialGradient id="pgt' + u + '" cx=".5" cy=".85" r=".9"><stop offset="0" stop-color="#fff7ed"/><stop offset=".6" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></radialGradient></defs>' +
+      '<path d="M170 8 v26" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>' +
+      '<path class="flagwave" d="M170 10 C188 4 200 12 216 8 L216 26 C200 30 188 22 170 28 Z" fill="#b91c3f"/>' +
+      '<circle cx="170" cy="34" r="7" fill="#facc15" stroke="#92400e" stroke-width="2"/>' +
+      '<path d="M104 92 C104 52 136 34 170 34 C204 34 236 52 236 92 Z" fill="url(#pdm' + u + ')" stroke="#115e59" stroke-width="2.5"/>' +
+      '<path d="M170 34 C150 52 142 70 142 92 M170 34 C190 52 198 70 198 92" stroke="#ccfbf1" stroke-width="3" fill="none" opacity=".7"/>' +
+      '<rect x="46" y="84" width="44" height="96" rx="6" fill="url(#pbg' + u + ')" stroke="#92400e" stroke-width="2.5"/>' +
+      '<rect x="250" y="84" width="44" height="96" rx="6" fill="url(#pbg' + u + ')" stroke="#92400e" stroke-width="2.5"/>' +
+      '<path d="M40 86 C40 58 56 46 68 46 C80 46 96 58 96 86 Z" fill="url(#pdm' + u + ')" stroke="#115e59" stroke-width="2.5"/>' +
+      '<path d="M244 86 C244 58 260 46 272 46 C284 46 300 58 300 86 Z" fill="url(#pdm' + u + ')" stroke="#115e59" stroke-width="2.5"/>' +
+      '<circle cx="68" cy="42" r="5.5" fill="#facc15"/><circle cx="272" cy="42" r="5.5" fill="#facc15"/>' +
+      '<rect x="90" y="92" width="160" height="88" fill="url(#pbg' + u + ')" stroke="#92400e" stroke-width="2.5"/>' +
+      '<rect x="90" y="92" width="160" height="14" fill="#92400e" opacity=".35"/>' + wins +
+      '<path d="M146 180 v-44 a24 24 0 0 1 48 0 v44 Z" fill="url(#pgt' + u + ')" stroke="#92400e" stroke-width="3" class="glowpulse"/>' +
+      '<path d="M170 114 v66" stroke="#92400e" stroke-width="3"/>' +
+      '<rect x="30" y="180" width="280" height="12" rx="5" fill="#78350f"/>' +
+      '<rect x="52" y="192" width="236" height="10" rx="5" fill="#451a03"/></svg>';
+  }
+
+  function svgYacht(){
+    var u = e3dUid();
+    var wins = "";
+    for(var i = 0; i < 6; i++) wins += '<rect class="glowpulse" x="' + (118 + i * 22) + '" y="88" width="14" height="11" rx="4" fill="#bae6fd"/>';
+    return '<svg viewBox="0 0 340 205" role="img" aria-label="يخت حلا اللازوردي"><defs>' +
+      '<linearGradient id="ybg' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".65" stop-color="#dbeafe"/><stop offset="1" stop-color="#7dd3fc"/></linearGradient>' +
+      '<linearGradient id="ygl' + u + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bae6fd"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs>' +
+      '<circle cx="292" cy="34" r="21" fill="#fef9c3" class="glowpulse"/><circle cx="284" cy="29" r="18" fill="#1c0a4a" opacity=".28"/>' +
+      '<path d="M196 78 L196 34 M196 34 L238 66" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/>' +
+      '<circle cx="196" cy="30" r="6" fill="#facc15" class="glowpulse"/>' +
+      '<path class="flagwave" d="M196 36 C210 31 220 37 232 34 L232 47 C220 50 210 44 196 49 Z" fill="#b91c3f"/>' +
+      '<path d="M96 112 L116 78 L238 78 L262 112 Z" fill="url(#ybg' + u + ')" stroke="#0369a1" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M120 84 L142 84 L134 100 L112 100 Z" fill="url(#ygl' + u + ')"/>' + wins +
+      '<path d="M24 126 L64 162 L266 162 L312 116 L282 108 L58 108 Z" fill="url(#ybg' + u + ')" stroke="#0369a1" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M34 132 L300 122 L286 136 L52 144 Z" fill="#f59e0b"/>' +
+      '<path d="M64 162 L266 162 L252 176 L88 176 Z" fill="#0c4a6e"/>' +
+      [96, 136, 176, 216].map(function(x){ return '<circle cx="' + x + '" cy="152" r="5.5" fill="#fef9c3" stroke="#0369a1" stroke-width="2"/>'; }).join("") +
+      '<ellipse cx="52" cy="182" rx="42" ry="8" fill="#e0f2fe" opacity=".8"/><ellipse cx="286" cy="180" rx="52" ry="9" fill="#e0f2fe" opacity=".65"/>' +
+      '<path d="M8 190 q22 -12 44 0 q22 12 44 0 q22 -12 44 0 q22 12 44 0 q22 -12 44 0 q22 12 44 0 q22 -12 44 0" stroke="#7dd3fc" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/></svg>';
+  }
+
+  function svgPlane(){
+    var u = e3dUid();
+    var wins = "";
+    for(var i = 0; i < 9; i++) wins += '<circle cx="' + (92 + i * 20) + '" cy="94" r="4.6" fill="#bae6fd"/>';
+    return '<svg viewBox="0 0 430 205" role="img" aria-label="طائرة حلا الخاصة"><defs>' +
+      '<linearGradient id="abg' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e9d5ff"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>' +
+      '<linearGradient id="awg' + u + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#facc15"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs>' +
+      '<path d="M330 96 L424 82 M332 112 L426 108 M328 126 L418 138" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".4"/>' +
+      '<path d="M286 82 L322 22 L348 24 L338 84 Z" fill="url(#awg' + u + ')" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<circle cx="324" cy="52" r="11" fill="#7b2ff7" stroke="#fff" stroke-width="2.5"/><path d="M318 58 L324 44 L330 58 L324 54 Z" fill="#facc15"/>' +
+      '<path d="M14 106 C14 92 34 83 66 81 L238 75 C286 73 318 84 328 99 L330 114 C304 127 242 131 150 130 L66 128 C34 126 14 118 14 106 Z" fill="url(#abg' + u + ')" stroke="#6d28d9" stroke-width="2.5"/>' +
+      '<path d="M22 112 C90 122 240 122 326 108 L328 116 C300 128 240 131 150 130 L66 128 C38 126 20 120 22 112 Z" fill="#7b2ff7" opacity=".85"/>' +
+      '<path d="M30 96 L62 88 L66 100 L34 104 Z" fill="#1e3a8a"/>' + wins +
+      '<path d="M150 122 L206 122 L252 176 L224 182 L168 140 Z" fill="url(#awg' + u + ')" stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M296 120 L340 148 L326 156 L282 132 Z" fill="url(#awg' + u + ')" stroke="#92400e" stroke-width="2"/>' +
+      '<rect x="196" y="140" width="34" height="17" rx="8" fill="#312e81"/><ellipse cx="198" cy="148" rx="6" ry="8" fill="#bae6fd" class="glowpulse"/>' +
+      '<path d="M66 84 C120 78 220 76 292 82" stroke="#facc15" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
+  }
+
+  function svgHalo(){
+    var u = e3dUid();
+    return '<svg viewBox="0 0 340 205" role="img" aria-label="هالة تاج حلا"><defs>' +
+      '<radialGradient id="hlo' + u + '" cx=".5" cy=".5" r=".55"><stop offset="0" stop-color="#fff7ed" stop-opacity=".95"/><stop offset=".55" stop-color="#f59e0b" stop-opacity=".4"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient></defs>' +
+      '<circle cx="170" cy="102" r="98" fill="url(#hlo' + u + ')"/>' +
+      '<g class="halo-spin"><circle cx="170" cy="102" r="88" fill="none" stroke="#facc15" stroke-width="5" stroke-dasharray="16 13" stroke-linecap="round"/>' +
+      '<circle cx="170" cy="14" r="7" fill="#ec4899"/><circle cx="258" cy="102" r="7" fill="#38bdf8"/>' +
+      '<circle cx="170" cy="190" r="7" fill="#22c55e"/><circle cx="82" cy="102" r="7" fill="#a855f7"/></g>' +
+      '<circle cx="170" cy="102" r="72" fill="none" stroke="#ffe9b8" stroke-width="3" opacity=".85"/>' +
+      '<g transform="translate(88,52) scale(.483)">' + crownInner(u) + '</g></svg>';
+  }
+
+  function e3dVehicleSVG(kind){
+    if(kind === "car") return svgCar();
+    if(kind === "horse") return svgHorse();
+    if(kind === "dragon") return svgDragon();
+    if(kind === "palace") return svgPalace();
+    if(kind === "yacht") return svgYacht();
+    if(kind === "plane") return svgPlane();
+    if(kind === "fireworks") return svgHalo();
+    return svgCrown();
+  }
+  function e3dGroundHTML(kind){
+    if(kind === "car" || kind === "horse") return '<div class="e3d-ground road"></div>';
+    if(kind === "palace" || kind === "crown") return '<div class="e3d-ground carpet"></div>';
+    if(kind === "yacht") return '<div class="e3d-ground sea"><div class="e3d-wave" style="top:8px"></div><div class="e3d-wave" style="top:52px;animation-duration:3.8s;opacity:.75"></div><div class="e3d-wave" style="top:98px;animation-duration:5s;opacity:.55"></div></div>';
+    if(kind === "plane" || kind === "dragon")
+      return '<span class="e3d-cloud" style="top:16%;inset-inline-start:6%">☁️</span><span class="e3d-cloud" style="top:44%;inset-inline-start:64%;animation-delay:-4s;font-size:48px">☁️</span><span class="e3d-cloud" style="top:66%;inset-inline-start:22%;animation-delay:-7s;font-size:54px">☁️</span>';
+    return "";
+  }
+
+  /* جسيمات Canvas خفيفة: ألعاب نارية / شرر ذهبي / لهب */
+  function e3dStartFx(canvas, mode, c1, c2){
+    if(!canvas || !canvas.getContext) return function(){};
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return function(){};
+    var ctx = canvas.getContext("2d");
+    var W = 0, H = 0, raf = 0, parts = [], lastBurst = 0, alive = true;
+    var colors = [c2 || "#facc15", c1 || "#f59e0b", "#ffffff", "#ffd97a", "#f9a8d4", "#7dd3fc"];
+    function resize(){
+      var dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      W = canvas.clientWidth; H = canvas.clientHeight;
+      canvas.width = Math.max(1, Math.round(W * dpr)); canvas.height = Math.max(1, Math.round(H * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener("resize", resize);
+    function burst(){
+      var x = W * (0.14 + Math.random() * 0.72), y = H * (0.1 + Math.random() * 0.34);
+      var col = colors[Math.floor(Math.random() * colors.length)];
+      var n = 42;
+      for(var i = 0; i < n; i++){
+        var a = (i / n) * Math.PI * 2 + Math.random() * 0.2, sp = 1.1 + Math.random() * 3.1;
+        parts.push({ x:x, y:y, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp, life:1, decay:0.008 + Math.random() * 0.012,
+          r:1.4 + Math.random() * 2.2, col:Math.random() < 0.72 ? col : "#ffffff", grav:0.035 });
+      }
+    }
+    function spark(){
+      var ember = mode === "embers";
+      parts.push({ x:ember ? W * (0.2 + Math.random() * 0.3) : Math.random() * W,
+        y:ember ? H * (0.34 + Math.random() * 0.2) : H * (0.55 + Math.random() * 0.45),
+        vx:(Math.random() - 0.5) * (ember ? 2.4 : 0.7), vy:-(0.5 + Math.random() * 1.5),
+        life:1, decay:0.006 + Math.random() * 0.01, r:1.2 + Math.random() * 2.4,
+        col:ember ? ["#f97316", "#facc15", "#ef4444"][Math.floor(Math.random() * 3)] : colors[Math.floor(Math.random() * colors.length)],
+        grav:ember ? -0.012 : -0.006 });
+    }
+    function tick(t){
+      if(!alive) return;
+      if(!document.body.contains(canvas)){ stop(); return; }
+      ctx.clearRect(0, 0, W, H);
+      if(mode === "fireworks" && t - lastBurst > 430 && parts.length < 240){ burst(); lastBurst = t; }
+      if(mode !== "fireworks" && parts.length < 110){ spark(); spark(); }
+      if(mode === "fireworks" && parts.length < 150) spark();
+      parts = parts.filter(function(p){ return p.life > 0; });
+      for(var i = 0; i < parts.length; i++){
+        var p = parts[i];
+        p.x += p.vx; p.y += p.vy; p.vy += p.grav; p.vx *= 0.99; p.life -= p.decay;
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+        ctx.fillStyle = p.col;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(tick);
+    }
+    raf = requestAnimationFrame(tick);
+    function stop(){
+      if(!alive) return; alive = false;
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+    }
+    return stop;
+  }
+  function e3dFxMode(kind){
+    if(kind === "fireworks" || kind === "palace" || kind === "car" || kind === "crown") return "fireworks";
+    if(kind === "dragon") return "embers";
+    return "sparkles";
+  }
+
+  var e3dTimer = null;
+  function e3dClose(){
+    clearTimeout(e3dTimer);
+    var old = document.querySelector(".e3d");
+    if(old){ if(old._e3dStop) old._e3dStop(); old.remove(); }
+  }
+  function e3dPlateHTML(sub){
+    return '<div class="e3d-plate">' +
+      '<div class="e3d-ava ' + frameObj().cls + '">' + (myPhoto ? '<img src="' + myPhoto + '" alt="" />' : esc(ME.charAt(0))) + '</div>' +
+      '<div class="e3d-name">' + esc(ME) + adminBadgeHTML() + vipBadgeHTML() + '</div>' +
+      '<div class="e3d-sub">' + sub + '</div>' +
+      '<div class="e3d-progress"><i></i></div></div>';
+  }
+  function e3dBuild(kind, c1, c2, cls, tag, plateHTML, barHTML){
+    e3dClose();
+    var ov = document.createElement("div");
+    ov.className = "e3d kind-" + kind + (cls ? " " + cls : "");
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-label", tag);
+    ov.style.setProperty("--c1", c1);
+    ov.style.setProperty("--c2", c2);
+    var svg = e3dVehicleSVG(kind);
+    var reflect = (kind === "car" || kind === "yacht" || kind === "palace")
+      ? '<div class="e3d-reflect" aria-hidden="true">' + e3dVehicleSVG(kind) + '</div>' : "";
+    ov.innerHTML =
+      '<div class="e3d-stars"></div><canvas class="e3d-canvas" aria-hidden="true"></canvas>' +
+      (kind === "crown" || kind === "gift" || kind === "fireworks" ? '<div class="e3d-rays"></div>' : "") +
+      e3dGroundHTML(kind) +
+      '<span class="e3d-tag">' + tag + '</span>' +
+      '<button class="e3d-close" type="button" aria-label="إغلاق">✕</button>' +
+      '<div class="e3d-scene"><div class="e3d-vehicle"><div class="e3d-bob">' + svg + '</div>' + reflect +
+      '<div class="e3d-shadow"></div></div></div>' + plateHTML + (barHTML || "");
+    document.body.appendChild(ov);
+    ov._e3dStop = e3dStartFx(ov.querySelector(".e3d-canvas"), e3dFxMode(kind), c1, c2);
+    ov.querySelector(".e3d-close").addEventListener("click", e3dClose);
+    return ov;
+  }
+  function e3dFanfare(){
+    if(!soundOn) return;
+    tone(392, 0, .16, "triangle", .11); tone(523, .16, .16, "triangle", .11);
+    tone(659, .32, .16, "triangle", .11); tone(784, .48, .34, "triangle", .13);
+    tone(1046, .72, .3, "sine", .09);
+  }
+  /* دخولية 3D حية عند دخول الغرفة — ٨ ثوانٍ */
+  function playE3DEntrance(prod){
+    var sub = prod.icon + " " + esc(prod.name) + " · ID: " + myId + " · دخل الغرفة 🎙️";
+    e3dBuild(prod.kind, prod.c1, prod.c2, "live", "👑 دخولية 3D · 8 ثوانٍ", e3dPlateHTML(sub), "");
+    e3dFanfare();
+    e3dTimer = setTimeout(e3dClose, 8000);
+  }
+  /* معاينة دخولية 3D مع شراء/تفعيل/إهداء */
+  function openE3DPreview(prod, autoGift){
+    var sub = prod.icon + " " + esc(prod.name) + " · ID: " + myId + " · معاينة — هيك رح يشوفوك بس تدخل الغرفة";
+    var bar = '<div class="e3d-bar"><div class="e3d-bar-row">' +
+      '<span class="e3d-price">🪙 ' + fmt(prod.price) + ' <small>عملة / ملكية دائمة</small></span>' +
+      '<span class="e3d-bal" id="e3dBal"></span>' +
+      '<button class="e3d-buy" id="e3dBuyBtn" type="button"></button>' +
+      '<button class="e3d-giftbtn" id="e3dGiftBtn" type="button">🎁 إهداء لصديق</button></div>' +
+      '<div class="e3d-picker hidden" id="e3dPicker"><h4>🎁 أهدي «' + esc(prod.name) + '» لمين؟</h4><div id="e3dGiftList"></div></div></div>';
+    var ov = e3dBuild(prod.kind, prod.c1, prod.c2, "preview", "👑 معاينة دخولية 3D · 8 ثوانٍ", e3dPlateHTML(sub), bar);
+    e3dFanfare();
+    function refreshBar(){
+      var bal = ov.querySelector("#e3dBal"), buy = ov.querySelector("#e3dBuyBtn");
+      if(bal) bal.textContent = "رصيدك المحفوظ: " + fmt(coins) + " عملة · دخولية 3D بملء الشاشة ٨ ثوانٍ عند دخول أي غرفة";
+      if(buy){
+        var active = storeActive.entry === prod.id;
+        buy.textContent = active ? "مفعّلة عندك ✓" : storeOwned[prod.id] ? "تفعيل على حسابي" : "شراء وتفعيل";
+        buy.classList.toggle("owned", active || !!storeOwned[prod.id]);
+      }
+    }
+    refreshBar();
+    ov.querySelector("#e3dBuyBtn").addEventListener("click", function(){
+      if(storeActive.entry === prod.id){ toast("«" + prod.name + "» مفعّلة عندك أصلاً ✓"); return; }
+      if(!storeOwned[prod.id] && coins < prod.price){
+        toast("رصيدك " + fmt(coins) + " عملة ما بيكفي «" + prod.name + "» (" + fmt(prod.price) + ") — اشحن عند وكيل 💳");
+        sndError(); refreshBar(); return;
+      }
+      e3dClose();
+      buyStoreProduct("entry", prod, false);
+    });
+    ov.querySelector("#e3dGiftBtn").addEventListener("click", function(){
+      var picker = ov.querySelector("#e3dPicker");
+      var list = ov.querySelector("#e3dGiftList");
+      list.innerHTML = "";
+      var names = FRIENDS.map(function(f){ return f.name; });
+      if(cpPartner && names.indexOf(cpPartner) < 0) names.unshift(cpPartner);
+      names.forEach(function(name){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.innerHTML = '<span class="lg-ava" style="background:' + avaColor(name) + '">' + esc(name.charAt(0)) + '</span>' +
+          esc(name) + (name === cpPartner ? " 💞 الـCP" : "") + '<span style="margin-inline-start:auto;color:#ffd97a">🪙 ' + fmt(prod.price) + '</span>';
+        b.addEventListener("click", function(){
+          if(coins < prod.price){
+            toast("رصيدك " + fmt(coins) + " عملة ما بيكفي إهداء «" + prod.name + "» (" + fmt(prod.price) + ") 💳");
+            sndError(); return;
+          }
+          coins -= prod.price;
+          totalSpentCoins += prod.price;
+          updateCoins();
+          if(name === cpPartner){ cpPoints += 50; addCpWeekPoints(50); }
+          addNotification("🎁 أهديت دخولية 3D", "أهديت «" + prod.name + "» إلى " + name + " بـ" + fmt(prod.price) + " عملة.", "👑", "shop");
+          toast("🎁 أهديت «" + prod.name + "» إلى " + name + " بـ" + fmt(prod.price) + " عملة — وصلته دخولية 3D فخمة" + (name === cpPartner ? " و+50 نقطة قرب 💞" : ""));
+          sndGift(); checkBadges(); refreshBar(); renderStore();
+          picker.classList.add("hidden"); ov.classList.remove("gift-open");
+        });
+        list.appendChild(b);
+      });
+      picker.classList.toggle("hidden");
+      ov.classList.toggle("gift-open", !picker.classList.contains("hidden"));
+    });
+    if(autoGift) ov.querySelector("#e3dGiftBtn").click();
+  }
+  /* هدية التاج الذهبي 3D — عرض ٦.٥ ثوانٍ بالغرفة */
+  function playGift3D(fromName, toName, combo, isPreview){
+    var g = GIFTS.filter(function(x){ return x.id === GIFT3D_ID; })[0];
+    var plate = '<div class="e3d-plate">' +
+      '<div class="e3d-name">' + esc(fromName) + ' أهدى <span style="color:#ffd97a">تاج حلا الذهبي 3D</span> إلى ' + esc(toName) + (combo > 1 ? " ×" + combo : "") + '</div>' +
+      '<div class="e3d-sub">👑 هدية 3D فخمة' + (g ? " · 🪙 " + fmt(g.price) + " عملة" : "") + (isPreview ? " · معاينة — ابعتها من أي غرفة" : "") + '</div>' +
+      '<div class="e3d-progress"><i></i></div></div>';
+    e3dBuild("gift", "#92400e", "#facc15", isPreview ? "preview" : "gift-live",
+      isPreview ? "👑 معاينة هدية 3D" : "👑 هدية 3D", plate, "");
+    if(soundOn){
+      tone(659, 0, .14, "sine", .12); tone(880, .13, .14, "sine", .12);
+      tone(1175, .26, .18, "sine", .12); tone(1568, .44, .34, "sine", .13);
+    }
+    if(!isPreview) e3dTimer = setTimeout(e3dClose, 6500);
+  }
+
+  /* ----- ربط نماذج 3D بالمتجر والهدايا والحفظ ----- */
+  addDynRule(".e3d .halo-spin{ transform-box:fill-box; transform-origin:center; animation:f3dSpin 16s linear infinite; }");
+  var E3D_ENTRY_PRODS = E3D_ENTRANCES.map(function(e){
+    var p = sp(e.id, e.name, e.price, e.icon, e.c1, e.c2, e.desc, 0, true);
+    p.kind = e.kind;
+    return p;
+  });
+  STORE_PRODUCTS.entry = E3D_ENTRY_PRODS.concat(STORE_PRODUCTS.entry);
+  var FRAME3D_PROD = sp(FRAME3D.id, FRAME3D.name, FRAME3D.price, FRAME3D.icon, FRAME3D.c1, FRAME3D.c2, FRAME3D.desc, 30, true);
+  FRAME3D_PROD.kind = "frame3d";
+  STORE_PRODUCTS.frame.unshift(FRAME3D_PROD);
+  function e3dProdByName(name){
+    return E3D_ENTRY_PRODS.filter(function(p){ return p.name === name; })[0] || null;
+  }
+  /* الهدية 3D بصف الهدايا (قبل الهدايا الصوتية) */
+  var gift3dObj = { id:GIFT3D_ID, name:"تاج حلا الذهبي 3D", price:60000, is3d:true,
+    svg:'<svg viewBox="0 0 48 48"><path d="M6 14l10 9L24 10l8 13 10-9-3 22a3 3 0 0 1-3 2.6H12A3 3 0 0 1 9 36L6 14z" fill="#ffc93c" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="26" r="3.6" fill="#ec4899"/><circle cx="13.5" cy="29" r="2.6" fill="#38bdf8"/><circle cx="34.5" cy="29" r="2.6" fill="#22c55e"/></svg>' };
+  (function(){
+    var idx = GIFTS.findIndex(function(g){ return g.type === "voice"; });
+    if(idx < 0) GIFTS.push(gift3dObj); else GIFTS.splice(idx, 0, gift3dObj);
+  })();
+  /* استرجاع مشتريات 3D المحفوظة (الاسترجاع الأصلي صار قبل تعريفها) */
+  (function restore3DStore(){
+    try{
+      var saved = lsReadJSON(STORE_LS_KEY);
+      if(!saved || typeof saved !== "object") return;
+      if(saved.id && Number(saved.id) !== Number(myAccountId)) return;
+      var all = [FRAME3D_PROD].concat(E3D_ENTRY_PRODS);
+      if(saved.owned) all.forEach(function(p){ if(saved.owned[p.id]) storeOwned[p.id] = true; });
+      if(saved.active){
+        if(saved.active.frame === FRAME3D_PROD.id && storeOwned[FRAME3D_PROD.id])
+          activateStoreProduct("frame", FRAME3D_PROD);
+        var ep = E3D_ENTRY_PRODS.filter(function(p){ return p.id === saved.active.entry; })[0];
+        if(ep && storeOwned[ep.id]) activateStoreProduct("entry", ep);
+      }
+    }catch(e){}
+  })();
+
+  /* صورة الهدية 3D بالصف والمتجر */
+  var _giftThumbOrig3d = giftThumbHTML;
+  giftThumbHTML = function(g, big){
+    if(g && g.is3d) return '<span class="g3d-thumb" aria-hidden="true">' + svgCrown() + '</span>';
+    return _giftThumbOrig3d(g, big);
+  };
+  /* تمييز الهدية 3D بصف الهدايا مع عنوان قسمها */
+  var _renderGiftGridOrig3d = renderGiftGrid;
+  renderGiftGrid = function(){
+    _renderGiftGridOrig3d();
+    var grid = $("giftGrid"); if(!grid) return;
+    grid.querySelectorAll(".gift-item").forEach(function(it){
+      var nameEl = it.querySelector(".gname");
+      if(!nameEl || nameEl.textContent !== gift3dObj.name) return;
+      it.classList.add("g3d-item");
+      if(!it.querySelector(".gift-3d-badge")){
+        var badge = document.createElement("span");
+        badge.className = "gift-3d-badge"; badge.textContent = "3D 👑";
+        it.appendChild(badge);
+      }
+      var lab = document.createElement("div");
+      lab.className = "gift-cat-label";
+      lab.textContent = "👑 هدية 3D — تاج ذهبي دوّار بملء الشاشة";
+      grid.insertBefore(lab, it);
+    });
+  };
+  var _updateGiftTotalOrig3d = updateGiftTotal;
+  updateGiftTotal = function(){
+    _updateGiftTotalOrig3d();
+    var t = $("giftTotalTxt");
+    if(t && selGift && selGift.is3d)
+      t.innerHTML += "<div style='font-size:12.5px;line-height:1.8;margin-top:5px'>👑 <b>هدية 3D:</b> التاج الذهبي بيدور بملء الشاشة ٦.٥ ثوانٍ قدام الكل مع اسمك واسم المستلم، وبينخصم المجموع من رصيدك المحفوظ.</div>";
+  };
+  /* إرسال/استلام الهدية 3D بالغرفة (الخصم والرسالة والسجل من نظام الهدايا نفسه) */
+  var _showGiftPopOrig3d = showGiftPop;
+  showGiftPop = function(g, toName, combo, fromName){
+    if(g && g.is3d){
+      if(typeof rsGiftAnimOn === "function" && !rsGiftAnimOn()) return;
+      playGift3D(fromName || ME, toName, combo || 1, false);
+      return;
+    }
+    _showGiftPopOrig3d(g, toName, combo);
+  };
+  /* معاينة منتجات 3D ببطاقات المتجر */
+  var _storePreviewOrig3d = storePreviewHTML;
+  storePreviewHTML = function(cat, prod, big){
+    if(prod && prod.kind && cat === "entry"){
+      return '<div class="e3d-thumb" style="--c1:' + prod.c1 + ';--c2:' + prod.c2 + '">' +
+        '<span class="hs-3d-badge">3D 👑</span><div class="e3d-thumb-veh">' + e3dVehicleSVG(prod.kind) + '</div></div>';
+    }
+    if(prod && prod.kind === "frame3d"){
+      return '<div class="sp-frame frame-st_frame_3d_crown" style="--c1:' + prod.c1 + ';--c2:' + prod.c2 + '">' +
+        '<span class="hs-3d-badge">3D 👑</span>' +
+        '<span class="sp-ava">' + (myPhoto ? '<img src="' + myPhoto + '" alt="" />' : esc(ME.charAt(0))) + '</span></div>';
+    }
+    return _storePreviewOrig3d(cat, prod, big);
+  };
+  /* معاينة الدخولية 3D بملء الشاشة بدل المعاينة العادية */
+  var _openLuxOrig3d = openLuxuryEntryPreview;
+  openLuxuryEntryPreview = function(cat, prod){
+    if(prod && prod.kind && cat === "entry"){ openE3DPreview(prod); return; }
+    _openLuxOrig3d(cat, prod);
+  };
+  /* تشغيل الدخولية 3D عند دخول الغرفة وبعد الشراء/التفعيل */
+  var _playEntryOrig3d = playEntryAnimation;
+  playEntryAnimation = function(icon, entryName, c1, c2){
+    var prod = e3dProdByName(entryName);
+    if(prod){ playE3DEntrance(prod); return; }
+    _playEntryOrig3d(icon, entryName, c1, c2);
+  };
+
+  /* ----- قسم «نماذج 3D» الواضح بالمتجر ----- */
+  function h3dStateText(cat, prod){
+    if(storeActive[cat] === prod.id) return { txt:"مفعّلة عندك ✓", cls:" on", btn:"مفعّلة ✓", btnCls:" active" };
+    if(storeOwned[prod.id]) return { txt:"بمخزونك — فعّلها", cls:"", btn:"تفعيل", btnCls:" owned" };
+    return { txt:cat === "entry" ? "ملكية دائمة · ٨ ثوانٍ" : "٣٠ يوم · دوّار ولامع", cls:"", btn:"شراء وتفعيل", btnCls:"" };
+  }
+  function renderHala3D(){
+    var sec = $("hala3dSec"); if(!sec) return;
+    var grid = sec.querySelector(".h3d-grid"); if(!grid) return;
+    var html = "";
+    /* بطاقة الهدية */
+    html += '<div class="h3d-card"><div class="e3d-thumb" style="--c1:#92400e;--c2:#facc15"><span class="hs-3d-badge">هدية 3D 👑</span>' +
+      '<div class="e3d-thumb-veh">' + svgCrown() + '</div></div>' +
+      '<div class="h3d-name">تاج حلا الذهبي 3D</div><div class="h3d-price">🪙 ' + fmt(gift3dObj.price) + ' عملة</div>' +
+      '<div class="h3d-state">بينبعت من أي غرفة · عرض ٦.٥ ثوانٍ</div>' +
+      '<div class="h3d-btns"><button type="button" class="h3d-prev" data-h3d="gift-preview">▶ معاينة</button>' +
+      '<button type="button" class="h3d-buy" data-h3d="gift-send">إرسال من غرفة</button></div></div>';
+    /* بطاقة الإطار */
+    var fst = h3dStateText("frame", FRAME3D_PROD);
+    html += '<div class="h3d-card"><div class="h3d-frame-prev"><div class="h3d-frame-ava frame-st_frame_3d_crown">' +
+      (myPhoto ? '<img src="' + myPhoto + '" alt="" />' : esc(ME.charAt(0))) + '</div></div>' +
+      '<div class="h3d-name">' + esc(FRAME3D_PROD.name) + '</div><div class="h3d-price">🪙 ' + fmt(FRAME3D_PROD.price) + ' عملة</div>' +
+      '<div class="h3d-state' + fst.cls + '">' + fst.txt + '</div>' +
+      '<div class="h3d-btns"><button type="button" class="h3d-prev" data-h3d="frame-preview">▶ معاينة</button>' +
+      '<button type="button" class="h3d-buy' + fst.btnCls + '" data-h3d="frame-buy">' + fst.btn + '</button></div></div>';
+    /* بطاقات الدخوليات الثماني */
+    E3D_ENTRY_PRODS.forEach(function(prod){
+      var st = h3dStateText("entry", prod);
+      html += '<div class="h3d-card"><div class="e3d-thumb" style="--c1:' + prod.c1 + ';--c2:' + prod.c2 + '">' +
+        '<span class="hs-3d-badge">دخولية 3D</span><div class="e3d-thumb-veh">' + e3dVehicleSVG(prod.kind) + '</div></div>' +
+        '<div class="h3d-name">' + prod.icon + ' ' + esc(prod.name) + '</div>' +
+        '<div class="h3d-price">🪙 ' + fmt(prod.price) + ' عملة</div>' +
+        '<div class="h3d-state' + st.cls + '">' + st.txt + '</div>' +
+        '<div class="h3d-btns"><button type="button" class="h3d-prev" data-h3d="entry-preview" data-id="' + prod.id + '">▶ معاينة</button>' +
+        '<button type="button" class="h3d-buy' + st.btnCls + '" data-h3d="entry-buy" data-id="' + prod.id + '">' + st.btn + '</button>' +
+        '<button type="button" class="h3d-gift" data-h3d="entry-gift" data-id="' + prod.id + '">🎁 إهداء لصديق</button></div></div>';
+    });
+    grid.innerHTML = html;
+  }
+  (function injectHala3D(){
+    var store = document.querySelector("#viewShop .hala-store");
+    if(store && !$("hala3dSec")){
+      var sec = document.createElement("section");
+      sec.className = "hala3d"; sec.id = "hala3dSec";
+      sec.setAttribute("aria-label", "نماذج 3D — هدية وإطار ودخوليات فخمة");
+      sec.innerHTML = '<h3>👑 نماذج 3D <span class="h3d-tag">جديد · فخم</span></h3>' +
+        '<p class="h3d-sub">هدية تاج ذهبي دوّارة، إطار بجواهر بتلف حول صورتك، و٨ دخوليات بملء الشاشة ٨ ثوانٍ باسمك وصورتك. جرّب المعاينة أولاً، وبعدين اشتري وفعّل أو اهدي صديق.</p>' +
+        '<div class="h3d-grid"></div>';
+      var bal = store.querySelector(".hs-bal");
+      if(bal && bal.nextSibling) store.insertBefore(sec, bal.nextSibling);
+      else store.appendChild(sec);
+      sec.addEventListener("click", function(e){
+        var b = e.target.closest ? e.target.closest("[data-h3d]") : null;
+        if(!b) return;
+        var act = b.getAttribute("data-h3d");
+        var prod = E3D_ENTRY_PRODS.filter(function(p){ return p.id === b.getAttribute("data-id"); })[0];
+        if(act === "gift-preview") playGift3D(ME, "المضيف", 1, true);
+        else if(act === "gift-send"){ showView("rooms"); toast("ادخل أي غرفة واضغط زر الهدية 🎁 وبتلاقي «تاج حلا الذهبي 3D» بأول الصف"); }
+        else if(act === "frame-preview") openStorePreview("frame", FRAME3D_PROD);
+        else if(act === "frame-buy") buyStoreProduct("frame", FRAME3D_PROD, false);
+        else if(act === "entry-preview" && prod) openE3DPreview(prod);
+        else if(act === "entry-gift" && prod) openE3DPreview(prod, true);
+        else if(act === "entry-buy" && prod) buyStoreProduct("entry", prod, false);
+      });
+    }
+    /* مدخل واضح من صفحة «لي» */
+    var meList = document.querySelector(".me-list");
+    if(meList && !$("me3dRow")){
+      var row = document.createElement("button");
+      row.className = "me-row"; row.type = "button"; row.id = "me3dRow";
+      row.innerHTML = '<span class="mr-ic" style="background:linear-gradient(135deg,#b45309,#facc15)">👑</span>' +
+        '<span>نماذج 3D<span class="mr-sub">هدية وإطار و٨ دخوليات فخمة بملء الشاشة</span></span>' +
+        '<span class="mr-end">‹</span>';
+      var storeRow = meList.querySelector('[data-me-go="store"]');
+      if(storeRow && storeRow.nextSibling) meList.insertBefore(row, storeRow.nextSibling);
+      else meList.appendChild(row);
+      row.addEventListener("click", function(){
+        showView("shop");
+        setTimeout(function(){
+          var s = $("hala3dSec");
+          if(s) s.scrollIntoView({ behavior:"smooth", block:"start" });
+        }, 120);
+      });
+    }
+    renderHala3D();
+  })();
+  var _renderStoreOrig3d = renderStore;
+  renderStore = function(){ _renderStoreOrig3d(); renderHala3D(); };
 
   liveConnect();
 })();
