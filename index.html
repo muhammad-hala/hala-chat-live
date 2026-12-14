@@ -5019,6 +5019,44 @@
     .e3d .wheel,.e3d .leg,.e3d .wing,.e3d .flagwave,.e3d .tailflow,.e3d-cloud,.e3d-wave{ animation:none !important; }
     .e3d.live,.e3d.gift-live{ animation-duration:.1s; }
   }
+
+  /* ---------- تحديث الصفحة: زر «تحديث» + سحب لتحت (pull-to-refresh) ----------
+     التطبيق المثبّت ما إلو شريط متصفح ولا زر تحديث، فهاد هو بديله:
+     زر ظاهر باللوبي وبالإعدادات، وسحب لتحت من أول الصفحة. */
+  .refresh-pill{
+    margin-inline-start:auto; display:inline-flex; align-items:center; gap:6px;
+    padding:8px 15px; border-radius:999px; min-height:2.6rem;
+    background:var(--card); border:1.5px solid var(--line); color:var(--ink);
+    font-size:14.5px; font-weight:900; box-shadow:var(--shadow);
+  }
+  .refresh-pill svg{ width:17px; height:17px; flex:0 0 auto; }
+  .refresh-pill:active{ transform:scale(.96); }
+  body.rooms-open .refresh-pill{
+    background:rgba(255,217,122,.14); border-color:rgba(255,217,122,.5);
+    color:#ffe9b8; box-shadow:none;
+  }
+  body.app-refreshing .refresh-pill svg{ animation:ptrSpin .8s linear infinite; }
+  .ptr-indicator{
+    position:fixed; top:calc(env(safe-area-inset-top,0px) + 12px); left:50%;
+    z-index:130; transform:translate(-50%,-88px); opacity:0;
+    display:flex; align-items:center; gap:8px; pointer-events:none;
+    background:rgba(24,16,52,.95); color:#fff;
+    border:1.5px solid rgba(255,217,122,.55); border-radius:999px;
+    padding:10px 18px; font-size:14.5px; font-weight:900; white-space:nowrap;
+    box-shadow:0 16px 36px rgba(0,0,0,.4);
+    transition:transform .28s ease, opacity .28s ease;
+  }
+  .ptr-indicator.dragging{ transition:none; }
+  .ptr-indicator.armed{ background:linear-gradient(135deg,#b45309,#db2777); border-color:#fde68a; }
+  .ptr-indicator .ptr-ic{ width:20px; height:20px; display:flex; flex:0 0 auto; }
+  .ptr-indicator .ptr-ic svg{ width:20px; height:20px; }
+  .ptr-indicator.spinning .ptr-ic svg{ animation:ptrSpin .8s linear infinite; }
+  @keyframes ptrSpin{ to{ transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce){
+    .ptr-indicator{ transition:none; }
+    .ptr-indicator.spinning .ptr-ic svg,
+    body.app-refreshing .refresh-pill svg{ animation-duration:2s; }
+  }
 </style>
 </head>
 <body>
@@ -5202,6 +5240,7 @@
   <div class="lobby-tabs" role="tablist" aria-label="ترتيب الغرف">
     <button class="lobby-tab on" id="tabHot" type="button" role="tab">🔥 حار</button>
     <button class="lobby-tab" id="tabRegion" type="button" role="tab">🌍 منطقة</button>
+    <button class="refresh-pill js-refresh-btn" id="lobbyRefreshBtn" type="button" aria-label="تحديث الصفحة وجلب آخر نسخة" title="تحديث الصفحة — أو اسحب لتحت من أول الشاشة"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>تحديث</button>
   </div>
   <div class="region-row hidden" id="regionRow" aria-label="اختر بلد الغرفة"></div>
   <div class="search-box">
@@ -5821,6 +5860,7 @@
         <div style="display:flex;align-items:center;gap:10px;padding:8px 2px"><span style="flex:1;color:var(--ink)">🔔 الإشعارات الفورية</span><button class="toggle-pill on" id="setNotifToggle" type="button" aria-label="تشغيل أو إيقاف الإشعارات"></button></div>
         <div style="display:flex;align-items:center;gap:10px;padding:8px 2px"><span style="flex:1;color:var(--ink)">🎙️ إظهار حالتي «متصل الآن»</span><button class="toggle-pill on" id="setOnlineToggle" type="button" aria-label="إظهار حالة الاتصال"></button></div>
       </div>
+      <button class="set-row js-refresh-btn" type="button" id="setRefreshBtn" aria-label="تحديث الصفحة وجلب آخر نسخة من التطبيق"><span class="sr-ic" style="background:linear-gradient(135deg,#0891b2,#22c07a)">🔄</span>تحديث الصفحة<span class="sr-end">جيب آخر نسخة ‹</span></button>
       <button class="set-row" type="button" id="setAboutBtn" aria-expanded="false"><span class="sr-ic" style="background:linear-gradient(135deg,#db2777,#ff4d8d)">👥</span>نبذة عنا<span class="sr-end">‹</span></button>
       <div class="set-panel hidden" id="aboutPanel">
         <b style="color:var(--ink)">حلا شات 🎙️</b><br />
@@ -5828,6 +5868,7 @@
         حسابك آيديه <b class="js-me-id">1</b>، ورصيد عملاتك واسمك وصورتك بينحفظوا على جهازك وبيتزامنوا مع خادم حلا شات، وبتلاقيهم متل ما تركتهم بس ترجع.
       </div>
     </div>
+    <p class="sound-hint" style="text-align:center;margin-top:10px">لتحديث الصفحة اضغط «تحديث الصفحة» فوق، أو اسحب الشاشة لتحت من أولها متل أي تطبيق 🔄 حسابك بيضل مسجّل دخول بعد التحديث، وما بيروح شي من رصيدك.</p>
     <div class="auth-card" id="authCard">
       <h3 id="authCardTitle">🔐 حسابك على الخادم</h3>
       <p id="authCardTxt">اربط حسابك باسم مستعار وكلمة مرور على خادم حلا شات، ليبقى معرّفك ورصيدك وغرفك محفوظة على جميع أجهزتك، وتظهر غرفك لجميع المستخدمين.</p>
@@ -23095,7 +23136,7 @@
 
     /* Offline shell for the installed app. The service worker must sit at the
        site root (sw.js next to index.html) on the live host; sw.js ships at
-       the source root (data:application/javascript;base64,Lyog2K3ZhNinINi02KfYqiDigJQgc2VydmljZSB3b3JrZXIgZm9yIHRoZSBpbnN0YWxsZWQgcGhvbmUgYXBwIChQV0EpLgogICBUaGlzIGZpbGUgc2hpcHMgYXQgdGhlIHNpdGUgUk9PVCBhcyAvc3cuanMgKG5leHQgdG8gaW5kZXguaHRtbCkgYW5kIG11c3QKICAgYmUgcHVibGlzaGVkIHRoZXJlIG9uIHRoZSBsaXZlIGhvc3QgKEdpdEh1YiBQYWdlcyByZXBvIHJvb3QpLCBiZWNhdXNlIGEKICAgc2VydmljZSB3b3JrZXIgY2FuIG9ubHkgY29udHJvbCBwYWdlcyBhdCBvciBiZWxvdyBpdHMgb3duIHBhdGguCiAgIFRoZSBwYWdlIHJlZ2lzdGVycyAic3cuanMiIGZyb20gdGhlIHJvb3Qgd2hlbiBzZXJ2ZWQgZnJvbSBnaXRodWIuaW8uCiAgIGFzc2V0cy9zdy5qcyBpcyBhbiBpZGVudGljYWwgY29weSDigJQga2VlcCBib3RoIGluIHN5bmMsIGFuZCBidW1wIENBQ0hFCiAgIG9uIGV2ZXJ5IHJlbGVhc2Ugc28gbm8gcGhvbmUga2VlcHMgc2VydmluZyBhbiBvbGQgdmVyc2lvbi4gKi8KdmFyIENBQ0hFID0gImhhbGEtY2hhdC12NC1mdWxsd2lkdGgiOwp2YXIgQ09SRSA9IFsKICAiLi9hc3NldHMvaWNvbi0xOTIucG5nIiwKICAiLi9hc3NldHMvaWNvbi01MTIucG5nIiwKICAiLi9hc3NldHMvaWNvbi1tYXNrYWJsZS01MTIucG5nIiwKICAiLi9hc3NldHMvYXBwbGUtdG91Y2gtaWNvbi5wbmciLAogICIuL2Fzc2V0cy9tYW5pZmVzdC53ZWJtYW5pZmVzdCIKXTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiaW5zdGFsbCIsIGZ1bmN0aW9uIChlKSB7CiAgZS53YWl0VW50aWwoCiAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgewogICAgICAvKiBjYWNoZToicmVsb2FkIiDigJQgbmV2ZXIgcHJlY2FjaGUgZnJvbSB0aGUgYnJvd3NlciBIVFRQIGNhY2hlICovCiAgICAgIHJldHVybiBQcm9taXNlLmFsbChDT1JFLm1hcChmdW5jdGlvbiAodSkgewogICAgICAgIHJldHVybiBjLmFkZChuZXcgUmVxdWVzdCh1LCB7IGNhY2hlOiAicmVsb2FkIiB9KSkuY2F0Y2goZnVuY3Rpb24gKCkge30pOwogICAgICB9KSk7CiAgICB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHNlbGYuc2tpcFdhaXRpbmcoKTsgfSkKICAgICAgLmNhdGNoKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHNlbGYuc2tpcFdhaXRpbmcoKTsgfSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLmtleXMoKS50aGVuKGZ1bmN0aW9uIChrZXlzKSB7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbChrZXlzLm1hcChmdW5jdGlvbiAoaykgewogICAgICAgIHJldHVybiBrID09PSBDQUNIRSA/IG51bGwgOiBjYWNoZXMuZGVsZXRlKGspOwogICAgICB9KSk7CiAgICB9KS50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHNlbGYuY2xpZW50cy5jbGFpbSgpOyB9KQogICk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJmZXRjaCIsIGZ1bmN0aW9uIChlKSB7CiAgdmFyIHJlcSA9IGUucmVxdWVzdDsKICBpZiAocmVxLm1ldGhvZCAhPT0gIkdFVCIpIHJldHVybjsKICB2YXIgdXJsID0gbmV3IFVSTChyZXEudXJsKTsKICAvKiBMaXZlIHNlcnZlciAvIHNvY2tldHMgLyBmb250czogYWx3YXlzIHN0cmFpZ2h0IHRvIHRoZSBuZXR3b3JrLiAqLwogIGlmICh1cmwub3JpZ2luICE9PSBzZWxmLmxvY2F0aW9uLm9yaWdpbikgcmV0dXJuOwoKICB2YXIgaXNQYWdlID0gcmVxLm1vZGUgPT09ICJuYXZpZ2F0ZSIgfHwKICAgIHVybC5wYXRobmFtZSA9PT0gIi8iIHx8IC9cL2luZGV4XC5odG1sJC8udGVzdCh1cmwucGF0aG5hbWUpIHx8CiAgICAvXC8kLy50ZXN0KHVybC5wYXRobmFtZSk7CgogIC8qIFBhZ2UgbG9hZHM6IG5ldHdvcmsgZmlyc3QsIGJ5cGFzc2luZyB0aGUgSFRUUCBjYWNoZSB0b28sIHNvIGEgbmV3CiAgICAgcmVsZWFzZSBpcyBuZXZlciBtYXNrZWQgYnkgYSBzYXZlZCBvbGQgaW5kZXguaHRtbC4gVGhlIGZyZXNoIGNvcHkgaXMKICAgICBrZXB0IG9ubHkgYXMgYW4gb2ZmbGluZSBmYWxsYmFjay4gKi8KICBpZiAoaXNQYWdlKSB7CiAgICBlLnJlc3BvbmRXaXRoKAogICAgICBmZXRjaChyZXEudXJsLCB7IGNhY2hlOiAibm8tc3RvcmUiLCBjcmVkZW50aWFsczogInNhbWUtb3JpZ2luIiB9KS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgewogICAgICAgICAgdmFyIGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjKSB7IGMucHV0KCIuL2luZGV4Lmh0bWwiLCBjb3B5KTsgfSk7CiAgICAgICAgfQogICAgICAgIHJldHVybiByZXM7CiAgICAgIH0pLmNhdGNoKGZ1bmN0aW9uICgpIHsKICAgICAgICByZXR1cm4gY2FjaGVzLm1hdGNoKCIuL2luZGV4Lmh0bWwiKS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgICAgIHJldHVybiBoaXQgfHwgY2FjaGVzLm1hdGNoKCIuLyIpOwogICAgICAgIH0pOwogICAgICB9KQogICAgKTsKICAgIHJldHVybjsKICB9CgogIC8qIFNhbWUtb3JpZ2luIGFzc2V0cyAoaWNvbnMsIG1hbmlmZXN0LCBpbWFnZXMpOiBjYWNoZSBmaXJzdCwgdGhlbgogICAgIG5ldHdvcmsgKGFuZCByZW1lbWJlciBpdCkuIFRoZSBjYWNoZSBuYW1lIGlzIGJ1bXBlZCBldmVyeSByZWxlYXNlLAogICAgIHNvIHN0YWxlIGFzc2V0cyBhcmUgcHVyZ2VkIG9uIGFjdGl2YXRlLiAqLwogIGUucmVzcG9uZFdpdGgoCiAgICBjYWNoZXMubWF0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgaWYgKGhpdCkgcmV0dXJuIGhpdDsKICAgICAgcmV0dXJuIGZldGNoKHJlcSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIHsKICAgICAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgeyBjLnB1dChyZXEsIGNvcHkpOyB9KTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIHJlczsKICAgICAgfSk7CiAgICB9KQogICk7Cn0pOwo= is an identical copy) to publish there. Only attempted on the live GitHub Pages host
+       the source root (data:application/javascript;base64,Lyog2K3ZhNinINi02KfYqiDigJQgc2VydmljZSB3b3JrZXIgZm9yIHRoZSBpbnN0YWxsZWQgcGhvbmUgYXBwIChQV0EpLgogICBUaGlzIGZpbGUgc2hpcHMgYXQgdGhlIHNpdGUgUk9PVCBhcyAvc3cuanMgKG5leHQgdG8gaW5kZXguaHRtbCkgYW5kIG11c3QKICAgYmUgcHVibGlzaGVkIHRoZXJlIG9uIHRoZSBsaXZlIGhvc3QgKEdpdEh1YiBQYWdlcyByZXBvIHJvb3QpLCBiZWNhdXNlIGEKICAgc2VydmljZSB3b3JrZXIgY2FuIG9ubHkgY29udHJvbCBwYWdlcyBhdCBvciBiZWxvdyBpdHMgb3duIHBhdGguCiAgIFRoZSBwYWdlIHJlZ2lzdGVycyAic3cuanMiIGZyb20gdGhlIHJvb3Qgd2hlbiBzZXJ2ZWQgZnJvbSBnaXRodWIuaW8uCiAgIGFzc2V0cy9zdy5qcyBpcyBhbiBpZGVudGljYWwgY29weSDigJQga2VlcCBib3RoIGluIHN5bmMsIGFuZCBidW1wIENBQ0hFCiAgIG9uIGV2ZXJ5IHJlbGVhc2Ugc28gbm8gcGhvbmUga2VlcHMgc2VydmluZyBhbiBvbGQgdmVyc2lvbi4gKi8KdmFyIENBQ0hFID0gImhhbGEtY2hhdC12NS1yZWZyZXNoIjsKdmFyIENPUkUgPSBbCiAgIi4vYXNzZXRzL2ljb24tMTkyLnBuZyIsCiAgIi4vYXNzZXRzL2ljb24tNTEyLnBuZyIsCiAgIi4vYXNzZXRzL2ljb24tbWFza2FibGUtNTEyLnBuZyIsCiAgIi4vYXNzZXRzL2FwcGxlLXRvdWNoLWljb24ucG5nIiwKICAiLi9hc3NldHMvbWFuaWZlc3Qud2VibWFuaWZlc3QiCl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsKICAgICAgLyogY2FjaGU6InJlbG9hZCIg4oCUIG5ldmVyIHByZWNhY2hlIGZyb20gdGhlIGJyb3dzZXIgSFRUUCBjYWNoZSAqLwogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoQ09SRS5tYXAoZnVuY3Rpb24gKHUpIHsKICAgICAgICByZXR1cm4gYy5hZGQobmV3IFJlcXVlc3QodSwgeyBjYWNoZTogInJlbG9hZCIgfSkpLmNhdGNoKGZ1bmN0aW9uICgpIHt9KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgICAgIC5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5tYXAoZnVuY3Rpb24gKGspIHsKICAgICAgICByZXR1cm4gayA9PT0gQ0FDSEUgPyBudWxsIDogY2FjaGVzLmRlbGV0ZShrKTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCBmdW5jdGlvbiAoZSkgewogIHZhciByZXEgPSBlLnJlcXVlc3Q7CiAgaWYgKHJlcS5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgdmFyIHVybCA9IG5ldyBVUkwocmVxLnVybCk7CiAgLyogTGl2ZSBzZXJ2ZXIgLyBzb2NrZXRzIC8gZm9udHM6IGFsd2F5cyBzdHJhaWdodCB0byB0aGUgbmV0d29yay4gKi8KICBpZiAodXJsLm9yaWdpbiAhPT0gc2VsZi5sb2NhdGlvbi5vcmlnaW4pIHJldHVybjsKCiAgdmFyIGlzUGFnZSA9IHJlcS5tb2RlID09PSAibmF2aWdhdGUiIHx8CiAgICB1cmwucGF0aG5hbWUgPT09ICIvIiB8fCAvXC9pbmRleFwuaHRtbCQvLnRlc3QodXJsLnBhdGhuYW1lKSB8fAogICAgL1wvJC8udGVzdCh1cmwucGF0aG5hbWUpOwoKICAvKiBQYWdlIGxvYWRzOiBuZXR3b3JrIGZpcnN0LCBieXBhc3NpbmcgdGhlIEhUVFAgY2FjaGUgdG9vLCBzbyBhIG5ldwogICAgIHJlbGVhc2UgaXMgbmV2ZXIgbWFza2VkIGJ5IGEgc2F2ZWQgb2xkIGluZGV4Lmh0bWwuIFRoZSBmcmVzaCBjb3B5IGlzCiAgICAga2VwdCBvbmx5IGFzIGFuIG9mZmxpbmUgZmFsbGJhY2suICovCiAgaWYgKGlzUGFnZSkgewogICAgZS5yZXNwb25kV2l0aCgKICAgICAgZmV0Y2gocmVxLnVybCwgeyBjYWNoZTogIm5vLXN0b3JlIiwgY3JlZGVudGlhbHM6ICJzYW1lLW9yaWdpbiIgfSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIHsKICAgICAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgeyBjLnB1dCgiLi9pbmRleC5odG1sIiwgY29weSk7IH0pOwogICAgICAgIH0KICAgICAgICByZXR1cm4gcmVzOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7CiAgICAgICAgcmV0dXJuIGNhY2hlcy5tYXRjaCgiLi9pbmRleC5odG1sIikudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgICAgICByZXR1cm4gaGl0IHx8IGNhY2hlcy5tYXRjaCgiLi8iKTsKICAgICAgICB9KTsKICAgICAgfSkKICAgICk7CiAgICByZXR1cm47CiAgfQoKICAvKiBTYW1lLW9yaWdpbiBhc3NldHMgKGljb25zLCBtYW5pZmVzdCwgaW1hZ2VzKTogY2FjaGUgZmlyc3QsIHRoZW4KICAgICBuZXR3b3JrIChhbmQgcmVtZW1iZXIgaXQpLiBUaGUgY2FjaGUgbmFtZSBpcyBidW1wZWQgZXZlcnkgcmVsZWFzZSwKICAgICBzbyBzdGFsZSBhc3NldHMgYXJlIHB1cmdlZCBvbiBhY3RpdmF0ZS4gKi8KICBlLnJlc3BvbmRXaXRoKAogICAgY2FjaGVzLm1hdGNoKHJlcSkudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgIGlmIChoaXQpIHJldHVybiBoaXQ7CiAgICAgIHJldHVybiBmZXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsgYy5wdXQocmVxLCBjb3B5KTsgfSk7CiAgICAgICAgfQogICAgICAgIHJldHVybiByZXM7CiAgICAgIH0pOwogICAgfSkKICApOwp9KTsK is an identical copy) to publish there. Only attempted on the live GitHub Pages host
        so preview iframes stay clean. */
     if("serviceWorker" in navigator && /\.github\.io$/i.test(location.hostname)){
       var hadController = !!navigator.serviceWorker.controller;
@@ -23324,6 +23365,147 @@
     }
     syncHero();
     setInterval(syncHero, 1500);
+  })();
+</script>
+<script>
+  /* ----- تحديث الصفحة بالتطبيق المثبّت -----
+     التطبيق المثبّت ما إلو شريط متصفح، فما في زر تحديث ولا سحب
+     تحديث جاهز من النظام (والصفحة نفسها ما بتتمرر، التمرير جوّا
+     اللوبي). هون منضيف التنين: زر «تحديث» باللوبي وبالإعدادات،
+     وسحب لتحت من أول الصفحة مع مؤشر. التحديث بيجيب آخر نسخة:
+     بيحدّث الـservice worker، بيمسح كاش الملفات، وبيرجع بيحمّل
+     الصفحة بعلامة نسخة جديدة (?v=...) حتى ما تضل نسخة قديمة
+     محفوظة. تسجيل الدخول والرصيد محفوظين على الجهاز والخادم،
+     فما بيروحوا بالتحديث. السحب ما بيشتغل جوّا الغرفة حتى ما
+     يطلع حدا من المايك بالغلط، ولا فوق النوافذ المفتوحة. */
+  (function(){
+    var refreshing = false;
+
+    var ptr = document.createElement("div");
+    ptr.className = "ptr-indicator";
+    ptr.setAttribute("role", "status");
+    ptr.setAttribute("aria-live", "polite");
+    ptr.innerHTML = '<span class="ptr-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></span><span class="ptr-txt">اسحب لتحت للتحديث</span>';
+    document.body.appendChild(ptr);
+    var ptrTxt = ptr.querySelector(".ptr-txt");
+    var ptrIc = ptr.querySelector(".ptr-ic svg");
+
+    function showPtr(dist, text, spinning, deg){
+      ptr.classList.toggle("spinning", !!spinning);
+      ptr.classList.toggle("armed", !spinning && dist >= 56);
+      ptrTxt.textContent = text;
+      ptr.style.transform = "translate(-50%," + Math.round(dist - 64) + "px)";
+      ptr.style.opacity = String(Math.min(1, dist / 38));
+      if(spinning) ptrIc.style.transform = "";
+      else if(typeof deg === "number") ptrIc.style.transform = "rotate(" + Math.round(deg) + "deg)";
+    }
+    function hidePtr(){
+      ptr.classList.remove("dragging", "armed", "spinning");
+      ptr.style.transform = "translate(-50%,-88px)";
+      ptr.style.opacity = "0";
+    }
+
+    function hardRefresh(){
+      if(refreshing) return;
+      if(navigator.onLine === false){
+        ptr.classList.remove("dragging");
+        showPtr(58, "ما في إنترنت — ما تحدّثت 📶", false, 0);
+        setTimeout(hidePtr, 2000);
+        return;
+      }
+      refreshing = true;
+      document.body.classList.add("app-refreshing");
+      ptr.classList.remove("dragging");
+      showPtr(58, "عم يحدّث… جيب آخر نسخة 🔄", true);
+      var navigated = false;
+      function go(){
+        if(navigated) return;
+        navigated = true;
+        try{
+          var params = new URLSearchParams(window.location.search);
+          params.set("v", Date.now().toString(36));
+          window.location.replace(
+            window.location.pathname + "?" + params.toString() + window.location.hash);
+        }catch(e){ window.location.reload(); }
+      }
+      var jobs = [];
+      try{
+        if("serviceWorker" in navigator && navigator.serviceWorker.getRegistration){
+          jobs.push(navigator.serviceWorker.getRegistration()
+            .then(function(reg){ return reg ? reg.update() : null; })
+            .catch(function(){}));
+        }
+      }catch(e){}
+      try{
+        if(window.caches && caches.keys){
+          jobs.push(caches.keys()
+            .then(function(keys){
+              return Promise.all(keys.map(function(k){ return caches.delete(k); }));
+            })
+            .catch(function(){}));
+        }
+      }catch(e){}
+      /* منستنى تنظيف الكاش/تحديث الـSW شوي، بس ما منعلّق أبداً */
+      setTimeout(go, 1200);
+      if(jobs.length && window.Promise){
+        Promise.all(jobs).then(function(){ setTimeout(go, 300); }).catch(function(){});
+      }else{
+        setTimeout(go, 400);
+      }
+    }
+    window.HALA_REFRESH = hardRefresh;
+
+    var btns = document.querySelectorAll(".js-refresh-btn");
+    for(var i = 0; i < btns.length; i++){
+      btns[i].addEventListener("click", hardRefresh);
+    }
+
+    /* سحب لتحت من أول الصفحة */
+    var startY = 0, startX = 0, pulling = false, armed = false, scroller = null;
+    function pullScroller(target){
+      if(!target || !target.closest) return null;
+      if(target.closest(".overlay,.modal-wrap,.sheet,.signup-overlay,.logout-overlay,input,textarea,select")) return null;
+      var el = target.closest("#lobby,.portal-page");
+      if(!el || el.classList.contains("hidden")) return null;
+      /* إذا السحب بلّش جوّا قائمة داخلية متمررة، خليها تتمرر هي */
+      var n = target;
+      while(n && n !== el){
+        if(n.scrollHeight > n.clientHeight + 4 && n.scrollTop > 0) return null;
+        n = n.parentElement;
+      }
+      return el.scrollTop <= 0 ? el : null;
+    }
+    document.addEventListener("touchstart", function(e){
+      pulling = false; armed = false;
+      if(refreshing || !e.touches || e.touches.length !== 1) return;
+      scroller = pullScroller(e.target);
+      if(!scroller) return;
+      startY = e.touches[0].clientY;
+      startX = e.touches[0].clientX;
+      pulling = true;
+    }, { passive:true });
+    document.addEventListener("touchmove", function(e){
+      if(!pulling || refreshing || !e.touches || e.touches.length !== 1) return;
+      var dy = e.touches[0].clientY - startY;
+      var dx = e.touches[0].clientX - startX;
+      if(dy <= 0){ armed = false; hidePtr(); return; }
+      if(Math.abs(dx) > dy || (scroller && scroller.scrollTop > 0)){
+        pulling = false; armed = false; hidePtr(); return;
+      }
+      if(dy > 8 && e.cancelable) e.preventDefault();
+      var dist = Math.min(dy * 0.45, 104);
+      armed = dist >= 56;
+      ptr.classList.add("dragging");
+      showPtr(dist, armed ? "اترك لتحديث الصفحة 🔄" : "اسحب لتحت للتحديث", false, dy * 1.6);
+    }, { passive:false });
+    function endPull(){
+      if(!pulling) return;
+      pulling = false;
+      if(armed && !refreshing){ armed = false; hardRefresh(); }
+      else { armed = false; hidePtr(); }
+    }
+    document.addEventListener("touchend", endPull, { passive:true });
+    document.addEventListener("touchcancel", endPull, { passive:true });
   })();
 </script>
 </body>
