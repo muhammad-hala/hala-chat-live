@@ -1552,6 +1552,24 @@
   .signup-tab.on{ background:linear-gradient(135deg,var(--brand),var(--pink)); color:#fff; box-shadow:0 8px 18px rgba(150,50,220,.3); }
   .signup-btn[disabled]{ opacity:.65; }
   .signup-local{ width:100%; margin-top:10px; padding:12px; border-radius:14px; min-height:3rem; border:1.5px dashed var(--line); color:var(--ink2); font-weight:900; font-size:14px; background:var(--card2); }
+  /* دخول بديل: Google / Facebook — بتصميم حلا شات */
+  .alt-login{ margin-top:18px; text-align:start; }
+  .alt-divider{ display:flex; align-items:center; gap:10px; color:var(--ink3); font-size:12.5px; font-weight:800; margin:4px 0 12px; }
+  .alt-divider::before,.alt-divider::after{ content:""; flex:1; height:1px; background:var(--line); }
+  .alt-btns{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  @media (max-width:380px){ .alt-btns{ grid-template-columns:1fr; } }
+  .alt-btn{ display:flex; align-items:center; justify-content:center; gap:7px; min-height:3rem; padding:10px 6px; border-radius:13px; border:1.5px solid var(--line); background:var(--card2); color:var(--ink); font-weight:900; font-size:13.5px; font-family:inherit; cursor:pointer; }
+  .alt-btn:active{ transform:scale(.98); }
+  .alt-btn[disabled]{ opacity:.6; }
+  .alt-ic{ width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-weight:900; font-size:15px; flex:0 0 auto; }
+  .alt-ic.g{ background:#fff; color:#4285f4; border:1px solid var(--line); }
+  .alt-ic.f{ background:#1877f2; color:#fff; font-family:Georgia,serif; }
+  .alt-msg{ margin-top:11px; padding:10px 12px; border-radius:12px; font-size:13px; font-weight:800; line-height:1.85; background:#fff7ed; color:#9a3412; border:1px solid #fed7aa; text-align:start; }
+  .alt-msg.ok{ background:#ecfdf5; color:#047857; border-color:#a7f3d0; }
+  @media (prefers-color-scheme:dark){
+    .alt-msg{ background:#3a2403; color:#fde68a; border-color:#b45309; }
+    .alt-msg.ok{ background:#052e22; color:#6ee7b7; border-color:#065f46; }
+  }
   .auth-card{ margin-top:14px; background:var(--card); border-radius:20px; box-shadow:var(--shadow); padding:16px; text-align:start; }
   .auth-card h3{ margin:0 0 6px; font-size:16px; font-weight:900; color:var(--ink); }
   .auth-card p{ margin:0 0 10px; font-size:13px; line-height:1.85; color:var(--ink2); }
@@ -5080,14 +5098,22 @@
       <h3 id="authCardTitle">🔐 حسابك الحقيقي على الخادم</h3>
       <p id="authCardTxt">اربط حسابك باسم وكلمة سر على خادم حلا شات، حتى يضل آيديك ورصيدك وغرفك إلك على أي جهاز، وغرفك تظهر بلوبي كل المستخدمين.</p>
       <div id="authCardForm">
-        <label for="authName">الاسم (لإنشاء حساب) أو الاسم / الآيدي (لتسجيل الدخول)</label>
-        <input id="authName" type="text" maxlength="24" placeholder="اسمك أو آيديك" aria-label="الاسم أو الآيدي" autocomplete="username" />
+        <label for="authName">الاسم (لإنشاء حساب) أو الاسم / الآيدي / رقم الهاتف المرتبط (لتسجيل الدخول)</label>
+        <input id="authName" type="text" maxlength="32" placeholder="اسمك أو آيديك أو ‎+49 171 2345678‎" aria-label="الاسم أو الآيدي أو رقم الهاتف" autocomplete="username" />
         <label for="authPass">كلمة السر</label>
         <input id="authPass" type="password" placeholder="••••••••" aria-label="كلمة السر" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" style="direction:ltr;text-align:left" />
         <div class="auth-err hidden" id="authErr"></div>
         <div style="display:flex;gap:9px;margin-top:13px">
           <button class="btn-primary" type="button" id="authRegisterBtn" style="flex:1;min-height:3rem">إنشاء حساب حقيقي</button>
           <button class="btn-ghost" type="button" id="authLoginBtn" style="flex:1;min-height:3rem">تسجيل الدخول</button>
+        </div>
+        <div class="alt-login">
+          <div class="alt-divider"><span>أو ادخل بـ</span></div>
+          <div class="alt-btns">
+            <button class="alt-btn" type="button" data-login-provider="google"><span class="alt-ic g" aria-hidden="true">G</span>Google</button>
+            <button class="alt-btn" type="button" data-login-provider="facebook"><span class="alt-ic f" aria-hidden="true">f</span>Facebook</button>
+          </div>
+          <div class="alt-msg hidden" role="status"></div>
         </div>
       </div>
     </div>
@@ -5194,6 +5220,14 @@
     <div class="signup-err hidden" id="signupErr"></div>
     <button class="signup-btn" type="submit" id="signupBtn">إنشاء حسابي والدخول 🎙️</button>
     <button class="signup-local hidden" type="button" id="signupLocalBtn">الخادم مو متاح؟ ادخل بحساب محلي على هالجهاز</button>
+    <div class="alt-login">
+      <div class="alt-divider"><span>أو ادخل بـ</span></div>
+      <div class="alt-btns">
+        <button class="alt-btn" type="button" data-login-provider="google"><span class="alt-ic g" aria-hidden="true">G</span>Google</button>
+        <button class="alt-btn" type="button" data-login-provider="facebook"><span class="alt-ic f" aria-hidden="true">f</span>Facebook</button>
+      </div>
+      <div class="alt-msg hidden" role="status"></div>
+    </div>
     <div class="signup-foot">أنت محمد السوبر أدمن؟ <a href="#admin">سجّل دخول لوحة التحكم 🛡️</a><br />وبعد الدخول فعّل حسابك (ID: 1) على هالجهاز من داخل اللوحة.</div>
   </form>
 </div>
@@ -6348,25 +6382,33 @@
       return { coins:c, name:cleanName(rec.name) || DEFAULT_NAME,
                photo:validPhoto(rec.photo) ? rec.photo : null,
                id:Number(rec.id) || 0, role:rec.role || null,
+               pendingDelta:(typeof rec.pendingDelta === "number" && isFinite(rec.pendingDelta))
+                 ? Math.floor(rec.pendingDelta) : 0,
+               hasPendingDelta:typeof rec.pendingDelta === "number",
                updatedAt:parseAt(rec.updatedAt) };
     }catch(e){ return null; }
   }
   function persistLocalAccount(){
     if(!myRole) return;   // زائر لسا ما أنشأ حسابه: ما بينحفظ شي باسمه
-    /* ما منكتب فوق نسخة جهاز أحدث بحالة أقدم أو افتراضية */
+    /* ما منكتب فوق نسخة جهاز أحدث بحالة أقدم — إلا إذا وقتها بالمستقبل
+       (ساعة جهاز متقدمة)، فوقتها حالتنا المدموجة هي اللي بتنحفظ */
     if(localAccount && localAccount.updatedAt > accountUpdatedAt &&
+       localAccount.updatedAt <= Date.now() &&
        (localAccount.coins !== coins || localAccount.name !== ME || localAccount.photo !== myPhoto)) return;
     var rec = { v:2, id:myAccountId, role:myRole, coins:coins, name:ME,
-                photo:photoSavable(myPhoto) ? myPhoto : null, updatedAt:accountUpdatedAt || 0 };
+                photo:photoSavable(myPhoto) ? myPhoto : null, updatedAt:accountUpdatedAt || 0,
+                pendingDelta:(typeof unsyncedCoinDelta === "number" ? unsyncedCoinDelta : 0) };
     try{
       localStorage.setItem(ACCOUNT_LS_KEY, JSON.stringify(rec));
-      localAccount = { coins:rec.coins, name:rec.name, photo:rec.photo, updatedAt:rec.updatedAt };
+      localAccount = { coins:rec.coins, name:rec.name, photo:rec.photo, updatedAt:rec.updatedAt,
+                       pendingDelta:rec.pendingDelta, hasPendingDelta:true };
     }catch(e){
       /* مساحة الجهاز مليانة (الصورة كبيرة): مننقذ الرصيد والاسم على الأقل */
       try{
-        var slim = { v:2, id:rec.id, role:rec.role, coins:rec.coins, name:rec.name, photo:null, updatedAt:rec.updatedAt };
+        var slim = { v:2, id:rec.id, role:rec.role, coins:rec.coins, name:rec.name, photo:null, updatedAt:rec.updatedAt, pendingDelta:rec.pendingDelta };
         localStorage.setItem(ACCOUNT_LS_KEY, JSON.stringify(slim));
-        localAccount = { coins:slim.coins, name:slim.name, photo:null, updatedAt:slim.updatedAt };
+        localAccount = { coins:slim.coins, name:slim.name, photo:null, updatedAt:slim.updatedAt,
+                         pendingDelta:slim.pendingDelta, hasPendingDelta:true };
       }catch(e2){}
     }
   }
@@ -6383,153 +6425,178 @@
     coins = localAccount.coins;
     ME = localAccount.name;
     myPhoto = localAccount.photo;
-    accountUpdatedAt = localAccount.updatedAt;
+    accountUpdatedAt = Math.min(localAccount.updatedAt, Date.now());
+    unsyncedCoinDelta = localAccount.pendingDelta || 0;
+    /* نسخة قديمة بلا سجل فروقات: رصيد الجهاز ممكن يحمل تغييرات لسا ما
+       وصلت للخادم، فأول دمج بياخد الأكبر بين الجهاز والخادم — الشحن
+       اللي نزل على الخادم (متل ٥٠ مليون) بيكسب دائماً إذا هو الأكبر */
+    carryLocalBalance = !localAccount.hasPendingDelta;
   } else {
     localAccount = null;
   }
   var prevCoins = coins, prevName = ME, prevPhoto = myPhoto;
 
-  function accountChanged(){ return coins !== lastSyncedCoins || ME !== lastSyncedName || myPhoto !== lastSyncedPhoto; }
-  function scheduleAccountSave(){
-    if(adoptingAccount || !myRole) return;
-    if(coins !== prevCoins || ME !== prevName || myPhoto !== prevPhoto){
-      /* تغيير حقيقي (شحن/صرف/اسم/صورة): بينحفظ على الجهاز فوراً،
-         قبل أي شبكة، فلو سكّرت التطبيق بنفس اللحظة بيضل محفوظ */
-      prevCoins = coins; prevName = ME; prevPhoto = myPhoto;
+  /* ---------- مزامنة الرصيد: الخادم هو المرجع، والجهاز بيحمل الفرق بس ----------
+     المشكلة اللي صارت: شحن نزل على الخادم لحساب كونان ID 1 وما ظهر
+     بالتطبيق، لأن الدمج القديم كان يقارن أوقات التحديث ويرفض رصيد
+     الخادم إذا وقت الجهاز أحدث، وبعدين يبعت رصيد الجهاز القديم ويكتب
+     فوق الشحن على الخادم نفسه.
+     الحل هلأ:
+       · رصيد الخادم هو الأساس دائماً وبيتطبّق فوراً إذا اختلف، أعلى
+         كان أو أقل (شحن وكيل/أدمن، أو صرف من جهاز تاني) — بلا مقارنة
+         أوقات وبلا ما يخسر قدام رصيد قديم على الجهاز.
+       · تغييراتك المحلية (هدايا/ألعاب/متجر/مكافآت) بتنحسب كفرق
+         (delta) فوق آخر رصيد أكّده الخادم، وبتضل محفوظة على الجهاز
+         حتى لو سكّرت التطبيق قبل ما توصل للخادم.
+       · قبل أي حفظ منجيب حالة الخادم الطازجة ومنركّب الفرق فوقها:
+         المعروض والمحفوظ = رصيد الخادم + الفرق المحلي، فالشحن اللي
+         نزل وانت فاتح التطبيق ما بينكتب فوقه أبداً.
+       · التطبيق بيفحص رصيد الخادم عند الفتح والدخول والرجوع للواجهة
+         وكل ١٥ ثانية، وبس يوصل شحن جديد بيطلع تنبيه وبينعرض فوراً.
+       GET  /account/state?id=1   -> { ok:true, coins, name, photo, updatedAt }
+       POST /account/state {id, coins, baseCoins, delta, name, photo, updatedAt} */
+  var unsyncedCoinDelta;
+  if(typeof unsyncedCoinDelta !== "number" || !isFinite(unsyncedCoinDelta)) unsyncedCoinDelta = 0;
+  var carryLocalBalance;
+  if(typeof carryLocalBalance !== "boolean") carryLocalBalance = false;
+  var accountSyncing = false;      // جلب+حفظ جارٍ: ما منركّب فوقه دمج تاني
+  var accountFetchPromise = null;  // طلب حالة واحد بالطريق بكل لحظة
+  var accountSyncGen = 0;          // بيزيد بس الخادم يعطينا رصيداً جاهزاً (هدية/شحن)
+  var lastToastedServerCoins = null;
+  var authBlockedToken = undefined;
+  var lastFocusSyncAt = 0;
+
+  function flushLocalCoinDelta(){
+    if(coins !== prevCoins){
+      unsyncedCoinDelta += coins - prevCoins;
+      prevCoins = coins;
       accountUpdatedAt = Date.now();
       sessionChangedAt = accountUpdatedAt;
-      persistLocalAccount();
-      accountDirty = true;
+      return true;
     }
-    if(!accountDirty || !accountReady) return;   // بينبعت للخادم بس يرد أول مرة
-    clearTimeout(accountSaveTimer);
-    accountSaveTimer = setTimeout(function(){ saveAccountNow(false); }, 500);
+    return false;
   }
-  function saveAccountNow(keepalive){
-    if(!myRole) return;
-    persistLocalAccount();   // الجهاز أولاً دائماً، حتى لو الشبكة واقعة
-    if(!accountReady || !accountChanged()){
-      if(accountReady) accountDirty = false;
-      return;
-    }
-    if(!accountUpdatedAt){ accountUpdatedAt = Date.now(); persistLocalAccount(); }
-    var payload = { id:serverAccountId(), role:myRole, coins:coins, name:ME,
-                    photo:photoSavable(myPhoto) ? myPhoto : lastSyncedPhoto,
-                    updatedAt:accountUpdatedAt };
-    var body = JSON.stringify(payload);
-    function attempt(useKeepalive){
-      return fetch(ACCOUNT_API + "/account/state", {
-        method:"POST",
-        headers:authHeaders({ "Content-Type":"application/json" }),
-        body:body,
-        keepalive:!!useKeepalive
-      }).then(function(r){
-        if(r.status === 401 || r.status === 403){
-          accountAuthBlocked = true; accountDirty = true;
-          if(!accountAuthWarned){
-            accountAuthWarned = true;
-            toast("رصيدك محفوظ على جهازك — سجّل دخول حسابك الحقيقي من الإعدادات لتتزامن مع الخادم 🔐");
-          }
-          return null;
-        }
-        if(!r.ok) throw new Error("save failed");
-        return r.json().catch(function(){ return null; });
-      }).then(function(data){
-        if(accountAuthBlocked) return;
-        lastSyncedCoins = payload.coins;
-        lastSyncedName = payload.name;
-        /* الصورة بتنعد محفوظة عند الخادم بس إذا رجّعها متل ما انبعتت؛
-           إذا لسا ما بيخزّنها، بنضل نعيد المحاولة — وهي بأمان على جهازك */
-        if(!payload.photo || (data && data.photo === payload.photo)){
-          lastSyncedPhoto = payload.photo;
-          accountDirty = accountChanged();
-          if(accountDirty) scheduleAccountSave();
-        } else {
-          accountDirty = true;
-          clearTimeout(accountSaveTimer);
-          accountSaveTimer = setTimeout(function(){ saveAccountNow(false); }, 30000);
-        }
-      });
-    }
-    try{
-      attempt(keepalive).catch(function(){
-        if(accountAuthBlocked){ accountDirty = true; return; }
-        /* طلب keepalive إله حد حجم صغير بالمتصفح والصورة ممكن تتجاوزه */
-        if(keepalive && body.length > 60000){
-          attempt(false).catch(function(){ accountDirty = true; });
-          return;
-        }
-        accountDirty = true;
-        clearTimeout(accountSaveTimer);
-        accountSaveTimer = setTimeout(function(){ saveAccountNow(false); }, 15000);
-      });
-    }catch(e){ accountDirty = true; }
+  function accountChanged(){
+    return unsyncedCoinDelta !== 0 || coins !== lastSyncedCoins ||
+           ME !== lastSyncedName || myPhoto !== lastSyncedPhoto;
   }
-
-  /* دمج حالة الخادم مع حالتك: الأحدث بيكسب، والافتراضي ما بيكسب أبداً
-     فوق رصيد محفوظ على الجهاز أو الخادم */
+  function queueAccountSave(delay){
+    if(accountSaveTimer) return;   // في حفظ مجدول أصلاً — ما منأجّله كل مرة
+    accountSaveTimer = setTimeout(function(){
+      accountSaveTimer = null;
+      saveAccountNow(false);
+    }, delay);
+  }
+  function noteBalanceGain(gain, serverCoins){
+    if(!(gain > 0) || lastToastedServerCoins === serverCoins) return;
+    lastToastedServerCoins = serverCoins;
+    toast("🪙 وصل شحن جديد لحسابك: +" + fmt(gain) + " عملة — رصيدك هلأ " + fmt(coins) + " عملة 🎉");
+  }
+  function handleAccountAuthBlocked(){
+    accountAuthBlocked = true;
+    authBlockedToken = myAuthToken || null;
+    accountDirty = true;
+    if(!accountAuthWarned){
+      accountAuthWarned = true;
+      toast(isOwner()
+        ? "الشحن ما بينزل بدون دخول: سجّل دخول لوحة التحكم بآيدي 1 وفعّل حسابك عليها، وبعدها بينزل رصيد الخادم فوراً 🔐"
+        : "رصيدك محفوظ على جهازك — سجّل دخول حسابك الحقيقي حتى ينزل أي شحن من الخادم 🔐");
+    }
+    if(typeof renderAuthCard === "function") renderAuthCard();
+  }
+  function scheduleAccountSave(){
+    if(adoptingAccount || !myRole) return;
+    var changed = flushLocalCoinDelta();
+    if(ME !== prevName || myPhoto !== prevPhoto){
+      prevName = ME; prevPhoto = myPhoto;
+      accountUpdatedAt = Date.now();
+      sessionChangedAt = accountUpdatedAt;
+      changed = true;
+    }
+    if(changed) persistLocalAccount();   // الجهاز أولاً: الرصيد والفرق بينحفظوا فوراً
+    if(accountChanged()) accountDirty = true;
+    if(!accountDirty || !accountReady || accountSyncing || accountAuthBlocked) return;
+    /* صورة بس لسا ما أكّدها الخادم: إعادة محاولة هادية، مو كل ثانية */
+    var photoOnly = unsyncedCoinDelta === 0 && coins === lastSyncedCoins && ME === lastSyncedName;
+    queueAccountSave(photoOnly ? 30000 : 500);
+  }
+  function fetchServerAccount(){
+    if(accountFetchPromise) return accountFetchPromise;
+    var id = serverAccountId();
+    accountLoading = true;
+    accountFetchPromise = fetch(ACCOUNT_API + "/account/state?id=" + encodeURIComponent(id),
+      { headers:authHeaders({}) })
+      .then(function(r){
+        if(r.status === 404) return { empty:true, id:id };        // ما في حساب عند الخادم بعد
+        if(r.status === 401 || r.status === 403) return { auth:true, id:id };
+        if(!r.ok) throw new Error("load failed");
+        return r.json().then(function(data){
+          return { state:(data && data.state) ? data.state : data, id:id };
+        });
+      })
+      .catch(function(){ return null; })
+      .then(function(res){
+        accountLoading = false;
+        accountFetchPromise = null;
+        if(res && Number(res.id) !== Number(serverAccountId())) return { stale:true };
+        return res;
+      });
+    return accountFetchPromise;
+  }
+  /* دمج حالة الخادم: رصيده أساس، وفرقك المحلي بيتركّب فوقه */
   function mergeServerState(state, isRefresh){
-    var serverCoins = state ? parseCoins(state.coins) : null;
+    flushLocalCoinDelta();
+    var coinsBefore = coins, nameBefore = ME, photoBefore = myPhoto;
+    var serverCoins = state ? parseCoins(state.coins != null ? state.coins : state.balance) : null;
     var serverHas = serverCoins !== null;
     var serverName = state ? cleanName(state.name) : null;
     var serverPhoto = (state && validPhoto(state.photo)) ? state.photo : null;
     var serverAt = state ? parseAt(state.updatedAt) : 0;
-    var nameBefore = ME, photoBefore = myPhoto;
-
+    var gain = 0;
     if(!serverHas){
-      /* الخادم فاضي أو تصفّر بعد إعادة نشر: حالتك من الجهاز هي الحقيقة
-         وبنعيد زرعها عنده، وما منرجع للرصيد الابتدائي */
-      if(!accountUpdatedAt) accountUpdatedAt = Date.now();
-    } else if(serverAt > 0 && accountUpdatedAt > 0){
-      /* في وقت عند الطرفين: الأحدث بيكسب */
-      if(serverAt > accountUpdatedAt){
-        coins = serverCoins;
-        if(serverName) ME = serverName;
-        if(serverPhoto) myPhoto = serverPhoto;   // صورة فاضية عند الخادم ما بتمسح صورتك
-        accountUpdatedAt = serverAt;
-      }
-    } else if(isRefresh && accountReady){
-      /* تحديث بالخلفية بعد ما تزامنّا: الخادم مرجع التغييرات الخارجية
-         (شحن/تعديل من الإدارة)، إلا إذا رجّع الافتراضي كاملاً فهاد
-         تصفير خادم، وحالتك بتضل وبتنزرع عنده من جديد */
+      /* الخادم فاضي أو تصفّر بعد إعادة نشر: حالتك من الجهاز بتنزرع
+         عنده متل ما هي، وما منرجع للرصيد الابتدائي أبداً */
+      unsyncedCoinDelta = coins;
+      carryLocalBalance = false;
+      lastSyncedCoins = null; lastSyncedName = null; lastSyncedPhoto = null;
+    } else {
+      var externalDelta = lastSyncedCoins === null ? null : serverCoins - lastSyncedCoins;
+      /* خادم رجّع الافتراضي كاملاً بعد ما كان عندك رصيد حقيقي مؤكد:
+         هاد تصفير خادم مو شحن ولا صرف، وحالتك بتضل وبتنزرع من جديد */
       var serverReset = serverCoins === DEFAULT_COINS &&
         (!serverName || serverName === DEFAULT_NAME) && !serverPhoto &&
-        (coins !== DEFAULT_COINS || ME !== DEFAULT_NAME || !!myPhoto);
+        coins !== DEFAULT_COINS && unsyncedCoinDelta === 0 && !carryLocalBalance &&
+        lastSyncedCoins !== null && lastSyncedCoins !== DEFAULT_COINS;
       if(serverReset){
-        if(!accountUpdatedAt) accountUpdatedAt = Date.now();
+        unsyncedCoinDelta = coins - serverCoins;
+      } else if(carryLocalBalance && lastSyncedCoins === null){
+        /* أول دمج لنسخة جهاز قديمة بلا سجل فروقات: الأكبر بيكسب،
+           فشحن الخادم بينزل فوراً ورصيد جهاز أعلى ما بيضيع */
+        coins = Math.max(serverCoins, coins);
+        unsyncedCoinDelta = coins - serverCoins;
       } else {
-        coins = serverCoins;
-        if(serverName) ME = serverName;
-        if(serverPhoto) myPhoto = serverPhoto;
-        accountUpdatedAt = serverAt || Date.now();
+        coins = Math.max(0, serverCoins + unsyncedCoinDelta);
       }
-    } else if(sessionChangedAt > 0 || localAccount){
-      /* خادم قديم بلا وقت وحالتك محفوظة على الجهاز: ما منرجع للابتدائي
-         وما منكتب فوق رصيد أكبر — الأكبر بيكسب، واسمك وصورتك من جهازك */
-      if(sessionChangedAt > 0){
-        /* غيّرت بهالجلسة قبل ما يرد الخادم: تغييرك هو اللي بيضل */
-      } else if(serverCoins !== DEFAULT_COINS && coins === DEFAULT_COINS){
-        coins = serverCoins;   // جهازك لسا افتراضي والخادم عنده رصيدك الحقيقي
-      } else if(serverCoins !== DEFAULT_COINS && coins !== DEFAULT_COINS && serverCoins > coins){
-        coins = serverCoins;
-      }
-      if(ME === DEFAULT_NAME && serverName) ME = serverName;
-      if(!myPhoto && serverPhoto) myPhoto = serverPhoto;
-      if(!accountUpdatedAt) accountUpdatedAt = Date.now();
-    } else {
-      /* أول مرة على هالجهاز: حالة الخادم هي حسابك */
-      coins = serverCoins;
-      if(serverName) ME = serverName;
-      if(serverPhoto) myPhoto = serverPhoto;
-      accountUpdatedAt = serverAt || Date.now();
+      gain = externalDelta !== null ? externalDelta : Math.max(0, coins - coinsBefore);
+      var localNameDirty = lastSyncedName !== null ? ME !== lastSyncedName
+        : (carryLocalBalance && ME !== DEFAULT_NAME);
+      var localPhotoDirty = lastSyncedPhoto !== null ? myPhoto !== lastSyncedPhoto
+        : (carryLocalBalance && !!myPhoto);
+      if(serverName && !localNameDirty &&
+         (isRefresh || serverAt >= accountUpdatedAt || ME === DEFAULT_NAME || lastSyncedName === null))
+        ME = serverName;
+      if(serverPhoto && !localPhotoDirty &&
+         (isRefresh || serverAt >= accountUpdatedAt || !myPhoto || lastSyncedPhoto === null))
+        myPhoto = serverPhoto;
+      carryLocalBalance = false;
+      lastSyncedCoins = serverCoins;
+      lastSyncedName = serverName;
+      lastSyncedPhoto = serverPhoto;
+      if(serverAt > accountUpdatedAt) accountUpdatedAt = Math.min(serverAt, Date.now());
     }
-
-    lastSyncedCoins = serverHas ? serverCoins : null;
-    lastSyncedName = serverHas ? serverName : null;
-    lastSyncedPhoto = serverHas ? serverPhoto : null;
     accountReady = true;
     prevCoins = coins; prevName = ME; prevPhoto = myPhoto;
-    persistLocalAccount();   // نسخة الجهاز صارت هي الحالة المدموجة
+    persistLocalAccount();   // نسخة الجهاز صارت هي الحالة المدموجة مع الفرق
     adoptingAccount = true;
     try{
       if(ME !== nameBefore && typeof userIds !== "undefined"){
@@ -6542,53 +6609,153 @@
          typeof renderRooms === "function" && typeof currentCat === "function") renderRooms(currentCat());
     }finally{ adoptingAccount = false; }
     accountDirty = accountChanged();
-    scheduleAccountSave();   // بيزرع حالتك عند الخادم إذا اختلفت عنه أو كان فاضي
+    if(serverHas) noteBalanceGain(gain, serverCoins);
+    if(accountDirty) scheduleAccountSave();
+  }
+  /* رصيد جاهز من الخادم (رد هدية أو اعتماد شحن): هو المرجع فوراً */
+  function adoptServerBalance(bal){
+    var serverCoins = parseCoins(bal);
+    if(serverCoins === null || !myRole) return false;
+    var gain = lastSyncedCoins === null
+      ? Math.max(0, serverCoins - coins) : serverCoins - lastSyncedCoins;
+    accountSyncGen++;
+    coins = serverCoins;
+    unsyncedCoinDelta = 0;
+    carryLocalBalance = false;
+    lastSyncedCoins = serverCoins;
+    accountReady = true;
+    prevCoins = coins;
+    accountUpdatedAt = Date.now();
+    persistLocalAccount();
+    adoptingAccount = true;
+    try{ updateCoins(); }finally{ adoptingAccount = false; }
+    accountDirty = accountChanged();
+    noteBalanceGain(gain, serverCoins);
+    if(accountDirty) scheduleAccountSave();
+    return true;
   }
   function loadAccountState(isRefresh){
-    if(accountLoading || !myRole || accountAuthBlocked) return;   // بلا حساب ما في مزامنة — وخصوصاً مو حساب محمد
-    accountLoading = true;
-    var id = serverAccountId();
-    fetch(ACCOUNT_API + "/account/state?id=" + encodeURIComponent(id), { headers:authHeaders({}) })
-      .then(function(r){
-        if(r.status === 404) return { __empty:true };   // ما في حساب عند الخادم بعد
-        if(r.status === 401 || r.status === 403) return { __auth:true };   // بده توكن مطابق للآيدي
-        if(!r.ok) throw new Error("load failed");
-        return r.json();
-      })
-      .then(function(data){
-        accountLoading = false;
-        if(data && data.__auth){
-          /* حالتك من الجهاز هي اللي شغالة ورصيدك ما بيضيع، والمزامنة
-             بترجع بس تسجّل دخول حسابك الحقيقي ويصير عندك توكن */
-          accountAuthBlocked = true;
-          if(!accountAuthWarned && (myAuthToken || isOwner())){
-            accountAuthWarned = true;
-            toast("رصيدك محفوظ على جهازك — سجّل دخول حسابك الحقيقي لتتزامن مع الخادم 🔐");
-          }
-          if(typeof renderAuthCard === "function") renderAuthCard();
-          return;
-        }
-        var state = (data && data.__empty) ? null : ((data && data.state) ? data.state : data);
-        mergeServerState(state, !!isRefresh);
-      })
-      .catch(function(){
+    if(!myRole || accountSyncing) return Promise.resolve(false);
+    if(accountAuthBlocked){
+      if((myAuthToken || null) === authBlockedToken) return Promise.resolve(false);
+      accountAuthBlocked = false; accountAuthWarned = false; authBlockedToken = undefined;
+    }
+    return fetchServerAccount().then(function(res){
+      if(!res){
         /* الخادم ما رد: حالتك من الجهاز شغالة، وبنعيد المحاولة بالخلفية */
-        accountLoading = false;
-        setTimeout(function(){ loadAccountState(isRefresh); }, 20000);
-      });
+        if(!accountReady) setTimeout(function(){ loadAccountState(isRefresh); }, 20000);
+        return false;
+      }
+      if(res.stale) return loadAccountState(isRefresh);   // بدّلت حساب بنص الطلب
+      if(res.auth){ handleAccountAuthBlocked(); return false; }
+      mergeServerState(res.empty ? null : res.state, !!isRefresh);
+      return true;
+    });
   }
+  function saveAccountNow(keepalive){
+    if(!myRole) return;
+    flushLocalCoinDelta();
+    persistLocalAccount();   // الجهاز أولاً دائماً، حتى لو الشبكة واقعة
+    if(keepalive){
+      /* عند إغلاق الصفحة ما منبعت رصيداً ممكن يكون قديماً ويكتب فوق
+         شحن نزل على الخادم بنفس اللحظة: الفرق محفوظ على الجهاز،
+         وأول فتح جاي بيندمج فوق رصيد الخادم الطازج وبينبعت بأمان */
+      return;
+    }
+    if(accountAuthBlocked){
+      if((myAuthToken || null) !== authBlockedToken){
+        accountAuthBlocked = false; accountAuthWarned = false; authBlockedToken = undefined;
+      } else return;
+    }
+    if(accountSyncing){ accountDirty = true; return; }
+    if(!accountReady){ loadAccountState(false); return; }   // جلب قبل أي حفظ
+    if(!accountChanged()){ accountDirty = false; return; }
+    accountSyncing = true;
+    var gen = accountSyncGen;
+    var saveId = serverAccountId();
+    function finish(retryMs){
+      accountSyncing = false;
+      accountDirty = accountChanged();
+      if(accountDirty && !accountAuthBlocked) queueAccountSave(retryMs || 500);
+    }
+    /* جلب طازج قبل الحفظ: أي شحن نزل على الخادم بيندمج أولاً،
+       وبعدين فرقك المحلي بيتركّب فوقه — مستحيل نكتب فوقه بالقديم */
+    fetchServerAccount().then(function(res){
+      if(gen !== accountSyncGen || Number(saveId) !== Number(serverAccountId())){ finish(500); return null; }
+      if(!res){ finish(15000); return null; }
+      if(res.stale){ accountSyncing = false; loadAccountState(true); return null; }
+      if(res.auth){ handleAccountAuthBlocked(); accountSyncing = false; return null; }
+      mergeServerState(res.empty ? null : res.state, true);
+      if(!accountChanged()){ accountSyncing = false; accountDirty = false; return null; }
+      var payload = { id:serverAccountId(), role:myRole, coins:coins,
+                      baseCoins:lastSyncedCoins, delta:unsyncedCoinDelta,
+                      name:ME, photo:photoSavable(myPhoto) ? myPhoto : lastSyncedPhoto,
+                      updatedAt:Date.now() };
+      var deltaSent = unsyncedCoinDelta, coinsSent = coins;
+      return fetch(ACCOUNT_API + "/account/state", {
+        method:"POST",
+        headers:authHeaders({ "Content-Type":"application/json" }),
+        body:JSON.stringify(payload)
+      }).then(function(r){
+        if(r.status === 401 || r.status === 403) return { auth:true };
+        if(!r.ok) throw new Error("save failed");
+        return r.json().catch(function(){ return {}; });
+      }).then(function(data){
+        if(data && data.auth){ handleAccountAuthBlocked(); accountSyncing = false; return; }
+        if(gen !== accountSyncGen || Number(saveId) !== Number(serverAccountId())){ finish(500); return; }
+        var st = data && data.state ? data.state : data;
+        var returned = st ? parseCoins(st.coins != null ? st.coins : st.balance) : null;
+        if(returned !== null && returned !== coinsSent){
+          /* الخادم ركّب فرقك فوق أساس أحدث (شحن وصل بنص الحفظ)
+             أو صحّح الرصيد: رصيده هو المرجع، وفرقك اللي صار أثناء
+             الحفظ بيضل فوقه */
+          var remaining = unsyncedCoinDelta - deltaSent;
+          lastSyncedCoins = returned;
+          unsyncedCoinDelta = remaining;
+          coins = Math.max(0, returned + remaining);
+          prevCoins = coins;
+          noteBalanceGain(returned - coinsSent, returned);
+        } else {
+          lastSyncedCoins = coinsSent;
+          unsyncedCoinDelta -= deltaSent;
+        }
+        lastSyncedName = payload.name;
+        /* الصورة بتنعد محفوظة عند الخادم بس إذا رجّعها متل ما انبعتت */
+        if(!payload.photo || (st && st.photo === payload.photo)) lastSyncedPhoto = payload.photo;
+        accountUpdatedAt = payload.updatedAt;
+        persistLocalAccount();
+        adoptingAccount = true;
+        try{ updateCoins(); }finally{ adoptingAccount = false; }
+        finish(lastSyncedPhoto !== payload.photo ? 30000 : 500);
+      }).catch(function(){ finish(15000); });
+    }).catch(function(){ finish(15000); });
+  }
+  window.HALA_BALANCE = {
+    refresh:function(){ return loadAccountState(true); },
+    adopt:adoptServerBalance
+  };
   window.addEventListener("pagehide", function(){ saveAccountNow(true); });
   document.addEventListener("visibilitychange", function(){
     if(document.visibilityState === "hidden"){ saveAccountNow(true); return; }
-    if(accountReady && !accountDirty) loadAccountState(true);       // مزامنة بالخلفية
-    else if(accountDirty) scheduleAccountSave();
+    loadAccountState(true);   // رجعت للتطبيق: شحن نزل وانت برا بينعرض فوراً
+  });
+  window.addEventListener("focus", function(){
+    if(Date.now() - lastFocusSyncAt < 5000) return;
+    lastFocusSyncAt = Date.now();
+    loadAccountState(true);
   });
   window.addEventListener("online", function(){
-    if(accountReady && accountDirty) saveAccountNow(false);
-    else loadAccountState(accountReady);
+    loadAccountState(true);
     loadRoomRegistry();
   });
-  /* تبويب تاني على نفس الجهاز غيّر رصيدك/اسمك/صورتك: الأحدث بيكسب هون كمان */
+  /* فحص دوري وانت فاتح التطبيق: شحن وكيل أو أدمن بينزل لحاله
+     مع تنبيه، بلا ما تسكّر وتفتح */
+  setInterval(function(){
+    if(!myRole || document.hidden || accountSyncing) return;
+    loadAccountState(true);
+  }, 15000);
+  /* تبويب تاني على نفس الجهاز غيّر رصيدك/اسمك/صورتك: الأحدث بيكسب،
+     وفرقه المحلي بيجي معه حتى ما ينحسب مرتين */
   window.addEventListener("storage", function(e){
     if(!e || e.key !== ACCOUNT_LS_KEY || !e.newValue) return;
     var rec;
@@ -6597,11 +6764,15 @@
     var c = parseCoins(rec.coins);
     if(c === null) return;
     var nameBefore = ME;
+    accountSyncGen++;
     coins = c;
+    unsyncedCoinDelta = (typeof rec.pendingDelta === "number" && isFinite(rec.pendingDelta))
+      ? Math.floor(rec.pendingDelta) : 0;
     ME = cleanName(rec.name) || ME;
     myPhoto = validPhoto(rec.photo) ? rec.photo : null;
     accountUpdatedAt = parseAt(rec.updatedAt);
-    localAccount = { coins:coins, name:ME, photo:myPhoto, updatedAt:accountUpdatedAt };
+    localAccount = { coins:coins, name:ME, photo:myPhoto, updatedAt:accountUpdatedAt,
+                     pendingDelta:unsyncedCoinDelta, hasPendingDelta:true };
     prevCoins = coins; prevName = ME; prevPhoto = myPhoto;
     adoptingAccount = true;
     try{
@@ -8146,6 +8317,7 @@
     persistIdentity();
     saveUserIdOverrides();
     accountUpdatedAt = Date.now(); sessionChangedAt = accountUpdatedAt;
+    carryLocalBalance = true;   // رصيدك بيتنقل للآيدي الجديد، وشحن الخادم عليه بيكسب إذا أكبر
     persistLocalAccount();
     lastSyncedCoins = null; lastSyncedName = null; lastSyncedPhoto = null;
     accountDirty = true;
@@ -13127,6 +13299,7 @@
     myAuthToken = null; myTokenAccountId = 0;
     ME = name;
     coins = DEFAULT_COINS;      // رصيد خاص بالحساب الجديد، منفصل عن رصيد محمد
+    unsyncedCoinDelta = 0; carryLocalBalance = false;
     myPhoto = null;             // وصورة خاصة فيه بيختارها بنفسه
     localAccount = null;
     accountReady = false;
@@ -13169,8 +13342,8 @@
     var reg = mode === "register";
     if($("signupTabRegister")){ $("signupTabRegister").classList.toggle("on", reg); $("signupTabRegister").setAttribute("aria-selected", reg ? "true" : "false"); }
     if($("signupTabLogin")){ $("signupTabLogin").classList.toggle("on", !reg); $("signupTabLogin").setAttribute("aria-selected", !reg ? "true" : "false"); }
-    if($("signupNameLabel")) $("signupNameLabel").textContent = reg ? "اسمك بحلا شات" : "اسمك أو آيديك";
-    if($("signupName")) $("signupName").placeholder = reg ? "مثال: أبو سامر" : "الاسم أو الآيدي (مثال: 100234)";
+    if($("signupNameLabel")) $("signupNameLabel").textContent = reg ? "اسمك بحلا شات" : "اسمك أو آيديك أو رقم هاتفك المرتبط";
+    if($("signupName")){ $("signupName").maxLength = reg ? 24 : 32; $("signupName").placeholder = reg ? "مثال: أبو سامر" : "الاسم أو الآيدي أو ‎+49 171 2345678‎"; }
     if($("signupPass")) $("signupPass").setAttribute("autocomplete", reg ? "new-password" : "current-password");
     if($("signupBtn")) $("signupBtn").textContent = reg ? "إنشاء حسابي والدخول 🎙️" : "تسجيل الدخول 🎙️";
     if($("signupIntro")) $("signupIntro").innerHTML = reg
@@ -13205,9 +13378,9 @@
     if(res.status === 409 || /taken|exists|already|مستخدم|محجوز/.test(txt))
       return "هالاسم مستخدم من حساب تاني بحلا شات — اختر اسم تاني، أو سجّل دخولك إذا هاد حسابك.";
     if(res.status === 401 || res.status === 403 || /invalid|wrong|bad|incorrect|غلط/.test(txt))
-      return mode === "login" ? "الاسم/الآيدي أو كلمة السر غلط — تأكد وحاول مرة تانية." : "الخادم رفض إنشاء الحساب — تأكد من الاسم وكلمة السر وحاول مرة تانية.";
+      return mode === "login" ? "الاسم/الآيدي/رقم الهاتف أو كلمة السر غلط — تأكد وحاول مرة تانية." : "الخادم رفض إنشاء الحساب — تأكد من الاسم وكلمة السر وحاول مرة تانية.";
     if(res.status === 404 && mode === "login")
-      return "ما لقينا حساب بهالاسم أو الآيدي — تأكد منه، أو أنشئ حساباً جديداً.";
+      return "ما لقينا حساب بهالاسم أو الآيدي أو رقم الهاتف — تأكد منه، أو أنشئ حساباً جديداً.";
     if(/password|كلمة السر/.test(txt) && (res.status === 400 || res.status === 422))
       return "كلمة السر قصيرة أو غير مقبولة — اختر كلمة سر أطول وحاول مرة تانية.";
     if(res.status === 400 || res.status === 422)
@@ -13249,7 +13422,9 @@
     lastSyncedCoins = null; lastSyncedName = null; lastSyncedPhoto = null;
     if(preserveLocal){
       /* ربط حساب هالجهاز الحالي بالخادم: الرصيد والصورة والغرف بيضلوا
-         متل ما هني وبينزرعوا عند الخادم بالتوكن الجديد */
+         متل ما هني وبينزرعوا عند الخادم بالتوكن الجديد، وأول دمج
+         بياخد الأكبر حتى شحن نزل على الخادم ما يضيع */
+      carryLocalBalance = true;
       accountDirty = true;
       rooms.forEach(function(r){
         if(r.mine && (!r.ownerId || Number(r.ownerId) === Number(prevId))){
@@ -13259,6 +13434,7 @@
       });
     } else {
       coins = DEFAULT_COINS;
+      unsyncedCoinDelta = 0; carryLocalBalance = false;
       myPhoto = null;
       localAccount = null;
       accountUpdatedAt = 0;
@@ -13291,18 +13467,28 @@
     sndJoin();
     return true;
   }
+  function normalizePhoneId(raw){
+    var v = normalizeAdminDigits(raw || "").replace(/[\s\-()]/g, "");
+    if(v.indexOf("00") === 0) v = "+" + v.slice(2);
+    if(/^\+[1-9]\d{7,14}$/.test(v)) return v;
+    if(/^\d{10,15}$/.test(v)) return "+" + v;   // رقم دولي بلا + (الآيدي أقصر من هيك)
+    return null;
+  }
   function doServerAuth(mode, nameRaw, passRaw, opts){
     opts = opts || {};
-    var name = normalizeAdminDigits(nameRaw || "").trim().replace(/\\s+/g, " ").slice(0, 24);
+    /* الدخول برقم الهاتف المرتبط: الرقم بينبعت بصيغة دولية موحّدة */
+    var phoneId = mode === "login" ? normalizePhoneId(nameRaw) : null;
+    var name = phoneId || normalizeAdminDigits(nameRaw || "").trim().replace(/\s+/g, " ").slice(0, 24);
     var pass = normalizeAdminDigits(passRaw || "").trim();
     function fail(msg){ if(opts.onError) opts.onError(msg); }
     if(mode === "register"){
       if(name.length < 2){ fail("اكتب اسمك أولاً — حرفين على الأقل ✏️"); return; }
       if(name === OWNER_NAME){ fail("اسم «محمد» محجوز للسوبر أدمن — اختر اسمك الخاص، ومحمد بيدخل من لوحة التحكم 🛡️"); return; }
-    } else if(!name){ fail("اكتب اسمك أو آيديك أولاً ✏️"); return; }
+    } else if(!name){ fail("اكتب اسمك أو آيديك أو رقم هاتفك المرتبط أولاً ✏️"); return; }
     if(pass.length < 4){ fail("كلمة السر لازم تكون ٤ أحرف على الأقل 🔐"); return; }
     if(opts.onBusy) opts.onBusy(true);
-    var body = mode === "register" ? { name:name, password:pass } : { login:name, password:pass };
+    var body = mode === "register" ? { name:name, password:pass }
+      : (phoneId ? { login:phoneId, phone:phoneId, password:pass } : { login:name, password:pass });
     authRequest(mode === "register" ? "/auth/register" : "/auth/login", body)
       .then(function(res){
         if(opts.onBusy) opts.onBusy(false);
@@ -13347,7 +13533,7 @@
       title.textContent = "🛡️ حساب السوبر أدمن محمد · ID: 1";
       txt.innerHTML = myAuthToken
         ? "توكن المالك مفعّل على هالجهاز: حسابك وغرفك والمايك بصلاحية السوبر أدمن، وغرفك بتظهر بلوبي كل المستخدمين."
-        : "لسا ما في توكن مالك على هالجهاز: سجّل دخول <a href=\"#admin\" style=\"color:var(--brand);font-weight:900\">لوحة التحكم</a> وفعّل حسابك عليها، حتى تتزامن حسابك وغرفك مع الخادم بصلاحية السوبر أدمن. رصيدك محفوظ على جهازك بكل الأحوال.";
+        : "لسا ما في توكن مالك على هالجهاز: سجّل دخول <a href=\"#admin\" style=\"color:var(--brand);font-weight:900\">لوحة التحكم</a> بآيدي 1 وفعّل حسابك عليها، حتى تتزامن حسابك وغرفك مع الخادم وينزل أي شحن على حسابك فوراً. رصيدك محفوظ على جهازك بكل الأحوال.";
       form.classList.add("hidden");
       return;
     }
@@ -13380,6 +13566,427 @@
   }
   if($("authRegisterBtn")) $("authRegisterBtn").addEventListener("click", function(){ settingsAuth("register"); });
   if($("authLoginBtn")) $("authLoginBtn").addEventListener("click", function(){ settingsAuth("login"); });
+  /* ---------- دخول بديل: Google / Facebook ----------
+     إعدادات صاحب التطبيق: حط Google Client ID وFacebook App ID هون
+     أو عرّفهم قبل هالسكربت، وفعّل نقاط الخادم المقابلة. بلا إعداد
+     الأزرار بتشرح شو ناقص وما بتدّعي نجاح دخول أبداً:
+       POST /auth/google   {credential}   -> {id,name,token}
+       POST /auth/facebook {accessToken}  -> {id,name,token}
+     الآيديات فريدة من الخادم، وآيدي 1 بيضل للسوبر أدمن بس. */
+  window.HALA_GOOGLE_CLIENT_ID = window.HALA_GOOGLE_CLIENT_ID || "";
+  window.HALA_FACEBOOK_APP_ID = window.HALA_FACEBOOK_APP_ID || "";
+  function altMsg(block, msg, ok){
+    var el = block ? block.querySelector(".alt-msg") : null;
+    if(!el){ if(msg) toast(msg); return; }
+    if(!msg){ el.classList.add("hidden"); el.textContent = ""; return; }
+    el.textContent = msg;
+    el.classList.toggle("ok", !!ok);
+    el.classList.remove("hidden");
+  }
+  function altBusy(block, busy){
+    if(!block) return;
+    block.querySelectorAll("button").forEach(function(b){ b.disabled = !!busy; });
+  }
+  function adoptProviderAccount(block, data){
+    var acct = (data && (data.account || data.user)) || data || {};
+    if(data && data.token && !acct.token) acct.token = data.token;
+    var preserveLocal = !!(block && block.closest && block.closest("#authCardForm") && myRole);
+    if(acct.token && adoptServerAccount(acct, preserveLocal)){
+      setTimeout(function(){
+        toast("📱 اربط رقم هاتفك من الإعدادات ← «ربط رقم الهاتف» حتى تقدر تدخل فيه وكلمة سر بعدين");
+      }, 3000);
+      return true;
+    }
+    altMsg(block, "رد الخادم ناقص — ما اكتمل الدخول، حاول مرة تانية بعد شوي.");
+    sndError();
+    return false;
+  }
+  function providerServerMsg(block, providerName, res){
+    var raw = res && res.data ? String(res.data.error || res.data.message || res.data.code || "") : "";
+    if(res && (res.status === 404 || res.status === 501) ||
+       /not.?configured|not.?enabled|sms|twilio|provider/i.test(raw)){
+      altMsg(block, "الدخول بـ" + providerName + " لسا ما تفعّل على خادم حلا شات: لازم صاحب التطبيق يهيّئ الإعدادات على الخادم أولاً. ادخل هلأ بالاسم وكلمة السر، وحسابك ورصيدك بيضلّوا متل ما هني.");
+    } else if(res && res.status === 429){
+      altMsg(block, "محاولات كتيرة ورا بعض — استنى شوي وجرّب مرة تانية.");
+    } else {
+      altMsg(block, "ما اكتمل الدخول بـ" + providerName + " — حاول مرة تانية، أو ادخل بالاسم وكلمة السر.");
+    }
+    sndError();
+  }
+  function loadProviderScript(src){
+    return new Promise(function(resolve, reject){
+      var existing = document.querySelector('script[src="' + src + '"]');
+      if(existing && existing.dataset.loaded){ resolve(); return; }
+      var sc = existing || document.createElement("script");
+      var done = false;
+      sc.onload = function(){ sc.dataset.loaded = "1"; if(!done){ done = true; resolve(); } };
+      sc.onerror = function(){ if(!done){ done = true; reject(new Error("load failed")); } };
+      if(!existing){ sc.src = src; sc.async = true; document.head.appendChild(sc); }
+      setTimeout(function(){ if(!done){ done = true; reject(new Error("timeout")); } }, 12000);
+    });
+  }
+  function googleLogin(block){
+    if(!window.HALA_GOOGLE_CLIENT_ID){
+      altMsg(block, "الدخول بـGoogle لسا ما تفعّل: لازم صاحب التطبيق يضيف Google Client ID بإعدادات حلا شات ويفعّل الدخول على الخادم أولاً. ادخل هلأ بالاسم وكلمة السر.");
+      sndError();
+      return;
+    }
+    altBusy(block, true);
+    altMsg(block, "عم نفتح دخول Google…", true);
+    loadProviderScript("https://accounts.google.com/gsi/client").then(function(){
+      if(!window.google || !google.accounts || !google.accounts.id) throw new Error("gis missing");
+      google.accounts.id.initialize({
+        client_id:window.HALA_GOOGLE_CLIENT_ID,
+        callback:function(response){
+          if(!response || !response.credential){
+            altBusy(block, false);
+            altMsg(block, "ما وصل تأكيد Google — حاول مرة تانية.");
+            sndError();
+            return;
+          }
+          authRequest("/auth/google", { credential:response.credential }).then(function(res){
+            altBusy(block, false);
+            if((res.status === 200 || res.status === 201) && res.data && (res.data.token || (res.data.account && res.data.account.token) || (res.data.user && res.data.user.token))){
+              altMsg(block, "", true);
+              adoptProviderAccount(block, res.data);
+            } else providerServerMsg(block, "Google", res);
+          }).catch(function(){
+            altBusy(block, false);
+            altMsg(block, "تعذّر الوصول لخادم حلا شات — تأكد من الإنترنت وحاول مرة تانية.");
+            sndError();
+          });
+        }
+      });
+      var showGoogleOneTap = google.accounts.id.prompt.bind(google.accounts.id);
+      showGoogleOneTap(function(notification){
+        if(notification && (notification.isNotDisplayed() || notification.isSkippedMoment())){
+          altBusy(block, false);
+          altMsg(block, "ما ظهرت نافذة دخول Google على هالجهاز — حاول مرة تانية أو ادخل بالاسم وكلمة السر.");
+        }
+      });
+    }).catch(function(){
+      altBusy(block, false);
+      altMsg(block, "تعذّر تحميل دخول Google — تأكد من الإنترنت وحاول مرة تانية.");
+      sndError();
+    });
+  }
+  function facebookLogin(block){
+    if(!window.HALA_FACEBOOK_APP_ID){
+      altMsg(block, "الدخول بـFacebook لسا ما تفعّل: لازم صاحب التطبيق يضيف Facebook App ID بإعدادات حلا شات ويفعّل الدخول على الخادم أولاً. ادخل هلأ بالاسم وكلمة السر.");
+      sndError();
+      return;
+    }
+    altBusy(block, true);
+    altMsg(block, "عم نفتح دخول Facebook…", true);
+    loadProviderScript("https://connect.facebook.net/ar_AR/sdk.js").then(function(){
+      if(!window.FB) throw new Error("fb missing");
+      FB.init({ appId:window.HALA_FACEBOOK_APP_ID, cookie:false, xfbml:false, version:"v19.0" });
+      FB.login(function(response){
+        var token = response && response.authResponse && response.authResponse.accessToken;
+        if(!token){
+          altBusy(block, false);
+          altMsg(block, "ألغيت دخول Facebook أو ما اكتمل — فيك تحاول مرة تانية أو تدخل بالاسم وكلمة السر.");
+          return;
+        }
+        authRequest("/auth/facebook", { accessToken:token }).then(function(res){
+          altBusy(block, false);
+          if((res.status === 200 || res.status === 201) && res.data && (res.data.token || (res.data.account && res.data.account.token) || (res.data.user && res.data.user.token))){
+            altMsg(block, "", true);
+            adoptProviderAccount(block, res.data);
+          } else providerServerMsg(block, "Facebook", res);
+        }).catch(function(){
+          altBusy(block, false);
+          altMsg(block, "تعذّر الوصول لخادم حلا شات — تأكد من الإنترنت وحاول مرة تانية.");
+          sndError();
+        });
+      }, { scope:"public_profile,email" });
+    }).catch(function(){
+      altBusy(block, false);
+      altMsg(block, "تعذّر تحميل دخول Facebook — تأكد من الإنترنت وحاول مرة تانية.");
+      sndError();
+    });
+  }
+  document.querySelectorAll(".alt-login").forEach(function(block){
+    block.querySelectorAll("[data-login-provider]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var provider = btn.getAttribute("data-login-provider");
+        if(provider === "google") googleLogin(block);
+        else if(provider === "facebook") facebookLogin(block);
+      });
+    });
+  });
+  /* ---------- ربط رقم الهاتف بالحساب (بدون SMS) ----------
+     بعد الدخول بـGoogle أو Facebook أو الاسم وكلمة السر، المستخدم
+     بيربط رقم هاتفه وبيعيّن كلمة سر (أو منولّدله وحدة قوية بتنعرض
+     مرة وحدة مع زر نسخ)، وبعدها بيقدر يدخل برقم الهاتف وكلمة السر
+     من شاشة الدخول نفسها. كل رقم لحساب واحد بس:
+       POST /auth/link-phone {phone,password} + Authorization -> {ok:true} */
+  (function(){
+    var LINKED_PHONE_KEY = "hala-linked-phone-v1";
+    var style = document.createElement("style");
+    style.textContent =
+      "#viewLinkPhone .lp-hero{background:linear-gradient(140deg,#134e4a,#0f766e 55%,#7b2ff7);border-radius:24px;" +
+      "padding:20px 18px;color:#fff;margin-bottom:14px;box-shadow:var(--shadow)}" +
+      "#viewLinkPhone .lp-hero h3{margin:0 0 6px;font-size:20px;font-weight:900}" +
+      "#viewLinkPhone .lp-hero p{margin:0;font-size:13.5px;line-height:1.9;opacity:.96}" +
+      "#viewLinkPhone .lp-warn{margin-top:12px;padding:11px 13px;border-radius:13px;font-size:13px;font-weight:800;" +
+      "line-height:1.85;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa}" +
+      "#viewLinkPhone .lp-ok{margin-top:12px;padding:11px 13px;border-radius:13px;font-size:13.5px;font-weight:900;" +
+      "line-height:1.85;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}" +
+      "#viewLinkPhone .lp-err{margin-top:12px;padding:11px 13px;border-radius:13px;font-size:13px;font-weight:800;" +
+      "line-height:1.85;background:#fde8e8;color:#b91c1c;border:1px solid #f6c9c9}" +
+      "#viewLinkPhone .lp-gen{margin-top:12px;padding:13px;border-radius:14px;background:var(--card2);" +
+      "border:1.5px dashed var(--brand);text-align:center}" +
+      "#viewLinkPhone .lp-gen code{display:block;font-size:19px;font-weight:900;letter-spacing:.06em;" +
+      "direction:ltr;color:var(--ink);word-break:break-all;margin:6px 0 10px}" +
+      "@media (prefers-color-scheme:dark){" +
+      "#viewLinkPhone .lp-warn{background:#3a2403;color:#fde68a;border-color:#b45309}" +
+      "#viewLinkPhone .lp-ok{background:#052e22;color:#6ee7b7;border-color:#065f46}" +
+      "#viewLinkPhone .lp-err{background:#3a1620;color:#fca5a5;border-color:#5c2233}}";
+    document.head.appendChild(style);
+
+    var view = document.createElement("div");
+    view.id = "viewLinkPhone";
+    view.className = "hidden";
+    view.innerHTML =
+      '<div class="page-head"><button class="page-back" type="button" aria-label="رجوع">›</button>' +
+      '<h2>📱 ربط رقم الهاتف</h2><span style="width:44px"></span></div>' +
+      '<div class="lp-hero"><h3>ادخل برقم هاتفك بعد اليوم 📱</h3>' +
+      '<p>اربط رقم هاتفك بحسابك الحالي وعيّن كلمة سر، وبعدها بتقدر تسجّل دخولك برقم الهاتف وكلمة السر من أي جهاز — بدون رسائل SMS وبدون ما تحتاج Google أو Facebook كل مرة.</p></div>' +
+      '<div class="auth-card" style="margin-top:0">' +
+      '<div id="lpStatus"></div>' +
+      '<div id="lpForm">' +
+      '<label for="lpPhone">رقم هاتفك مع رمز الدولة</label>' +
+      '<input id="lpPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+49 171 2345678" ' +
+      'aria-label="رقم الهاتف مع رمز الدولة" style="direction:ltr;text-align:left" />' +
+      '<label for="lpPass">كلمة سر الدخول برقم الهاتف</label>' +
+      '<input id="lpPass" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" ' +
+      'spellcheck="false" placeholder="٨ أحرف على الأقل" aria-label="كلمة سر الدخول برقم الهاتف" ' +
+      'style="direction:ltr;text-align:left" />' +
+      '<label for="lpPass2">تأكيد كلمة السر</label>' +
+      '<input id="lpPass2" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" ' +
+      'spellcheck="false" placeholder="اكتبها مرة تانية" aria-label="تأكيد كلمة السر" ' +
+      'style="direction:ltr;text-align:left" />' +
+      '<button class="btn-ghost" type="button" id="lpGenBtn" style="width:100%;margin-top:13px;min-height:3rem">🎲 ولّدلي كلمة سر قوية</button>' +
+      '<div class="lp-gen hidden" id="lpGenBox">' +
+      '<b style="color:var(--ink)">كلمة سرك المولّدة — بتنعرض مرة وحدة بس</b>' +
+      '<code id="lpGenCode"></code>' +
+      '<button class="btn-primary" type="button" id="lpCopyBtn" style="min-height:2.8rem;padding:9px 22px">نسخ كلمة السر</button>' +
+      '<div style="font-size:12.5px;font-weight:800;color:var(--ink2);margin-top:9px;line-height:1.8">' +
+      'انسخها واحفظها بمكان آمن قبل ما تكمل — ما رح تنعرض مرة تانية، وبدونها ما بتقدر تدخل برقم الهاتف.</div></div>' +
+      '<div class="lp-warn">🔐 خلي كلمة السر سرّية وما تشاركها مع حدا أبداً — لا مع وكيل شحن ولا مع الإدارة. ' +
+      'كل رقم هاتف بيتربط بحساب واحد بس، فإذا الرقم مرتبط بحساب تاني رح يطلعلك خطأ.</div>' +
+      '<div id="lpMsg"></div>' +
+      '<button class="btn-primary" type="button" id="lpSubmitBtn" style="width:100%;margin-top:14px;min-height:3.2rem;font-size:15.5px">ربط رقم الهاتف بحسابي 📱</button>' +
+      '</div></div>';
+    var lobby = $("lobby");
+    if(lobby) lobby.appendChild(view);
+
+    function lpMsg(html, kind){
+      var el = $("lpMsg");
+      if(el) el.innerHTML = html ? '<div class="' + (kind || "lp-err") + '">' + html + "</div>" : "";
+    }
+    function linkedPhone(){
+      var rec = lsReadJSON(LINKED_PHONE_KEY);
+      return (rec && Number(rec.accountId) === Number(myAccountId) && rec.phone) ? rec : null;
+    }
+    function maskPhone(phone){
+      var v = String(phone || "");
+      return v.length > 6 ? v.slice(0, 4) + "•••" + v.slice(-3) : v;
+    }
+    function renderLinkPhone(){
+      var status = $("lpStatus"), form = $("lpForm");
+      if(!status || !form) return;
+      lpMsg("");
+      var linked = linkedPhone();
+      if(!myAuthToken){
+        status.innerHTML = '<div class="lp-warn">سجّل دخولك أولاً بحسابك الحقيقي — بـGoogle أو Facebook أو الاسم وكلمة السر — وبعدها ارجع لهون واربط رقم هاتفك بنفس الحساب.</div>';
+        form.classList.add("hidden");
+        return;
+      }
+      form.classList.remove("hidden");
+      status.innerHTML = linked
+        ? '<div class="lp-ok">✅ رقمك المرتبط بحسابك (ID: ' + esc(String(myAccountId)) + '): <span dir="ltr">' +
+          esc(maskPhone(linked.phone)) + '</span><br />بتقدر تدخل فيه وكلمة سرك من شاشة الدخول. ' +
+          'إذا بدك تغيّره، اكتب الرقم الجديد وكلمة سر جديدة تحت واربط من جديد.</div>'
+        : '<div class="lp-warn">حسابك الحالي: <b>' + esc(ME) + '</b> · ID: ' + esc(String(myAccountId)) +
+          ' — الرقم اللي بتربطه هون بيصير وسيلة دخول لهالحساب نفسه، وآيديك ورصيدك بيضلّوا متل ما هني.</div>';
+    }
+    function generateStrongPassword(){
+      var lower = "abcdefghjkmnpqrstuvwxyz", upper = "ABCDEFGHJKMNPQRSTUVWXYZ",
+          digits = "23456789", symbols = "!@#$%*?-_";
+      var all = lower + upper + digits + symbols;
+      var buf = new Uint32Array(64);
+      if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
+      else for(var i = 0; i < buf.length; i++) buf[i] = Math.floor(Math.random() * 4294967296);
+      var pick = function(set, idx){ return set.charAt(buf[idx] % set.length); };
+      var chars = [pick(lower, 0), pick(upper, 1), pick(digits, 2), pick(symbols, 3)];
+      for(var j = 4; j < 16; j++) chars.push(pick(all, j));
+      for(var k = chars.length - 1; k > 0; k--){
+        var swap = buf[20 + k] % (k + 1);
+        var tmp = chars[k]; chars[k] = chars[swap]; chars[swap] = tmp;
+      }
+      return chars.join("");
+    }
+    var genBtn = $("lpGenBtn");
+    if(genBtn) genBtn.addEventListener("click", function(){
+      var pw = generateStrongPassword();
+      if($("lpPass")) $("lpPass").value = pw;
+      if($("lpPass2")) $("lpPass2").value = pw;
+      if($("lpGenCode")) $("lpGenCode").textContent = pw;
+      var box = $("lpGenBox");
+      if(box) box.classList.remove("hidden");
+      lpMsg("");
+      toast("🎲 تولّدت كلمة سر قوية — انسخها واحفظها قبل ما تربط الرقم");
+    });
+    var copyBtn = $("lpCopyBtn");
+    if(copyBtn) copyBtn.addEventListener("click", function(){
+      var pw = $("lpGenCode") ? $("lpGenCode").textContent : "";
+      if(!pw) return;
+      function done(){ toast("اننسخت كلمة السر — احفظها بمكان آمن 🔐"); }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(pw).then(done).catch(function(){
+          lpMsg("ما قدرنا ننسخ تلقائياً — حدّد كلمة السر وانسخها يدوياً واحفظها بمكان آمن.", "lp-warn");
+        });
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = pw; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try{ document.execCommand("copy"); done(); }
+        catch(e){ lpMsg("ما قدرنا ننسخ تلقائياً — حدّد كلمة السر وانسخها يدوياً واحفظها بمكان آمن.", "lp-warn"); }
+        ta.remove();
+      }
+    });
+    var submitBtn = $("lpSubmitBtn");
+    if(submitBtn) submitBtn.addEventListener("click", function(){
+      if(!myAuthToken){
+        lpMsg("سجّل دخولك أولاً بحسابك الحقيقي — بـGoogle أو Facebook أو الاسم وكلمة السر — وبعدها اربط رقمك.");
+        sndError();
+        return;
+      }
+      var phone = normalizePhoneId($("lpPhone") ? $("lpPhone").value : "");
+      if(!phone){
+        lpMsg("اكتب رقم هاتفك كامل مع رمز الدولة، مثال: <span dir=\"ltr\">+49 171 2345678</span>");
+        sndError();
+        if($("lpPhone")) $("lpPhone").focus();
+        return;
+      }
+      var pass = $("lpPass") ? $("lpPass").value : "";
+      var pass2 = $("lpPass2") ? $("lpPass2").value : "";
+      if(pass.length < 8){
+        lpMsg("كلمة السر لازم تكون ٨ أحرف على الأقل — أو كبّس «ولّدلي كلمة سر قوية» ومنعملك وحدة جاهزة.");
+        sndError();
+        return;
+      }
+      if(pass2 && pass !== pass2){
+        lpMsg("كلمة السر وتأكيدها مو متطابقين — تأكد منهن وحاول مرة تانية.");
+        sndError();
+        return;
+      }
+      submitBtn.disabled = true;
+      submitBtn.textContent = "عم نربط الرقم بحسابك…";
+      lpMsg("");
+      fetch(HALA_SERVER + "/auth/link-phone", {
+        method:"POST",
+        headers:authHeaders({ "Content-Type":"application/json" }),
+        body:JSON.stringify({ phone:phone, password:pass })
+      }).then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(data){
+          return { status:r.status, data:data || {} };
+        });
+      }).then(function(res){
+        submitBtn.disabled = false;
+        submitBtn.textContent = "ربط رقم الهاتف بحسابي 📱";
+        var raw = String(res.data.error || res.data.message || res.data.code || "");
+        if((res.status === 200 || res.status === 201) && res.data.ok !== false){
+          lsWriteJSON(LINKED_PHONE_KEY, { phone:phone, accountId:myAccountId, at:Date.now() });
+          if($("lpPass")) $("lpPass").value = "";
+          if($("lpPass2")) $("lpPass2").value = "";
+          var box = $("lpGenBox"); if(box) box.classList.add("hidden");
+          if($("lpGenCode")) $("lpGenCode").textContent = "";
+          renderLinkPhone();
+          lpMsg("✅ انربط رقم <span dir=\"ltr\">" + esc(phone) + "</span> بحسابك (ID: " +
+            esc(String(myAccountId)) + "). من هلأ بتقدر تسجّل دخولك برقم الهاتف وكلمة السر اللي عيّنتها من شاشة الدخول — " +
+            "وخلي كلمة السر سرّية وما تشاركها مع حدا.", "lp-ok");
+          toast("📱 انربط رقم هاتفك بحسابك — صار فيك تدخل فيه وكلمة السر");
+          if(typeof sndJoin === "function") sndJoin();
+        } else if(res.status === 409 || /already|linked|taken|exists|مستخدم|مرتبط/i.test(raw)){
+          lpMsg("هالرقم مرتبط بحساب تاني أصلاً — كل رقم هاتف لحساب واحد بس. إذا هاد حسابك التاني، ادخل فيه برقم الهاتف وكلمة سره، أو اربط رقماً تانياً بهالحساب.");
+          sndError();
+        } else if(res.status === 401 || res.status === 403){
+          lpMsg("جلستك انتهت أو التوكن مو صالح — سجّل دخولك من جديد (Google أو Facebook أو الاسم وكلمة السر) وبعدها اربط رقمك.");
+          sndError();
+        } else if(res.status === 404 || res.status === 501 || /not.?configured|not.?enabled/i.test(raw)){
+          lpMsg("ربط رقم الهاتف لسا ما تفعّل على خادم حلا شات — لازم صاحب التطبيق يفعّل نقطة الربط على الخادم أولاً. حسابك ودخولك الحالي ما تأثروا.");
+          sndError();
+        } else if(res.status === 400 || res.status === 422){
+          lpMsg("الخادم رفض الرقم أو كلمة السر — تأكد من الرقم مع رمز الدولة ومن قوة كلمة السر وحاول مرة تانية.");
+          sndError();
+        } else {
+          lpMsg("ما اكتمل ربط الرقم هلأ — حاول بعد شوي، وحسابك ودخولك الحالي ما تأثروا.");
+          sndError();
+        }
+      }).catch(function(){
+        submitBtn.disabled = false;
+        submitBtn.textContent = "ربط رقم الهاتف بحسابي 📱";
+        lpMsg("تعذّر الوصول لخادم حلا شات — تأكد من الإنترنت وحاول مرة تانية.");
+        sndError();
+      });
+    });
+
+    /* تنقّل: صفحة كاملة بزر رجوع، وبتشتغل وانت قاعد عالمايك */
+    var _showViewLinkPhone = showView;
+    showView = function(name){
+      _showViewLinkPhone(name);
+      var isLink = name === "linkPhone";
+      view.classList.toggle("hidden", !isLink);
+      if(isLink){
+        ["rooms","cup","ranks","cp","messages","notifications","shop","games","tasks","agencies",
+         "agents","profile","wealth","business","level","badges","vip","recharge","settings","editProfile",
+         "policy","salary","browse","subPage","privacy"]
+        .forEach(function(v){
+          var el = document.getElementById("view" + v.charAt(0).toUpperCase() + v.slice(1));
+          if(el) el.classList.add("hidden");
+        });
+        var mn = document.getElementById("mainNav"); if(mn) mn.classList.add("hidden");
+        var ah = document.querySelector(".app-head"); if(ah) ah.classList.add("hidden");
+        renderLinkPhone();
+        window.scrollTo(0, 0);
+      }
+    };
+    function openLinkPhone(){
+      var roomView = document.getElementById("roomView");
+      if(typeof currentRoom !== "undefined" && currentRoom && roomView &&
+         !roomView.classList.contains("hidden") && typeof browseToView === "function")
+        browseToView("linkPhone");
+      else showView("linkPhone");
+    }
+    document.addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest("[data-open-link-phone]") : null;
+      if(b){ e.preventDefault(); openLinkPhone(); }
+    });
+    /* مداخل: الإعدادات + بروفايلي */
+    var setCard = document.querySelector("#viewSettings .set-card");
+    if(setCard && !document.getElementById("setLinkPhoneBtn")){
+      var sb = document.createElement("button");
+      sb.className = "set-row"; sb.type = "button"; sb.id = "setLinkPhoneBtn";
+      sb.setAttribute("data-open-link-phone", "1");
+      sb.innerHTML = '<span class="sr-ic" style="background:linear-gradient(135deg,#0f766e,#7b2ff7)">📱</span>' +
+        'ربط رقم الهاتف<span class="sr-end">ادخل برقمك وكلمة سر ‹</span>';
+      setCard.appendChild(sb);
+    }
+    var meList = document.querySelector(".me-list");
+    if(meList && !document.getElementById("meLinkPhoneRow")){
+      var row = document.createElement("button");
+      row.className = "me-row"; row.type = "button"; row.id = "meLinkPhoneRow";
+      row.setAttribute("data-open-link-phone", "1");
+      row.innerHTML = '<span class="mr-ic" style="background:linear-gradient(135deg,#0f766e,#7b2ff7)">📱</span>' +
+        '<span>ربط رقم الهاتف<span class="mr-sub">اربط رقمك وعيّن كلمة سر لتدخل فيه بعدين</span></span>' +
+        '<span class="mr-end">‹</span>';
+      meList.appendChild(row);
+    }
+    window.HALA_LINK_PHONE = { open:openLinkPhone, render:renderLinkPhone };
+  })();
   /* تبديل الحساب: الحل إذا حدا دخل بحساب مو حسابه على هالجهاز */
   if($("switchAccountBtn")) $("switchAccountBtn").addEventListener("click", function(){
     var c = $("switchConfirm"); if(c) c.classList.toggle("hidden");
@@ -18591,9 +19198,8 @@
           saveLedger(); saveTotals(); renderPolicyDynamic(); syncProfileEarnings();
         }
         var bal = Number(data.balance != null ? data.balance : data.coins);
-        if(isFinite(bal) && bal >= 0 && typeof coins !== "undefined"){
-          coins = bal; /* رصيد الخادم هو المعتمد حتى ما ينخصم مرتين */
-          if(typeof updateCoins === "function") updateCoins();
+        if(isFinite(bal) && bal >= 0 && typeof adoptServerBalance === "function"){
+          adoptServerBalance(bal); /* رصيد الخادم هو المرجع: ما بينخصم مرتين وشحن وصل بنفس الوقت ما بيضيع */
         }
       }).catch(function(){ /* أوفلاين/خادم ما رد: التوزيع المحلي بيضل بالسجل */ });
     }
@@ -19450,7 +20056,8 @@
           recordTx(req, agent, res.local ? "local" : "server", false);
           var bal = Number(res.balance);
           if(isFinite(bal) && bal >= 0 && Number(req.recipientId) === myTopupId()){
-            coins = bal; updateCoins();
+            if(typeof adoptServerBalance === "function") adoptServerBalance(bal);
+            else { coins = bal; updateCoins(); }
             chargeLog.push(fmt(req.coins) + " عملة — شحن رسمي " + req.op + " مقابل " + usd(req.totalUsd));
             if(typeof renderChargeLog === "function") renderChargeLog();
           } else {
