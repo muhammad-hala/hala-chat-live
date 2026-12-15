@@ -1980,6 +1980,16 @@
   .games-grid{
     display:grid; grid-template-columns:repeat(3,1fr); gap:11px; margin-top:15px; position:relative; z-index:1;
   }
+  .mini-games-head{ position:relative; z-index:1; margin:18px 2px 9px; font-size:16px; font-weight:900; color:#ffd97a; }
+  .mini-games-row{ position:relative; z-index:1; display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .mini-game-btn{
+    display:flex; flex-direction:column; align-items:center; gap:5px; padding:14px 6px 12px;
+    border-radius:18px; color:#fff; font-size:13.5px; font-weight:900; min-height:2.6rem;
+    background:rgba(255,255,255,.1); border:1.5px solid rgba(255,217,122,.45);
+    box-shadow:0 10px 22px rgba(5,0,25,.35), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .mini-game-btn span{ font-size:34px; line-height:1.1; }
+  .mini-game-btn:active{ transform:scale(.97); }
   @media (min-width:640px){ .games-grid{ grid-template-columns:repeat(4,1fr); } }
   .game-card{
     position:relative; border-radius:20px; overflow:hidden; padding:0; min-height:0; text-align:center; color:#fff;
@@ -5529,6 +5539,12 @@
       </div>
       <div id="gamesPane">
         <div class="games-grid" id="gamesGrid"></div>
+        <div class="mini-games-head">🎲 ألعاب الغرفة الصغيرة</div>
+        <div class="mini-games-row">
+          <button type="button" class="mini-game-btn" data-mini-game="dice"><span>🎲</span>نرد الحظ</button>
+          <button type="button" class="mini-game-btn" data-mini-game="quiz"><span>❓</span>تحدي أسئلة</button>
+          <button type="button" class="mini-game-btn" data-mini-game="lucknum"><span>🍀</span>الرقم المحظوظ</button>
+        </div>
       </div>
       <div id="eventsPane" class="hidden">
         <div class="events-list" id="eventsList"></div>
@@ -8658,7 +8674,10 @@
     else showView("messages");
   });
   if($("roomGamesBtn")) $("roomGamesBtn").addEventListener("click", function(){
-    var g = $("gamesBtn"); if(g) g.click();
+    /* كل الألعاب بمكان واحد: صفحة «لعبة / الفعاليات» الكاملة،
+       وانت بالغرفة بتتصفحها بدون ما تخسر مقعدك عالمايك */
+    if(typeof browseToView === "function") browseToView("games");
+    else showView("games");
   });
   if($("roomEmojiBtn")) $("roomEmojiBtn").addEventListener("click", function(){
     var st = $("stickerBtn"); if(st) st.click();
@@ -17310,7 +17329,8 @@
     if($("gsWon")) $("gsWon").textContent = (gameStats.net > 0 ? "+" : "") + fmt(gameStats.net);
     if($("gsBest")) $("gsBest").textContent = gameStats.bestMult > 0 ? "×" + gameStats.bestMult : "—";
     var grid = $("gamesGrid");
-    if(grid && !grid.children.length){
+    if(grid && grid.children.length !== HALA_GAMES.length){
+      grid.innerHTML = "";
       HALA_GAMES.forEach(function(g){
         var b = document.createElement("button");
         b.type = "button"; b.className = "game-card"; b.style.background = g.bg;
@@ -17394,7 +17414,20 @@
   }
   if($("gamesTabGames")) $("gamesTabGames").addEventListener("click", function(){ switchGamesTab(false); });
   if($("gamesTabEvents")) $("gamesTabEvents").addEventListener("click", function(){ switchGamesTab(true); });
-  if($("gamesBackBtn")) $("gamesBackBtn").addEventListener("click", function(){ showView("rooms"); });
+  if($("gamesBackBtn")) $("gamesBackBtn").addEventListener("click", function(){
+    if(typeof navBack === "function" && typeof navBrowsing !== "undefined" && navBrowsing &&
+       typeof currentRoom !== "undefined" && currentRoom) navBack();
+    else showView("rooms");
+  });
+  /* ألعاب الغرفة الصغيرة موجودة كمان بصفحة الألعاب، حتى ما يبين شي محذوف */
+  document.querySelectorAll("[data-mini-game]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var ov = $("gamesOverlay"); if(!ov) return;
+      ov.classList.remove("hidden");
+      var tab = document.querySelector('#gameTabs .gtab[data-game="' + b.getAttribute("data-mini-game") + '"]');
+      if(tab) tab.click();
+    });
+  });
 
   function conicFromColors(colors){
     var step = 360 / colors.length;
@@ -19798,12 +19831,17 @@
       body.appendChild(rsRowBtn("🪔", "مصباح حلا السحري", "طاقة الهدايا والمكافآت", "",
         function(){ rsCloseAll(); openLamp(); }));
       [["🧧","مغلف أحمر","envelopeBtn"],["❤️","نادي المعجبين","fanClubBtn"],
-       ["🎮","ألعاب وفعاليات","gamesBtn"],["😊","ملصقات","stickerBtn"],
+       ["🎮","ألعاب وفعاليات — كل الألعاب","__gamesPage__"],["😊","ملصقات","stickerBtn"],
        ["🎨","ثيم وصورة الغرفة","themeBtn"],["📞","مكالمة خاصة","callFriendBtn"],
        ["🎵","موسيقى الغرفة","musicBtn"],["🔗","دعوة للغرفة","roomInviteBtn"],
        ["⚔️","معركة PK","pkBtn"]].forEach(function(t){
         body.appendChild(rsRowBtn(t[0], t[1], "", "", function(){
           rsCloseAll();
+          if(t[2] === "__gamesPage__"){
+            if(typeof browseToView === "function") browseToView("games");
+            else showView("games");
+            return;
+          }
           var el = $(t[2]); if(el) el.click();
         }));
       });
