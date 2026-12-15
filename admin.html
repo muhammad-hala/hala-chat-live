@@ -55,4 +55,7 @@ const resetToken=new URLSearchParams(location.search).get('reset');if(resetToken
 <script>
 async function changeId(){const r=await api('/admin/assign-id',{method:'POST',body:JSON.stringify({fromId:ctlId.value,toId:ctlNewId.value})});ctlMsg.textContent=r.ok?'تم تغيير الآيدي إلى '+r.id:('خطأ: '+(r.error||''));load();}
 async function grantItem(revoke){const r=await api('/admin/grant',{method:'POST',body:JSON.stringify({id:ctlId.value,item:ctlItem.value,revoke})});ctlMsg.textContent=r.ok?(revoke?'تم السحب':'تم الإعطاء'):('خطأ: '+(r.error||''));load();}
-</script></body></html>
+</script><div class="card"><h2>الهدايا والأسعار</h2><input id="gName" placeholder="اسم الهدية"><input id="gPrice" placeholder="السعر" inputmode="numeric"><select id="gCat"><option value="custom">مخصصة</option><option value="cp">CP</option><option value="flags">أعلام عربية</option><option value="luxury">فخمة</option></select><input id="gIcon" placeholder="أيقونة 🎁"><button onclick="saveGift()">إضافة / تغيير سعر</button><div id="gMsg"></div></div>
+<div class="card"><h2>كلمة سر حساب</h2><input id="pId" placeholder="آيدي الحساب"><input id="pPw" placeholder="كلمة سر جديدة"><button onclick="savePw()">تغيير كلمة السر</button><div id="pMsg"></div></div>
+<script>async function saveGift(){try{await api('/admin/gifts',{method:'POST',body:JSON.stringify({name:gName.value,price:Number(gPrice.value),category:gCat.value,icon:gIcon.value||'🎁'})});gMsg.textContent='✅ تم حفظ الهدية والسعر'}catch(e){gMsg.textContent='❌ ما تم الحفظ'}}
+async function savePw(){try{await api('/admin/user-password',{method:'POST',body:JSON.stringify({id:pId.value,password:pPw.value})});pMsg.textContent='✅ تم تغيير كلمة السر'}catch(e){pMsg.textContent='❌ ما تم التغيير'}}</script></body></html>
