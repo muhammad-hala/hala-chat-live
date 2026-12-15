@@ -5057,6 +5057,30 @@
     .ptr-indicator.spinning .ptr-ic svg,
     body.app-refreshing .refresh-pill svg{ animation-duration:2s; }
   }
+
+  /* ---------- إصلاح غرفة المالك: المحتوى فوق الخلفية دائماً ----------
+     الخلفية/الثيم ما بيغطّوا المقاعد أبداً، واسم الغرفة وآيديها
+     ظاهرين برأس الغرفة وبالبانر، والمقاعد ما بتنهار ولا بتختفي. */
+  #roomView .room-head{ position:relative; z-index:6; align-items:center; padding:12px 12px 0; }
+  #roomView .room-head .rh-info{ display:block !important; flex:1 1 auto; min-width:0; }
+  #roomView #roomTitle{ color:#fff; font-size:16px; line-height:1.35;
+    text-shadow:0 2px 10px rgba(0,0,0,.45); }
+  #roomView .room-head .rh-sub{ margin-top:3px; font-size:12px; align-items:center; }
+  #roomView .room-body{ position:relative; z-index:1; }
+  #roomView #agencyBanner{ position:relative; z-index:5; min-height:58px;
+    margin:8px 12px 0; width:calc(100% - 24px); visibility:visible; opacity:1; }
+  #roomView #listenerRow{ position:relative; z-index:4; min-height:36px; visibility:visible; opacity:1; }
+  #roomView #stage{ position:relative; z-index:2; min-height:318px; overflow:visible;
+    visibility:visible; opacity:1; isolation:isolate; }
+  #roomView #stage::before,#roomView #stage::after{ pointer-events:none; z-index:0; }
+  #roomView #hostSeat,#roomView #seats{ position:relative; z-index:4;
+    visibility:visible !important; opacity:1 !important; }
+  #roomView #seats{ min-height:250px; }
+  #roomView .seat{ position:relative; z-index:4; visibility:visible !important; opacity:1 !important; }
+  #roomView #chatTabs,#roomView #chat{ position:relative; z-index:3; visibility:visible; opacity:1; }
+  #roomView #chat{ min-height:64px; }
+  .chess-fallback{ z-index:0; }
+  .chess-ov video{ z-index:1; }
 </style>
 </head>
 <body>
@@ -7803,6 +7827,54 @@
 
   /* ---------- Room ---------- */
   var LOCK_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9zm3 4a2 2 0 0 1 1 3.73V19a1 1 0 1 1-2 0v-1.27A2 2 0 0 1 12 14z"/></svg>';
+  /* تطبيع بيانات الغرفة قبل الرسم: غرفة من الخادم/محفوظة ممكن توصل
+     ناقصة (بلا مضيف/مقاعد/مستمعين) — منكمّلها حتى تنرسم دائماً
+     بدل ما تطلع خلفية فاضية بلا مقاعد ولا اسم. */
+  function normalizeRoomForEntry(room){
+    if(!room || typeof room !== "object") return room;
+    if(typeof room.name !== "string" || !room.name.trim())
+      room.name = room.mine ? "غرفة " + ME : "غرفة حلا شات";
+    if(!room.host || typeof room.host !== "object" ||
+       typeof room.host.name !== "string" || !room.host.name.trim()){
+      var hostName = (typeof room.ownerName === "string" && room.ownerName.trim())
+        ? room.ownerName.trim() : (room.mine ? ME : "مضيف الغرفة");
+      room.host = person(hostName, room.mine ? 50 : 20);
+    }
+    if(typeof room.host.color !== "string" ||
+       !/^#[0-9a-fA-F]{6}$/.test(room.host.color))
+      room.host.color = avaColor(room.host.name);
+    if(!isFinite(Number(room.host.lvl))) room.host.lvl = 20;
+    if(!Array.isArray(room.seaters)) room.seaters = [];
+    room.seaters = room.seaters.map(function(p){
+      if(!p || typeof p !== "object" || typeof p.name !== "string" || !p.name.trim())
+        return null;
+      if(typeof p.color !== "string" || !/^#[0-9a-fA-F]{6}$/.test(p.color))
+        p.color = avaColor(p.name);
+      if(!isFinite(Number(p.lvl))) p.lvl = 10;
+      return p;
+    });
+    if(!Array.isArray(room.locked)) room.locked = [];
+    if(!Array.isArray(room.banned)) room.banned = [];
+    if(!isFinite(Number(room.listeners)) || Number(room.listeners) < 0)
+      room.listeners = 1 + room.seaters.filter(Boolean).length;
+    if(!room.cat || !CATS[room.cat]) room.cat = "chat";
+    if(!room.mood) room.mood = "fun";
+    return room;
+  }
+  function fallbackSeatHTML(p, idx, isHost){
+    var label = p && p.name ? p.name : (isHost ? "المضيف" : String(idx + 1));
+    var initial = p && p.name ? p.name.charAt(0) : "🎙️";
+    return '<div class="seat clickable' + (p ? "" : " empty") + '" data-seat="' +
+      (isHost ? "host" : idx) + '"><div class="ring"><div class="ava" style="background:' +
+      esc((p && p.color) || "#7c3aed") + '">' + esc(initial) + '</div></div>' +
+      '<div class="sname">' + esc(label) + '</div>' +
+      '<div class="smeta"><span style="font-size:10.5px;color:var(--ink3)">' +
+      (isHost ? "المضيف" : (p ? "على المايك" : "اطلب مايك")) + '</span></div></div>';
+  }
+  function safeSeatHTML(p, idx, isHost){
+    try{ return seatHTML(p, idx, isHost); }
+    catch(e){ return fallbackSeatHTML(p, idx, isHost); }
+  }
   function seatHTML(p, idx, isHost){
     if(!p){
       if(isHost){
@@ -7830,24 +7902,32 @@
   }
   function renderSeats(){
     if(!currentRoom) return;
-    ensureSeatLayout(currentRoom);
-    var big = true;
-    var seatsEl = $("seats");
-    seatsEl.classList.toggle("layout-big", big);
-    if(typeof rsApplySeatPattern === "function") rsApplySeatPattern(seatsEl);
-    if(big){
-      /* الغرفة الكبيرة: المضيف أول مايك بالشبكة متل صفوف المايكات */
-      $("hostSeat").classList.add("hidden");
-      $("hostSeat").innerHTML = "";
-      seatsEl.innerHTML = seatHTML(currentRoom.host, -1, true) +
-        currentRoom.seaters.map(function(p,i){ return seatHTML(p, i, false); }).join("");
-    } else {
-      $("hostSeat").classList.remove("hidden");
-      $("hostSeat").innerHTML = seatHTML(currentRoom.host, -1, true);
-      seatsEl.innerHTML = currentRoom.seaters.map(function(p,i){ return seatHTML(p, i, false); }).join("");
+    normalizeRoomForEntry(currentRoom);
+    try{ ensureSeatLayout(currentRoom); }catch(e){}
+    normalizeRoomForEntry(currentRoom);
+    var seatsEl = $("seats"), hostEl = $("hostSeat"), stageEl = $("stage");
+    if(!seatsEl) return;
+    if(stageEl){ stageEl.classList.remove("hidden"); stageEl.style.visibility = "visible"; stageEl.style.opacity = "1"; }
+    seatsEl.classList.remove("hidden");
+    seatsEl.style.visibility = "visible"; seatsEl.style.opacity = "1";
+    seatsEl.classList.toggle("layout-big", true);
+    try{
+      if(typeof rsApplySeatPattern === "function") rsApplySeatPattern(seatsEl);
+    }catch(e){}
+    /* الغرفة الكبيرة: المضيف أول مايك بالشبكة متل صفوف المايكات.
+       كل مقعد بينرسم لحاله: عطل بشارة/إطار مقعد ما بيخفي الباقي. */
+    if(hostEl){ hostEl.classList.add("hidden"); hostEl.innerHTML = ""; }
+    var html = safeSeatHTML(currentRoom.host, -1, true) +
+      currentRoom.seaters.map(function(p,i){ return safeSeatHTML(p, i, false); }).join("");
+    if(!html || html.indexOf("seat") === -1){
+      html = fallbackSeatHTML(currentRoom.host, -1, true);
+      for(var i = 0; i < 8; i++) html += fallbackSeatHTML(null, i, false);
     }
-    if(typeof renderRoomBanner === "function") renderRoomBanner();
-    if(typeof renderLampCorner === "function") renderLampCorner();
+    seatsEl.innerHTML = html;
+    /* البانر والمستمعون والمصباح عناصر ثانوية: فشل أي واحد ما
+       بيمنع المقاعد والشات من الظهور. */
+    try{ if(typeof renderRoomBanner === "function") renderRoomBanner(); }catch(e){}
+    try{ if(typeof renderLampCorner === "function") renderLampCorner(); }catch(e){}
   }
   // Super admin: tapping any seat opens its management actions
   $("stage").addEventListener("click", function(e){
@@ -7883,6 +7963,7 @@
   }
 
   function enterRoom(room, asHost){
+    room = normalizeRoomForEntry(room);
     currentRoom = room; mySeat = -1; myMuted = false;
     giftTarget = "host"; lastGift = { id:null, t:0, combo:0 };
     $("lobby").classList.add("hidden");
@@ -7891,18 +7972,32 @@
     var ric = $("roomIdChip"); if(ric) ric.textContent = "Room ID: " + (room.roomId || room.id);
     $("roomListeners").textContent = fmt(room.listeners);
     $("chat").innerHTML = "";
-    ensureSeatLayout(room); lampState(room);
-    renderSeats(); updateMicBtn(); updateClosedUI(); renderRoomCup();
+    /* كل خطوة لحالها: عطل ثانوي ما بيوقف رسم المقاعد/البانر/الشات
+       ولا بيمنع الدخولية — الغرفة ما بتطلع خلفية فاضية أبداً. */
+    try{ ensureSeatLayout(room); }catch(e){}
+    try{ lampState(room); }catch(e){}
+    try{ renderSeats(); }catch(e){
+      var seatsEl = $("seats");
+      if(seatsEl){
+        seatsEl.classList.remove("hidden");
+        seatsEl.innerHTML = fallbackSeatHTML(room.host, -1, true) +
+          [0,1,2,3,4,5,6,7].map(function(i){ return fallbackSeatHTML(null, i, false); }).join("");
+      }
+    }
+    try{ if(typeof renderRoomBanner === "function") renderRoomBanner(); }catch(e){}
+    try{ updateMicBtn(); }catch(e){}
+    try{ updateClosedUI(); }catch(e){}
+    try{ renderRoomCup(); }catch(e){}
     if(cpPartner && (room.host.name === cpPartner || room.seaters.some(function(s){ return s && s.name === cpPartner; }))){
       cpPoints += 15;
       if(typeof addCpWeekPoints === "function") addCpWeekPoints(15);
-      setTimeout(function(){ sysMsg("💑 شريكك الـCP " + cpPartner + " بنفس الغرفة! +١٥ نقطة قرب — صرتوا " + fmt(cpPoints) + " نقطة"); }, 900);
+      setTimeout(function(){ sysMsg("💑 شريكك الـCP " + esc(cpPartner) + " بنفس الغرفة! +١٥ نقطة قرب — صرتوا " + fmt(cpPoints) + " نقطة"); }, 900);
     }
-    sysMsg("دخلت غرفة «" + room.name + "»");
+    sysMsg("دخلت غرفة «" + esc(room.name) + "»");
     sysMsg(isOwner() ? "أنت السوبر أدمن هون 🛡️ اضغط على أي مقعد لإدارته" : "اضغط على مقعد فاضي لتطلع ع المايك 🎙️");
     if(room.closed) sysMsg(isOwner() ? "هالغرفة مغلقة حالياً — فيك تفتحها من لوحة الإدارة" : "هالغرفة مغلقة حالياً من الإدارة");
     if(room.host){
-      sysMsg("المضيف " + room.host.name + " بيستقبل طلبات المايك 🎙️");
+      sysMsg("المضيف " + esc(room.host.name) + " بيستقبل طلبات المايك 🎙️");
       chatMsg(room.host, "أهلاً وسهلاً بالكل! نورتوا السهرة 🌹");
       if(soundOn) speak("أهلاً وسهلاً بالكل، نورتوا السهرة");
     }
@@ -8490,13 +8585,23 @@
   function renderRoomBanner(){
     var banner = $("agencyBanner"), row = $("listenerRow");
     if(!banner || !currentRoom) return;
+    normalizeRoomForEntry(currentRoom);
+    banner.classList.remove("hidden");
+    banner.style.visibility = "visible"; banner.style.opacity = "1";
+    if(row){ row.classList.remove("hidden"); row.style.visibility = "visible"; row.style.opacity = "1"; }
     var host = currentRoom.host;
     var hostAva = host && host.name === ME && myPhoto
       ? '<span class="ab-ava"><img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" /></span>'
       : '<span class="ab-ava" style="background:' + (host ? host.color : "#7c3aed") + '">' + esc(host ? host.name.charAt(0) : "ح") + '</span>';
+    var agencyLabel = "";
+    try{ agencyLabel = roomAgencyName(currentRoom); }catch(e){}
     banner.innerHTML = hostAva +
-      '<span class="ab-main"><span class="ab-name">💫 ' + esc(roomAgencyName(currentRoom)) + ' 💫</span>' +
-      '<span class="ab-sub" style="display:block">ID:' + esc(String(currentRoom.roomId || currentRoom.id)) + '</span></span>' +
+      '<span class="ab-main"><span class="ab-name">💫 ' + esc(currentRoom.name || "غرفة حلا شات") + ' 💫</span>' +
+      '<span class="ab-sub" style="display:block">' +
+        (agencyLabel ? esc(agencyLabel) + ' · ' : '') +
+        'Room ID: ' + esc(String(currentRoom.roomId || currentRoom.id)) +
+        (host ? ' · المضيف: ' + esc(host.name) : '') +
+      '</span></span>' +
       '<span class="ab-q">؟</span>';
     if(row){
       var people = (host ? [host] : []).concat(currentRoom.seaters.filter(Boolean));
@@ -22646,6 +22751,7 @@
     var sub = "♟️ ملك الشطرنج · حصري · ID: " + myId +
       (isPreview ? " · معاينة" : " · دخل الغرفة 🎙️");
     ov.innerHTML =
+      '<div class="chess-fallback" aria-hidden="true">♔</div>' +
       '<video src="' + CHESS_VIDEO + '" autoplay playsinline preload="auto"></video>' +
       '<span class="e3d-tag">♟️ ملك الشطرنج · حصري</span>' +
       '<button class="e3d-close" type="button" aria-label="إغلاق">✕</button>' +
@@ -22668,6 +22774,15 @@
         vid = null;
       }
     }
+    /* رمز الملك ظاهر فوراً تحت الفيديو: إذا تأخر التحميل ما بتطلع
+       شاشة سودا فاضية، وبس يجهز الفيديو بيغطيه وبيشتغل. */
+    vid.style.opacity = "0";
+    function showVideo(){ if(vid) vid.style.opacity = "1"; }
+    vid.addEventListener("canplay", showVideo);
+    vid.addEventListener("playing", showVideo);
+    setTimeout(function(){
+      if(vid && vid.readyState < 2) vid.style.opacity = "0";
+    }, 1200);
     vid.addEventListener("error", fallback);
     vid.addEventListener("ended", function(){ if(!isPreview) closeChess(); });
     var p = vid.play();
@@ -23060,6 +23175,258 @@
   })();
   var _renderStoreOrig3d = renderStore;
   renderStore = function(){ _renderStoreOrig3d(); renderHala3D(); };
+
+  /* ============================================================
+     تحديث الآيدي بنفس اللحظة + حارس دخول الغرفة
+     ------------------------------------------------------------
+     إذا غيّرت الإدارة آيدي حساب مسجّل دخوله (متل Walaa من
+     162820 إلى 2) بيظهر الآيدي الجديد فوراً بكل مكان، بلا
+     تسجيل خروج وبلا تحديث صفحة، وبيضل الرصيد والإطار وشارة
+     الملكية والصورة والاسم متل ما هني. الفحص كل ٣ ثوانٍ:
+       · GET /auth/me بتوكن الحساب (إذا موجود)
+       · GET /auth/lookup?name=<اسم الحساب الحالي>
+     وما بينقبل إلا حساب اسمه مطابق تماماً لاسم الحساب الحالي
+     (أو حساب التوكن نفسه)، حتى ما ينسرق آيدي حساب تاني.
+     ============================================================ */
+  var instantIdBusy = false;
+  function instantSafe(fn){ try{ if(typeof fn === "function") fn(); }catch(e){} }
+  function instantNormName(v){
+    return String(v == null ? "" : v).trim().replace(/\s+/g, " ").toLowerCase();
+  }
+  function instantAccountList(data){
+    if(!data || typeof data !== "object") return [];
+    if(Array.isArray(data)) return data;
+    if(Array.isArray(data.accounts)) return data.accounts;
+    if(Array.isArray(data.users)) return data.users;
+    if(Array.isArray(data.results)) return data.results;
+    var one = data.account || data.user || data.result || data.me || data;
+    return (one && typeof one === "object") ? [one] : [];
+  }
+  function instantAccountInfo(a){
+    if(!a || typeof a !== "object") return null;
+    var id = Number(a.id || a.userId || a.accountId || a.uid);
+    var name = (typeof (a.name || a.username || a.displayName) === "string")
+      ? (a.name || a.username || a.displayName).trim().slice(0, 24) : "";
+    if(!id || id < 1) return null;
+    return { id:id, name:name, role:a.role || a.type || "",
+             isAdmin:!!(a.isAdmin || a.isOwner || a.admin || a.owner) };
+  }
+  function instantFetchJSON(url, headers){
+    return fetchWithTimeout(url, { headers:headers || {} }, 4500)
+      .then(function(r){ return r && r.ok ? r.json().catch(function(){ return null; }) : null; })
+      .catch(function(){ return null; });
+  }
+  function applyInstantServerId(newId, serverAcct){
+    newId = Number(newId);
+    if(!myRole || !newId || newId < 1) return false;
+    if(newId === Number(myAccountId) && newId === Number(myId)){
+      if(myAuthToken) myTokenAccountId = newId;
+      serverUserIds[ME] = newId;
+      return false;
+    }
+    var oldId = Number(myAccountId) || Number(myId) || 0;
+    var coinsBefore = coins;
+    var frameBefore = selectedFrame;
+    var activeFrameBefore = (typeof storeActive !== "undefined" && storeActive)
+      ? storeActive.frame : null;
+    /* آيدي 1 = حساب المالك، ودور owner/admin من الخادم بينحترم */
+    if(newId === OWNER_ID || (serverAcct &&
+       (serverAcct.isAdmin || /owner|admin|super/i.test(String(serverAcct.role || "")))))
+      myRole = "owner";
+    /* آيدي الخادم هو الحقيقة: أي شخصية تجريبية محلية كانت آخدة
+       نفس الرقم (متل «أم فادي» على 2) بتنشال من عنده فوراً */
+    Object.keys(userIds).forEach(function(n){
+      if(n !== ME && Number(userIds[n]) === newId) delete userIds[n];
+    });
+    Object.keys(serverUserIds).forEach(function(n){
+      if(n !== ME && Number(serverUserIds[n]) === newId) delete serverUserIds[n];
+    });
+    /* غرفي المحلية بتضل غرفي بالآيدي الجديد */
+    rooms.forEach(function(r){
+      if(Number(r.ownerId) === oldId && (r.mine || (r.host && r.host.name === ME)))
+        r.ownerId = newId;
+    });
+    if(myAuthToken) myTokenAccountId = newId;
+    serverUserIds[ME] = newId;
+    var applied = false;
+    try{ applied = setMyAccountId(newId); }catch(e){ applied = false; }
+    if(!applied){
+      /* تعارض محلي (غرفة/شخصية تجريبية) ما بيوقف آيدي الخادم */
+      myId = newId; myAccountId = newId; userIds[ME] = newId;
+      accountUpdatedAt = Date.now(); sessionChangedAt = accountUpdatedAt;
+      carryLocalBalance = true;
+      persistIdentity(); saveUserIdOverrides(); persistLocalAccount();
+      lastSyncedCoins = null; lastSyncedName = null; lastSyncedPhoto = null;
+      accountDirty = true;
+      instantSafe(function(){ saveAccountNow(false); });
+    }
+    /* الرصيد بينحفظ متل ما هو بنفس اللحظة — الدمج مع الخادم
+       بعدين بياخد الأكبر/الشحن، وما بيتصفّر ولا بيرجع للابتدائي */
+    coins = coinsBefore; prevCoins = coins;
+    /* سجلات الربط المحفوظة بتنتقل للآيدي الجديد حتى ما يبين
+       Google/Facebook/الهاتف «غير مرتبط» بعد التغيير */
+    ["hala-linked-providers-v1", "hala-linked-phone-v1"].forEach(function(key){
+      var rec = lsReadJSON(key);
+      if(rec && Number(rec.accountId) === oldId){
+        rec.accountId = newId;
+        lsWriteJSON(key, rec);
+      }
+    });
+    instantSafe(function(){ ensureRoomIds(); });
+    instantSafe(function(){ saveMyRooms(); });
+    /* حالة المتجر بتنحفظ بالآيدي الجديد قبل أي فحص إطارات،
+       حتى ما تنرفض عند إعادة الفتح بسبب اختلاف الرقم */
+    instantSafe(function(){ persistStoreState(); });
+    instantSafe(function(){ checkWalaaFrame(); });
+    instantSafe(function(){ checkAgencyFrame(); });
+    if(newId === OWNER_ID) instantSafe(function(){ ensureChessOwner(); });
+    /* الإطار المفعّل بيضل مفعّلاً: إطار Walaa بس إذا صارت ID 2،
+       وأي إطار تاني بيضل متل ما كان قبل تغيير الآيدي */
+    if(frameBefore && frameBefore !== "none" && selectedFrame !== frameBefore &&
+       (frameBefore !== WALAA_ID || newId === WALAA_ACCOUNT_ID)){
+      selectedFrame = frameBefore;
+      if(activeFrameBefore) storeActive.frame = activeFrameBefore;
+      instantSafe(function(){ persistStoreState(); });
+    }
+    if(newId === WALAA_ACCOUNT_ID){
+      storeOwned[WALAA_ID] = true;
+      if(typeof ownedFrames !== "undefined") ownedFrames[WALAA_ID] = true;
+      instantSafe(function(){ persistStoreState(); });
+    }
+    /* إعادة رسم كل مواضع الآيدي والشارة والإطار بنفس اللحظة */
+    instantSafe(function(){ applyFrames(); });
+    instantSafe(function(){ updateCoins(); });
+    instantSafe(function(){ applyMyIdentity(); });
+    instantSafe(function(){ renderProfileBadges(); });
+    instantSafe(function(){ renderMeProfile(); });
+    var bid = $("idBoxId"); if(bid) bid.textContent = myId;
+    var inv = $("inviteMeId"); if(inv) inv.textContent = myId;
+    instantSafe(function(){ renderAuthCard(); });
+    instantSafe(function(){ renderRooms(currentCat()); });
+    instantSafe(function(){ renderStore(); });
+    instantSafe(function(){ renderShop(); });
+    if(window.HALA_ACCOUNT && window.HALA_ACCOUNT.render)
+      instantSafe(function(){ window.HALA_ACCOUNT.render(); });
+    if(currentRoom){
+      instantSafe(function(){ renderSeats(); });
+      instantSafe(function(){ renderRoomBanner(); });
+      /* إعادة الانضمام الحي بالآيدي الجديد بلا ما يطلع من مقعده */
+      if(typeof liveSocket !== "undefined" && liveSocket && liveSocket.connected &&
+         typeof liveJoined !== "undefined" && liveJoined &&
+         typeof liveRoomKey !== "undefined" && liveRoomKey){
+        if(liveUsers && liveSocket.id && liveUsers[liveSocket.id])
+          liveUsers[liveSocket.id].name = ME;
+        try{
+          liveSocket.emit("join-room", { roomId:liveRoomKey, name:ME, userId:myAccountId,
+            token:myAuthToken || undefined,
+            meta:(window.HALA_MY_META ? window.HALA_MY_META() : null) });
+        }catch(e){}
+      }
+      instantSafe(function(){ sysMsg("🪪 تحدّث آيديك إلى ID: " + newId); });
+    }
+    toast("🪪 تحدّث آيديك بنفس اللحظة إلى ID: " + newId + " ✓ رصيدك وإطارك متل ما هني");
+    instantSafe(function(){ sndGift(); });
+    return true;
+  }
+  function pollInstantServerId(){
+    /* بس للحساب المسجّل دخوله بتوكن خادم: حساب محلي بلا توكن
+       ما بياخد آيدي حساب حقيقي لمجرد تشابه الاسم */
+    if(instantIdBusy || !myRole || !ME || !myAuthToken) return Promise.resolve(false);
+    if(typeof document !== "undefined" && document.hidden) return Promise.resolve(false);
+    instantIdBusy = true;
+    var nameAtStart = ME;
+    var jobs = [];
+    if(myAuthToken)
+      jobs.push(instantFetchJSON(HALA_SERVER + "/auth/me", authHeaders({})));
+    else
+      jobs.push(Promise.resolve(null));
+    jobs.push(instantFetchJSON(
+      HALA_SERVER + "/auth/lookup?name=" + encodeURIComponent(nameAtStart),
+      authHeaders({})));
+    return Promise.all(jobs).then(function(results){
+      instantIdBusy = false;
+      if(ME !== nameAtStart || !myRole) return false;
+      var candidate = null;
+      /* حساب التوكن أولاً: بينقبل إذا اسمه مطابق، أو بلا اسم،
+         أو آيديه هو نفسه المعروف — غير هيك ما منلمسه */
+      instantAccountList(results[0]).forEach(function(a){
+        if(candidate) return;
+        var info = instantAccountInfo(a);
+        if(!info) return;
+        if(!info.name || instantNormName(info.name) === instantNormName(nameAtStart) ||
+           info.id === Number(myAccountId) || info.id === Number(myTokenAccountId))
+          candidate = info;
+      });
+      /* بحث الاسم: مطابقة تامة للاسم الحالي فقط */
+      if(!candidate){
+        instantAccountList(results[1]).forEach(function(a){
+          if(candidate) return;
+          var info = instantAccountInfo(a);
+          if(info && info.name &&
+             instantNormName(info.name) === instantNormName(nameAtStart))
+            candidate = info;
+        });
+      }
+      if(candidate && candidate.id !== Number(myAccountId))
+        return applyInstantServerId(candidate.id, candidate);
+      if(candidate && myAuthToken) myTokenAccountId = candidate.id;
+      return false;
+    }).catch(function(){ instantIdBusy = false; return false; });
+  }
+  window.HALA_SYNC_ID_NOW = pollInstantServerId;
+  setTimeout(pollInstantServerId, 700);
+  setInterval(pollInstantServerId, 3000);
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible") pollInstantServerId();
+  });
+  window.addEventListener("focus", pollInstantServerId);
+  window.addEventListener("online", pollInstantServerId);
+
+  /* حارس دخول الغرفة: المالك بغرفته «كونان» بيشوف الاسم
+     والمقاعد والمستخدمين والشات دائماً، ودخولية «ملك الشطرنج»
+     بتشتغل فوق غرفة مرسومة أصلاً — مو خلفية فاضية. */
+  var _enterRoomGuardOrig = enterRoom;
+  enterRoom = function(room, asHost){
+    room = normalizeRoomForEntry(room);
+    var ownerHere = Number(myAccountId) === OWNER_ID || Number(myId) === OWNER_ID;
+    var ownRoom = !!(room && (room.mine ||
+      (room.host && room.host.name === ME) ||
+      (typeof room.name === "string" && room.name.indexOf("كونان") !== -1)));
+    if(ownerHere && ownRoom){
+      instantSafe(function(){ ensureChessOwner(); });
+      storeOwned[CHESS_ID] = true;
+      if(typeof ownedEntries !== "undefined") ownedEntries[CHESS_ID] = true;
+      storeActive.entry = CHESS_ID;
+      selectedEntry = CHESS_ID;
+      instantSafe(function(){ persistStoreState(); });
+    } else if(ownerHere && (selectedEntry === "none" || !storeActive.entry)){
+      instantSafe(function(){ ensureChessOwner(); });
+    }
+    var result = _enterRoomGuardOrig(room, asHost);
+    [0, 140, 650].forEach(function(delay){
+      setTimeout(function(){
+        if(currentRoom !== room) return;
+        var rv = $("roomView");
+        if(!rv || rv.classList.contains("hidden")) return;
+        normalizeRoomForEntry(room);
+        var title = $("roomTitle");
+        if(title && !title.textContent) title.textContent = room.name;
+        var ric = $("roomIdChip");
+        if(ric && !ric.textContent) ric.textContent = "Room ID: " + (room.roomId || room.id);
+        var seatsEl = $("seats");
+        if(!seatsEl || !seatsEl.children.length ||
+           seatsEl.querySelectorAll(".seat").length < 2)
+          instantSafe(function(){ renderSeats(); });
+        var banner = $("agencyBanner");
+        if(!banner || !banner.textContent.trim())
+          instantSafe(function(){ renderRoomBanner(); });
+        var chat = $("chat");
+        if(chat && !chat.children.length)
+          instantSafe(function(){ sysMsg("دخلت غرفة «" + esc(room.name) + "» 🎙️"); });
+      }, delay);
+    });
+    return result;
+  };
 
   liveConnect();
 })();
