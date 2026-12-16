@@ -18215,6 +18215,7 @@
       else if(currentRoom && (!liveJoined || liveRoomKey !== liveKeyFor(currentRoom)))
         liveJoinRoom(currentRoom);
     });
+    liveSocket.on("balance-update", function(){ if(window.HALA_BALANCE) window.HALA_BALANCE.refresh(); });
     liveSocket.on("connect_error", function(){
       liveMode = false;
       liveSetStatus("off", "<b>عم يعيد الاتصال بالخادم الحي…</b> — الغرفة الحية بترجع لحالها بس يوصل الاتصال");
@@ -25529,6 +25530,7 @@
         reconnectionDelay:1500, reconnectionDelayMax:6000 });
     }catch(e){ presenceSocket = null; return; }
     presenceSocket.on("connect", function(){ presenceAnnounce(true); });
+    presenceSocket.on("balance-update", function(){ if(window.HALA_BALANCE) window.HALA_BALANCE.refresh(); });
     presenceSocket.on("room-state", function(st){
       (st.users || []).forEach(processPresenceUser);
     });
