@@ -19071,7 +19071,11 @@
   var vx = { signin:{ last:"", streak:0, claimed:"" }, host:{ micMin:0, claimed:{} },
     levelClaimed:{}, badgeClaimed:{}, recharge:{ month:"", total:0, claimed:{} },
     vipUntil:{}, agencyLogo:{}, agencyReq:{}, comment:"",
-    stage1:{ month:"", hostGifts:0, hostLog:[], redeemPts:0, redeemLog:[], vipHistory:[] } };
+    stage1:{ month:"", hostGifts:0, hostLog:[], redeemPts:0, redeemLog:[], vipHistory:[] },
+    stage2:{ banner:{ idx:0, hidden:false, title:"", sub:"", go:"games", img:"" },
+      theme:"", themeImg:"", songFavs:[], songLog:[], gameLog:[], gamesOff:{},
+      broadcast:{ title:"", cat:"chat", roomKey:"", announce:true, notify:true,
+        live:false, startedAt:0, roomId:0, roomName:"", peak:0, log:[] } } };
   (function vxRestore(){
     var s = lsReadJSON(VX_KEY);
     if(s && typeof s === "object" && Number(s.id) === Number(myAccountId) && s.data){
@@ -26172,6 +26176,847 @@
       row.addEventListener("click", function(){ showView("business"); });
       meList.appendChild(row);
     }
+  })();
+
+  /* ===== المرحلة 2: البانر + الثيمات والأغاني + الألعاب وسجلها + البث =====
+     بينبنى فوق الموجود بدون تغيير ترتيبه: بانر دوّار باللوبي بعد البانرات
+     الحالية، ثيمات جديدة بآخر شبكة الثيمات، مفضلة وسجل للأغاني، سجل ألعاب
+     محفوظ مع تشغيل/إيقاف كل لعبة، وبث مباشر من الغرفة مع سجل بثوث. */
+  (function stage2(){
+    if(!vx.stage2 || typeof vx.stage2 !== "object") vx.stage2 = {};
+    var S = vx.stage2;
+    if(!S.banner || typeof S.banner !== "object") S.banner = {};
+    S.banner.idx = Number(S.banner.idx) || 0;
+    S.banner.hidden = !!S.banner.hidden;
+    S.banner.title = String(S.banner.title || "");
+    S.banner.sub = String(S.banner.sub || "");
+    S.banner.go = String(S.banner.go || "games");
+    S.banner.img = String(S.banner.img || "");
+    S.theme = String(S.theme || "");
+    S.themeImg = String(S.themeImg || "");
+    if(!Array.isArray(S.songFavs)) S.songFavs = [];
+    if(!Array.isArray(S.songLog)) S.songLog = [];
+    if(!Array.isArray(S.gameLog)) S.gameLog = [];
+    if(!S.gamesOff || typeof S.gamesOff !== "object") S.gamesOff = {};
+    if(!S.broadcast || typeof S.broadcast !== "object") S.broadcast = {};
+    var BC = S.broadcast;
+    BC.title = String(BC.title || "");
+    BC.cat = String(BC.cat || "chat");
+    BC.roomKey = String(BC.roomKey || "");
+    BC.announce = BC.announce !== false;
+    BC.notify = BC.notify !== false;
+    BC.peak = Number(BC.peak) || 0;
+    if(!Array.isArray(BC.log)) BC.log = [];
+    /* بث انترك مفتوح من جلسة سابقة (تحديث صفحة/إغلاق): بينقفل وبينسجل */
+    if(BC.live){
+      BC.log.unshift({ t:Number(BC.startedAt) || Date.now(), title:BC.title || "بث مباشر",
+        roomName:BC.roomName || "", dur:Math.max(0, Date.now() - (Number(BC.startedAt) || Date.now())),
+        peak:BC.peak || 0 });
+      BC.log = BC.log.slice(0, 30);
+      BC.live = false; BC.startedAt = 0; BC.peak = 0;
+      vxSave();
+    }
+
+    var st2 = document.createElement("style");
+    st2.textContent =
+    ".s2-banner{position:relative;margin-top:12px;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);min-height:118px;background:linear-gradient(130deg,#312e81,#7c3aed 55%,#db2777)}" +
+    ".s2-banner-main{display:block;width:100%;min-height:118px;text-align:start;color:#fff;position:relative;padding:16px 18px 34px;background:none;border:none;cursor:pointer}" +
+    ".s2-banner-main img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}" +
+    ".s2-banner-main .s2-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,6,45,.88),rgba(18,6,45,.45) 62%,rgba(18,6,45,.12))}" +
+    ".s2-banner-txt{position:relative;z-index:1;display:block;max-width:78%}" +
+    ".s2-banner-txt .s2-live{display:inline-block;font-size:11px;font-weight:900;background:#dc2626;border-radius:999px;padding:2px 10px;margin-bottom:5px}" +
+    ".s2-banner-txt b{display:block;font-size:clamp(19px,5.4vw,26px);font-weight:900;line-height:1.3;text-shadow:0 2px 10px rgba(0,0,0,.5)}" +
+    ".s2-banner-txt small{display:block;font-size:13px;font-weight:800;line-height:1.65;opacity:.95;margin-top:2px}" +
+    ".s2-banner-txt .s2-go{display:inline-block;margin-top:7px;background:linear-gradient(135deg,#ffe9b8,#ffc94d);color:#422006;font-size:13px;font-weight:900;border-radius:999px;padding:5px 15px}" +
+    ".s2-banner-ctl{position:absolute;z-index:2;bottom:8px;inset-inline:12px;display:flex;align-items:center;gap:6px}" +
+    ".s2-banner-ctl button{min-width:30px;height:26px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(18,6,45,.55);color:#fff;font-size:12px;font-weight:900;padding:0 8px;cursor:pointer}" +
+    ".s2-dots{display:flex;gap:5px;margin-inline:auto}" +
+    ".s2-dots button{min-width:9px;width:9px;height:9px;padding:0;border-radius:50%;background:rgba(255,255,255,.45);border:none}" +
+    ".s2-dots button.on{background:#ffc94d;width:22px;border-radius:99px}" +
+    ".s2-page{position:fixed;inset:0;z-index:960;background:var(--bg,#12081f);overflow-y:auto;padding:14px 14px calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}" +
+    ".s2-wrap{max-width:760px;margin:0 auto}" +
+    ".s2-card{background:var(--card,#1e1233);border:1px solid var(--line,rgba(255,255,255,.12));border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}" +
+    ".s2-card h3{margin:0 0 6px;font-size:18px;font-weight:900}" +
+    ".s2-hint{font-size:13px;color:var(--ink2);font-weight:700;line-height:1.8;margin:0 0 10px}" +
+    ".s2-input{width:100%;min-height:3rem;border:1.5px solid var(--line);border-radius:14px;background:var(--card2);color:var(--ink);font-family:inherit;font-size:15px;font-weight:800;padding:10px 13px;margin:5px 0;box-sizing:border-box}" +
+    ".s2-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:9px}" +
+    ".s2-row .btn-primary,.s2-row .mini-btn{min-height:2.8rem}" +
+    ".s2-themes{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}" +
+    "@media(min-width:560px){.s2-themes{grid-template-columns:repeat(3,1fr)}}" +
+    ".s2-theme{border:2px solid var(--line);border-radius:16px;overflow:hidden;text-align:center;background:var(--card);padding:0 0 9px;cursor:pointer;color:var(--ink);font-family:inherit}" +
+    ".s2-theme.sel{border-color:var(--brand)}" +
+    ".s2-theme .tp{height:56px;margin-bottom:7px;background-size:cover;background-position:center}" +
+    ".s2-theme b{font-size:13px;font-weight:900;display:block;padding:0 5px}" +
+    ".s2-theme small{font-size:11px;color:var(--green);font-weight:900}" +
+    ".s2-toggle{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:10px 12px;margin-bottom:8px;cursor:pointer;color:var(--ink);font-family:inherit}" +
+    ".s2-toggle .tg-body{flex:1;min-width:0}.s2-toggle b{font-size:14.5px;font-weight:900;display:block}" +
+    ".s2-toggle small{font-size:12px;color:var(--ink2);font-weight:700}" +
+    ".s2-pill{flex:0 0 auto;font-size:12px;font-weight:900;border-radius:999px;padding:5px 13px;background:linear-gradient(135deg,#059669,#34d399);color:#fff}" +
+    ".s2-pill.off{background:var(--bg2);color:var(--ink3)}" +
+    ".s2-livebox{border-radius:18px;padding:14px 16px;color:#fff;background:linear-gradient(130deg,#7f1d1d,#dc2626 55%,#b45309);margin-bottom:10px}" +
+    ".s2-livebox b{font-size:16.5px;font-weight:900}" +
+    ".stage.theme-aurora{background:linear-gradient(160deg,#042f2e,#0d9488 55%,#a3e635);color:#f0fdfa;border-color:#0d9488}" +
+    ".stage.theme-aurora .sname{color:#f0fdfa}.stage.theme-aurora .seat.empty .ring{background:rgba(255,255,255,.13);color:#fff}" +
+    ".stage.theme-candy{background:linear-gradient(160deg,#831843,#ec4899 50%,#38bdf8);color:#fff;border-color:#ec4899}" +
+    ".stage.theme-candy .sname{color:#fff}.stage.theme-candy .seat.empty .ring{background:rgba(255,255,255,.15);color:#fff}" +
+    ".stage.theme-desert{background:linear-gradient(160deg,#451a03,#d97706 55%,#fde68a);color:#fffbeb;border-color:#d97706}" +
+    ".stage.theme-desert .sname{color:#fffbeb}.stage.theme-desert .seat.empty .ring{background:rgba(255,255,255,.15);color:#fff}" +
+    ".stage.theme-galaxy{background:linear-gradient(160deg,#020617,#4c1d95 55%,#0ea5e9);color:#e0e7ff;border-color:#4c1d95}" +
+    ".stage.theme-galaxy .sname{color:#e0e7ff}.stage.theme-galaxy .seat.empty .ring{background:rgba(255,255,255,.09)}" +
+    ".stage.theme-custom{background:linear-gradient(160deg,#1e293b,#7c3aed 55%,#db2777);color:#fff;border-color:#7c3aed}" +
+    ".stage.theme-custom .sname{color:#fff}.stage.theme-custom .seat.empty .ring{background:rgba(255,255,255,.14);color:#fff}" +
+    "#stage2GamesBox .vx-row,#stage2GamesBox .agent-card{color:var(--ink)}" +
+    "#stage2GamesBox .sound-hint{color:rgba(255,255,255,.85)}" +
+    "body.s2-accent{--brand:var(--s2-brand,#7c3aed)}" +
+    "@media (prefers-reduced-motion: reduce){.s2-banner-main{transition:none}}";
+    document.head.appendChild(st2);
+
+    function s2Esc(s){ return esc(String(s == null ? "" : s)); }
+    function s2Date(t){
+      try{ return new Date(t).toLocaleDateString("ar", { day:"numeric", month:"numeric" }) +
+        " · " + new Date(t).toLocaleTimeString("ar", { hour:"numeric", minute:"2-digit" }); }
+      catch(e){ return ""; }
+    }
+    function s2Dur(ms){
+      var s = Math.max(0, Math.floor(ms / 1000));
+      var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
+      return (h ? h + ":" : "") + (m < 10 && h ? "0" : "") + m + ":" + (ss < 10 ? "0" : "") + ss;
+    }
+    function s2Box(id){
+      var old = $(id); if(old) old.remove();
+      var d = document.createElement("div"); d.id = id; return d;
+    }
+
+    /* ---------- 1) البانر: بانر دوّار باللوبي بعد البانرات الحالية ---------- */
+    function bannerSlides(){
+      var slides = [];
+      if(BC.live) slides.push({ id:"live", live:true, img:"assets/a365c375d4935.webp",
+        title:"📡 بث مباشر هلأ: " + (BC.title || "سهرة حلا شات"),
+        sub:"بغرفة «" + (BC.roomName || "") + "» · صارله " + s2Dur(Date.now() - BC.startedAt) + " — ادخل واسمع وشارك عالمايك",
+        go:"broadcast", cta:"ادخل البث ‹" });
+      if(S.banner.title) slides.push({ id:"custom", img:safeImgSrc(S.banner.img),
+        title:S.banner.title, sub:S.banner.sub || "بانرك الخاص بحلا شات",
+        go:S.banner.go || "games", cta:"افتح ‹" });
+      slides.push({ id:"games", img:"assets/ac54f25236006.webp", title:"ألعاب حلا شات 🎮",
+        sub:"١٢ لعبة بعملات افتراضية — احتمالات الفوز معروضة قبل ما تلعب، وسجل ربحك وخسارتك محفوظ",
+        go:"games", cta:"العب ‹" });
+      slides.push({ id:"music", img:"assets/abd9d1238099e.webp", title:"غرف الموسيقى والغناء 🎵",
+        sub:"سهرات طرب وأغاني MP3 وثيمات غرف جديدة — اختر غرفتك واطلع عالمايك",
+        go:"music-rooms", cta:"شوف الغرف ‹" });
+      if(!BC.live) slides.push({ id:"bc", img:"assets/a365c375d4935.webp", title:"ابدأ بثك المباشر 📡",
+        sub:"عنوان بث وغرفة وإعلان بالشات قدام الكل — وسجل بثوثك بينحفظ عندك",
+        go:"broadcast", cta:"جهّز بثك ‹" });
+      slides.push({ id:"cp", img:"assets/afcc4d1a4831b.webp", title:"أسبوع القرب · CP 💞",
+        sub:"اجمعوا نقاط قرب سوا واربحوا مكافآت ودخولية فخمة", go:"cp", cta:"شارك الآن ‹" });
+      return slides;
+    }
+    var bannerTimer = null;
+    function renderBanner(){
+      /* البانر بعد بانر CP الظاهر باللوبي مباشرة — حاوية lobbyTopExtras
+         مخفية بتصميم اللوبي الحالي فما بينحط فيها */
+      var cpBanner = document.querySelector("#viewRooms .cp-wide-banner");
+      var host = cpBanner ? cpBanner.parentNode : $("lobbyTopExtras");
+      if(!host) return;
+      var old = $("stage2Banner"); if(old) old.remove();
+      if(S.banner.hidden) return;
+      var slides = bannerSlides();
+      if(S.banner.idx >= slides.length) S.banner.idx = 0;
+      if(S.banner.idx < 0) S.banner.idx = slides.length - 1;
+      var sl = slides[S.banner.idx];
+      var d = document.createElement("div");
+      d.id = "stage2Banner"; d.className = "s2-banner";
+      d.setAttribute("aria-label", "بانر حلا شات");
+      d.innerHTML =
+        '<button type="button" class="s2-banner-main" id="s2BannerMain" aria-label="' + s2Esc(sl.title) + '">' +
+        (sl.img ? '<img src="' + s2Esc(sl.img) + '" alt="" />' : "") +
+        '<span class="s2-shade"></span><span class="s2-banner-txt">' +
+        (sl.live ? '<span class="s2-live">● LIVE مباشر</span>' : "") +
+        '<b>' + s2Esc(sl.title) + '</b><small>' + s2Esc(sl.sub) + '</small>' +
+        '<span class="s2-go">' + s2Esc(sl.cta) + '</span></span></button>' +
+        '<div class="s2-banner-ctl">' +
+        '<button type="button" id="s2BannerPrev" aria-label="البانر السابق">›</button>' +
+        '<span class="s2-dots">' + slides.map(function(x, i){
+          return '<button type="button" data-s2-dot="' + i + '" class="' + (i === S.banner.idx ? "on" : "") +
+            '" aria-label="بانر ' + (i + 1) + '"></button>';
+        }).join("") + '</span>' +
+        '<button type="button" id="s2BannerNext" aria-label="البانر التالي">‹</button>' +
+        '<button type="button" id="s2BannerHide" aria-label="إخفاء البانر">✕</button></div>';
+      if(cpBanner && cpBanner.nextSibling) host.insertBefore(d, cpBanner.nextSibling);
+      else host.appendChild(d);
+      $("s2BannerMain").addEventListener("click", function(){ bannerGo(sl.go); });
+      $("s2BannerPrev").addEventListener("click", function(){ S.banner.idx--; vxSave(); renderBanner(); });
+      $("s2BannerNext").addEventListener("click", function(){ S.banner.idx++; vxSave(); renderBanner(); });
+      $("s2BannerHide").addEventListener("click", function(){
+        S.banner.hidden = true; vxSave(); renderBanner();
+        toast("انخفى البانر — بترجّعه من صفحة «البانر والثيمات والبث» ببروفايلك 🖼️");
+      });
+      d.querySelectorAll("[data-s2-dot]").forEach(function(b){
+        b.addEventListener("click", function(){
+          S.banner.idx = Number(b.getAttribute("data-s2-dot")) || 0; vxSave(); renderBanner();
+        });
+      });
+    }
+    function bannerGo(go){
+      if(go === "broadcast"){ openStage2("s2SecBroadcast"); return; }
+      if(go === "music-rooms"){
+        showView("rooms");
+        var chip = document.querySelector('#chips .chip[data-cat="music"]');
+        if(chip) chip.click();
+        return;
+      }
+      showView(go || "rooms");
+    }
+    if(!reducedMotion){
+      bannerTimer = setInterval(function(){
+        if(document.hidden || S.banner.hidden || BC.live) return;
+        if(!$("stage2Banner")) return;
+        S.banner.idx++;
+        renderBanner();
+      }, 6000);
+    }
+
+    /* ---------- 2) الثيمات: ٤ ثيمات جديدة + ثيم مفضل + صورة ثيم ---------- */
+    var NEW_THEMES = [
+      { id:"aurora", name:"🌌 شفق قطبي", desc:"أخضر شفقي مضيء لسهرات الليل.", prev:"linear-gradient(160deg,#042f2e,#0d9488,#a3e635)", brand:"#0d9488" },
+      { id:"candy", name:"🍬 حلوى وردية", desc:"وردي وسماوي مرح لغرف الضحك.", prev:"linear-gradient(160deg,#831843,#ec4899,#38bdf8)", brand:"#ec4899" },
+      { id:"desert", name:"🏜️ رمال ذهبية", desc:"ذهبي صحراوي دافي لسوالف المسا.", prev:"linear-gradient(160deg,#451a03,#d97706,#fde68a)", brand:"#d97706" },
+      { id:"galaxy", name:"🪐 مجرّة بنفسجية", desc:"بنفسجي كوني عميق لنجوم الليل.", prev:"linear-gradient(160deg,#020617,#4c1d95,#0ea5e9)", brand:"#6d28d9" }
+    ];
+    NEW_THEMES.forEach(function(t){
+      if(!ROOM_THEMES.some(function(x){ return x.id === t.id; })) ROOM_THEMES.push(t);
+    });
+    if(!ROOM_THEMES.some(function(x){ return x.id === "custom"; }))
+      ROOM_THEMES.push({ id:"custom", name:"🖼️ ثيم صورتي", desc:"صورة من جهازك خلفية لمسرح الغرفة.",
+        prev:"linear-gradient(160deg,#334155,#7c3aed,#db2777)" });
+    var THEME_BRAND = { night:"#312e81", sunset:"#db2777", ocean:"#0891b2", forest:"#15803d",
+      royal:"#b45309", rose:"#be185d", aurora:"#0d9488", candy:"#ec4899", desert:"#d97706", galaxy:"#6d28d9" };
+    function applyAppTheme(){
+      var brand = THEME_BRAND[S.theme];
+      if(brand){
+        document.body.classList.add("s2-accent");
+        document.body.style.setProperty("--s2-brand", brand);
+      } else {
+        document.body.classList.remove("s2-accent");
+        document.body.style.removeProperty("--s2-brand");
+      }
+    }
+    var _applyRoomThemeS2 = applyRoomTheme;
+    applyRoomTheme = function(){
+      _applyRoomThemeS2();
+      var stEl = $("stage"); if(!stEl) return;
+      var img = safeImgSrc(S.themeImg);
+      if(S.theme === "custom" && img && currentRoom){
+        stEl.style.backgroundImage = 'linear-gradient(rgba(18,6,45,.55),rgba(18,6,45,.78)), url("' + img + '")';
+        stEl.style.backgroundSize = "cover";
+        stEl.style.backgroundPosition = "center";
+        stEl.classList.add("rs-has-bg");
+        stEl.dataset.s2Custom = "1";
+      } else if(stEl.dataset.s2Custom){
+        delete stEl.dataset.s2Custom;
+        stEl.classList.remove("rs-has-bg");
+        stEl.style.backgroundImage = "";
+        stEl.style.backgroundSize = "";
+        stEl.style.backgroundPosition = "";
+      }
+    };
+    function setTheme(id){
+      S.theme = id || "";
+      vxSave(); applyAppTheme();
+      if(currentRoom){
+        currentRoom.theme = S.theme || "default";
+        applyRoomTheme();
+        if(typeof renderThemeGrid === "function") renderThemeGrid();
+      }
+      var t = ROOM_THEMES.filter(function(x){ return x.id === S.theme; })[0];
+      toast(S.theme ? "انطبق ثيمك المفضل: " + (t ? t.name : S.theme) + " 🎨" : "رجع الثيم الأصلي 🎨");
+      sndGift();
+      refreshStage2();
+    }
+    /* اختيار ثيم من شبكة الغرفة الحالية بيصير ثيمك المفضل كمان */
+    var themeGridEl = $("themeGrid");
+    if(themeGridEl) themeGridEl.addEventListener("click", function(){
+      setTimeout(function(){
+        if(currentRoom && currentRoom.theme && S.theme !== currentRoom.theme){
+          S.theme = currentRoom.theme; vxSave(); applyAppTheme(); applyRoomTheme();
+          if(S.theme === "custom" && !safeImgSrc(S.themeImg))
+            toast("ارفع صورة ثيمك من صفحة «البانر والثيمات والبث» ببروفايلك 🖼️");
+        }
+      }, 60);
+    });
+
+    /* ---------- 3) الأغاني: مفضلة + سجل تشغيل ---------- */
+    function logSong(name, kind){
+      name = String(name || "").slice(0, 80); if(!name) return;
+      var last = S.songLog[0];
+      if(last && last.name === name && Date.now() - last.t < 3000) return;
+      S.songLog.unshift({ t:Date.now(), name:name, kind:kind || "mp3" });
+      S.songLog = S.songLog.slice(0, 30);
+      vxSave();
+    }
+    var _playSongS2 = playSong;
+    playSong = function(i, announce){
+      _playSongS2(i, announce);
+      if(songs[i]) logSong(songs[i].name, "mp3");
+    };
+    var SYNTH_NAMES = { tarab:"🎵 موسيقى طرب جاهزة", calm:"🌿 موسيقى روقان جاهزة", hype:"🔥 موسيقى حماس جاهزة" };
+    var _startSynthS2 = startSynth;
+    startSynth = function(){
+      _startSynthS2();
+      if(musicOn) logSong(SYNTH_NAMES[musicStyle] || "🎼 موسيقى جاهزة", "ready");
+    };
+    function toggleSongFav(name){
+      var i = S.songFavs.indexOf(name);
+      if(i >= 0){ S.songFavs.splice(i, 1); toast("انشالت «" + name + "» من المفضلة"); }
+      else { S.songFavs.unshift(name); S.songFavs = S.songFavs.slice(0, 50); toast("انضافت «" + name + "» للمفضلة ❤️"); }
+      vxSave(); refreshStage2();
+    }
+    var songInputS2 = $("songInput");
+    if(songInputS2) songInputS2.addEventListener("change", function(){
+      setTimeout(refreshStage2, 350);
+    });
+
+    /* ---------- 4) الألعاب وسجلها: سجل محفوظ + تشغيل/إيقاف ---------- */
+    function recordGame(id, name, emoji, bet, mult, payout){
+      bet = Math.max(0, Math.round(bet) || 0);
+      payout = Math.max(0, Math.round(payout) || 0);
+      S.gameLog.unshift({ t:Date.now(), id:String(id || ""), name:String(name || "لعبة"),
+        emoji:String(emoji || "🎮"), bet:bet, mult:Number(mult) || 0,
+        payout:payout, net:payout - bet });
+      S.gameLog = S.gameLog.slice(0, 100);
+      vxSave();
+      var gv = $("viewGames");
+      if(gv && !gv.classList.contains("hidden")) renderGamesPage();
+      refreshStage2();
+    }
+    var _finishGameS2 = finishGame;
+    finishGame = function(mult, revealTxt){
+      var g = curGame, bet = gameBet;
+      _finishGameS2(mult, revealTxt);
+      if(g) recordGame(g.id, g.name, g.emoji, bet, mult, Math.round(bet * mult));
+    };
+    var _openGameS2 = openGame;
+    openGame = function(id){
+      if(S.gamesOff[id]){
+        var g = HALA_GAMES.filter(function(x){ return x.id === id; })[0];
+        toast("لعبة «" + (g ? g.name : id) + "» موقوفة عندك — شغّلها من صفحة «البانر والثيمات والبث» 🎮");
+        sndError(); return;
+      }
+      _openGameS2(id);
+    };
+    /* ألعاب الغرفة الصغيرة بتدخل بالسجل كمان، من نتيجة كل لعبة */
+    function watchMini(btnId, resultId, id, name, emoji, bet){
+      var b = $(btnId); if(!b) return;
+      b.addEventListener("click", function(){
+        if(coins < bet) return;
+        setTimeout(function(){
+          var txt = ($(resultId) || {}).textContent || "";
+          var m = txt.match(/ربحت\s*([\d,]+)/);
+          var payout = m ? parseInt(m[1].replace(/,/g, ""), 10) || 0 : 0;
+          recordGame(id, name, emoji, bet, bet ? payout / bet : 0, payout);
+        }, 950);
+      });
+    }
+    watchMini("diceRollBtn", "diceResult", "mini-dice", "نرد الحظ (غرفة)", "🎲", 500);
+    watchMini("luckSpinBtn", "luckResult", "mini-luck", "الرقم المحظوظ (غرفة)", "🍀", 400);
+    var quizOptsEl = $("quizOpts");
+    if(quizOptsEl) quizOptsEl.addEventListener("click", function(e){
+      if(!e.target.closest(".quiz-opt")) return;
+      setTimeout(function(){
+        var txt = ($("quizResult") || {}).textContent || "";
+        if(!txt) return;
+        var win = txt.indexOf("ربحت") !== -1;
+        recordGame("mini-quiz", "تحدي أسئلة (غرفة)", "❓", 0, win ? 1 : 0, win ? 1200 : 0);
+      }, 80);
+    });
+    var MINI_GAMES = [
+      { id:"mini-dice", name:"نرد الحظ (غرفة)", emoji:"🎲", btn:"diceRollBtn" },
+      { id:"mini-quiz", name:"تحدي أسئلة (غرفة)", emoji:"❓", btn:"quizNextBtn" },
+      { id:"mini-luck", name:"الرقم المحظوظ (غرفة)", emoji:"🍀", btn:"luckSpinBtn" }
+    ];
+    function applyGameToggles(){
+      var grid = $("gamesGrid");
+      if(grid) Array.prototype.forEach.call(grid.children, function(card, i){
+        var g = HALA_GAMES[i]; if(!g) return;
+        var off = !!S.gamesOff[g.id];
+        card.disabled = off;
+        card.style.opacity = off ? ".45" : "";
+        card.style.filter = off ? "grayscale(.7)" : "";
+        var badge = card.querySelector(".s2-off-badge");
+        if(off && !badge){
+          badge = document.createElement("span");
+          badge.className = "s2-off-badge hot-badge";
+          badge.textContent = "⏸️ موقوفة عندي";
+          card.appendChild(badge);
+        } else if(!off && badge) badge.remove();
+      });
+      MINI_GAMES.forEach(function(mg){
+        var b = $(mg.btn);
+        if(b){ b.disabled = !!S.gamesOff[mg.id]; b.style.opacity = S.gamesOff[mg.id] ? ".45" : ""; }
+      });
+      var qo = $("quizOpts");
+      if(qo){ qo.style.opacity = S.gamesOff["mini-quiz"] ? ".45" : "";
+        qo.style.pointerEvents = S.gamesOff["mini-quiz"] ? "none" : ""; }
+    }
+    function gameTotals(){
+      var t = { played:0, wagered:0, payout:0, net:0, wins:0, best:0 };
+      S.gameLog.forEach(function(g){
+        t.played++; t.wagered += g.bet || 0; t.payout += g.payout || 0;
+        t.net += g.net || 0; if((g.net || 0) > 0) t.wins++;
+        if((g.mult || 0) > t.best) t.best = g.mult;
+      });
+      return t;
+    }
+    function gameLogHTML(limit){
+      if(!S.gameLog.length)
+        return '<div class="agent-card"><b>لسا ما عندك نتائج مسجلة.</b>' +
+          '<div style="font-size:13px;color:var(--ink2);line-height:1.8;margin-top:4px">العب أي لعبة من صفحة «لعبة» أو ألعاب الغرفة الصغيرة، وكل نتيجة بتنحفظ هون برهانها ومردودها وصافيها.</div></div>';
+      return S.gameLog.slice(0, limit).map(function(g){
+        var net = g.net || 0;
+        return '<div class="vx-row"><span style="font-size:24px" aria-hidden="true">' + s2Esc(g.emoji) + '</span>' +
+          '<span class="vx-body"><b>' + s2Esc(g.name) + (g.mult ? " ×" + g.mult : "") + '</b>' +
+          '<small>' + s2Date(g.t) + ' · رهان ' + fmt(g.bet || 0) + ' · مردود ' + fmt(g.payout || 0) + ' عملة</small></span>' +
+          '<span class="vx-val" style="color:' + (net > 0 ? "var(--green)" : net < 0 ? "var(--red,#dc2626)" : "var(--ink2)") + '">' +
+          (net > 0 ? "+" : "") + fmt(net) + ' 🪙</span></div>';
+      }).join("");
+    }
+    var _renderGamesPageS2 = renderGamesPage;
+    renderGamesPage = function(){
+      _renderGamesPageS2();
+      applyGameToggles();
+      var page = document.querySelector("#viewGames .games-page");
+      if(!page) return;
+      var t = gameTotals();
+      var box = s2Box("stage2GamesBox");
+      box.innerHTML =
+        '<div class="sec-title" style="margin-top:22px">🧾 سجل ألعابي المحفوظ</div>' +
+        '<p class="sound-hint" style="margin-top:-6px">آخر ' + fmt(Math.min(100, S.gameLog.length)) +
+        ' نتيجة محفوظة عندك: لعبت ' + fmt(t.played) + ' · راهنت ' + fmt(t.wagered) +
+        ' · مردودك ' + fmt(t.payout) + ' · صافيك <b>' + (t.net > 0 ? "+" : "") + fmt(t.net) +
+        ' عملة</b>' + (t.played ? ' · فزت بصافي ربح ' + fmt(t.wins) + ' مرة (' +
+        Math.round(t.wins / t.played * 100) + '%) · أكبر مردود ×' + t.best : "") + '</p>' +
+        gameLogHTML(10) +
+        '<div class="s2-row"><button type="button" class="mini-btn" id="s2GamesFull">🎮 كل سجل الألعاب وتشغيل/إيقاف كل لعبة</button></div>';
+      page.appendChild(box);
+      var bf = $("s2GamesFull");
+      if(bf) bf.addEventListener("click", function(){ openStage2("s2SecGames"); });
+    };
+
+    /* ---------- 5) البث: بث مباشر من الغرفة + إعدادات + سجل ---------- */
+    function bcRoomKey(room){ return String((room && (room.roomId || room.id)) || ""); }
+    function bcFindRoom(){
+      var key = BC.roomKey;
+      var room = rooms.filter(function(r){ return bcRoomKey(r) === key; })[0];
+      return room || currentRoom ||
+        rooms.filter(function(r){ return r.mine; })[0] || rooms[0] || null;
+    }
+    function bcListeners(){
+      if(typeof liveActive === "function" && liveActive())
+        return Object.keys(liveUsers).length;
+      return currentRoom ? Number(currentRoom.listeners) || 0 : 0;
+    }
+    function bcAnnounce(txt){
+      if(!BC.announce) return;
+      if(typeof liveActive === "function" && liveActive()) liveSendChat(txt);
+      else if(currentRoom) sysMsg(s2Esc(txt));
+    }
+    function startBroadcast(){
+      readBroadcastInputs();
+      var room = bcFindRoom();
+      if(!room){ toast("ما في غرفة متاحة للبث هلأ 📡"); sndError(); return; }
+      if(BC.live){ toast("بثك شغال أصلاً بغرفة «" + BC.roomName + "» 📡"); return; }
+      BC.title = BC.title || ("سهرة " + ME + " المباشرة");
+      if(currentRoom !== room) enterRoom(room, !!room.mine);
+      BC.live = true;
+      BC.startedAt = Date.now();
+      BC.roomId = Number(room.roomId || room.id) || 0;
+      BC.roomName = room.name;
+      BC.roomKey = bcRoomKey(room);
+      BC.peak = bcListeners();
+      vxSave();
+      closeStage2();
+      sysMsg("📡 بدأ بثك المباشر «" + s2Esc(BC.title) + "» — اطلع عالمايك واحكي مع مستمعينك");
+      setTimeout(function(){
+        if(BC.live) bcAnnounce("📡 بدأ البث المباشر «" + BC.title + "» مع " + ME +
+          " — أهلاً بالكل، اطلعوا عالمايك وشاركوا 🎙️");
+      }, 1300);
+      if(BC.notify) addNotification("📡 بثك المباشر بدأ",
+        "«" + BC.title + "» بغرفة " + BC.roomName, "📡", "rooms");
+      renderBanner();
+      toast("📡 بثك المباشر شغال بغرفة «" + room.name + "»");
+      sndGift();
+    }
+    function endBroadcast(silent){
+      if(!BC.live) return;
+      var dur = Date.now() - BC.startedAt;
+      BC.log.unshift({ t:BC.startedAt, title:BC.title || "بث مباشر",
+        roomName:BC.roomName || "", dur:dur, peak:BC.peak || 0 });
+      BC.log = BC.log.slice(0, 30);
+      BC.live = false; BC.startedAt = 0; BC.peak = 0;
+      vxSave();
+      bcAnnounce("📡 انتهى البث المباشر «" + BC.title + "» — شكراً لكل اللي حضروا وشاركوا 🌹");
+      if(currentRoom) sysMsg("📡 انتهى بثك — مدته " + s2Dur(dur) + " وانحفظ بسجل بثوثك");
+      renderBanner();
+      refreshStage2();
+      if(!silent) toast("انتهى البث وانحفظ بسجلك 📡");
+    }
+    function readBroadcastInputs(){
+      var ti = $("s2BcTitle"), ca = $("s2BcCat"), ro = $("s2BcRoom");
+      var an = $("s2BcAnnounce"), no = $("s2BcNotify");
+      if(ti) BC.title = ti.value.trim().slice(0, 70);
+      if(ca) BC.cat = ca.value;
+      if(ro) BC.roomKey = ro.value;
+      if(an) BC.announce = an.value === "1";
+      if(no) BC.notify = no.value === "1";
+      vxSave();
+    }
+    var _leaveRoomS2 = leaveRoom;
+    leaveRoom = function(){
+      if(BC.live) endBroadcast(true);
+      _leaveRoomS2();
+    };
+    var _enterRoomS2 = enterRoom;
+    enterRoom = function(room, asHost){
+      _enterRoomS2(room, asHost);
+      if(S.theme){
+        setTimeout(function(){
+          if(currentRoom === room){
+            if(S.theme !== "custom") room.theme = S.theme;
+            applyRoomTheme();
+          }
+        }, 420);
+      }
+    };
+    setInterval(function(){
+      if(!BC.live) return;
+      var n = bcListeners();
+      if(n > BC.peak){ BC.peak = n; vxSave(); }
+      document.querySelectorAll("[data-s2-elapsed]").forEach(function(el){
+        el.textContent = s2Dur(Date.now() - BC.startedAt);
+      });
+      document.querySelectorAll("[data-s2-listeners]").forEach(function(el){
+        el.textContent = fmt(n);
+      });
+      document.querySelectorAll("[data-s2-peak]").forEach(function(el){
+        el.textContent = fmt(BC.peak);
+      });
+    }, 1000);
+
+    /* ---------- صفحة المرحلة 2: الأقسام الخمسة بالترتيب ---------- */
+    function bannerSectionHTML(){
+      var goOpts = [["games","🎮 صفحة الألعاب"],["cp","💞 فعالية CP"],["shop","🛍️ المتجر"],
+        ["rooms","🎙️ الغرف"],["music-rooms","🎵 غرف الموسيقى"],["tasks","🎡 المهام والحظ"],
+        ["agencies","🏢 الوكالات"],["profile","👤 بروفايلي"]];
+      return '<section class="s2-card" id="s2SecBanner"><h3>🖼️ ١ · البانر</h3>' +
+        '<p class="s2-hint">بانر دوّار باللوبي: فعالية CP والألعاب وغرف الموسيقى والبث المباشر، وبانرك الخاص بصورتك وعنوانك والصفحة اللي بيفتحها. بيتبدل لحاله كل ٦ ثواني، وفيك تخفيه وترجّعه.</p>' +
+        '<div class="vx-row"><span style="font-size:26px" aria-hidden="true">🖼️</span>' +
+        '<span class="vx-body"><b>بانر اللوبي: ' + (S.banner.hidden ? "مخفي" : "ظاهر") + '</b>' +
+        '<small>' + bannerSlides().length + ' شرائح بالتناوب' +
+        (BC.live ? " · شريحة البث المباشر أول وحدة هلأ 📡" : "") + '</small></span>' +
+        '<button type="button" class="mini-btn" data-s2-act="banner-toggle">' +
+        (S.banner.hidden ? "إظهار البانر" : "إخفاء البانر") + '</button></div>' +
+        '<label style="font-size:13px;font-weight:900">عنوان بانرك الخاص</label>' +
+        '<input class="s2-input" id="s2BannerTitle" maxlength="60" aria-label="عنوان بانرك الخاص" placeholder="مثال: سهرة خاصة الليلة ٩ مساءً 🌙" value="' + s2Esc(S.banner.title) + '" />' +
+        '<label style="font-size:13px;font-weight:900">وصف قصير</label>' +
+        '<input class="s2-input" id="s2BannerSub" maxlength="90" aria-label="وصف البانر" placeholder="سطر واحد بيشد الناس" value="' + s2Esc(S.banner.sub) + '" />' +
+        '<label style="font-size:13px;font-weight:900">بس يضغطوا البانر، وين بيروحوا؟</label>' +
+        '<select class="s2-input" id="s2BannerGo" aria-label="وجهة البانر">' + goOpts.map(function(o){
+          return '<option value="' + o[0] + '"' + (S.banner.go === o[0] ? " selected" : "") + '>' + o[1] + '</option>';
+        }).join("") + '</select>' +
+        '<div class="s2-row">' +
+        '<label class="mini-btn" for="s2BannerImg" style="display:inline-flex;align-items:center;cursor:pointer">📷 صورة البانر من جهازك</label>' +
+        '<input type="file" id="s2BannerImg" accept="image/*" class="file-pick-input" aria-label="اختر صورة البانر" />' +
+        (S.banner.img ? '<span style="font-size:12.5px;font-weight:800;color:var(--green)">في صورة محفوظة ✓</span>' : "") +
+        '<button type="button" class="btn-primary" data-s2-act="banner-save" style="flex:1">حفظ بانري وعرضه باللوبي</button>' +
+        (S.banner.title ? '<button type="button" class="mini-btn danger" data-s2-act="banner-clear">حذف بانري</button>' : "") +
+        '</div></section>';
+    }
+    function themesSectionHTML(){
+      var cards = ROOM_THEMES.map(function(t){
+        var sel = S.theme === t.id;
+        var prev = t.id === "custom" && safeImgSrc(S.themeImg)
+          ? "background-image:url(&quot;" + safeImgSrc(S.themeImg) + "&quot;)"
+          : "background:" + t.prev;
+        return '<button type="button" class="s2-theme' + (sel ? " sel" : "") +
+          '" data-s2-act="theme-set" data-id="' + t.id + '" aria-label="ثيم ' + s2Esc(t.name) + '">' +
+          '<span class="tp" style="display:block;' + prev + '"></span><b>' + s2Esc(t.name) + '</b>' +
+          (sel ? '<small>ثيمك المفضل ✓</small>' : "") + '</button>';
+      }).join("");
+      return '<section class="s2-card" id="s2SecThemes"><h3>🎨 ٢ · الثيمات</h3>' +
+        '<p class="s2-hint">ثيمك المفضل بينطبق على مسرح أي غرفة بتدخلها عندك وبيغيّر لون التطبيق الأساسي، وفي ٤ ثيمات جديدة: شفق قطبي وحلوى وردية ورمال ذهبية ومجرّة بنفسجية — أو ارفع صورتك وخليها ثيمك.</p>' +
+        '<div class="s2-themes">' + cards + '</div>' +
+        '<div class="s2-row">' +
+        '<label class="mini-btn" for="s2ThemeImg" style="display:inline-flex;align-items:center;cursor:pointer">📷 ارفع صورة ثيم من جهازك</label>' +
+        '<input type="file" id="s2ThemeImg" accept="image/*" class="file-pick-input" aria-label="اختر صورة الثيم" />' +
+        '<button type="button" class="mini-btn" data-s2-act="theme-set" data-id="">بدون ثيم مفضل — الأصلي</button>' +
+        '</div></section>';
+    }
+    function songsSectionHTML(){
+      var builtins = Object.keys(SYNTH_NAMES).map(function(style){
+        var on = musicOn && musicStyle === style;
+        return '<div class="vx-row"><span style="font-size:24px" aria-hidden="true">🎼</span>' +
+          '<span class="vx-body"><b>' + SYNTH_NAMES[style] + '</b><small>موسيقى جاهزة من حلا شات بتشتغل بالغرفة</small></span>' +
+          '<button type="button" class="mini-btn' + (on ? " danger" : " good") +
+          '" data-s2-act="song-builtin" data-id="' + style + '">' + (on ? "⏸️ إيقاف" : "▶️ تشغيل") + '</button></div>';
+      }).join("");
+      var mine = songs.length ? songs.map(function(sg, i){
+        var fav = S.songFavs.indexOf(sg.name) !== -1;
+        var playing = i === songIdx && !songAudio.paused;
+        return '<div class="vx-row"><span style="font-size:24px" aria-hidden="true">🎵</span>' +
+          '<span class="vx-body"><b>' + s2Esc(sg.name) + '</b><small>أغنية MP3 من جهازك' +
+          (playing ? " · عم تشتغل هلأ" : "") + '</small></span>' +
+          '<button type="button" class="mini-btn" data-s2-act="song-fav" data-name="' + s2Esc(sg.name) +
+          '" aria-label="مفضلة">' + (fav ? "❤️" : "🤍") + '</button>' +
+          '<button type="button" class="mini-btn good" data-s2-act="song-play" data-i="' + i + '">' +
+          (playing ? "⏸️" : "▶️ تشغيل") + '</button></div>';
+      }).join("")
+        : '<p class="s2-hint">لسا ما أضفت أغاني MP3 بهالجلسة — أضفها من الزر تحت وبتظهر هون مع زر مفضلة وتشغيل.</p>';
+      var favs = S.songFavs.length
+        ? '<div style="font-weight:900;font-size:14px;margin:12px 0 7px">❤️ أغانيّ المفضلة</div>' +
+          S.songFavs.map(function(name){
+            var loaded = songs.some(function(sg){ return sg.name === name; });
+            return '<div class="vx-row"><span style="font-size:22px" aria-hidden="true">❤️</span>' +
+              '<span class="vx-body"><b>' + s2Esc(name) + '</b><small>' +
+              (loaded ? "محمّلة بهالجلسة وجاهزة للتشغيل" : "أعد إضافتها من جهازك لتشغيلها — اسمها محفوظ بمفضلتك") +
+              '</small></span><button type="button" class="mini-btn" data-s2-act="song-fav" data-name="' +
+              s2Esc(name) + '">إزالة</button></div>';
+          }).join("")
+        : "";
+      var log = S.songLog.length
+        ? '<div style="font-weight:900;font-size:14px;margin:12px 0 7px">🕘 آخر ما شغّلت</div>' +
+          S.songLog.slice(0, 8).map(function(x){
+            return '<div class="vx-row"><span style="font-size:22px" aria-hidden="true">' +
+              (x.kind === "ready" ? "🎼" : "🎵") + '</span><span class="vx-body"><b>' + s2Esc(x.name) +
+              '</b><small>' + s2Date(x.t) + '</small></span></div>';
+          }).join("")
+        : "";
+      return '<section class="s2-card" id="s2SecSongs"><h3>🎵 ٣ · الأغاني</h3>' +
+        '<p class="s2-hint">الموسيقى الجاهزة بثلاثة أساليب، وأغاني MP3 من جهازك مع مفضلة محفوظة وسجل آخر ما شغّلت. التشغيل بيصير عندك وبيوصل إعلان بالشات للي بالغرفة.</p>' +
+        builtins +
+        '<div style="font-weight:900;font-size:14px;margin:12px 0 7px">🎧 أغانيّ MP3</div>' + mine +
+        '<div class="s2-row"><label class="mini-btn good" for="songInput" style="display:inline-flex;align-items:center;cursor:pointer">＋ أضف أغاني MP3 من جهازك</label>' +
+        '<button type="button" class="mini-btn" data-s2-act="song-sheet">🎧 مشغّل الأغاني الكامل</button></div>' +
+        favs + log + '</section>';
+    }
+    function gamesSectionHTML(){
+      var t = gameTotals();
+      var all = HALA_GAMES.map(function(g){
+        return { id:g.id, name:g.name, emoji:g.emoji, sub:"مردود " + g.max };
+      }).concat(MINI_GAMES.map(function(mg){
+        return { id:mg.id, name:mg.name, emoji:mg.emoji, sub:"لعبة غرفة صغيرة" };
+      }));
+      var toggles = all.map(function(g){
+        var off = !!S.gamesOff[g.id];
+        return '<button type="button" class="s2-toggle" data-s2-act="game-toggle" data-id="' + g.id +
+          '" aria-pressed="' + String(!off) + '"><span style="font-size:24px" aria-hidden="true">' + g.emoji + '</span>' +
+          '<span class="tg-body"><b>' + s2Esc(g.name) + '</b><small>' + s2Esc(g.sub) + '</small></span>' +
+          '<span class="s2-pill' + (off ? " off" : "") + '">' + (off ? "موقوفة عندي" : "شغالة ✓") + '</span></button>';
+      }).join("");
+      return '<section class="s2-card" id="s2SecGames"><h3>🎮 ٤ · الألعاب وسجل الألعاب</h3>' +
+        '<p class="s2-hint">شغّل أو وقّف أي لعبة عندك، وكل نتيجة بتنحفظ بسجلك: اللعبة والرهان والمردود والصافي والتاريخ. عملات افتراضية فقط.</p>' +
+        '<div class="vx-row"><span style="font-size:26px" aria-hidden="true">🧾</span>' +
+        '<span class="vx-body"><b>لعبت ' + fmt(t.played) + ' · صافيك ' + (t.net > 0 ? "+" : "") + fmt(t.net) + ' عملة</b>' +
+        '<small>راهنت ' + fmt(t.wagered) + ' · مردودك ' + fmt(t.payout) +
+        (t.played ? ' · فزت بصافي ربح ' + fmt(t.wins) + ' مرة (' + Math.round(t.wins / t.played * 100) +
+          '%) · أكبر مردود ×' + t.best : "") + '</small></span>' +
+        '<button type="button" class="mini-btn good" data-s2-act="games-go">العب 🎮</button></div>' +
+        '<div style="font-weight:900;font-size:14px;margin:12px 0 7px">⏯️ تشغيل/إيقاف كل لعبة</div>' + toggles +
+        '<div style="font-weight:900;font-size:14px;margin:14px 0 7px">🧾 سجل الربح والخسارة</div>' +
+        gameLogHTML(20) +
+        (S.gameLog.length
+          ? '<div class="s2-row"><button type="button" class="mini-btn danger" data-s2-act="games-clear">مسح سجل الألعاب</button></div>'
+          : "") +
+        '</section>';
+    }
+    function broadcastSectionHTML(){
+      var roomOpts = rooms.slice().sort(function(a, b){
+        return (b.mine ? 1 : 0) - (a.mine ? 1 : 0) || (b.listeners || 0) - (a.listeners || 0);
+      }).slice(0, 20).map(function(r){
+        var key = bcRoomKey(r);
+        return '<option value="' + s2Esc(key) + '"' + (BC.roomKey === key ? " selected" : "") + '>' +
+          (r.mine ? "👑 غرفتي: " : "") + s2Esc(r.name) + ' · 👥 ' + fmt(r.listeners || 0) + '</option>';
+      }).join("");
+      var catOpts = Object.keys(CATS).map(function(c){
+        return '<option value="' + c + '"' + (BC.cat === c ? " selected" : "") + '>' + CATS[c] + '</option>';
+      }).join("");
+      var liveBox = BC.live
+        ? '<div class="s2-livebox"><b>● LIVE — «' + s2Esc(BC.title) + '»</b>' +
+          '<div style="font-size:13.5px;font-weight:800;line-height:1.9">بغرفة «' + s2Esc(BC.roomName) +
+          '» · صارله <span data-s2-elapsed>' + s2Dur(Date.now() - BC.startedAt) + '</span>' +
+          ' · المستمعون هلأ <span data-s2-listeners>' + fmt(bcListeners()) + '</span>' +
+          ' · أعلى حضور <span data-s2-peak>' + fmt(BC.peak) + '</span></div>' +
+          '<div class="s2-row"><button type="button" class="mini-btn" data-s2-act="bc-join">🎙️ روح لغرفة البث</button>' +
+          '<button type="button" class="mini-btn danger" data-s2-act="bc-end">⏹️ إنهاء البث</button></div></div>'
+        : "";
+      var log = BC.log.length
+        ? '<div style="font-weight:900;font-size:14px;margin:14px 0 7px">🧾 سجل بثوثي</div>' +
+          BC.log.slice(0, 10).map(function(x){
+            return '<div class="vx-row"><span style="font-size:24px" aria-hidden="true">📡</span>' +
+              '<span class="vx-body"><b>' + s2Esc(x.title) + '</b><small>' + s2Date(x.t) +
+              ' · غرفة «' + s2Esc(x.roomName) + '» · المدة ' + s2Dur(x.dur || 0) +
+              ' · أعلى حضور ' + fmt(x.peak || 0) + '</small></span></div>';
+          }).join("")
+        : '<p class="s2-hint" style="margin-top:10px">لسا ما عملت بثوث — أول بث بتعمله بينحفظ هون بمدته وأعلى حضوره.</p>';
+      return '<section class="s2-card" id="s2SecBroadcast"><h3>📡 ٥ · البث المباشر</h3>' +
+        '<p class="s2-hint">جهّز عنوان بثك وغرفته، وابدأ: بيوصلك إعلان بالشات قدام الكل وبانر LIVE باللوبي، وبتقدر تطلع عالمايك وتستقبل هدايا. البث بيوقف إذا طلعت من الغرفة أو حدّثت الصفحة، ومدته وأعلى حضوره بينحفظوا بسجلك.</p>' +
+        liveBox +
+        '<label style="font-size:13px;font-weight:900">عنوان البث</label>' +
+        '<input class="s2-input" id="s2BcTitle" maxlength="70" aria-label="عنوان البث" placeholder="مثال: سهرة طرب وسوالف مع الغوالي 🌙" value="' + s2Esc(BC.title) + '"' + (BC.live ? " disabled" : "") + ' />' +
+        '<label style="font-size:13px;font-weight:900">غرفة البث</label>' +
+        '<select class="s2-input" id="s2BcRoom" aria-label="غرفة البث"' + (BC.live ? " disabled" : "") + '>' + roomOpts + '</select>' +
+        '<label style="font-size:13px;font-weight:900">نوع البث</label>' +
+        '<select class="s2-input" id="s2BcCat" aria-label="نوع البث"' + (BC.live ? " disabled" : "") + '>' + catOpts + '</select>' +
+        '<label style="font-size:13px;font-weight:900">إعلان بدء/انتهاء البث بالشات</label>' +
+        '<select class="s2-input" id="s2BcAnnounce" aria-label="إعلان البث بالشات"><option value="1"' + (BC.announce ? " selected" : "") +
+        '>مفعّل — بيعلن قدام الكل 📣</option><option value="0"' + (!BC.announce ? " selected" : "") +
+        '>موقوف — بث هادي بدون إعلان</option></select>' +
+        '<label style="font-size:13px;font-weight:900">إشعار إليّ عند بدء البث</label>' +
+        '<select class="s2-input" id="s2BcNotify" aria-label="إشعار بدء البث"><option value="1"' + (BC.notify ? " selected" : "") +
+        '>مفعّل 🔔</option><option value="0"' + (!BC.notify ? " selected" : "") + '>موقوف</option></select>' +
+        (BC.live ? "" :
+          '<div class="s2-row"><button type="button" class="btn-primary" data-s2-act="bc-start" style="flex:1;min-height:3.2rem">📡 ابدأ البث المباشر هلأ</button></div>') +
+        log + '</section>';
+    }
+    function stage2HTML(){
+      return '<div class="s2-wrap">' +
+        '<div class="s2-row" style="margin:0 0 12px">' +
+        '<button type="button" class="mini-btn" data-s2-act="close" style="min-height:2.8rem;padding:8px 18px">› رجوع</button>' +
+        '<h2 style="margin:0;font-size:21px;font-weight:900">🖼️ البانر والثيمات والبث</h2></div>' +
+        bannerSectionHTML() + themesSectionHTML() + songsSectionHTML() +
+        gamesSectionHTML() + broadcastSectionHTML() +
+        '</div>';
+    }
+    function closeStage2(){
+      var p = $("stage2Page"); if(p) p.remove();
+    }
+    function refreshStage2(){
+      var p = $("stage2Page"); if(!p) return;
+      var top = p.scrollTop;
+      p.innerHTML = stage2HTML();
+      p.scrollTop = top;
+    }
+    function openStage2(anchorId){
+      closeStage2();
+      var p = document.createElement("div");
+      p.id = "stage2Page"; p.className = "s2-page"; p.setAttribute("dir", "rtl");
+      p.innerHTML = stage2HTML();
+      document.body.appendChild(p);
+      p.addEventListener("click", function(e){
+        var b = e.target.closest ? e.target.closest("[data-s2-act]") : null;
+        if(!b) return;
+        var act = b.getAttribute("data-s2-act");
+        if(act === "close") closeStage2();
+        else if(act === "banner-toggle"){
+          S.banner.hidden = !S.banner.hidden; vxSave(); renderBanner(); refreshStage2();
+          toast(S.banner.hidden ? "انخفى بانر اللوبي" : "رجع بانر اللوبي 🖼️");
+        }
+        else if(act === "banner-save"){
+          S.banner.title = ($("s2BannerTitle").value || "").trim().slice(0, 60);
+          S.banner.sub = ($("s2BannerSub").value || "").trim().slice(0, 90);
+          S.banner.go = $("s2BannerGo").value;
+          S.banner.hidden = false;
+          S.banner.idx = BC.live ? 1 : 0;
+          vxSave(); renderBanner(); refreshStage2();
+          toast(S.banner.title ? "انحفظ بانرك وصار أول شريحة باللوبي 🖼️" : "اكتب عنوان بانرك أولاً 🖼️");
+          if(!S.banner.title) sndError(); else sndGift();
+        }
+        else if(act === "banner-clear"){
+          S.banner.title = ""; S.banner.sub = ""; S.banner.img = "";
+          vxSave(); renderBanner(); refreshStage2(); toast("انحذف بانرك الخاص");
+        }
+        else if(act === "theme-set") setTheme(b.getAttribute("data-id") || "");
+        else if(act === "song-builtin"){
+          var style = b.getAttribute("data-id");
+          if(musicOn && musicStyle === style){ stopMusic(); refreshMusicUI(); toast("وقّفت الموسيقى الجاهزة 🎵"); }
+          else { musicStyle = style; startSynth(); }
+          setTimeout(refreshStage2, 80);
+        }
+        else if(act === "song-play"){
+          var i = Number(b.getAttribute("data-i"));
+          if(i === songIdx) toggleSong(); else playSong(i, !!currentRoom);
+          setTimeout(refreshStage2, 120);
+        }
+        else if(act === "song-fav") toggleSongFav(b.getAttribute("data-name") || "");
+        else if(act === "song-sheet"){ closeStage2(); openMusicSheet(); }
+        else if(act === "game-toggle"){
+          var gid = b.getAttribute("data-id");
+          if(S.gamesOff[gid]) delete S.gamesOff[gid]; else S.gamesOff[gid] = true;
+          vxSave(); applyGameToggles(); refreshStage2();
+          toast(S.gamesOff[gid] ? "انوقفت اللعبة عندك ⏸️" : "رجعت اللعبة شغالة 🎮");
+        }
+        else if(act === "games-clear"){
+          if(b.dataset.armed !== "1"){
+            b.dataset.armed = "1";
+            b.textContent = "متأكد؟ اضغط مرة تانية لمسح السجل كله";
+            return;
+          }
+          S.gameLog = []; vxSave(); renderGamesPage(); refreshStage2();
+          toast("انمسح سجل الألعاب 🧾");
+        }
+        else if(act === "games-go"){ closeStage2(); showView("games"); }
+        else if(act === "bc-start") startBroadcast();
+        else if(act === "bc-end") endBroadcast(false);
+        else if(act === "bc-join"){
+          closeStage2();
+          var room = rooms.filter(function(r){ return bcRoomKey(r) === BC.roomKey; })[0];
+          if(room && currentRoom !== room) enterRoom(room, !!room.mine);
+        }
+      });
+      p.addEventListener("change", function(e){
+        var t = e.target;
+        if(t.id === "s2BannerImg" || t.id === "s2ThemeImg"){
+          var f = t.files && t.files[0]; t.value = "";
+          if(!f) return;
+          var isBanner = t.id === "s2BannerImg";
+          readImageFile(f, 900, 0.82, function(url){
+            if(isBanner){
+              S.banner.img = url;
+              if(!S.banner.title) S.banner.title = "بانر " + ME + " 🖼️";
+              S.banner.hidden = false; S.banner.idx = BC.live ? 1 : 0;
+              vxSave(); renderBanner(); refreshStage2();
+              toast("انحفظت صورة بانرك وصارت باللوبي 🖼️"); sndGift();
+            } else {
+              S.themeImg = url; S.theme = "custom";
+              vxSave(); applyAppTheme();
+              if(currentRoom){ currentRoom.theme = "custom"; applyRoomTheme(); }
+              refreshStage2();
+              toast("صارت صورتك ثيم غرفتك 🖼️🎨"); sndGift();
+            }
+          });
+          return;
+        }
+        if(["s2BcTitle","s2BcCat","s2BcRoom","s2BcAnnounce","s2BcNotify"].indexOf(t.id) !== -1)
+          readBroadcastInputs();
+      });
+      if(anchorId){
+        var sec = $(anchorId);
+        if(sec) setTimeout(function(){ sec.scrollIntoView({ block:"start" }); }, 30);
+      }
+    }
+    window.halaOpenStage2 = openStage2;
+
+    /* --- صف بروفايل جديد بآخر القائمة، بعد صف المرحلة 1 — ترتيب الموجود ما بيتغير --- */
+    var meList2 = document.querySelector(".me-list");
+    if(meList2 && !meList2.querySelector("[data-stage2]")){
+      var row2 = document.createElement("button");
+      row2.className = "me-row"; row2.type = "button"; row2.setAttribute("data-stage2", "1");
+      row2.innerHTML = '<span class="mr-ic" style="background:linear-gradient(135deg,#312e81,#db2777)">📡</span>' +
+        '<span>البانر والثيمات والبث<span class="mr-sub">بانر اللوبي · ثيمات وأغاني · سجل الألعاب · بث مباشر</span></span><span class="mr-end">‹</span>';
+      row2.addEventListener("click", function(){ openStage2(); });
+      meList2.appendChild(row2);
+    }
+    /* --- زر بث بآخر أدوات الغرفة — ترتيب الأدوات الموجودة ما بيتغير --- */
+    var roomTools = $("roomTools");
+    if(roomTools && !$("stage2BcBtn")){
+      var bcBtn = document.createElement("button");
+      bcBtn.className = "tool-btn"; bcBtn.id = "stage2BcBtn"; bcBtn.type = "button";
+      bcBtn.innerHTML = '<span class="tb-ic">📡</span>البث المباشر';
+      bcBtn.addEventListener("click", function(){ openStage2("s2SecBroadcast"); });
+      roomTools.appendChild(bcBtn);
+    }
+
+    applyAppTheme();
+    renderBanner();
+    renderGamesPage();
   })();
 
   liveConnect();
