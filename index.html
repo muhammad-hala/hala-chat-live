@@ -10628,9 +10628,12 @@
     if(typeof ensureChessOwner === "function") ensureChessOwner();
     var eg = $("entriesGrid"); if(eg){ eg.innerHTML = "";
       ENTRIES.forEach(function(e){
-        var lockedE = vipLevel() < e.needVip;
-        var ownedE = !!ownedEntries[e.id];
-        var selE = selectedEntry === e.id;
+        var lockedE = vipLevel() < e.needVip &&
+          !(typeof ensureChessOwner === "function" && ensureChessOwner());
+        var ownedE = !!ownedEntries[e.id] ||
+          (typeof storeOwned !== "undefined" && !!storeOwned[e.id]);
+        var selE = selectedEntry === e.id ||
+          (typeof storeActive !== "undefined" && storeActive.entry === e.id);
         var item = document.createElement("div"); item.className = "entry-item" + (selE ? " sel" : "");
         item.innerHTML = '<div class="entry-preview">' + e.icon + '</div><div class="fname">' + e.name + '</div><div class="fdesc">' + e.desc + (lockedE ? '<br>🔒 بدها VIP' + e.needVip : '') + '</div>';
         var bb = document.createElement("button"); bb.className = "buy-btn";
@@ -10662,7 +10665,10 @@
             if(coins < e.price){ toast("رصيدك ما بيكفي"); sndError(); return; }
             coins -= e.price; totalSpentCoins += e.price; ownedEntries[e.id] = true;
           }
-          selectedEntry = e.id; updateCoins(); renderShop(); applyFrames();
+          selectedEntry = e.id;
+          if(typeof storeActive !== "undefined") storeActive.entry = e.id;
+          if(typeof persistStoreState === "function") persistStoreState();
+          updateCoins(); renderShop(); applyFrames();
           toast("صارت دخوليتك: " + e.name + " ✨ جرّبها بدخول أي غرفة"); sndGift();
         });
         item.appendChild(bb); eg.appendChild(item);
@@ -15075,11 +15081,32 @@
       var prod = (STORE_PRODUCTS[c[0]] || []).filter(function(x){ return x.id === id; })[0];
       if(prod) rows.push({ cat:c[1], prod:prod });
     });
-    list.innerHTML = rows.length ? "" : '<div class="bag-row">حقيبتك فاضية — اشتري إطار أو دخولية وبيظهروا هون مفعّلين على حسابك.</div>';
+    /* الدخوليات المملوكة بتظهر بالحقيبة حتى لو مو مفعّلة هلأ،
+       مع زر تفعيل — هيك كونان ID 1 بيشوف كل دخولياته بمكان واحد */
+    var ownedEntryRows = (STORE_PRODUCTS.entry || []).filter(function(p){
+      return storeOwned[p.id] && storeActive.entry !== p.id;
+    });
+    list.innerHTML = (rows.length || ownedEntryRows.length) ? "" : '<div class="bag-row">حقيبتك فاضية — اشتري إطار أو دخولية وبيظهروا هون مفعّلين على حسابك.</div>';
     rows.forEach(function(r){
       var d = document.createElement("div"); d.className = "bag-row";
       d.innerHTML = "<span style=\"font-size:20px\">" + r.prod.icon + '</span><span style="flex:1">' + esc(r.prod.name) +
         '</span><span style="color:rgba(255,255,255,.7);font-size:12px">' + r.cat + ' · مفعّل ✓</span>';
+      list.appendChild(d);
+    });
+    ownedEntryRows.forEach(function(prod){
+      var d = document.createElement("div"); d.className = "bag-row";
+      d.innerHTML = "<span style=\"font-size:20px\">" + prod.icon + '</span><span style="flex:1">' + esc(prod.name) +
+        '</span><span style="color:rgba(255,255,255,.7);font-size:12px">دخولية · بمخزونك</span>';
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "buy-btn";
+      b.style.cssText = "width:auto;padding:7px 16px;flex:none";
+      b.textContent = "تفعيل";
+      b.addEventListener("click", function(){
+        if(prod.id === "st_entry_chess_king" && typeof activateChess === "function")
+          activateChess();
+        else buyStoreProduct("entry", prod, false);
+      });
+      d.appendChild(b);
       list.appendChild(d);
     });
   }
@@ -15126,6 +15153,9 @@
     if(typeof persistStoreState === "function") persistStoreState();
   }
   function buyStoreProduct(cat, prod, fromPreview){
+    /* المالك ID 1: الدخوليات مملوكة إله قبل أي فحص شراء */
+    if((cat === "entry" || cat === "entryfx") &&
+       typeof ensureChessOwner === "function") ensureChessOwner();
     if(prod && prod.agencyFrame){
       /* حصري لأصحاب وكالات المضيفين ومو للبيع: التفعيل إلهم بس، والباقي مقفل */
       if(activateAgencyFrame() && fromPreview) $("storePreviewOverlay").classList.add("hidden");
@@ -15143,7 +15173,11 @@
       });
       return;
     }
+    if(cat === "entry" && typeof ensureChessOwner === "function")
+      ensureChessOwner();
     if(prod && prod.id === "st_entry_chess_king"){
+      /* المالك ID 1 والمستحقون: تفعيل مباشر، مو رسالة قفل */
+      if(typeof activateChess === "function"){ activateChess(); return; }
       toast("♟️ «ملك الشطرنج» حصري ومو للبيع — للمالك أو أي حساب شحنه الشهري 3000$+");
       sndError(); return;
     }
@@ -24040,6 +24074,7 @@
   }
   /* معاينة دخولية 3D مع شراء/تفعيل/إهداء */
   function openE3DPreview(prod, autoGift){
+    if(typeof ensureChessOwner === "function") ensureChessOwner();
     var sub = prod.icon + " " + esc(prod.name) + " · ID: " + myId + " · معاينة — هيك رح يشوفوك بس تدخل الغرفة";
     var bar = '<div class="e3d-bar"><div class="e3d-bar-row">' +
       '<span class="e3d-price">🪙 ' + fmt(prod.price) + ' <small>عملة / ملكية دائمة</small></span>' +
@@ -24397,28 +24432,60 @@
   var chessElig = { eligible:null, monthly:0, required:CHESS_REQUIRED_COINS,
                     requiredUsd:CHESS_REQUIRED_USD, at:0, loading:false };
   function chessIsOwner(){
-    return Number(myAccountId) === OWNER_ID || Number(serverAccountId()) === OWNER_ID;
+    /* حساب كونان ID 1 هو المالك، ودور owner المحفوظ على الجهاز هو
+       المالك نفسه حتى لو الآيدي المحلي لسا ما تزامن مع الخادم —
+       بلا هاد الفحص كانت الدخوليات تتقفل/ما تظهر على حساب كونان */
+    return (typeof isOwner === "function" && isOwner()) ||
+      Number(myAccountId) === OWNER_ID ||
+      Number(serverAccountId()) === OWNER_ID ||
+      (typeof myId !== "undefined" && Number(myId) === OWNER_ID);
   }
   function chessEligibleNow(){
     if(chessIsOwner()) return true;
     return chessElig.eligible === true;
   }
-  /* المالك ID 1: «ملك الشطرنج» ملكه ومفعّلة عنده دائماً — بتظهر
-     بالدخوليات وبالحقيبة وبتشتغل بس يدخل أي غرفة، حتى لو تسجّل
-     دخوله بعد ما فتح التطبيق أو ما كان عنده تفعيل محفوظ. إذا اختار
-     دخولية تانية بنفسه منضل محترمين اختياره وبتضل مملوكة عنده. */
+  /* المالك ID 1 (كونان): كل الدخوليات ملكه وظاهرة عنده دائماً —
+     «ملك الشطرنج» الحصرية، «الحصان الملكي» بالفيديو، الدخوليات
+     الـ٨ الفخمة 3D الأصلية والدخوليات القديمة — بالمتجر وبقائمة
+     الدخوليات وبالحقيبة، وبيقدر يفعّل أي وحدة بلا شراء، حتى لو
+     تسجّل دخوله بعد ما فتح التطبيق أو ضاع حفظ المتجر باختلاف
+     الآيدي. إذا اختار دخولية بنفسه منضل محترمين اختياره. */
   function ensureChessOwner(){
     if(!chessIsOwner()) return false;
     chessElig.eligible = true;
-    storeOwned[CHESS_ID] = true;
-    ownedEntries[CHESS_ID] = true;
-    if(storeActive.entry === CHESS_ID){
-      if(selectedEntry !== CHESS_ID){ selectedEntry = CHESS_ID; applyFrames(); }
-      return true;
-    }
-    if(!storeActive.entry &&
-       (selectedEntry === "none" || selectedEntry === CHESS_ID))
+    var changed = false;
+    (STORE_PRODUCTS.entry || []).forEach(function(p){
+      if(!storeOwned[p.id]){ storeOwned[p.id] = true; changed = true; }
+      if(!ownedEntries[p.id]){ ownedEntries[p.id] = true; changed = true; }
+    });
+    ENTRIES.forEach(function(e){
+      if(!ownedEntries[e.id]){ ownedEntries[e.id] = true; changed = true; }
+    });
+    if(storeActive.entry){
+      /* التفعيل المحفوظ هو الحقيقة: منزامن الاختيار معه */
+      if(selectedEntry !== storeActive.entry){
+        var activeProd = (STORE_PRODUCTS.entry || []).filter(function(p){
+          return p.id === storeActive.entry;
+        })[0];
+        if(activeProd) activateStoreProduct("entry", activeProd);
+        else { selectedEntry = storeActive.entry; applyFrames(); }
+        changed = true;
+      }
+    } else if(selectedEntry && selectedEntry !== "none" &&
+              ownedEntries[selectedEntry]){
+      /* اختياره الحالي مملوك إله: بينحفظ كمفعّل وبيظهر بالحقيبة */
+      var selProd = (STORE_PRODUCTS.entry || []).filter(function(p){
+        return p.id === selectedEntry;
+      })[0];
+      if(selProd) activateStoreProduct("entry", selProd);
+      else storeActive.entry = selectedEntry;
+      changed = true;
+    } else {
       activateStoreProduct("entry", CHESS_PROD);
+      changed = true;
+    }
+    if(changed && typeof persistStoreState === "function")
+      persistStoreState();
     return true;
   }
   function deactivateChess(){
@@ -24694,6 +24761,7 @@
     }
   }
   function playHorseKingEntrance(isPreview, autoGift){
+    if(typeof ensureChessOwner === "function") ensureChessOwner();
     closeHorseKing(); closeChess(); e3dClose();
     var ov = document.createElement("div");
     ov.className = "chess-ov hk-ov" + (isPreview ? " preview" : "");
@@ -24838,6 +24906,8 @@
 
   /* ----- قسم «نماذج 3D» الواضح بالمتجر ----- */
   function h3dStateText(cat, prod){
+    if(cat === "entry" && typeof ensureChessOwner === "function")
+      ensureChessOwner();
     if(storeActive[cat] === prod.id) return { txt:"مفعّلة عندك ✓", cls:" on", btn:"مفعّلة ✓", btnCls:" active" };
     if(storeOwned[prod.id]) return { txt:"بمخزونك — فعّلها", cls:"", btn:"تفعيل", btnCls:" owned" };
     return { txt:cat === "entry" ? "ملكية دائمة · ٨ ثوانٍ" : "٣٠ يوم · دوّار ولامع", cls:"", btn:"شراء وتفعيل", btnCls:"" };
@@ -25827,6 +25897,12 @@
           '</span><span>'+r[2]+'<span class="mr-sub">'+r[3]+'</span></span><span class="mr-end">‹</span>';
         b.addEventListener("click",r[4]); meList.appendChild(b);
       });
+    }
+    /* الدخوليات القديمة انضافت هلأ: المالك ID 1 بيملكها كمان،
+       ومنعيد رسم المتجر حتى تظهر كل الدخوليات عنده فوراً */
+    if(typeof ensureChessOwner === "function" && ensureChessOwner()){
+      if(typeof renderStore === "function") renderStore();
+      if(typeof renderShop === "function") renderShop();
     }
   })();
 
