@@ -1,0 +1,14 @@
+<!doctype html><html lang=ar dir=rtl><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>لوحة السوبر أدمن</title><style>body{background:#120a24;color:#fff;font-family:sans-serif;padding:16px}input,button{display:block;width:100%;margin:8px 0;padding:12px;border-radius:12px;border:0}button{background:#ff7a45;color:#fff}.card{background:#1b1230;padding:14px;border-radius:14px;margin:12px 0}</style>
+<h2>لوحة السوبر أدمن — حلا شات</h2>
+<div class=card><input id=id placeholder="الآيدي"><input id=pw type=password placeholder="كلمة سر حسابك"><button onclick=login()>دخول</button><div id=msg></div></div>
+<div id=panel style=display:none>
+<div class=card data-perm=ban><h3>حظر / فك حظر</h3><input id=bId placeholder="آيدي المستخدم"><input id=bMin placeholder="دقائق الحظر (0 = دائم)"><button onclick="act('ban')">حظر</button><button onclick="act('unban')">فك حظر</button></div>
+<div class=card data-perm=adjust><h3>شحن / تعديل عملات</h3><input id=aId placeholder="آيدي المستخدم"><input id=aAmt placeholder="المبلغ"><button onclick="act('adjust')">تنفيذ</button></div>
+<div class=card data-perm=room-id><h3>تغيير آيدي غرفة</h3><input id=rFrom placeholder="آيدي الغرفة الحالي"><input id=rTo placeholder="آيدي جديد"><button onclick=roomId()>تغيير</button></div>
+<div id=out></div></div>
+<script>const API='https://hala-chat-server-production.up.railway.app';let token=sessionStorage.getItem('hala-super-token')||'';
+async function api(p,o={}){const r=await fetch(API+p,{...o,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}
+async function login(){try{const j=await api('/admin-login',{method:'POST',body:JSON.stringify({user:id.value.trim(),password:pw.value.trim()})});token=j.token;sessionStorage.setItem('hala-super-token',token);const ov=await api('/admin/overview');panel.style.display='block';document.querySelectorAll('[data-perm]').forEach(e=>{if(!ov.me.perms.includes(e.dataset.perm))e.style.display='none'});msg.textContent='تم الدخول'}catch(e){msg.textContent='❌ '+e.message}}
+async function act(a){try{const body=a==='adjust'?{id:aId.value.trim(),action:a,amount:Number(aAmt.value)}:{id:bId.value.trim(),action:a,minutes:Number(bMin.value)||0};await api('/admin/user-action',{method:'POST',body:JSON.stringify(body)});out.textContent='تم'}catch(e){out.textContent='❌ '+e.message}}
+async function roomId(){try{await api('/admin/room-id',{method:'POST',body:JSON.stringify({fromId:rFrom.value.trim(),toId:rTo.value.trim()})});out.textContent='تم'}catch(e){out.textContent='❌ '+e.message}}
+</script></html>
