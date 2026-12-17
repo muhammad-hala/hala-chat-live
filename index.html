@@ -18112,8 +18112,8 @@
     if(!id || !liveSocket || id === liveSocket.id || rtcPeers[id]) return rtcPeers[id];
     if(typeof RTCPeerConnection === "undefined") return null;
     var pc;
-    try{ pc = new RTCPeerConnection({ iceServers:[{ urls:"stun:stun.l.google.com:19302" }] }); }catch(e){ return null; }
-    var rec = { pc: pc, audio: null };
+    try{ pc = new RTCPeerConnection({ iceServers:[{ urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302","stun:stun2.l.google.com:19302","stun:stun.cloudflare.com:3478"] }], iceCandidatePoolSize:4 }); }catch(e){ return null; }
+    var rec = { pc: pc, audio: null, pendingIce: [], restarts: 0, restartTimer: null };
     rtcPeers[id] = rec;
     if(micStream){
       micStream.getAudioTracks().forEach(function(t){ try{ pc.addTrack(t, micStream); }catch(e){} });
@@ -18130,6 +18130,20 @@
     pc.onicecandidate = function(ev){
       if(ev.candidate && liveSocket) liveSocket.emit("signal", { to:id, data:{ type:"ice", candidate: ev.candidate } });
     };
+    pc.oniceconnectionstatechange = function(){
+      var st = pc.iceConnectionState;
+      if(st === "connected" || st === "completed"){ rec.restarts = 0; return; }
+      if(st !== "failed" && st !== "disconnected") return;
+      if(rec.restartTimer || rec.restarts >= 5) return;
+      rec.restartTimer = setTimeout(function(){
+        rec.restartTimer = null;
+        if(!rtcPeers[id] || pc.signalingState === "closed") return;
+        if(pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed") return;
+        rec.restarts++;
+        if(liveSocket && liveSocket.id < id) rtcForceOffer(id, true);
+        else if(liveSocket) liveSocket.emit("signal", { to:id, data:{ type:"ping-offer", restart:true } });
+      }, st === "failed" ? 600 : 2500);
+    };
     pc.onnegotiationneeded = function(){
       if(!liveSocket || !(liveSocket.id < id)) return;   // smaller socket id offers — both sides agree, no collisions
       if(pc.signalingState !== "stable") return;
@@ -18139,13 +18153,17 @@
     };
     return rec;
   }
-  function rtcForceOffer(id){
+  function rtcForceOffer(id, restart){
     var rec = rtcPeers[id]; if(!rec || !liveSocket) return;
     var pc = rec.pc;
     if(pc.signalingState !== "stable") return;
-    pc.createOffer().then(function(off){ return pc.setLocalDescription(off); }).then(function(){
+    pc.createOffer(restart ? { iceRestart:true } : undefined).then(function(off){ return pc.setLocalDescription(off); }).then(function(){
       if(liveSocket) liveSocket.emit("signal", { to:id, data:{ type:"sdp", sdp: pc.localDescription } });
     }).catch(function(){});
+  }
+  function rtcFlushIce(rec){
+    var q = rec.pendingIce || []; rec.pendingIce = [];
+    q.forEach(function(c){ rec.pc.addIceCandidate(new RTCIceCandidate(c)).catch(function(){}); });
   }
   function rtcHandleSignal(from, data){
     if(!data || !liveJoined) return;
@@ -18154,21 +18172,22 @@
        data.type === "mic-request" || data.type === "mic-approved" || data.type === "mic-declined"){
       roomControlReceive(from, data); return;
     }
-    if(data.type === "ping-offer"){ rtcEnsurePeer(from); rtcForceOffer(from); return; }
+    if(data.type === "ping-offer"){ rtcEnsurePeer(from); rtcForceOffer(from, !!data.restart); return; }
     var rec = rtcEnsurePeer(from); if(!rec) return;
     var pc = rec.pc;
     try{
       if(data.type === "sdp" && data.sdp){
         var desc = new RTCSessionDescription(data.sdp);
         if(data.sdp.type === "offer"){
-          pc.setRemoteDescription(desc).then(function(){ return pc.createAnswer(); }).then(function(ans){ return pc.setLocalDescription(ans); }).then(function(){
+          pc.setRemoteDescription(desc).then(function(){ rtcFlushIce(rec); return pc.createAnswer(); }).then(function(ans){ return pc.setLocalDescription(ans); }).then(function(){
             if(liveSocket) liveSocket.emit("signal", { to:from, data:{ type:"sdp", sdp: pc.localDescription } });
           }).catch(function(){});
         } else if(data.sdp.type === "answer"){
-          if(pc.signalingState !== "stable") pc.setRemoteDescription(desc).catch(function(){});
+          if(pc.signalingState !== "stable") pc.setRemoteDescription(desc).then(function(){ rtcFlushIce(rec); }).catch(function(){});
         }
       } else if(data.type === "ice" && data.candidate){
-        pc.addIceCandidate(new RTCIceCandidate(data.candidate)).catch(function(){});
+        if(pc.remoteDescription) pc.addIceCandidate(new RTCIceCandidate(data.candidate)).catch(function(){});
+        else rec.pendingIce.push(data.candidate);
       }
     }catch(e){ /* signalling is best-effort */ }
   }
@@ -18371,6 +18390,9 @@
       }
     });
     liveSocket.on("signal", function(sg){ rtcHandleSignal(sg.from, sg.data); });
+    liveSocket.on("balance-update", function(){
+      if(window.HALA_BALANCE && window.HALA_BALANCE.refresh) window.HALA_BALANCE.refresh();
+    });
     liveSocket.on("user-meta", function(u){ if(u && window.HALA_SET_USER_META) window.HALA_SET_USER_META(u.name, u.meta); });
     liveSocket.on("error", function(e){ if(e && e.message) toast(e.message); });
   }
