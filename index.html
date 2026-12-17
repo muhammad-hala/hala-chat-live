@@ -6218,11 +6218,12 @@
       <button class="set-row" type="button" id="setAccountBtn"><span class="sr-ic" style="background:linear-gradient(135deg,#7b2ff7,#a855f7)">🔗</span>الحساب<span class="sr-end"><span class="js-me-name">محمد</span> · ID: <span class="js-me-id">1</span> ‹</span></button>
       <button class="set-row" type="button" id="setBlockedBtn" aria-expanded="false"><span class="sr-ic" style="background:linear-gradient(135deg,#475569,#94a3b8)">🚫</span>قائمة الحظر<span class="sr-end" id="setBlockedCount">‹</span></button>
       <div class="set-panel hidden" id="blockedPanel"></div>
-      <button class="set-row" type="button" id="setLangBtn" aria-expanded="false"><span class="sr-ic" style="background:linear-gradient(135deg,#0891b2,#22d3ee)">🌐</span>لغة<span class="sr-end">العربية ‹</span></button>
+      <button class="set-row" type="button" id="setLangBtn" aria-expanded="false"><span class="sr-ic" style="background:linear-gradient(135deg,#0891b2,#22d3ee)">🌐</span>لغة<span class="sr-end" id="setLangEnd">العربية ‹</span></button>
       <div class="set-panel hidden" id="langPanel">
         <button class="lang-opt on" type="button" data-lang="ar">🇸🇾 العربية <span style="margin-inline-start:auto">✓</span></button>
         <button class="lang-opt" type="button" data-lang="en">🇬🇧 English</button>
         <button class="lang-opt" type="button" data-lang="tr">🇹🇷 Türkçe</button>
+        <button class="lang-opt" type="button" data-lang="de">🇩🇪 Deutsch</button>
       </div>
       <button class="set-row" type="button" id="setOtherBtn" aria-expanded="false"><span class="sr-ic" style="background:linear-gradient(135deg,#059669,#34d399)">🧩</span>أخرى<span class="sr-end">‹</span></button>
       <div class="set-panel hidden" id="otherPanel">
@@ -19075,7 +19076,12 @@
     stage2:{ banner:{ idx:0, hidden:false, title:"", sub:"", go:"games", img:"" },
       theme:"", themeImg:"", songFavs:[], songLog:[], gameLog:[], gamesOff:{},
       broadcast:{ title:"", cat:"chat", roomKey:"", announce:true, notify:true,
-        live:false, startedAt:0, roomId:0, roomName:"", peak:0, log:[] } } };
+        live:false, startedAt:0, roomId:0, roomName:"", peak:0, log:[] } },
+    stage3:{ posts:[], feedFilter:"all", filterTag:"", followedTags:[],
+      reactionLog:[], defaultReaction:"love", showReactionCounts:true,
+      suggested:[], suggestedHidden:{}, suggestedCat:"all", suggestedUses:{},
+      ads:[], adIdx:0, adsHidden:false, adStats:{},
+      lang:"ar", videoMuted:true, videoAutoplay:false } };
   (function vxRestore(){
     var s = lsReadJSON(VX_KEY);
     if(s && typeof s === "object" && Number(s.id) === Number(myAccountId) && s.data){
@@ -27017,6 +27023,1589 @@
     applyAppTheme();
     renderBanner();
     renderGamesPage();
+  })();
+
+  /* ===== المرحلة 3: المنشورات والفيديو والهاشتاغ والتفاعلات =====
+     + الرسائل المقترحة والإعلانات واللغات، بنفس ترتيب الخطة.
+     بينبنى فوق المراحل السابقة بدون تغيير ترتيبها: صف بروفايل بعد
+     صف المرحلة 2، بطاقة اجتماعية باللوبي بعد بانر المرحلة 2، وزر
+     بأدوات الغرفة بعد زر البث حتى تتصفح وانت قاعد عالمايك. */
+  (function stage3(){
+    if(!vx.stage3 || typeof vx.stage3 !== "object") vx.stage3 = {};
+    var S = vx.stage3;
+    if(!Array.isArray(S.posts)) S.posts = [];
+    if(!Array.isArray(S.followedTags)) S.followedTags = [];
+    if(!Array.isArray(S.reactionLog)) S.reactionLog = [];
+    if(!Array.isArray(S.suggested)) S.suggested = [];
+    if(!S.suggestedHidden || typeof S.suggestedHidden !== "object") S.suggestedHidden = {};
+    if(!S.suggestedUses || typeof S.suggestedUses !== "object") S.suggestedUses = {};
+    if(!Array.isArray(S.ads)) S.ads = [];
+    if(!S.adStats || typeof S.adStats !== "object") S.adStats = {};
+    S.feedFilter = ["all","text","image","video","saved","followed"].indexOf(S.feedFilter) !== -1 ? S.feedFilter : "all";
+    S.filterTag = String(S.filterTag || "");
+    S.defaultReaction = String(S.defaultReaction || "love");
+    S.showReactionCounts = S.showReactionCounts !== false;
+    S.suggestedCat = String(S.suggestedCat || "all");
+    S.adIdx = Number(S.adIdx) || 0;
+    S.adsHidden = !!S.adsHidden;
+    S.lang = ["ar","en","tr","de"].indexOf(S.lang) !== -1 ? S.lang : "ar";
+    S.videoMuted = S.videoMuted !== false;
+    S.videoAutoplay = !!S.videoAutoplay;
+
+    var REACTIONS = [
+      { id:"like", icon:"👍" }, { id:"love", icon:"❤️" }, { id:"laugh", icon:"😂" },
+      { id:"fire", icon:"🔥" }, { id:"clap", icon:"👏" }, { id:"wow", icon:"😮" }
+    ];
+    var LANGS = [
+      { id:"ar", flag:"🇸🇾", name:"العربية", native:"العربية" },
+      { id:"en", flag:"🇬🇧", name:"English", native:"English" },
+      { id:"tr", flag:"🇹🇷", name:"Türkçe", native:"Türkçe" },
+      { id:"de", flag:"🇩🇪", name:"Deutsch", native:"Deutsch" }
+    ];
+    var I18N = {
+      ar:{ title:"المنشورات والفيديو", subtitle:"منشوراتك وفيديوهاتك والهاشتاغ والتفاعلات والرسائل المقترحة والإعلانات واللغات — كل قسم بمكانه وبالترتيب.",
+        back:"رجوع", posts:"المنشورات", video:"الفيديو", hashtags:"الهاشتاغ", reactions:"التفاعلات",
+        suggested:"الرسائل المقترحة", ads:"الإعلانات", languages:"اللغات",
+        postsHint:"اكتب منشورك وحط هاشتاغ بصلب النص متل #حلا_شات، أو أرفق صورة أو فيديو. منشوراتك بتنحفظ بحسابك على هالجهاز وبتضل بعد التحديث.",
+        composerPh:"شو حابب تشارك اليوم؟ اكتب منشورك وحط #هاشتاغ…", addImage:"صورة", addVideo:"فيديو",
+        publish:"نشر المنشور", updatePost:"حفظ التعديل", cancelEdit:"إلغاء التعديل", removeMedia:"إزالة المرفق",
+        mediaReady:"المرفق جاهز للنشر", mediaSession:"فيديو كبير: بيشتغل بهالجلسة، وبعد التحديث بتحتاج تعيد إرفاقه",
+        all:"الكل", textOnly:"نص", images:"صور", videos:"فيديو", saved:"المحفوظة", followedFeed:"هاشتاغ بتابعها",
+        searchPosts:"ابحث بمنشوراتك أو بهاشتاغ…", noPosts:"لسا ما في منشورات هون",
+        noPostsHint:"انشر أول منشور من فوق، أو غيّر الفلتر/الهاشتاغ لتشوف منشوراتك التانية.",
+        pinned:"مثبّت", pin:"تثبيت", unpin:"إلغاء التثبيت", edit:"تعديل", del:"حذف", confirmDelete:"متأكد؟ اضغط حذف مرة تانية",
+        comment:"تعليق", comments:"تعليقات", writeComment:"اكتب تعليقك…", send:"إرسال", share:"مشاركة",
+        savePost:"حفظ", savedPost:"محفوظ", views:"مشاهدة", shares:"مشاركة", reattach:"أعد إرفاق الفيديو",
+        videoMissing:"الفيديو مو محفوظ بعد التحديث — أعد إرفاقه من جهازك ليشتغل من جديد.",
+        postPublished:"اننشر منشورك 📝", postUpdated:"انحفظ تعديل المنشور ✓", postDeleted:"انحذف المنشور",
+        needPost:"اكتب نص أو أرفق صورة/فيديو أولاً", commentAdded:"انضاف تعليقك 💬", copied:"اننسخ ✓",
+        shared:"انشارك المنشور ✓", shareRoom:"انبعت المنشور لغرفتك الحالية 🎙️",
+        videoHint:"كل فيديوهات منشوراتك بمكان واحد. شغّل أي فيديو، وفعّل التشغيل التلقائي الصامت إذا بدك يشتغل بس يظهر عالشاشة.",
+        uploadVideo:"ارفع فيديو جديد", noVideos:"لسا ما عندك فيديوهات — ارفع أول فيديو وبيظهر هون وبمنشوراتك.",
+        muted:"بدء الفيديو صامت", autoplay:"تشغيل تلقائي صامت عند الظهور", on:"مفعّل ✓", off:"موقوف",
+        hashtagsHint:"الهاشتاغ بتنقرأ من منشوراتك لحالها: الأكثر استخداماً فوق، وتابع أي هاشتاغ لتصفي منشوراته بسرعة.",
+        trending:"الأكثر استخداماً عندك", followed:"هاشتاغ بتابعها", follow:"متابعة", unfollow:"إلغاء المتابعة",
+        clearFilter:"عرض كل المنشورات", suggestedTags:"هاشتاغ جاهزة لمنشورك الجاي", noTags:"لسا ما استخدمت هاشتاغ — حط #كلمة بمنشورك وبتظهر هون.",
+        insertTag:"انضاف الهاشتاغ لمسودة منشورك #", filteringBy:"عم تعرض منشورات",
+        reactionsHint:"تفاعلات منشوراتك وتعليقاتها ومشاركاتها بمكان واحد، مع تفاعلك الافتراضي وإظهار العدادات.",
+        totalReactions:"كل التفاعلات", totalComments:"كل التعليقات", totalShares:"كل المشاركات", totalSaved:"منشورات محفوظة",
+        topPost:"أقوى منشور عندك", noReactions:"لسا ما في تفاعلات — انشر منشور وتفاعل عليه لتشوف ملخصك هون.",
+        defaultReaction:"تفاعلي الافتراضي", showCounts:"إظهار عدادات التفاعل", recentReactions:"آخر تفاعلاتك",
+        suggestedHint:"رسائل جاهزة للغرفة: اضغط أي رسالة لتعبّي خانة الشات وانت بالغرفة، أو انسخها. فيك تضيف رسائلك وتخفي الجاهزة.",
+        addSuggested:"إضافة رسالة مقترحة", suggestedPh:"اكتب رسالة جاهزة قصيرة…", category:"التصنيف",
+        useInRoom:"استخدمها بالغرفة", copy:"نسخ", hide:"إخفاء", restoreHidden:"إرجاع المخفية", uses:"استخدام",
+        suggestedAdded:"انضافت رسالتك المقترحة 💬", suggestedNeed:"اكتب الرسالة أولاً", suggestedFilled:"انحطت الرسالة بخانة الشات — راجعها وابعتها 🎙️",
+        suggestedNoRoom:"انسخت الرسالة — ادخل غرفة والصقها بالشات", allCats:"الكل", greetings:"ترحيب", support:"دعم", roomCat:"غرفة", fun:"ضحك وحماس",
+        adsHint:"إعلانات حلا شات وإعلاناتك الخاصة باللوبي: عنوان ووصف وزر وصورة ووجهة، مع عداد مشاهدات وضغطات. فيك توقف أي إعلان أو تخفي الإعلانات كلها عندك.",
+        createAd:"إنشاء إعلانك", adTitle:"عنوان الإعلان", adTitlePh:"مثال: سهرة خاصة الليلة 🌙", adSub:"وصف قصير",
+        adSubPh:"سطر واحد بيشد الناس", adCta:"نص الزر", adCtaPh:"افتح الآن", destination:"وجهة الإعلان",
+        adImage:"صورة الإعلان", publishAd:"نشر الإعلان باللوبي", active:"شغال ✓", paused:"موقوف", pause:"إيقاف", activate:"تشغيل",
+        impressions:"مشاهدة", clicks:"ضغطة", hideAds:"إخفاء الإعلانات عندي", showAds:"إظهار الإعلانات",
+        noCustomAds:"لسا ما عملت إعلانات خاصة — إعلانات حلا شات الجاهزة شغالة باللوبي.",
+        sponsored:"إعلان", adPublished:"اننشر إعلانك وصار باللوبي 📣", adNeed:"اكتب عنوان الإعلان أولاً", adDeleted:"انحذف الإعلان",
+        languagesHint:"اختر لغة التطبيق: العربية والإنجليزية والتركية والألمانية. اللغة بتنحفظ وبتتطبق على أقسام التطبيق الأساسية وهالصفحة فوراً.",
+        currentLanguage:"لغة التطبيق الحالية", languageApplied:"انطبقت اللغة ✓",
+        profileRow:"المنشورات والفيديو واللغات", profileSub:"منشورات · فيديو · هاشتاغ · تفاعلات · إعلانات · لغات",
+        lobbyTitle:"منشورات وفيديو حلا شات", lobbySub:"انشر، ارفع فيديو، تابع هاشتاغ وتفاعل",
+        openSocial:"افتح", roomTool:"منشورات وفيديو", like:"إعجاب", love:"حب", laugh:"ضحك", fire:"حماس", clap:"تصفيق", wow:"دهشة",
+        destRooms:"الغرف", destGames:"الألعاب", destShop:"المتجر", destCp:"فعالية CP", destAgents:"وكلاء الشحن",
+        destTasks:"المهام والحظ", destAgencies:"الوكالات", destProfile:"بروفايلي", destMessages:"الرسائل",
+        storageFull:"مساحة الحفظ مليانة — المنشور ظاهر بهالجلسة بس ممكن ما ينحفظ بعد التحديث",
+        videoTooBig:"الفيديو أكبر من ٦٠ ميغابايت — اختر فيديو أصغر", notVideo:"اختر ملف فيديو من فضلك 🎬",
+        adPrev:"الإعلان السابق", adNext:"الإعلان التالي", adHide:"إخفاء الإعلانات", yourAd:"إعلانك", halaAd:"حلا شات" },
+      en:{ title:"Posts & Video", subtitle:"Your posts, videos, hashtags, reactions, suggested messages, ads and languages — each in its place, in order.",
+        back:"Back", posts:"Posts", video:"Video", hashtags:"Hashtags", reactions:"Reactions",
+        suggested:"Suggested messages", ads:"Ads", languages:"Languages",
+        postsHint:"Write a post with hashtags like #HalaChat, or attach a photo or video. Your posts are saved with your account on this device and stay after refresh.",
+        composerPh:"What would you like to share today? Add a #hashtag…", addImage:"Photo", addVideo:"Video",
+        publish:"Publish post", updatePost:"Save changes", cancelEdit:"Cancel edit", removeMedia:"Remove attachment",
+        mediaReady:"Attachment ready to publish", mediaSession:"Large video: it plays in this session; reattach it after refresh",
+        all:"All", textOnly:"Text", images:"Photos", videos:"Video", saved:"Saved", followedFeed:"Followed tags",
+        searchPosts:"Search your posts or hashtags…", noPosts:"No posts here yet",
+        noPostsHint:"Publish your first post above, or change the filter/hashtag to see your other posts.",
+        pinned:"Pinned", pin:"Pin", unpin:"Unpin", edit:"Edit", del:"Delete", confirmDelete:"Sure? Tap delete again",
+        comment:"Comment", comments:"comments", writeComment:"Write your comment…", send:"Send", share:"Share",
+        savePost:"Save", savedPost:"Saved", views:"views", shares:"shares", reattach:"Reattach video",
+        videoMissing:"This video was not kept after refresh — reattach it from your device to play it again.",
+        postPublished:"Your post is published 📝", postUpdated:"Post changes saved ✓", postDeleted:"Post deleted",
+        needPost:"Write text or attach a photo/video first", commentAdded:"Comment added 💬", copied:"Copied ✓",
+        shared:"Post shared ✓", shareRoom:"Post sent to your current room 🎙️",
+        videoHint:"All videos from your posts in one place. Play any video, or enable muted autoplay when it appears on screen.",
+        uploadVideo:"Upload a new video", noVideos:"No videos yet — upload your first video and it will appear here and in your posts.",
+        muted:"Start videos muted", autoplay:"Muted autoplay when visible", on:"On ✓", off:"Off",
+        hashtagsHint:"Hashtags are read from your posts automatically: most used first, and follow any tag to filter its posts quickly.",
+        trending:"Your most used", followed:"Tags you follow", follow:"Follow", unfollow:"Unfollow",
+        clearFilter:"Show all posts", suggestedTags:"Ready hashtags for your next post", noTags:"No hashtags yet — put #word in a post and it will appear here.",
+        insertTag:"Hashtag added to your draft #", filteringBy:"Showing posts for",
+        reactionsHint:"Reactions, comments and shares on your posts in one place, with your default reaction and count display.",
+        totalReactions:"All reactions", totalComments:"All comments", totalShares:"All shares", totalSaved:"Saved posts",
+        topPost:"Your strongest post", noReactions:"No reactions yet — publish a post and react to it to see your summary here.",
+        defaultReaction:"My default reaction", showCounts:"Show reaction counts", recentReactions:"Your recent reactions",
+        suggestedHint:"Ready room messages: tap one to fill the chat box while you are in a room, or copy it. Add your own and hide the ready ones.",
+        addSuggested:"Add suggested message", suggestedPh:"Write a short ready message…", category:"Category",
+        useInRoom:"Use in room", copy:"Copy", hide:"Hide", restoreHidden:"Restore hidden", uses:"uses",
+        suggestedAdded:"Suggested message added 💬", suggestedNeed:"Write the message first", suggestedFilled:"Message placed in the chat box — review and send it 🎙️",
+        suggestedNoRoom:"Message copied — enter a room and paste it in chat", allCats:"All", greetings:"Greetings", support:"Support", roomCat:"Room", fun:"Fun",
+        adsHint:"Hala Chat ads and your own lobby ads: title, description, button, image and destination, with view and click counts. Pause any ad or hide all ads for yourself.",
+        createAd:"Create your ad", adTitle:"Ad title", adTitlePh:"Example: Special night tonight 🌙", adSub:"Short description",
+        adSubPh:"One line that catches attention", adCta:"Button text", adCtaPh:"Open now", destination:"Ad destination",
+        adImage:"Ad image", publishAd:"Publish ad in lobby", active:"Active ✓", paused:"Paused", pause:"Pause", activate:"Activate",
+        impressions:"views", clicks:"clicks", hideAds:"Hide ads for me", showAds:"Show ads",
+        noCustomAds:"No custom ads yet — Hala Chat ready ads are running in the lobby.",
+        sponsored:"Ad", adPublished:"Your ad is published in the lobby 📣", adNeed:"Write the ad title first", adDeleted:"Ad deleted",
+        languagesHint:"Choose the app language: Arabic, English, Turkish or German. It is saved and applied to the main app sections and this page immediately.",
+        currentLanguage:"Current app language", languageApplied:"Language applied ✓",
+        profileRow:"Posts, video & languages", profileSub:"Posts · Video · Hashtags · Reactions · Ads · Languages",
+        lobbyTitle:"Hala Chat posts & video", lobbySub:"Post, upload video, follow hashtags and react",
+        openSocial:"Open", roomTool:"Posts & video", like:"Like", love:"Love", laugh:"Laugh", fire:"Fire", clap:"Clap", wow:"Wow",
+        destRooms:"Rooms", destGames:"Games", destShop:"Store", destCp:"CP event", destAgents:"Top-up agents",
+        destTasks:"Tasks & luck", destAgencies:"Agencies", destProfile:"My profile", destMessages:"Messages",
+        storageFull:"Storage is full — the post shows in this session but may not stay after refresh",
+        videoTooBig:"Video is larger than 60 MB — choose a smaller video", notVideo:"Choose a video file please 🎬",
+        adPrev:"Previous ad", adNext:"Next ad", adHide:"Hide ads", yourAd:"Your ad", halaAd:"Hala Chat" },
+      tr:{ title:"Gönderiler ve Video", subtitle:"Gönderilerin, videoların, etiketlerin, tepkilerin, hazır mesajların, reklamların ve dillerin — hepsi yerinde ve sırasıyla.",
+        back:"Geri", posts:"Gönderiler", video:"Video", hashtags:"Etiketler", reactions:"Tepkiler",
+        suggested:"Hazır mesajlar", ads:"Reklamlar", languages:"Diller",
+        postsHint:"#HalaChat gibi etiketlerle gönderi yaz veya fotoğraf/video ekle. Gönderilerin bu cihazda hesabınla saklanır ve yenilemeden sonra kalır.",
+        composerPh:"Bugün ne paylaşmak istersin? Bir #etiket ekle…", addImage:"Fotoğraf", addVideo:"Video",
+        publish:"Gönderiyi yayınla", updatePost:"Değişiklikleri kaydet", cancelEdit:"Düzenlemeyi iptal et", removeMedia:"Eki kaldır",
+        mediaReady:"Ek yayınlanmaya hazır", mediaSession:"Büyük video: bu oturumda oynar; yenilemeden sonra tekrar ekle",
+        all:"Tümü", textOnly:"Metin", images:"Fotoğraflar", videos:"Video", saved:"Kaydedilenler", followedFeed:"Takip edilen etiketler",
+        searchPosts:"Gönderilerinde veya etiketlerde ara…", noPosts:"Burada henüz gönderi yok",
+        noPostsHint:"İlk gönderini yukarıdan yayınla veya diğer gönderilerin için filtreyi/etiketi değiştir.",
+        pinned:"Sabitlendi", pin:"Sabitle", unpin:"Sabitlemeyi kaldır", edit:"Düzenle", del:"Sil", confirmDelete:"Emin misin? Sil'e tekrar dokun",
+        comment:"Yorum", comments:"yorum", writeComment:"Yorumunu yaz…", send:"Gönder", share:"Paylaş",
+        savePost:"Kaydet", savedPost:"Kaydedildi", views:"görüntülenme", shares:"paylaşım", reattach:"Videoyu tekrar ekle",
+        videoMissing:"Bu video yenilemeden sonra saklanmadı — tekrar oynatmak için cihazından ekle.",
+        postPublished:"Gönderin yayınlandı 📝", postUpdated:"Gönderi değişiklikleri kaydedildi ✓", postDeleted:"Gönderi silindi",
+        needPost:"Önce metin yaz veya fotoğraf/video ekle", commentAdded:"Yorum eklendi 💬", copied:"Kopyalandı ✓",
+        shared:"Gönderi paylaşıldı ✓", shareRoom:"Gönderi bulunduğun odaya gönderildi 🎙️",
+        videoHint:"Gönderilerindeki tüm videolar tek yerde. Bir videoyu oynat veya ekranda görününce sessiz otomatik oynatmayı aç.",
+        uploadVideo:"Yeni video yükle", noVideos:"Henüz video yok — ilk videonu yükle, burada ve gönderilerinde görünsün.",
+        muted:"Videoları sessiz başlat", autoplay:"Görününce sessiz otomatik oynat", on:"Açık ✓", off:"Kapalı",
+        hashtagsHint:"Etiketler gönderilerinden otomatik okunur: en çok kullanılanlar üstte, bir etiketi takip edip gönderilerini hızlıca süz.",
+        trending:"En çok kullandıkların", followed:"Takip ettiğin etiketler", follow:"Takip et", unfollow:"Takibi bırak",
+        clearFilter:"Tüm gönderileri göster", suggestedTags:"Sonraki gönderin için hazır etiketler", noTags:"Henüz etiket yok — gönderine #kelime koy, burada görünsün.",
+        insertTag:"Etiket taslağına eklendi #", filteringBy:"Şunun gönderileri gösteriliyor",
+        reactionsHint:"Gönderilerindeki tepkiler, yorumlar ve paylaşımlar tek yerde; varsayılan tepkin ve sayaç görünümüyle.",
+        totalReactions:"Tüm tepkiler", totalComments:"Tüm yorumlar", totalShares:"Tüm paylaşımlar", totalSaved:"Kaydedilen gönderiler",
+        topPost:"En güçlü gönderin", noReactions:"Henüz tepki yok — bir gönderi yayınla ve tepki ver, özetini burada gör.",
+        defaultReaction:"Varsayılan tepkim", showCounts:"Tepki sayaçlarını göster", recentReactions:"Son tepkilerin",
+        suggestedHint:"Hazır oda mesajları: odadayken birine dokun, sohbet kutusunu doldursun; veya kopyala. Kendi mesajlarını ekle, hazır olanları gizle.",
+        addSuggested:"Hazır mesaj ekle", suggestedPh:"Kısa bir hazır mesaj yaz…", category:"Kategori",
+        useInRoom:"Odada kullan", copy:"Kopyala", hide:"Gizle", restoreHidden:"Gizlenenleri geri getir", uses:"kullanım",
+        suggestedAdded:"Hazır mesaj eklendi 💬", suggestedNeed:"Önce mesajı yaz", suggestedFilled:"Mesaj sohbet kutusuna kondu — kontrol et ve gönder 🎙️",
+        suggestedNoRoom:"Mesaj kopyalandı — bir odaya gir ve sohbete yapıştır", allCats:"Tümü", greetings:"Karşılama", support:"Destek", roomCat:"Oda", fun:"Eğlence",
+        adsHint:"Hala Chat reklamları ve kendi lobi reklamların: başlık, açıklama, düğme, görsel ve hedef; görüntülenme ve tıklama sayaçlarıyla. Bir reklamı duraklat veya tümünü kendin için gizle.",
+        createAd:"Reklamını oluştur", adTitle:"Reklam başlığı", adTitlePh:"Örnek: Bu gece özel eğlence 🌙", adSub:"Kısa açıklama",
+        adSubPh:"Dikkat çeken tek satır", adCta:"Düğme metni", adCtaPh:"Şimdi aç", destination:"Reklam hedefi",
+        adImage:"Reklam görseli", publishAd:"Reklamı lobide yayınla", active:"Aktif ✓", paused:"Duraklatıldı", pause:"Duraklat", activate:"Etkinleştir",
+        impressions:"görüntülenme", clicks:"tıklama", hideAds:"Reklamları benim için gizle", showAds:"Reklamları göster",
+        noCustomAds:"Henüz özel reklam yok — Hala Chat hazır reklamları lobide çalışıyor.",
+        sponsored:"Reklam", adPublished:"Reklamın lobide yayınlandı 📣", adNeed:"Önce reklam başlığını yaz", adDeleted:"Reklam silindi",
+        languagesHint:"Uygulama dilini seç: Arapça, İngilizce, Türkçe veya Almanca. Kaydedilir ve ana uygulama bölümlerine ve bu sayfaya hemen uygulanır.",
+        currentLanguage:"Geçerli uygulama dili", languageApplied:"Dil uygulandı ✓",
+        profileRow:"Gönderiler, video ve diller", profileSub:"Gönderiler · Video · Etiketler · Tepkiler · Reklamlar · Diller",
+        lobbyTitle:"Hala Chat gönderileri ve videosu", lobbySub:"Paylaş, video yükle, etiketleri takip et ve tepki ver",
+        openSocial:"Aç", roomTool:"Gönderiler ve video", like:"Beğen", love:"Sevgi", laugh:"Gülme", fire:"Ateş", clap:"Alkış", wow:"Vay",
+        destRooms:"Odalar", destGames:"Oyunlar", destShop:"Mağaza", destCp:"CP etkinliği", destAgents:"Bakiye bayileri",
+        destTasks:"Görevler ve şans", destAgencies:"Ajanslar", destProfile:"Profilim", destMessages:"Mesajlar",
+        storageFull:"Depolama dolu — gönderi bu oturumda görünür ama yenilemeden sonra kalmayabilir",
+        videoTooBig:"Video 60 MB'dan büyük — daha küçük bir video seç", notVideo:"Lütfen bir video dosyası seç 🎬",
+        adPrev:"Önceki reklam", adNext:"Sonraki reklam", adHide:"Reklamları gizle", yourAd:"Reklamın", halaAd:"Hala Chat" },
+      de:{ title:"Beiträge & Video", subtitle:"Deine Beiträge, Videos, Hashtags, Reaktionen, Vorschlagsnachrichten, Anzeigen und Sprachen — alles an seinem Platz und in Reihenfolge.",
+        back:"Zurück", posts:"Beiträge", video:"Video", hashtags:"Hashtags", reactions:"Reaktionen",
+        suggested:"Vorschlagsnachrichten", ads:"Anzeigen", languages:"Sprachen",
+        postsHint:"Schreibe einen Beitrag mit Hashtags wie #HalaChat oder füge ein Foto oder Video hinzu. Deine Beiträge werden mit deinem Konto auf diesem Gerät gespeichert und bleiben nach dem Aktualisieren erhalten.",
+        composerPh:"Was möchtest du heute teilen? Füge einen #Hashtag hinzu…", addImage:"Foto", addVideo:"Video",
+        publish:"Beitrag veröffentlichen", updatePost:"Änderungen speichern", cancelEdit:"Bearbeiten abbrechen", removeMedia:"Anhang entfernen",
+        mediaReady:"Anhang bereit zum Veröffentlichen", mediaSession:"Großes Video: Es spielt in dieser Sitzung; füge es nach dem Aktualisieren erneut hinzu",
+        all:"Alle", textOnly:"Text", images:"Fotos", videos:"Video", saved:"Gespeichert", followedFeed:"Gefolgte Tags",
+        searchPosts:"Beiträge oder Hashtags durchsuchen…", noPosts:"Hier gibt es noch keine Beiträge",
+        noPostsHint:"Veröffentliche oben deinen ersten Beitrag oder ändere Filter/Hashtag, um deine anderen Beiträge zu sehen.",
+        pinned:"Angeheftet", pin:"Anheften", unpin:"Lösen", edit:"Bearbeiten", del:"Löschen", confirmDelete:"Sicher? Tippe erneut auf Löschen",
+        comment:"Kommentar", comments:"Kommentare", writeComment:"Schreibe deinen Kommentar…", send:"Senden", share:"Teilen",
+        savePost:"Speichern", savedPost:"Gespeichert", views:"Aufrufe", shares:"Teilungen", reattach:"Video erneut hinzufügen",
+        videoMissing:"Dieses Video wurde nach dem Aktualisieren nicht behalten — füge es von deinem Gerät erneut hinzu.",
+        postPublished:"Dein Beitrag ist veröffentlicht 📝", postUpdated:"Beitragsänderungen gespeichert ✓", postDeleted:"Beitrag gelöscht",
+        needPost:"Schreibe zuerst Text oder füge ein Foto/Video hinzu", commentAdded:"Kommentar hinzugefügt 💬", copied:"Kopiert ✓",
+        shared:"Beitrag geteilt ✓", shareRoom:"Beitrag an deinen aktuellen Raum gesendet 🎙️",
+        videoHint:"Alle Videos aus deinen Beiträgen an einem Ort. Spiele ein Video ab oder aktiviere stummes Autoplay, wenn es auf dem Bildschirm erscheint.",
+        uploadVideo:"Neues Video hochladen", noVideos:"Noch keine Videos — lade dein erstes Video hoch, es erscheint hier und in deinen Beiträgen.",
+        muted:"Videos stumm starten", autoplay:"Stummes Autoplay bei Sichtbarkeit", on:"An ✓", off:"Aus",
+        hashtagsHint:"Hashtags werden automatisch aus deinen Beiträgen gelesen: die häufigsten zuerst, und folge einem Tag, um seine Beiträge schnell zu filtern.",
+        trending:"Deine häufigsten", followed:"Tags, denen du folgst", follow:"Folgen", unfollow:"Nicht mehr folgen",
+        clearFilter:"Alle Beiträge zeigen", suggestedTags:"Fertige Hashtags für deinen nächsten Beitrag", noTags:"Noch keine Hashtags — setze #Wort in einen Beitrag, dann erscheint es hier.",
+        insertTag:"Hashtag zum Entwurf hinzugefügt #", filteringBy:"Beiträge werden gezeigt für",
+        reactionsHint:"Reaktionen, Kommentare und Teilungen deiner Beiträge an einem Ort, mit deiner Standardreaktion und Zähleranzeige.",
+        totalReactions:"Alle Reaktionen", totalComments:"Alle Kommentare", totalShares:"Alle Teilungen", totalSaved:"Gespeicherte Beiträge",
+        topPost:"Dein stärkster Beitrag", noReactions:"Noch keine Reaktionen — veröffentliche einen Beitrag und reagiere darauf, um deine Übersicht hier zu sehen.",
+        defaultReaction:"Meine Standardreaktion", showCounts:"Reaktionszähler anzeigen", recentReactions:"Deine letzten Reaktionen",
+        suggestedHint:"Fertige Raumnachrichten: Tippe eine an, um das Chatfeld im Raum zu füllen, oder kopiere sie. Füge eigene hinzu und blende fertige aus.",
+        addSuggested:"Vorschlagsnachricht hinzufügen", suggestedPh:"Schreibe eine kurze fertige Nachricht…", category:"Kategorie",
+        useInRoom:"Im Raum verwenden", copy:"Kopieren", hide:"Ausblenden", restoreHidden:"Ausgeblendete wiederherstellen", uses:"Verwendungen",
+        suggestedAdded:"Vorschlagsnachricht hinzugefügt 💬", suggestedNeed:"Schreibe zuerst die Nachricht", suggestedFilled:"Nachricht ins Chatfeld gesetzt — prüfe und sende sie 🎙️",
+        suggestedNoRoom:"Nachricht kopiert — betritt einen Raum und füge sie in den Chat ein", allCats:"Alle", greetings:"Begrüßung", support:"Unterstützung", roomCat:"Raum", fun:"Spaß",
+        adsHint:"Hala-Chat-Anzeigen und deine eigenen Lobby-Anzeigen: Titel, Beschreibung, Button, Bild und Ziel, mit Aufruf- und Klickzählern. Pausiere eine Anzeige oder blende alle für dich aus.",
+        createAd:"Deine Anzeige erstellen", adTitle:"Anzeigentitel", adTitlePh:"Beispiel: Besonderer Abend heute 🌙", adSub:"Kurze Beschreibung",
+        adSubPh:"Eine Zeile, die Aufmerksamkeit weckt", adCta:"Buttontext", adCtaPh:"Jetzt öffnen", destination:"Anzeigenziel",
+        adImage:"Anzeigenbild", publishAd:"Anzeige in der Lobby veröffentlichen", active:"Aktiv ✓", paused:"Pausiert", pause:"Pausieren", activate:"Aktivieren",
+        impressions:"Aufrufe", clicks:"Klicks", hideAds:"Anzeigen für mich ausblenden", showAds:"Anzeigen zeigen",
+        noCustomAds:"Noch keine eigenen Anzeigen — die fertigen Hala-Chat-Anzeigen laufen in der Lobby.",
+        sponsored:"Anzeige", adPublished:"Deine Anzeige ist in der Lobby veröffentlicht 📣", adNeed:"Schreibe zuerst den Anzeigentitel", adDeleted:"Anzeige gelöscht",
+        languagesHint:"Wähle die App-Sprache: Arabisch, Englisch, Türkisch oder Deutsch. Sie wird gespeichert und sofort auf die Hauptbereiche der App und diese Seite angewendet.",
+        currentLanguage:"Aktuelle App-Sprache", languageApplied:"Sprache angewendet ✓",
+        profileRow:"Beiträge, Video & Sprachen", profileSub:"Beiträge · Video · Hashtags · Reaktionen · Anzeigen · Sprachen",
+        lobbyTitle:"Hala Chat Beiträge & Video", lobbySub:"Posten, Video hochladen, Hashtags folgen und reagieren",
+        openSocial:"Öffnen", roomTool:"Beiträge & Video", like:"Gefällt mir", love:"Liebe", laugh:"Lachen", fire:"Feuer", clap:"Applaus", wow:"Wow",
+        destRooms:"Räume", destGames:"Spiele", destShop:"Shop", destCp:"CP-Event", destAgents:"Auflade-Agenten",
+        destTasks:"Aufgaben & Glück", destAgencies:"Agenturen", destProfile:"Mein Profil", destMessages:"Nachrichten",
+        storageFull:"Speicher ist voll — der Beitrag ist in dieser Sitzung sichtbar, bleibt nach dem Aktualisieren aber vielleicht nicht erhalten",
+        videoTooBig:"Video ist größer als 60 MB — wähle ein kleineres Video", notVideo:"Bitte wähle eine Videodatei 🎬",
+        adPrev:"Vorherige Anzeige", adNext:"Nächste Anzeige", adHide:"Anzeigen ausblenden", yourAd:"Deine Anzeige", halaAd:"Hala Chat" }
+    };
+    function lang(){ return S.lang || "ar"; }
+    function t(k){ return (I18N[lang()] && I18N[lang()][k]) || I18N.ar[k] || k; }
+    function num(n){ return lang() === "ar" ? String(n).replace(/\d/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[Number(d)]; }) : String(n); }
+    function s3Esc(s){ return esc(String(s == null ? "" : s)); }
+    function save(){
+      if(!myRole) return false;
+      try{ localStorage.setItem(VX_KEY, JSON.stringify({ v:1, id:myAccountId, data:vx })); return true; }
+      catch(e){ return false; }
+    }
+    function uid(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+    function s3Date(ts){
+      try{ return new Date(ts).toLocaleString(lang() === "ar" ? "ar" : lang(),
+        { day:"numeric", month:"short", hour:"numeric", minute:"2-digit" }); }
+      catch(e){ return ""; }
+    }
+    function normalizeTag(tag){
+      return String(tag || "").replace(/^#+/, "").replace(/[.,!?؟،؛:()[\]{}"']/g, "").trim().toLowerCase();
+    }
+    function parseTags(text){
+      var out = [], seen = {}, m, re = /#([^\s#.,!?؟،؛:()[\]{}"']+)/g;
+      text = String(text || "");
+      while((m = re.exec(text)) !== null){
+        var tag = normalizeTag(m[1]);
+        if(tag && !seen[tag]){ seen[tag] = true; out.push(tag); }
+        if(out.length >= 12) break;
+      }
+      return out;
+    }
+    function safeVideoSrc(u){
+      u = String(u || "").trim();
+      if(/^data:video\/(mp4|webm|ogg);base64,[a-z0-9+/=]+$/i.test(u)) return u;
+      if(/^blob:[^\s"'<>]+$/i.test(u)) return u;
+      if(/^https:\/\/[^\s"'<>]+$/i.test(u)) return u;
+      if(/^assets\/[a-z0-9._\/-]+\.(mp4|webm|ogg)$/i.test(u)) return u;
+      return "";
+    }
+    S.posts = S.posts.filter(function(p){ return p && typeof p === "object"; }).slice(0, 80).map(function(p){
+      p.id = String(p.id || uid("p")); p.t = Number(p.t) || Date.now();
+      p.author = String(p.author || ME); p.authorId = Number(p.authorId) || myAccountId;
+      p.text = String(p.text || "").slice(0, 1200);
+      p.tags = Array.isArray(p.tags) && p.tags.length ? p.tags.map(normalizeTag).filter(Boolean) : parseTags(p.text);
+      if(!p.media || typeof p.media !== "object") p.media = null;
+      if(p.media){
+        p.media.kind = p.media.kind === "video" ? "video" : "image";
+        p.media.name = String(p.media.name || "");
+        p.media.size = Number(p.media.size) || 0;
+        p.media.sessionOnly = !!p.media.sessionOnly;
+        if(p.media.kind === "image") p.media.src = safeImgSrc(p.media.src);
+        else {
+          p.media.src = safeVideoSrc(p.media.src);
+          if(/^blob:/i.test(p.media.src)){ p.media.src = ""; p.media.sessionOnly = true; }
+        }
+        if(!p.media.src && !p.media.sessionOnly) p.media = null;
+      }
+      if(!p.reactions || typeof p.reactions !== "object") p.reactions = {};
+      REACTIONS.forEach(function(r){ p.reactions[r.id] = Math.max(0, Number(p.reactions[r.id]) || 0); });
+      p.myReaction = REACTIONS.some(function(r){ return r.id === p.myReaction; }) ? p.myReaction : "";
+      if(!Array.isArray(p.comments)) p.comments = [];
+      p.comments = p.comments.filter(function(c){ return c && c.text; }).slice(0, 100).map(function(c){
+        return { id:String(c.id || uid("c")), t:Number(c.t) || Date.now(),
+          author:String(c.author || ME), text:String(c.text || "").slice(0, 500) };
+      });
+      p.saved = !!p.saved; p.pinned = !!p.pinned;
+      p.shares = Math.max(0, Number(p.shares) || 0);
+      p.views = Math.max(0, Number(p.views) || 0);
+      return p;
+    });
+    S.followedTags = S.followedTags.map(normalizeTag).filter(Boolean).slice(0, 50);
+    S.filterTag = normalizeTag(S.filterTag);
+    S.suggested = S.suggested.filter(function(x){ return x && x.text; }).slice(0, 60).map(function(x){
+      return { id:String(x.id || uid("m")), cat:String(x.cat || "room"), text:String(x.text).slice(0, 240) };
+    });
+    S.ads = S.ads.filter(function(a){ return a && a.title; }).slice(0, 30).map(function(a){
+      return { id:String(a.id || uid("ad")), t:Number(a.t) || Date.now(),
+        title:String(a.title).slice(0, 70), sub:String(a.sub || "").slice(0, 120),
+        cta:String(a.cta || "").slice(0, 30), go:String(a.go || "rooms"),
+        img:safeImgSrc(a.img), active:a.active !== false,
+        views:Math.max(0, Number(a.views) || 0), clicks:Math.max(0, Number(a.clicks) || 0) };
+    });
+
+    var st3 = document.createElement("style");
+    st3.textContent =
+    ".s3-page{position:fixed;inset:0;z-index:970;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;padding:0 14px calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}" +
+    ".s3-wrap{max-width:820px;margin:0 auto}" +
+    ".s3-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:14px 0 12px;background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px)}" +
+    ".s3-head h2{margin:0;font-size:22px;font-weight:900;line-height:1.25}.s3-head p{margin:2px 0 0;font-size:12.5px;color:var(--ink2);font-weight:700;line-height:1.65}" +
+    ".s3-back{flex:0 0 auto;min-height:2.8rem;border-radius:999px;padding:8px 16px;background:var(--card);border:1px solid var(--line);font-weight:900}" +
+    ".s3-lang-chip{margin-inline-start:auto;flex:0 0 auto;border-radius:999px;padding:7px 12px;background:var(--brand-soft);color:var(--brand);font-size:12.5px;font-weight:900}" +
+    ".s3-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}" +
+    ".s3-card>h3{margin:0 0 6px;font-size:19px;font-weight:900}.s3-hint{font-size:13px;color:var(--ink2);font-weight:700;line-height:1.8;margin:0 0 12px}" +
+    ".s3-input,.s3-textarea{width:100%;border:1.5px solid var(--line);border-radius:15px;background:var(--card2);color:var(--ink);font-family:inherit;font-size:15px;font-weight:750;padding:11px 13px;margin:5px 0;box-sizing:border-box}" +
+    ".s3-textarea{min-height:104px;resize:vertical;line-height:1.75}.s3-input{min-height:3rem}" +
+    ".s3-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:9px}.s3-row .btn-primary,.s3-row .mini-btn{min-height:2.8rem}" +
+    ".s3-chip{border:1.5px solid var(--line);background:var(--card2);color:var(--ink2);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:900;min-height:2.45rem}" +
+    ".s3-chip.on{background:linear-gradient(135deg,var(--brand),var(--pink));border-color:transparent;color:#fff}" +
+    ".s3-chip small{opacity:.78;margin-inline-start:4px}" +
+    ".s3-feed{display:grid;gap:12px;margin-top:12px}" +
+    ".s3-post{border:1.5px solid var(--line);background:var(--card2);border-radius:19px;padding:13px;overflow:hidden}" +
+    ".s3-post.pinned{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold2)}" +
+    ".s3-post-head{display:flex;align-items:center;gap:10px}.s3-ava{width:44px;height:44px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:19px;overflow:hidden}" +
+    ".s3-ava img{width:100%;height:100%;object-fit:cover}.s3-post-who{flex:1;min-width:0}.s3-post-who b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    ".s3-post-who small{color:var(--ink2);font-size:12px;font-weight:750}.s3-pin-badge{font-size:11.5px;font-weight:900;color:#92400e;background:#fef3c7;border-radius:999px;padding:4px 9px}" +
+    ".s3-post-text{font-size:15.5px;line-height:1.85;font-weight:650;white-space:pre-wrap;overflow-wrap:anywhere;margin:11px 0}" +
+    ".s3-hash{color:var(--brand);font-weight:900;padding:0;min-height:0;text-decoration:none}.s3-hash:hover{text-decoration:underline}" +
+    ".s3-media{margin:10px -13px -2px;background:#090514}.s3-media img,.s3-media video{display:block;width:100%;max-height:580px;object-fit:contain;background:#090514}" +
+    ".s3-media video{aspect-ratio:16/10}.s3-video-missing{margin:10px 0;padding:16px;border-radius:16px;background:var(--bg2);color:var(--ink2);font-weight:800;line-height:1.75;text-align:center}" +
+    ".s3-meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--ink3);font-size:12px;font-weight:850;margin-top:10px}" +
+    ".s3-reactions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}" +
+    ".s3-react{min-height:2.45rem;border-radius:999px;border:1.5px solid var(--line);background:var(--card);padding:5px 10px;font-size:15px;font-weight:900;color:var(--ink)}" +
+    ".s3-react small{font-size:11.5px;color:var(--ink2);margin-inline-start:3px}.s3-react.on{border-color:var(--pink);background:#fdf2f8;color:#be185d}" +
+    "@media(prefers-color-scheme:dark){.s3-react.on{background:#3d1530;color:#f9a8d4}}" +
+    ".s3-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.s3-action{min-height:2.45rem;border-radius:999px;background:var(--card);border:1px solid var(--line);padding:6px 11px;font-size:12.5px;font-weight:900;color:var(--ink2)}" +
+    ".s3-action.on{color:var(--brand);border-color:var(--brand)}.s3-action.danger{color:var(--red)}" +
+    ".s3-comments{margin-top:11px;border-top:1px solid var(--line);padding-top:10px}.s3-comment{display:flex;gap:8px;margin-bottom:8px}" +
+    ".s3-comment .s3-ava{width:32px;height:32px;font-size:14px}.s3-comment-body{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px}" +
+    ".s3-comment-body b{font-size:13px}.s3-comment-body small{color:var(--ink3);font-size:11px;margin-inline-start:5px}.s3-comment-body p{margin:2px 0 0;font-size:14px;line-height:1.7;overflow-wrap:anywhere}" +
+    ".s3-comment-form{display:flex;gap:7px}.s3-comment-form input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);padding:9px 13px;font-family:inherit;font-weight:750}" +
+    ".s3-empty{text-align:center;padding:24px 14px;border:1.5px dashed var(--line);border-radius:18px;color:var(--ink2);line-height:1.8;font-weight:750}.s3-empty b{display:block;color:var(--ink);font-size:16px}" +
+    ".s3-video-grid{display:grid;grid-template-columns:1fr;gap:12px}@media(min-width:640px){.s3-video-grid{grid-template-columns:1fr 1fr}.s3-video-grid .s3-media video{aspect-ratio:4/5}}" +
+    ".s3-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:10px 0}@media(min-width:560px){.s3-stats{grid-template-columns:repeat(4,1fr)}}" +
+    ".s3-stat{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}.s3-stat b{display:block;font-size:21px}.s3-stat span{font-size:12px;color:var(--ink2);font-weight:850}" +
+    ".s3-list-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;text-align:start;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:11px 12px;margin-bottom:8px;color:var(--ink)}" +
+    ".s3-list-row .grow{flex:1 1 190px;min-width:0}.s3-list-row b{display:block;font-size:14.5px;line-height:1.6;overflow-wrap:anywhere}.s3-list-row small{color:var(--ink2);font-weight:750;line-height:1.6}" +
+    ".s3-ad-preview{position:relative;overflow:hidden;border-radius:20px;min-height:132px;color:#fff;background:linear-gradient(130deg,#312e81,#7c3aed 55%,#db2777);box-shadow:var(--shadow)}" +
+    ".s3-ad-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.s3-ad-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,6,45,.9),rgba(18,6,45,.48) 65%,rgba(18,6,45,.14))}" +
+    ".s3-ad-txt{position:relative;z-index:1;display:block;padding:17px 18px;max-width:82%}.s3-ad-txt .s3-sponsored{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:2px 9px;font-size:11px;font-weight:900}" +
+    ".s3-ad-txt b{display:block;font-size:clamp(19px,5vw,25px);line-height:1.35;margin-top:6px;text-shadow:0 2px 10px rgba(0,0,0,.45)}.s3-ad-txt small{display:block;font-size:13px;font-weight:800;line-height:1.65;margin-top:3px}" +
+    ".s3-ad-cta{display:inline-block;margin-top:9px;background:linear-gradient(135deg,#ffe9b8,#ffc94d);color:#422006;border-radius:999px;padding:6px 15px;font-size:13px;font-weight:900}" +
+    ".s3-lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.s3-lang{border:2px solid var(--line);background:var(--card2);border-radius:18px;padding:15px;text-align:start;color:var(--ink);min-height:5.2rem}" +
+    ".s3-lang.on{border-color:var(--brand);background:var(--brand-soft)}.s3-lang .flag{font-size:27px;display:block}.s3-lang b{font-size:16px}.s3-lang small{display:block;color:var(--ink2);font-weight:850;margin-top:2px}" +
+    ".s3-lobby{margin-top:12px;border-radius:22px;padding:15px 16px;color:#fff;background:linear-gradient(125deg,#4c1d95,#7c3aed 48%,#db2777);box-shadow:var(--shadow);display:flex;align-items:center;gap:12px}" +
+    ".s3-lobby .ic{font-size:34px;flex:0 0 auto}.s3-lobby .grow{flex:1;min-width:0}.s3-lobby b{display:block;font-size:17px}.s3-lobby small{display:block;font-size:12.5px;font-weight:800;opacity:.92;line-height:1.6}" +
+    ".s3-lobby button{flex:0 0 auto;background:#fff;color:#6d28d9;border-radius:999px;padding:9px 16px;font-weight:900;min-height:2.7rem}" +
+    ".s3-lobby-ad{position:relative;margin-top:12px;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);min-height:118px;background:linear-gradient(130deg,#312e81,#7c3aed 55%,#db2777)}" +
+    ".s3-lobby-ad-main{display:block;width:100%;min-height:118px;text-align:start;color:#fff;position:relative;padding:15px 17px 38px;background:none}" +
+    ".s3-lobby-ad-main img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}" +
+    ".s3-lobby-ad-ctl{position:absolute;z-index:2;bottom:8px;inset-inline:12px;display:flex;gap:6px}.s3-lobby-ad-ctl button{min-width:30px;height:26px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(18,6,45,.55);color:#fff;font-size:12px;font-weight:900;padding:0 8px}" +
+    ".s3-room-suggested{display:flex;gap:6px;align-items:center;padding:6px 10px 2px;flex:0 0 auto;overflow:hidden}" +
+    ".s3-room-suggested button{flex:1 1 0;min-width:0;min-height:2.15rem;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;font-size:11.5px;font-weight:850;padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    ".s3-room-suggested .manage{flex:0 0 auto;width:34px;padding:4px}.s3-page button:focus-visible,.s3-lobby button:focus-visible,.s3-lobby-ad button:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}" +
+    "@media(max-width:420px){.s3-card{padding:13px}.s3-head h2{font-size:19px}.s3-lang-grid{grid-template-columns:1fr 1fr}.s3-ad-txt{max-width:92%}.s3-lobby .ic{font-size:28px}}" +
+    "body[data-hala-lang]:not([data-hala-lang=ar]) .bottom-nav .bnav-btn{font-size:10.5px!important;padding-inline:1px;min-width:0;overflow:hidden;text-overflow:ellipsis}" +
+    "body[data-hala-lang]:not([data-hala-lang=ar]) .lh-brand{white-space:normal;font-size:21px}" +
+    "body[data-hala-lang]:not([data-hala-lang=ar]) .room-card .rc-meta{max-width:100%;flex-wrap:wrap}" +
+    "body[data-hala-lang]:not([data-hala-lang=ar]) .room-card .rc-meta .m{white-space:normal}" +
+    "body[data-hala-lang]:not([data-hala-lang=ar]) .gold-bar .bar-btn{font-size:10px!important;min-width:0;padding-inline:1px;overflow:hidden}" +
+    "body[data-hala-lang]:not([data-hala-lang=ar]) .gold-bar .bar-btn span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+    "body[data-hala-lang]:not([data-hala-lang=ar]) .cp-wide-banner .cwb-txt{width:74%;padding-inline:14px}" +
+    "body[data-hala-lang]:not([data-hala-lang=ar]) .cp-wide-banner b{font-size:20px}" +
+    "body[data-hala-lang]:not([data-hala-lang=ar]) .cp-wide-banner small{font-size:11px}" +
+    "@media(prefers-reduced-motion:reduce){.s3-page *,.s3-lobby *,.s3-lobby-ad *{transition:none!important;animation:none!important}}";
+    document.head.appendChild(st3);
+
+    var draftText = "", draftMedia = null, editingId = "", feedQuery = "";
+    var openComments = {}, commentDrafts = {}, viewedThisOpen = {}, playedThisOpen = {};
+    var suggestedDraft = "", suggestedDraftCat = "room";
+    var adDraft = { title:"", sub:"", cta:"", go:"rooms", img:"" };
+    var videoObserver = null, adTimer = null, lastAdImpression = "";
+
+    var DEFAULT_SUGGESTED = [
+      { id:"sg1", cat:"greetings", text:{ ar:"أهلاً وسهلاً بالكل 🌹", en:"Welcome everyone 🌹", tr:"Herkese hoş geldiniz 🌹", de:"Willkommen alle zusammen 🌹" } },
+      { id:"sg2", cat:"greetings", text:{ ar:"نورتوا الغرفة يا غوالي ✨", en:"You lit up the room ✨", tr:"Odayı aydınlattınız ✨", de:"Ihr habt den Raum erhellt ✨" } },
+      { id:"sg3", cat:"support", text:{ ar:"صوتك بيجنن، كمّل 👏", en:"Your voice is amazing, keep going 👏", tr:"Sesin harika, devam et 👏", de:"Deine Stimme ist toll, weiter so 👏" } },
+      { id:"sg4", cat:"support", text:{ ar:"دعمك بيفرق، شكراً إلك ❤️", en:"Your support matters, thank you ❤️", tr:"Desteğin önemli, teşekkürler ❤️", de:"Deine Unterstützung zählt, danke ❤️" } },
+      { id:"sg5", cat:"room", text:{ ar:"مين جاهز يطلع ع المايك؟ 🎙️", en:"Who is ready to take the mic? 🎙️", tr:"Mikrofona çıkmaya kim hazır? 🎙️", de:"Wer ist bereit fürs Mikrofon? 🎙️" } },
+      { id:"sg6", cat:"room", text:{ ar:"خلينا نسمع رأي الكل بالموضوع 💬", en:"Let’s hear everyone’s opinion 💬", tr:"Herkesin fikrini duyalım 💬", de:"Hören wir uns alle Meinungen an 💬" } },
+      { id:"sg7", cat:"fun", text:{ ar:"ضحكتوني من قلبي 😂", en:"You made me laugh from my heart 😂", tr:"Beni gönülden güldürdünüz 😂", de:"Ihr habt mich von Herzen zum Lachen gebracht 😂" } },
+      { id:"sg8", cat:"fun", text:{ ar:"سهرة حلوة متل حضوركم 🔥", en:"A lovely night, just like your presence 🔥", tr:"Varlığınız gibi güzel bir gece 🔥", de:"Ein schöner Abend, genau wie eure Anwesenheit 🔥" } }
+    ];
+    function suggestedItems(){
+      var defaults = DEFAULT_SUGGESTED.filter(function(x){ return !S.suggestedHidden[x.id]; }).map(function(x){
+        return { id:x.id, cat:x.cat, text:x.text[lang()] || x.text.ar, custom:false };
+      });
+      var custom = S.suggested.map(function(x){ return { id:x.id, cat:x.cat, text:x.text, custom:true }; });
+      return defaults.concat(custom);
+    }
+    function catLabel(cat){
+      return cat === "greetings" ? t("greetings") : cat === "support" ? t("support") :
+        cat === "fun" ? t("fun") : t("roomCat");
+    }
+    function destinations(){
+      return [["rooms",t("destRooms")],["games",t("destGames")],["shop",t("destShop")],
+        ["cp",t("destCp")],["agents",t("destAgents")],["tasks",t("destTasks")],
+        ["agencies",t("destAgencies")],["profile",t("destProfile")],["messages",t("destMessages")]];
+    }
+    function defaultAds(){
+      var L = lang();
+      var data = {
+        ar:[["cp","أسبوع القرب · CP 💞","اجمعوا نقاط قرب سوا واربحوا مكافآت ودخولية فخمة","شارك الآن","cp","assets/afcc4d1a4831b.webp"],
+            ["games","ألعاب حلا شات 🎮","ألعاب بعملات افتراضية واحتمالات فوز معروضة قبل اللعب","العب الآن","games","assets/ac54f25236006.webp"],
+            ["recharge","مكافأة الشحن الشهرية 🎁","اشحن عند وكيل معتمد وخد مكافآت إضافية على باقتك","اشحن الآن","agents","assets/a365c375d4935.webp"],
+            ["shop","دخوليات وإطارات فخمة 👑","معاينة بملء الشاشة وشراء من رصيدك أو إهداء لصديق","شوف المتجر","shop","assets/abd9d1238099e.webp"]],
+        en:[["cp","Closeness Week · CP 💞","Collect closeness points together and win rewards and a luxury entrance","Join now","cp","assets/afcc4d1a4831b.webp"],
+            ["games","Hala Chat Games 🎮","Virtual-coin games with win chances shown before you play","Play now","games","assets/ac54f25236006.webp"],
+            ["recharge","Monthly top-up reward 🎁","Top up with an approved agent and get extra package rewards","Top up now","agents","assets/a365c375d4935.webp"],
+            ["shop","Luxury entrances & frames 👑","Full-screen previews, buy with your balance or gift a friend","Open store","shop","assets/abd9d1238099e.webp"]],
+        tr:[["cp","Yakınlık Haftası · CP 💞","Birlikte yakınlık puanı toplayın, ödüller ve lüks giriş kazanın","Şimdi katıl","cp","assets/afcc4d1a4831b.webp"],
+            ["games","Hala Chat Oyunları 🎮","Kazanma ihtimalleri oynamadan önce gösterilen sanal para oyunları","Şimdi oyna","games","assets/ac54f25236006.webp"],
+            ["recharge","Aylık bakiye ödülü 🎁","Onaylı bir bayiden yükleyin ve paketinize ek ödüller alın","Şimdi yükle","agents","assets/a365c375d4935.webp"],
+            ["shop","Lüks girişler ve çerçeveler 👑","Tam ekran önizleme, bakiyenle al veya arkadaşına hediye et","Mağazayı aç","shop","assets/abd9d1238099e.webp"]],
+        de:[["cp","Nähe-Woche · CP 💞","Sammelt gemeinsam Nähe-Punkte und gewinnt Belohnungen und einen luxuriösen Auftritt","Jetzt mitmachen","cp","assets/afcc4d1a4831b.webp"],
+            ["games","Hala Chat Spiele 🎮","Spiele mit virtuellen Münzen und Gewinnchancen vor dem Spielen","Jetzt spielen","games","assets/ac54f25236006.webp"],
+            ["recharge","Monatliche Auflade-Belohnung 🎁","Lade bei einem zugelassenen Agenten auf und erhalte Extra-Belohnungen","Jetzt aufladen","agents","assets/a365c375d4935.webp"],
+            ["shop","Luxuriöse Auftritte & Rahmen 👑","Vollbild-Vorschau, mit Guthaben kaufen oder einem Freund schenken","Shop öffnen","shop","assets/abd9d1238099e.webp"]]
+      };
+      return (data[L] || data.ar).map(function(a){
+        var st = S.adStats[a[0]] || {};
+        return { id:a[0], title:a[1], sub:a[2], cta:a[3], go:a[4], img:a[5], active:true,
+          custom:false, views:Number(st.views) || 0, clicks:Number(st.clicks) || 0 };
+      });
+    }
+    function allAds(){
+      return S.ads.filter(function(a){ return a.active; }).map(function(a){
+        var x = {}; Object.keys(a).forEach(function(k){ x[k] = a[k]; }); x.custom = true; return x;
+      }).concat(defaultAds());
+    }
+    function currentAd(){
+      var ads = allAds(); if(!ads.length) return null;
+      if(S.adIdx >= ads.length) S.adIdx = 0;
+      if(S.adIdx < 0) S.adIdx = ads.length - 1;
+      return ads[S.adIdx];
+    }
+    function adStatsAdd(ad, field){
+      if(!ad) return;
+      if(ad.custom){
+        var mine = S.ads.filter(function(a){ return a.id === ad.id; })[0];
+        if(mine) mine[field] = (Number(mine[field]) || 0) + 1;
+      } else {
+        if(!S.adStats[ad.id]) S.adStats[ad.id] = { views:0, clicks:0 };
+        S.adStats[ad.id][field] = (Number(S.adStats[ad.id][field]) || 0) + 1;
+      }
+      save();
+    }
+    function findPost(id){ return S.posts.filter(function(p){ return p.id === id; })[0] || null; }
+    function reactionTotal(p){
+      return REACTIONS.reduce(function(sum, r){ return sum + (Number(p.reactions[r.id]) || 0); }, 0);
+    }
+    function tagCounts(){
+      var map = {};
+      S.posts.forEach(function(p){ (p.tags || []).forEach(function(tag){ map[tag] = (map[tag] || 0) + 1; }); });
+      return Object.keys(map).map(function(tag){ return { tag:tag, count:map[tag] }; })
+        .sort(function(a, b){ return b.count - a.count || a.tag.localeCompare(b.tag); });
+    }
+    function filteredPosts(){
+      var q = feedQuery.trim().toLowerCase().replace(/^#/, "");
+      return S.posts.filter(function(p){
+        if(S.filterTag && (p.tags || []).indexOf(S.filterTag) === -1) return false;
+        if(S.feedFilter === "text" && p.media) return false;
+        if(S.feedFilter === "image" && (!p.media || p.media.kind !== "image")) return false;
+        if(S.feedFilter === "video" && (!p.media || p.media.kind !== "video")) return false;
+        if(S.feedFilter === "saved" && !p.saved) return false;
+        if(S.feedFilter === "followed" && !(p.tags || []).some(function(tag){ return S.followedTags.indexOf(tag) !== -1; })) return false;
+        if(q && (p.text + " " + (p.tags || []).join(" ") + " " + p.author).toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      }).sort(function(a, b){ return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.t - a.t; });
+    }
+    function richText(text){
+      return s3Esc(text).replace(/(^|\s)#([^\s#<.,!?؟،؛:()[\]{}"']+)/g, function(m, pre, tag){
+        return pre + '<button type="button" class="s3-hash" data-s3-act="tag-filter" data-tag="' +
+          s3Esc(normalizeTag(tag)) + '">#' + s3Esc(tag) + '</button>';
+      });
+    }
+    function avatarHTML(name){
+      if(name === ME && myPhoto && safeImgSrc(myPhoto))
+        return '<span class="s3-ava" style="background:' + avaColor(name) + '"><img src="' + s3Esc(safeImgSrc(myPhoto)) + '" alt="" /></span>';
+      return '<span class="s3-ava" style="background:' + avaColor(name || "?") + '">' + s3Esc((name || "?").charAt(0)) + '</span>';
+    }
+    function mediaHTML(p, context){
+      if(!p.media) return "";
+      if(p.media.kind === "image" && safeImgSrc(p.media.src))
+        return '<div class="s3-media"><img src="' + s3Esc(safeImgSrc(p.media.src)) + '" alt="" loading="lazy" /></div>';
+      if(p.media.kind === "video" && safeVideoSrc(p.media.src))
+        return '<div class="s3-media"><video data-s3-video="' + s3Esc(p.id) + '" src="' + s3Esc(safeVideoSrc(p.media.src)) +
+          '" controls playsinline preload="metadata"' + (S.videoMuted ? " muted" : "") + '></video></div>';
+      if(p.media.kind === "video")
+        return '<div class="s3-video-missing">🎬 ' + s3Esc(t("videoMissing")) +
+          '<div class="s3-row" style="justify-content:center"><label class="mini-btn good" for="s3Reattach-' + s3Esc(context || "post") + '-' + s3Esc(p.id) +
+          '" style="display:inline-flex;align-items:center;cursor:pointer">🎬 ' + s3Esc(t("reattach")) + '</label>' +
+          '<input type="file" id="s3Reattach-' + s3Esc(context || "post") + '-' + s3Esc(p.id) + '" data-s3-reattach="' + s3Esc(p.id) +
+          '" accept="video/*" class="file-pick-input" aria-label="' + s3Esc(t("reattach")) + '" /></div></div>';
+      return "";
+    }
+    function commentsHTML(p){
+      if(!openComments[p.id]) return "";
+      var list = p.comments.map(function(c){
+        return '<div class="s3-comment">' + avatarHTML(c.author) +
+          '<div class="s3-comment-body"><b>' + s3Esc(c.author) + '</b><small>' + s3Esc(s3Date(c.t)) +
+          '</small><p>' + richText(c.text) + '</p></div></div>';
+      }).join("");
+      return '<div class="s3-comments" data-s3-comments="' + s3Esc(p.id) + '">' + list +
+        '<div class="s3-comment-form"><input type="text" maxlength="500" data-s3-comment-input="' + s3Esc(p.id) +
+        '" placeholder="' + s3Esc(t("writeComment")) + '" aria-label="' + s3Esc(t("writeComment")) +
+        '" value="' + s3Esc(commentDrafts[p.id] || "") + '" />' +
+        '<button type="button" class="mini-btn good" data-s3-act="comment-send" data-id="' + s3Esc(p.id) + '">' +
+        s3Esc(t("send")) + '</button></div></div>';
+    }
+    function postHTML(p, context){
+      var reactions = REACTIONS.map(function(r){
+        var count = Number(p.reactions[r.id]) || 0;
+        return '<button type="button" class="s3-react' + (p.myReaction === r.id ? " on" : "") +
+          '" data-s3-act="react" data-id="' + s3Esc(p.id) + '" data-reaction="' + r.id +
+          '" aria-label="' + s3Esc(t(r.id)) + '" aria-pressed="' + String(p.myReaction === r.id) + '">' +
+          r.icon + ((S.showReactionCounts || count) ? '<small data-s3-reaction-count>' + fmt(count) + '</small>' : "") + '</button>';
+      }).join("");
+      return '<article class="s3-post' + (p.pinned ? " pinned" : "") + '" data-s3-post="' + s3Esc(p.id) + '">' +
+        '<div class="s3-post-head">' + avatarHTML(p.author) +
+        '<div class="s3-post-who"><b>' + s3Esc(p.author) + '</b><small>ID: ' + fmt(p.authorId || 0) +
+        ' · ' + s3Esc(s3Date(p.t)) + '</small></div>' +
+        (p.pinned ? '<span class="s3-pin-badge">📌 ' + s3Esc(t("pinned")) + '</span>' : "") + '</div>' +
+        (p.text ? '<div class="s3-post-text">' + richText(p.text) + '</div>' : "") +
+        mediaHTML(p, context) +
+        '<div class="s3-meta"><span>👁️ ' + fmt(p.views) + ' ' + s3Esc(t("views")) + '</span>' +
+        '<span>💬 ' + fmt(p.comments.length) + ' ' + s3Esc(t("comments")) + '</span>' +
+        '<span>↗️ ' + fmt(p.shares) + ' ' + s3Esc(t("shares")) + '</span></div>' +
+        '<div class="s3-reactions">' + reactions + '</div>' +
+        '<div class="s3-actions">' +
+        '<button type="button" class="s3-action" data-s3-act="comments-toggle" data-id="' + s3Esc(p.id) + '">💬 ' + s3Esc(t("comment")) + '</button>' +
+        '<button type="button" class="s3-action" data-s3-act="share" data-id="' + s3Esc(p.id) + '">↗️ ' + s3Esc(t("share")) + '</button>' +
+        '<button type="button" class="s3-action' + (p.saved ? " on" : "") + '" data-s3-act="save-post" data-id="' + s3Esc(p.id) + '">' +
+        (p.saved ? "🔖 " + s3Esc(t("savedPost")) : "🔖 " + s3Esc(t("savePost"))) + '</button>' +
+        '<button type="button" class="s3-action" data-s3-act="pin-post" data-id="' + s3Esc(p.id) + '">📌 ' + s3Esc(p.pinned ? t("unpin") : t("pin")) + '</button>' +
+        '<button type="button" class="s3-action" data-s3-act="edit-post" data-id="' + s3Esc(p.id) + '">✏️ ' + s3Esc(t("edit")) + '</button>' +
+        '<button type="button" class="s3-action danger" data-s3-act="delete-post" data-id="' + s3Esc(p.id) + '">🗑️ ' + s3Esc(t("del")) + '</button>' +
+        '</div>' + commentsHTML(p) + '</article>';
+    }
+    function feedHTML(){
+      var posts = filteredPosts();
+      if(!posts.length)
+        return '<div class="s3-empty"><b>📝 ' + s3Esc(t("noPosts")) + '</b>' + s3Esc(t("noPostsHint")) + '</div>';
+      return posts.map(function(p){ return postHTML(p, "feed"); }).join("");
+    }
+
+    function draftMediaHTML(){
+      if(!draftMedia) return "";
+      var preview = "";
+      if(draftMedia.kind === "image" && safeImgSrc(draftMedia.src))
+        preview = '<div class="s3-media" style="margin:8px 0;border-radius:16px;overflow:hidden"><img src="' + s3Esc(safeImgSrc(draftMedia.src)) + '" alt="" /></div>';
+      else if(draftMedia.kind === "video" && safeVideoSrc(draftMedia.src))
+        preview = '<div class="s3-media" style="margin:8px 0;border-radius:16px;overflow:hidden"><video src="' + s3Esc(safeVideoSrc(draftMedia.src)) + '" controls playsinline preload="metadata" muted></video></div>';
+      return preview + '<div class="s3-row"><span style="font-size:13px;font-weight:900;color:var(--green)">✓ ' +
+        s3Esc(t("mediaReady")) + (draftMedia.name ? " · " + s3Esc(draftMedia.name) : "") + '</span>' +
+        (draftMedia.sessionOnly ? '<span style="font-size:12.5px;font-weight:800;color:var(--ink2)">' + s3Esc(t("mediaSession")) + '</span>' : "") +
+        '<button type="button" class="mini-btn danger" data-s3-act="draft-media-remove">' + s3Esc(t("removeMedia")) + '</button></div>';
+    }
+    function postsSectionHTML(){
+      var filters = [["all",t("all")],["text",t("textOnly")],["image",t("images")],
+        ["video",t("videos")],["saved",t("saved")],["followed",t("followedFeed")]];
+      return '<section class="s3-card" id="s3SecPosts"><h3>📝 ' + num(1) + ' · ' + s3Esc(t("posts")) + '</h3>' +
+        '<p class="s3-hint">' + s3Esc(t("postsHint")) + '</p>' +
+        '<textarea class="s3-textarea" id="s3PostText" maxlength="1200" placeholder="' + s3Esc(t("composerPh")) +
+        '" aria-label="' + s3Esc(t("posts")) + '">' + s3Esc(draftText) + '</textarea>' +
+        draftMediaHTML() +
+        '<div class="s3-row">' +
+        '<label class="mini-btn" for="s3PostImage" style="display:inline-flex;align-items:center;cursor:pointer">📷 ' + s3Esc(t("addImage")) + '</label>' +
+        '<input type="file" id="s3PostImage" accept="image/*" class="file-pick-input" aria-label="' + s3Esc(t("addImage")) + '" />' +
+        '<label class="mini-btn" for="s3PostVideo" style="display:inline-flex;align-items:center;cursor:pointer">🎬 ' + s3Esc(t("addVideo")) + '</label>' +
+        '<input type="file" id="s3PostVideo" accept="video/*" class="file-pick-input" aria-label="' + s3Esc(t("addVideo")) + '" />' +
+        '<button type="button" class="btn-primary" data-s3-act="publish" style="flex:1">' +
+        (editingId ? "✓ " + s3Esc(t("updatePost")) : "📝 " + s3Esc(t("publish"))) + '</button>' +
+        (editingId ? '<button type="button" class="mini-btn" data-s3-act="edit-cancel">' + s3Esc(t("cancelEdit")) + '</button>' : "") +
+        '</div>' +
+        (S.filterTag ? '<div class="s3-row"><span class="s3-chip on">#' + s3Esc(S.filterTag) + '</span>' +
+          '<span style="font-size:13px;font-weight:850;color:var(--ink2)">' + s3Esc(t("filteringBy")) + ' #' + s3Esc(S.filterTag) + '</span>' +
+          '<button type="button" class="mini-btn" data-s3-act="tag-clear">' + s3Esc(t("clearFilter")) + '</button></div>' : "") +
+        '<div class="s3-row" role="tablist" aria-label="' + s3Esc(t("posts")) + '">' + filters.map(function(f){
+          return '<button type="button" class="s3-chip' + (S.feedFilter === f[0] ? " on" : "") +
+            '" data-s3-act="feed-filter" data-filter="' + f[0] + '">' + s3Esc(f[1]) + '</button>';
+        }).join("") + '</div>' +
+        '<input class="s3-input" id="s3PostSearch" type="search" value="' + s3Esc(feedQuery) +
+        '" placeholder="🔍 ' + s3Esc(t("searchPosts")) + '" aria-label="' + s3Esc(t("searchPosts")) + '" />' +
+        '<div class="s3-feed" id="s3Feed">' + feedHTML() + '</div></section>';
+    }
+    function videoSectionHTML(){
+      var videos = S.posts.filter(function(p){ return p.media && p.media.kind === "video"; })
+        .sort(function(a, b){ return b.t - a.t; });
+      return '<section class="s3-card" id="s3SecVideo"><h3>🎬 ' + num(2) + ' · ' + s3Esc(t("video")) + '</h3>' +
+        '<p class="s3-hint">' + s3Esc(t("videoHint")) + '</p>' +
+        '<div class="s3-row" style="margin:0 0 12px">' +
+        '<label class="mini-btn good" for="s3VideoOnly" style="display:inline-flex;align-items:center;cursor:pointer">🎬 ' + s3Esc(t("uploadVideo")) + '</label>' +
+        '<input type="file" id="s3VideoOnly" accept="video/*" class="file-pick-input" aria-label="' + s3Esc(t("uploadVideo")) + '" />' +
+        '<button type="button" class="s3-chip' + (S.videoMuted ? " on" : "") + '" data-s3-act="video-muted" aria-pressed="' + String(S.videoMuted) + '">🔇 ' +
+        s3Esc(t("muted")) + ' · ' + s3Esc(S.videoMuted ? t("on") : t("off")) + '</button>' +
+        '<button type="button" class="s3-chip' + (S.videoAutoplay ? " on" : "") + '" data-s3-act="video-autoplay" aria-pressed="' + String(S.videoAutoplay) + '">▶️ ' +
+        s3Esc(t("autoplay")) + ' · ' + s3Esc(S.videoAutoplay ? t("on") : t("off")) + '</button></div>' +
+        (videos.length ? '<div class="s3-video-grid">' + videos.map(function(p){ return postHTML(p, "video"); }).join("") + '</div>'
+          : '<div class="s3-empty"><b>🎬 ' + s3Esc(t("video")) + '</b>' + s3Esc(t("noVideos")) + '</div>') +
+        '</section>';
+    }
+    function hashtagsSectionHTML(){
+      var counts = tagCounts();
+      var ready = lang() === "ar" ? ["حلا_شات","سهرة","غرف_صوتية","موسيقى","ضحك","دعم_المضيف"] :
+        ["HalaChat","VoiceRooms","Music","Fun","Support","Live"];
+      return '<section class="s3-card" id="s3SecHashtags"><h3># ' + num(3) + ' · ' + s3Esc(t("hashtags")) + '</h3>' +
+        '<p class="s3-hint">' + s3Esc(t("hashtagsHint")) + '</p>' +
+        '<div style="font-weight:900;margin-bottom:8px">🔥 ' + s3Esc(t("trending")) + '</div>' +
+        (counts.length ? '<div class="s3-row" style="margin-top:0">' + counts.slice(0, 30).map(function(x){
+            var followed = S.followedTags.indexOf(x.tag) !== -1;
+            return '<span style="display:inline-flex;gap:4px;align-items:center">' +
+              '<button type="button" class="s3-chip' + (S.filterTag === x.tag ? " on" : "") +
+              '" data-s3-act="tag-filter" data-tag="' + s3Esc(x.tag) + '">#' + s3Esc(x.tag) +
+              '<small>' + fmt(x.count) + '</small></button>' +
+              '<button type="button" class="s3-chip' + (followed ? " on" : "") +
+              '" data-s3-act="tag-follow" data-tag="' + s3Esc(x.tag) + '" aria-label="' +
+              s3Esc(followed ? t("unfollow") : t("follow")) + ' #' + s3Esc(x.tag) + '">' + (followed ? "✓" : "+") + '</button></span>';
+          }).join("") + '</div>'
+          : '<p class="s3-hint">' + s3Esc(t("noTags")) + '</p>') +
+        '<div style="font-weight:900;margin:16px 0 8px">⭐ ' + s3Esc(t("followed")) + '</div>' +
+        (S.followedTags.length ? '<div class="s3-row" style="margin-top:0">' + S.followedTags.map(function(tag){
+            return '<button type="button" class="s3-chip on" data-s3-act="tag-filter" data-tag="' + s3Esc(tag) + '">#' + s3Esc(tag) + '</button>';
+          }).join("") + '<button type="button" class="mini-btn" data-s3-act="followed-feed">' + s3Esc(t("followedFeed")) + '</button></div>'
+          : '<p class="s3-hint">' + s3Esc(t("noTags")) + '</p>') +
+        '<div style="font-weight:900;margin:16px 0 8px">✨ ' + s3Esc(t("suggestedTags")) + '</div>' +
+        '<div class="s3-row" style="margin-top:0">' + ready.map(function(tag){
+          return '<button type="button" class="s3-chip" data-s3-act="tag-insert" data-tag="' + s3Esc(tag) + '">#' + s3Esc(tag) + '</button>';
+        }).join("") + '</div></section>';
+    }
+    function reactionsSectionHTML(){
+      var totalR = 0, totalC = 0, totalS = 0, totalSaved = 0;
+      S.posts.forEach(function(p){
+        totalR += reactionTotal(p); totalC += p.comments.length; totalS += p.shares; if(p.saved) totalSaved++;
+      });
+      var top = S.posts.slice().sort(function(a, b){
+        return (reactionTotal(b) + b.comments.length * 2 + b.shares * 3) -
+               (reactionTotal(a) + a.comments.length * 2 + a.shares * 3);
+      })[0];
+      var recent = S.reactionLog.slice(0, 8).map(function(x){
+        var r = REACTIONS.filter(function(y){ return y.id === x.reaction; })[0];
+        var p = findPost(x.postId);
+        return '<div class="s3-list-row"><span style="font-size:24px">' + (r ? r.icon : "❤️") + '</span>' +
+          '<span class="grow"><b>' + s3Esc(p ? (p.text || t("video")) : t("posts")) + '</b><small>' +
+          s3Esc(s3Date(x.t)) + '</small></span></div>';
+      }).join("");
+      return '<section class="s3-card" id="s3SecReactions"><h3>❤️ ' + num(4) + ' · ' + s3Esc(t("reactions")) + '</h3>' +
+        '<p class="s3-hint">' + s3Esc(t("reactionsHint")) + '</p>' +
+        '<div class="s3-stats">' +
+        '<div class="s3-stat"><b>' + fmt(totalR) + '</b><span>' + s3Esc(t("totalReactions")) + '</span></div>' +
+        '<div class="s3-stat"><b>' + fmt(totalC) + '</b><span>' + s3Esc(t("totalComments")) + '</span></div>' +
+        '<div class="s3-stat"><b>' + fmt(totalS) + '</b><span>' + s3Esc(t("totalShares")) + '</span></div>' +
+        '<div class="s3-stat"><b>' + fmt(totalSaved) + '</b><span>' + s3Esc(t("totalSaved")) + '</span></div></div>' +
+        (top && (reactionTotal(top) || top.comments.length || top.shares)
+          ? '<button type="button" class="s3-list-row" data-s3-act="focus-post" data-id="' + s3Esc(top.id) + '">' +
+            '<span style="font-size:26px">🏆</span><span class="grow"><b>' + s3Esc(t("topPost")) + '</b><small>' +
+            s3Esc((top.text || t("video")).slice(0, 120)) + ' · ❤️ ' + fmt(reactionTotal(top)) +
+            ' · 💬 ' + fmt(top.comments.length) + ' · ↗️ ' + fmt(top.shares) + '</small></span><span>‹</span></button>'
+          : '<p class="s3-hint">' + s3Esc(t("noReactions")) + '</p>') +
+        '<div style="font-weight:900;margin:14px 0 8px">' + s3Esc(t("defaultReaction")) + '</div>' +
+        '<div class="s3-row" style="margin-top:0">' + REACTIONS.map(function(r){
+          return '<button type="button" class="s3-react' + (S.defaultReaction === r.id ? " on" : "") +
+            '" data-s3-act="default-reaction" data-reaction="' + r.id + '" aria-label="' + s3Esc(t(r.id)) + '">' +
+            r.icon + ' <small>' + s3Esc(t(r.id)) + '</small></button>';
+        }).join("") + '</div>' +
+        '<div class="s3-row"><button type="button" class="s3-chip' + (S.showReactionCounts ? " on" : "") +
+        '" data-s3-act="reaction-counts" aria-pressed="' + String(S.showReactionCounts) + '">🔢 ' +
+        s3Esc(t("showCounts")) + ' · ' + s3Esc(S.showReactionCounts ? t("on") : t("off")) + '</button></div>' +
+        (recent ? '<div style="font-weight:900;margin:16px 0 8px">🕘 ' + s3Esc(t("recentReactions")) + '</div>' + recent : "") +
+        '</section>';
+    }
+    function suggestedSectionHTML(){
+      var cats = [["all",t("allCats")],["greetings",t("greetings")],["support",t("support")],
+        ["room",t("roomCat")],["fun",t("fun")]];
+      var items = suggestedItems().filter(function(x){
+        return S.suggestedCat === "all" || x.cat === S.suggestedCat;
+      });
+      return '<section class="s3-card" id="s3SecSuggested"><h3>💬 ' + num(5) + ' · ' + s3Esc(t("suggested")) + '</h3>' +
+        '<p class="s3-hint">' + s3Esc(t("suggestedHint")) + '</p>' +
+        '<div class="s3-row" style="margin:0 0 12px">' + cats.map(function(c){
+          return '<button type="button" class="s3-chip' + (S.suggestedCat === c[0] ? " on" : "") +
+            '" data-s3-act="suggested-cat" data-cat="' + c[0] + '">' + s3Esc(c[1]) + '</button>';
+        }).join("") + '</div>' +
+        items.map(function(x){
+          var uses = Number(S.suggestedUses[x.id]) || 0;
+          return '<div class="s3-list-row"><span style="font-size:23px">💬</span>' +
+            '<span class="grow"><b>' + s3Esc(x.text) + '</b><small>' + s3Esc(catLabel(x.cat)) +
+            (uses ? ' · ' + fmt(uses) + ' ' + s3Esc(t("uses")) : "") + '</small></span>' +
+            '<button type="button" class="mini-btn good" data-s3-act="suggested-use" data-id="' + s3Esc(x.id) + '">' + s3Esc(t("useInRoom")) + '</button>' +
+            '<button type="button" class="mini-btn" data-s3-act="suggested-copy" data-id="' + s3Esc(x.id) + '">' + s3Esc(t("copy")) + '</button>' +
+            (x.custom
+              ? '<button type="button" class="mini-btn danger" data-s3-act="suggested-delete" data-id="' + s3Esc(x.id) + '">' + s3Esc(t("del")) + '</button>'
+              : '<button type="button" class="mini-btn" data-s3-act="suggested-hide" data-id="' + s3Esc(x.id) + '">' + s3Esc(t("hide")) + '</button>') +
+            '</div>';
+        }).join("") +
+        (Object.keys(S.suggestedHidden).length
+          ? '<div class="s3-row"><button type="button" class="mini-btn" data-s3-act="suggested-restore">↩️ ' + s3Esc(t("restoreHidden")) + '</button></div>' : "") +
+        '<div style="font-weight:900;margin:16px 0 4px">➕ ' + s3Esc(t("addSuggested")) + '</div>' +
+        '<input class="s3-input" id="s3SuggestedText" maxlength="240" value="' + s3Esc(suggestedDraft) +
+        '" placeholder="' + s3Esc(t("suggestedPh")) + '" aria-label="' + s3Esc(t("addSuggested")) + '" />' +
+        '<label style="font-size:13px;font-weight:900">' + s3Esc(t("category")) + '</label>' +
+        '<select class="s3-input" id="s3SuggestedCat" aria-label="' + s3Esc(t("category")) + '">' +
+        cats.slice(1).map(function(c){
+          return '<option value="' + c[0] + '"' + (suggestedDraftCat === c[0] ? " selected" : "") + '>' + s3Esc(c[1]) + '</option>';
+        }).join("") + '</select>' +
+        '<div class="s3-row"><button type="button" class="btn-primary" data-s3-act="suggested-add" style="flex:1">➕ ' + s3Esc(t("addSuggested")) + '</button></div>' +
+        '</section>';
+    }
+    function adPreviewHTML(ad){
+      if(!ad) return "";
+      return '<div class="s3-ad-preview">' +
+        (safeImgSrc(ad.img) ? '<img src="' + s3Esc(safeImgSrc(ad.img)) + '" alt="" />' : "") +
+        '<span class="s3-ad-shade"></span><span class="s3-ad-txt">' +
+        '<span class="s3-sponsored">📣 ' + s3Esc(t("sponsored")) + ' · ' + s3Esc(ad.custom ? t("yourAd") : t("halaAd")) + '</span>' +
+        '<b>' + s3Esc(ad.title) + '</b><small>' + s3Esc(ad.sub) + '</small>' +
+        '<span class="s3-ad-cta">' + s3Esc(ad.cta || t("openSocial")) + ' ‹</span></span></div>';
+    }
+    function adsSectionHTML(){
+      var ad = currentAd();
+      var destOpts = destinations().map(function(d){
+        return '<option value="' + d[0] + '"' + (adDraft.go === d[0] ? " selected" : "") + '>' + s3Esc(d[1]) + '</option>';
+      }).join("");
+      var mine = S.ads.length ? S.ads.map(function(a){
+        return '<div class="s3-list-row"><span style="font-size:24px">📣</span>' +
+          '<span class="grow"><b>' + s3Esc(a.title) + '</b><small>' + s3Esc(a.sub) + '<br />👁️ ' +
+          fmt(a.views) + ' ' + s3Esc(t("impressions")) + ' · 👆 ' + fmt(a.clicks) + ' ' + s3Esc(t("clicks")) +
+          ' · ' + s3Esc(a.active ? t("active") : t("paused")) + '</small></span>' +
+          '<button type="button" class="mini-btn" data-s3-act="ad-toggle" data-id="' + s3Esc(a.id) + '">' +
+          s3Esc(a.active ? t("pause") : t("activate")) + '</button>' +
+          '<button type="button" class="mini-btn danger" data-s3-act="ad-delete" data-id="' + s3Esc(a.id) + '">' + s3Esc(t("del")) + '</button></div>';
+      }).join("") : '<p class="s3-hint">' + s3Esc(t("noCustomAds")) + '</p>';
+      return '<section class="s3-card" id="s3SecAds"><h3>📣 ' + num(6) + ' · ' + s3Esc(t("ads")) + '</h3>' +
+        '<p class="s3-hint">' + s3Esc(t("adsHint")) + '</p>' + adPreviewHTML(ad) +
+        '<div class="s3-row">' +
+        '<button type="button" class="mini-btn" data-s3-act="ad-prev" aria-label="' + s3Esc(t("adPrev")) + '">›</button>' +
+        '<span style="font-size:13px;font-weight:900;color:var(--ink2)">' + num(S.adIdx + 1) + ' / ' + num(allAds().length) +
+        (ad ? ' · 👁️ ' + fmt(ad.views) + ' · 👆 ' + fmt(ad.clicks) : "") + '</span>' +
+        '<button type="button" class="mini-btn" data-s3-act="ad-next" aria-label="' + s3Esc(t("adNext")) + '">‹</button>' +
+        '<button type="button" class="mini-btn' + (S.adsHidden ? " good" : " danger") + '" data-s3-act="ads-hidden">' +
+        s3Esc(S.adsHidden ? t("showAds") : t("hideAds")) + '</button></div>' +
+        '<div style="font-weight:900;margin:18px 0 4px">➕ ' + s3Esc(t("createAd")) + '</div>' +
+        '<label style="font-size:13px;font-weight:900">' + s3Esc(t("adTitle")) + '</label>' +
+        '<input class="s3-input" id="s3AdTitle" maxlength="70" value="' + s3Esc(adDraft.title) +
+        '" placeholder="' + s3Esc(t("adTitlePh")) + '" aria-label="' + s3Esc(t("adTitle")) + '" />' +
+        '<label style="font-size:13px;font-weight:900">' + s3Esc(t("adSub")) + '</label>' +
+        '<input class="s3-input" id="s3AdSub" maxlength="120" value="' + s3Esc(adDraft.sub) +
+        '" placeholder="' + s3Esc(t("adSubPh")) + '" aria-label="' + s3Esc(t("adSub")) + '" />' +
+        '<label style="font-size:13px;font-weight:900">' + s3Esc(t("adCta")) + '</label>' +
+        '<input class="s3-input" id="s3AdCta" maxlength="30" value="' + s3Esc(adDraft.cta) +
+        '" placeholder="' + s3Esc(t("adCtaPh")) + '" aria-label="' + s3Esc(t("adCta")) + '" />' +
+        '<label style="font-size:13px;font-weight:900">' + s3Esc(t("destination")) + '</label>' +
+        '<select class="s3-input" id="s3AdGo" aria-label="' + s3Esc(t("destination")) + '">' + destOpts + '</select>' +
+        '<div class="s3-row"><label class="mini-btn" for="s3AdImage" style="display:inline-flex;align-items:center;cursor:pointer">📷 ' + s3Esc(t("adImage")) + '</label>' +
+        '<input type="file" id="s3AdImage" accept="image/*" class="file-pick-input" aria-label="' + s3Esc(t("adImage")) + '" />' +
+        (adDraft.img ? '<span style="font-size:12.5px;font-weight:900;color:var(--green)">✓ ' + s3Esc(t("adImage")) + '</span>' : "") +
+        '<button type="button" class="btn-primary" data-s3-act="ad-publish" style="flex:1">📣 ' + s3Esc(t("publishAd")) + '</button></div>' +
+        '<div style="font-weight:900;margin:18px 0 8px">📣 ' + s3Esc(t("yourAd")) + '</div>' + mine + '</section>';
+    }
+    function languagesSectionHTML(){
+      var current = LANGS.filter(function(x){ return x.id === lang(); })[0] || LANGS[0];
+      return '<section class="s3-card" id="s3SecLanguages"><h3>🌐 ' + num(7) + ' · ' + s3Esc(t("languages")) + '</h3>' +
+        '<p class="s3-hint">' + s3Esc(t("languagesHint")) + '</p>' +
+        '<div class="s3-list-row"><span style="font-size:26px">' + current.flag + '</span>' +
+        '<span class="grow"><b>' + s3Esc(t("currentLanguage")) + ': ' + s3Esc(current.native) + '</b>' +
+        '<small>' + s3Esc(current.name) + '</small></span><span>✓</span></div>' +
+        '<div class="s3-lang-grid">' + LANGS.map(function(x){
+          return '<button type="button" class="s3-lang' + (lang() === x.id ? " on" : "") +
+            '" data-s3-act="language" data-lang="' + x.id + '" aria-pressed="' + String(lang() === x.id) + '">' +
+            '<span class="flag">' + x.flag + '</span><b>' + s3Esc(x.native) + '</b><small>' +
+            s3Esc(x.name) + (lang() === x.id ? " · ✓" : "") + '</small></button>';
+        }).join("") + '</div></section>';
+    }
+    function stage3HTML(){
+      var current = LANGS.filter(function(x){ return x.id === lang(); })[0] || LANGS[0];
+      return '<div class="s3-wrap"><div class="s3-head">' +
+        '<button type="button" class="s3-back" data-s3-act="close">› ' + s3Esc(t("back")) + '</button>' +
+        '<div><h2>📝 ' + s3Esc(t("title")) + '</h2><p>' + s3Esc(t("subtitle")) + '</p></div>' +
+        '<span class="s3-lang-chip">' + current.flag + ' ' + s3Esc(current.native) + '</span></div>' +
+        postsSectionHTML() + videoSectionHTML() + hashtagsSectionHTML() + reactionsSectionHTML() +
+        suggestedSectionHTML() + adsSectionHTML() + languagesSectionHTML() + '</div>';
+    }
+
+    function copyText(text, done){
+      function fallback(){
+        try{
+          var ta = document.createElement("textarea");
+          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          document.execCommand("copy"); ta.remove();
+          if(done) done(true);
+        }catch(e){ if(done) done(false); }
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(function(){ if(done) done(true); }).catch(fallback);
+      else fallback();
+    }
+    function handleVideoFile(file, cb){
+      if(!file) return;
+      var isVideo = (file.type && file.type.indexOf("video/") === 0) ||
+        /\.(mp4|webm|mov|m4v|ogg)$/i.test(file.name || "");
+      if(!isVideo){ toast(t("notVideo")); sndError(); return; }
+      if(file.size > 60 * 1024 * 1024){ toast(t("videoTooBig")); sndError(); return; }
+      if(file.size <= 1200000 && window.FileReader){
+        var reader = new FileReader();
+        reader.onload = function(){
+          cb({ kind:"video", src:String(reader.result || ""), name:file.name || "video",
+            size:file.size, sessionOnly:false });
+        };
+        reader.onerror = function(){ toast(t("notVideo")); sndError(); };
+        reader.readAsDataURL(file);
+      } else {
+        var url = "";
+        try{ url = URL.createObjectURL(file); }catch(e){}
+        if(!url){ toast(t("notVideo")); sndError(); return; }
+        cb({ kind:"video", src:url, name:file.name || "video", size:file.size, sessionOnly:true });
+      }
+    }
+    function publishPost(){
+      var text = draftText.trim().slice(0, 1200);
+      if(!text && !draftMedia){ toast(t("needPost")); sndError(); return; }
+      var tags = parseTags(text);
+      if(editingId){
+        var p = findPost(editingId);
+        if(p){ p.text = text; p.tags = tags; p.media = draftMedia; }
+        editingId = ""; draftText = ""; draftMedia = null;
+        if(!save()) toast(t("storageFull")); else toast(t("postUpdated"));
+        sndGift(); refreshStage3("s3SecPosts"); renderLobbySocial(); return;
+      }
+      var post = { id:uid("p"), t:Date.now(), author:ME, authorId:myAccountId,
+        text:text, tags:tags, media:draftMedia,
+        reactions:{ like:0, love:0, laugh:0, fire:0, clap:0, wow:0 },
+        myReaction:"", comments:[], saved:false, pinned:false, shares:0, views:1 };
+      S.posts.unshift(post);
+      if(S.posts.length > 80){
+        var pinned = S.posts.filter(function(x){ return x.pinned; });
+        var rest = S.posts.filter(function(x){ return !x.pinned; }).slice(0, Math.max(0, 80 - pinned.length));
+        S.posts = pinned.concat(rest);
+      }
+      var wasVideo = draftMedia && draftMedia.kind === "video";
+      draftText = ""; draftMedia = null; S.feedFilter = "all"; S.filterTag = "";
+      if(!save()) toast(t("storageFull")); else toast(t("postPublished"));
+      sndGift(); addXP(wasVideo ? 15 : 10, wasVideo ? "نشر فيديو" : "نشر منشور");
+      refreshStage3("s3SecPosts"); renderLobbySocial();
+    }
+    function updateReactionDOM(p){
+      document.querySelectorAll('[data-s3-post="' + p.id + '"] .s3-react[data-reaction]').forEach(function(b){
+        var rid = b.getAttribute("data-reaction");
+        var on = p.myReaction === rid;
+        b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+        var count = b.querySelector("[data-s3-reaction-count]");
+        if(count) count.textContent = fmt(p.reactions[rid] || 0);
+      });
+    }
+    function reactToPost(p, rid){
+      if(!p || !REACTIONS.some(function(r){ return r.id === rid; })) return;
+      if(p.myReaction === rid){
+        p.reactions[rid] = Math.max(0, p.reactions[rid] - 1); p.myReaction = "";
+      } else {
+        if(p.myReaction) p.reactions[p.myReaction] = Math.max(0, p.reactions[p.myReaction] - 1);
+        p.myReaction = rid; p.reactions[rid] = (p.reactions[rid] || 0) + 1;
+        S.reactionLog.unshift({ t:Date.now(), postId:p.id, reaction:rid });
+        S.reactionLog = S.reactionLog.slice(0, 50);
+        addXP(2, "تفاعل مع منشور");
+      }
+      save(); updateReactionDOM(p);
+    }
+    function addComment(p, text){
+      text = String(text || "").trim().slice(0, 500);
+      if(!p || !text) return;
+      var c = { id:uid("c"), t:Date.now(), author:ME, text:text };
+      p.comments.push(c); p.comments = p.comments.slice(-100);
+      delete commentDrafts[p.id]; openComments[p.id] = true; save();
+      document.querySelectorAll('[data-s3-comments="' + p.id + '"]').forEach(function(box){
+        var form = box.querySelector(".s3-comment-form");
+        var div = document.createElement("div");
+        div.className = "s3-comment";
+        div.innerHTML = avatarHTML(c.author) + '<div class="s3-comment-body"><b>' + s3Esc(c.author) +
+          '</b><small>' + s3Esc(s3Date(c.t)) + '</small><p>' + richText(c.text) + '</p></div>';
+        if(form) box.insertBefore(div, form); else box.appendChild(div);
+        var inp = box.querySelector("[data-s3-comment-input]");
+        if(inp) inp.value = "";
+      });
+      document.querySelectorAll('[data-s3-post="' + p.id + '"] .s3-meta span:nth-child(2)').forEach(function(el){
+        el.textContent = "💬 " + fmt(p.comments.length) + " " + t("comments");
+      });
+      toast(t("commentAdded")); sndGift(); addXP(2, "تعليق على منشور");
+    }
+    function sharePost(p){
+      if(!p) return;
+      var text = (p.text || t("video")) + (p.tags && p.tags.length ? "\n" + p.tags.map(function(x){ return "#" + x; }).join(" ") : "");
+      function done(msg){
+        p.shares++; save(); toast(msg); sndGift();
+        document.querySelectorAll('[data-s3-post="' + p.id + '"] .s3-meta span:nth-child(3)').forEach(function(el){
+          el.textContent = "↗️ " + fmt(p.shares) + " " + t("shares");
+        });
+      }
+      if(currentRoom && $("chatText")){
+        closeStage3();
+        $("chatText").value = text.slice(0, 200);
+        sendChat();
+        done(t("shareRoom"));
+        return;
+      }
+      if(navigator.share){
+        navigator.share({ title:t("title"), text:text }).then(function(){ done(t("shared")); })
+          .catch(function(){});
+      } else {
+        copyText(text, function(ok){ if(ok) done(t("copied")); });
+      }
+    }
+    function useSuggested(item){
+      if(!item) return;
+      S.suggestedUses[item.id] = (Number(S.suggestedUses[item.id]) || 0) + 1; save();
+      if(currentRoom && $("chatText")){
+        closeStage3();
+        var composer = $("roomComposer");
+        if(composer && composer.getAttribute("aria-hidden") === "true" && $("monitorBtn")) $("monitorBtn").click();
+        $("chatText").value = item.text.slice(0, 200);
+        setTimeout(function(){ $("chatText").focus(); }, 80);
+        toast(t("suggestedFilled"));
+      } else {
+        copyText(item.text, function(ok){ if(ok) toast(t("suggestedNoRoom")); });
+      }
+    }
+    function goDestination(go){
+      closeStage3();
+      if(go === "browse" && typeof browseToView === "function"){ browseToView("browse"); return; }
+      showView(go || "rooms");
+    }
+    function closeStage3(){
+      if(videoObserver){ videoObserver.disconnect(); videoObserver = null; }
+      var p = $("stage3Page"); if(p) p.remove();
+    }
+    function setupVideoObserver(page){
+      if(videoObserver){ videoObserver.disconnect(); videoObserver = null; }
+      if(!S.videoAutoplay || !window.IntersectionObserver) return;
+      videoObserver = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          var v = entry.target;
+          if(entry.isIntersecting && entry.intersectionRatio >= 0.65){
+            v.muted = true;
+            var pr = v.play(); if(pr && pr.catch) pr.catch(function(){});
+          } else if(!v.paused) v.pause();
+        });
+      }, { root:page, threshold:[0, 0.65, 1] });
+      page.querySelectorAll("video[data-s3-video]").forEach(function(v){ videoObserver.observe(v); });
+    }
+    function markFeedViews(){
+      filteredPosts().forEach(function(p){
+        if(!viewedThisOpen[p.id]){ viewedThisOpen[p.id] = true; p.views++; }
+      });
+      save();
+    }
+    function refreshStage3(anchorId){
+      var p = $("stage3Page"); if(!p) return;
+      var top = p.scrollTop;
+      p.innerHTML = stage3HTML();
+      p.scrollTop = top;
+      setupVideoObserver(p);
+      if(anchorId){
+        var sec = $(anchorId);
+        if(sec) setTimeout(function(){ sec.scrollIntoView({ block:"start" }); }, 30);
+      }
+    }
+    function openStage3(anchorId){
+      closeStage3();
+      viewedThisOpen = {}; playedThisOpen = {};
+      markFeedViews();
+      var p = document.createElement("div");
+      p.id = "stage3Page"; p.className = "s3-page";
+      p.setAttribute("dir", lang() === "ar" ? "rtl" : "ltr");
+      p.innerHTML = stage3HTML();
+      document.body.appendChild(p);
+      p.addEventListener("click", function(e){
+        var b = e.target.closest ? e.target.closest("[data-s3-act]") : null;
+        if(!b) return;
+        var act = b.getAttribute("data-s3-act"), id = b.getAttribute("data-id"), post = id ? findPost(id) : null;
+        if(act === "close") closeStage3();
+        else if(act === "publish") publishPost();
+        else if(act === "draft-media-remove"){ draftMedia = null; refreshStage3("s3SecPosts"); }
+        else if(act === "feed-filter"){ S.feedFilter = b.getAttribute("data-filter") || "all"; save(); refreshStage3("s3SecPosts"); }
+        else if(act === "tag-filter"){
+          S.filterTag = normalizeTag(b.getAttribute("data-tag")); S.feedFilter = "all"; save();
+          refreshStage3("s3SecPosts");
+        }
+        else if(act === "tag-clear"){ S.filterTag = ""; save(); refreshStage3("s3SecPosts"); }
+        else if(act === "tag-follow"){
+          var tag = normalizeTag(b.getAttribute("data-tag"));
+          var ti = S.followedTags.indexOf(tag);
+          if(ti !== -1) S.followedTags.splice(ti, 1); else S.followedTags.unshift(tag);
+          S.followedTags = S.followedTags.slice(0, 50); save(); refreshStage3("s3SecHashtags");
+        }
+        else if(act === "followed-feed"){ S.feedFilter = "followed"; S.filterTag = ""; save(); refreshStage3("s3SecPosts"); }
+        else if(act === "tag-insert"){
+          var insert = "#" + b.getAttribute("data-tag");
+          if(draftText.indexOf(insert) === -1) draftText = (draftText ? draftText.replace(/\s+$/, "") + " " : "") + insert + " ";
+          toast(t("insertTag") + b.getAttribute("data-tag"));
+          refreshStage3("s3SecPosts");
+          setTimeout(function(){ var ta = $("s3PostText"); if(ta) ta.focus(); }, 60);
+        }
+        else if(act === "react") reactToPost(post, b.getAttribute("data-reaction"));
+        else if(act === "comments-toggle"){
+          if(post){ openComments[post.id] = !openComments[post.id]; refreshStage3(); }
+        }
+        else if(act === "comment-send"){
+          var article = b.closest("[data-s3-post]");
+          var inp = article ? article.querySelector("[data-s3-comment-input]") : null;
+          addComment(post, inp ? inp.value : commentDrafts[id]);
+        }
+        else if(act === "share") sharePost(post);
+        else if(act === "save-post"){
+          if(post){
+            post.saved = !post.saved; save();
+            document.querySelectorAll('[data-s3-post="' + post.id + '"] [data-s3-act="save-post"]').forEach(function(x){
+              x.classList.toggle("on", post.saved);
+              x.textContent = "🔖 " + (post.saved ? t("savedPost") : t("savePost"));
+            });
+          }
+        }
+        else if(act === "pin-post"){ if(post){ post.pinned = !post.pinned; save(); refreshStage3(); } }
+        else if(act === "edit-post"){
+          if(post){
+            editingId = post.id; draftText = post.text; draftMedia = post.media;
+            refreshStage3("s3SecPosts");
+            setTimeout(function(){ var ta = $("s3PostText"); if(ta) ta.focus(); }, 60);
+          }
+        }
+        else if(act === "edit-cancel"){ editingId = ""; draftText = ""; draftMedia = null; refreshStage3("s3SecPosts"); }
+        else if(act === "delete-post"){
+          if(!post) return;
+          if(b.dataset.armed !== "1"){ b.dataset.armed = "1"; b.textContent = "⚠️ " + t("confirmDelete"); return; }
+          S.posts = S.posts.filter(function(x){ return x.id !== post.id; });
+          if(editingId === post.id){ editingId = ""; draftText = ""; draftMedia = null; }
+          save(); toast(t("postDeleted")); refreshStage3(); renderLobbySocial();
+        }
+        else if(act === "video-muted"){
+          S.videoMuted = !S.videoMuted; save();
+          p.querySelectorAll("video[data-s3-video]").forEach(function(v){ v.muted = S.videoMuted; });
+          refreshStage3("s3SecVideo");
+        }
+        else if(act === "video-autoplay"){
+          S.videoAutoplay = !S.videoAutoplay; save(); refreshStage3("s3SecVideo");
+        }
+        else if(act === "default-reaction"){
+          S.defaultReaction = b.getAttribute("data-reaction") || "love"; save(); refreshStage3("s3SecReactions");
+        }
+        else if(act === "reaction-counts"){
+          S.showReactionCounts = !S.showReactionCounts; save(); refreshStage3("s3SecReactions");
+        }
+        else if(act === "focus-post"){
+          S.feedFilter = "all"; S.filterTag = ""; feedQuery = ""; save(); refreshStage3("s3SecPosts");
+          setTimeout(function(){
+            var el = document.querySelector('[data-s3-post="' + id + '"]');
+            if(el) el.scrollIntoView({ block:"center" });
+          }, 80);
+        }
+        else if(act === "suggested-cat"){ S.suggestedCat = b.getAttribute("data-cat") || "all"; save(); refreshStage3("s3SecSuggested"); }
+        else if(act === "suggested-use" || act === "suggested-copy"){
+          var item = suggestedItems().filter(function(x){ return x.id === id; })[0];
+          if(act === "suggested-use") useSuggested(item);
+          else if(item) copyText(item.text, function(ok){ if(ok) toast(t("copied")); });
+        }
+        else if(act === "suggested-hide"){ S.suggestedHidden[id] = true; save(); renderRoomSuggested(); refreshStage3("s3SecSuggested"); }
+        else if(act === "suggested-restore"){ S.suggestedHidden = {}; save(); renderRoomSuggested(); refreshStage3("s3SecSuggested"); }
+        else if(act === "suggested-delete"){
+          S.suggested = S.suggested.filter(function(x){ return x.id !== id; });
+          save(); renderRoomSuggested(); refreshStage3("s3SecSuggested");
+        }
+        else if(act === "suggested-add"){
+          var txt = suggestedDraft.trim().slice(0, 240);
+          if(!txt){ toast(t("suggestedNeed")); sndError(); return; }
+          S.suggested.unshift({ id:uid("m"), cat:suggestedDraftCat, text:txt });
+          S.suggested = S.suggested.slice(0, 60); suggestedDraft = "";
+          save(); renderRoomSuggested(); toast(t("suggestedAdded")); sndGift(); refreshStage3("s3SecSuggested");
+        }
+        else if(act === "ad-prev"){ S.adIdx--; save(); renderLobbyAd(true); refreshStage3("s3SecAds"); }
+        else if(act === "ad-next"){ S.adIdx++; save(); renderLobbyAd(true); refreshStage3("s3SecAds"); }
+        else if(act === "ads-hidden"){
+          S.adsHidden = !S.adsHidden; save(); renderLobbyAd(true); refreshStage3("s3SecAds");
+        }
+        else if(act === "ad-publish"){
+          if(!adDraft.title.trim()){ toast(t("adNeed")); sndError(); return; }
+          S.ads.unshift({ id:uid("ad"), t:Date.now(), title:adDraft.title.trim().slice(0, 70),
+            sub:adDraft.sub.trim().slice(0, 120), cta:(adDraft.cta.trim() || t("openSocial")).slice(0, 30),
+            go:adDraft.go || "rooms", img:adDraft.img, active:true, views:0, clicks:0 });
+          S.ads = S.ads.slice(0, 30); S.adIdx = 0; S.adsHidden = false;
+          adDraft = { title:"", sub:"", cta:"", go:"rooms", img:"" };
+          save(); renderLobbyAd(true); toast(t("adPublished")); sndGift(); refreshStage3("s3SecAds");
+        }
+        else if(act === "ad-toggle"){
+          var ad = S.ads.filter(function(a){ return a.id === id; })[0];
+          if(ad){ ad.active = !ad.active; save(); renderLobbyAd(true); refreshStage3("s3SecAds"); }
+        }
+        else if(act === "ad-delete"){
+          if(b.dataset.armed !== "1"){ b.dataset.armed = "1"; b.textContent = "⚠️ " + t("confirmDelete"); return; }
+          S.ads = S.ads.filter(function(a){ return a.id !== id; });
+          save(); renderLobbyAd(true); toast(t("adDeleted")); refreshStage3("s3SecAds");
+        }
+        else if(act === "language") setLanguage(b.getAttribute("data-lang") || "ar", true);
+      });
+      p.addEventListener("input", function(e){
+        var el = e.target;
+        if(el.id === "s3PostText") draftText = el.value;
+        else if(el.id === "s3PostSearch"){
+          feedQuery = el.value;
+          var feed = $("s3Feed"); if(feed){ feed.innerHTML = feedHTML(); setupVideoObserver(p); }
+        }
+        else if(el.getAttribute && el.getAttribute("data-s3-comment-input"))
+          commentDrafts[el.getAttribute("data-s3-comment-input")] = el.value;
+        else if(el.id === "s3SuggestedText") suggestedDraft = el.value;
+        else if(el.id === "s3AdTitle") adDraft.title = el.value;
+        else if(el.id === "s3AdSub") adDraft.sub = el.value;
+        else if(el.id === "s3AdCta") adDraft.cta = el.value;
+      });
+      p.addEventListener("change", function(e){
+        var el = e.target, f = el.files && el.files[0];
+        if(el.id === "s3SuggestedCat"){ suggestedDraftCat = el.value; return; }
+        if(el.id === "s3AdGo"){ adDraft.go = el.value; return; }
+        if(el.getAttribute && el.getAttribute("data-s3-reattach")){
+          var postId = el.getAttribute("data-s3-reattach"); el.value = "";
+          handleVideoFile(f, function(media){
+            var post = findPost(postId);
+            if(post){ post.media = media; if(!save()) toast(t("storageFull")); refreshStage3(); }
+          });
+          return;
+        }
+        if(el.id === "s3PostImage"){
+          el.value = "";
+          if(f) readImageFile(f, 1080, 0.82, function(url){
+            draftMedia = { kind:"image", src:url, name:f.name || "image", size:f.size || 0, sessionOnly:false };
+            refreshStage3("s3SecPosts");
+          });
+        } else if(el.id === "s3PostVideo" || el.id === "s3VideoOnly"){
+          el.value = "";
+          handleVideoFile(f, function(media){ draftMedia = media; refreshStage3("s3SecPosts"); });
+        } else if(el.id === "s3AdImage"){
+          el.value = "";
+          if(f) readImageFile(f, 900, 0.82, function(url){ adDraft.img = url; refreshStage3("s3SecAds"); });
+        }
+      });
+      p.addEventListener("keydown", function(e){
+        var el = e.target;
+        if(e.key === "Enter" && el.getAttribute && el.getAttribute("data-s3-comment-input")){
+          e.preventDefault();
+          addComment(findPost(el.getAttribute("data-s3-comment-input")), el.value);
+        }
+      });
+      p.addEventListener("play", function(e){
+        var v = e.target;
+        if(!v || !v.getAttribute || !v.getAttribute("data-s3-video")) return;
+        p.querySelectorAll("video[data-s3-video]").forEach(function(other){
+          if(other !== v && !other.paused) other.pause();
+        });
+        var post = findPost(v.getAttribute("data-s3-video"));
+        if(post && !playedThisOpen[post.id]){
+          playedThisOpen[post.id] = true; post.views++; save();
+        }
+      }, true);
+      setupVideoObserver(p);
+      if(anchorId){
+        var sec = $(anchorId);
+        if(sec) setTimeout(function(){ sec.scrollIntoView({ block:"start" }); }, 30);
+      }
+    }
+    window.halaOpenStage3 = openStage3;
+
+    function ensureLobbyOrder(){
+      var cp = document.querySelector("#viewRooms .cp-wide-banner");
+      var banner = $("stage2Banner"), social = $("stage3Lobby"), ad = $("stage3LobbyAd");
+      var host = cp ? cp.parentNode : $("viewRooms");
+      if(!host) return;
+      var anchor = banner || cp;
+      if(social && anchor && anchor.nextSibling !== social) host.insertBefore(social, anchor.nextSibling);
+      if(ad && social && social.nextSibling !== ad) host.insertBefore(ad, social.nextSibling);
+      else if(ad && !social && anchor && anchor.nextSibling !== ad) host.insertBefore(ad, anchor.nextSibling);
+    }
+    function renderLobbySocial(){
+      var old = $("stage3Lobby"); if(old) old.remove();
+      var cp = document.querySelector("#viewRooms .cp-wide-banner");
+      var host = cp ? cp.parentNode : $("viewRooms");
+      if(!host) return;
+      var d = document.createElement("div");
+      d.id = "stage3Lobby"; d.className = "s3-lobby";
+      d.setAttribute("dir", lang() === "ar" ? "rtl" : "ltr");
+      var videoCount = S.posts.filter(function(p){ return p.media && p.media.kind === "video"; }).length;
+      d.innerHTML = '<span class="ic" aria-hidden="true">📝</span><span class="grow"><b>' + s3Esc(t("lobbyTitle")) +
+        '</b><small>' + s3Esc(t("lobbySub")) + ' · ' + fmt(S.posts.length) + ' ' + s3Esc(t("posts")) +
+        ' · ' + fmt(videoCount) + ' ' + s3Esc(t("video")) + '</small></span>' +
+        '<button type="button" id="stage3LobbyOpen">' + s3Esc(t("openSocial")) + ' ‹</button>';
+      var anchor = $("stage2Banner") || cp;
+      if(anchor && anchor.nextSibling) host.insertBefore(d, anchor.nextSibling);
+      else host.appendChild(d);
+      $("stage3LobbyOpen").addEventListener("click", function(){ openStage3(); });
+      ensureLobbyOrder();
+    }
+    function renderLobbyAd(countImpression){
+      var old = $("stage3LobbyAd"); if(old) old.remove();
+      if(S.adsHidden) return;
+      var cp = document.querySelector("#viewRooms .cp-wide-banner");
+      var host = cp ? cp.parentNode : $("viewRooms");
+      if(!host) return;
+      var ad = currentAd(); if(!ad) return;
+      var d = document.createElement("div");
+      d.id = "stage3LobbyAd"; d.className = "s3-lobby-ad";
+      d.setAttribute("dir", lang() === "ar" ? "rtl" : "ltr");
+      d.setAttribute("aria-label", t("sponsored") + ": " + ad.title);
+      d.innerHTML = '<button type="button" class="s3-lobby-ad-main" id="stage3AdMain" aria-label="' + s3Esc(ad.title) + '">' +
+        (safeImgSrc(ad.img) ? '<img src="' + s3Esc(safeImgSrc(ad.img)) + '" alt="" />' : "") +
+        '<span class="s3-ad-shade"></span><span class="s3-ad-txt">' +
+        '<span class="s3-sponsored">📣 ' + s3Esc(t("sponsored")) + ' · ' + s3Esc(ad.custom ? t("yourAd") : t("halaAd")) + '</span>' +
+        '<b>' + s3Esc(ad.title) + '</b><small>' + s3Esc(ad.sub) + '</small>' +
+        '<span class="s3-ad-cta">' + s3Esc(ad.cta || t("openSocial")) + ' ‹</span></span></button>' +
+        '<div class="s3-lobby-ad-ctl">' +
+        '<button type="button" id="stage3AdPrev" aria-label="' + s3Esc(t("adPrev")) + '">›</button>' +
+        '<button type="button" id="stage3AdNext" aria-label="' + s3Esc(t("adNext")) + '">‹</button>' +
+        '<button type="button" id="stage3AdHide" aria-label="' + s3Esc(t("adHide")) + '">✕</button></div>';
+      var social = $("stage3Lobby"), anchor = social || $("stage2Banner") || cp;
+      if(anchor && anchor.nextSibling) host.insertBefore(d, anchor.nextSibling);
+      else host.appendChild(d);
+      $("stage3AdMain").addEventListener("click", function(){
+        adStatsAdd(ad, "clicks"); goDestination(ad.go);
+      });
+      $("stage3AdPrev").addEventListener("click", function(){ S.adIdx--; save(); renderLobbyAd(true); });
+      $("stage3AdNext").addEventListener("click", function(){ S.adIdx++; save(); renderLobbyAd(true); });
+      $("stage3AdHide").addEventListener("click", function(){
+        S.adsHidden = true; save(); renderLobbyAd(false);
+        toast(t("hideAds") + " 📣");
+      });
+      if(countImpression && lastAdImpression !== ad.id){
+        lastAdImpression = ad.id; adStatsAdd(ad, "views");
+      }
+      ensureLobbyOrder();
+    }
+    function renderRoomSuggested(){
+      var old = $("stage3SuggestedRoom"); if(old) old.remove();
+      var quick = $("quickReacts");
+      if(!quick || !quick.parentNode) return;
+      var items = suggestedItems().slice(0, 3);
+      if(!items.length) return;
+      var d = document.createElement("div");
+      d.id = "stage3SuggestedRoom"; d.className = "s3-room-suggested";
+      d.setAttribute("aria-label", t("suggested"));
+      d.innerHTML = items.map(function(x){
+        return '<button type="button" data-s3-room-msg="' + s3Esc(x.id) + '" title="' + s3Esc(x.text) + '">' + s3Esc(x.text) + '</button>';
+      }).join("") + '<button type="button" class="manage" id="stage3SuggestedManage" aria-label="' + s3Esc(t("suggested")) + '">💬</button>';
+      quick.parentNode.insertBefore(d, quick.nextSibling);
+      d.querySelectorAll("[data-s3-room-msg]").forEach(function(b){
+        b.addEventListener("click", function(){
+          var item = suggestedItems().filter(function(x){ return x.id === b.getAttribute("data-s3-room-msg"); })[0];
+          useSuggested(item);
+        });
+      });
+      $("stage3SuggestedManage").addEventListener("click", function(){ openStage3("s3SecSuggested"); });
+    }
+
+    /* صف بروفايل بعد صف المرحلة 2 — ترتيب الموجود ما بيتغير */
+    var meList3 = document.querySelector(".me-list");
+    if(meList3 && !meList3.querySelector("[data-stage3]")){
+      var row3 = document.createElement("button");
+      row3.className = "me-row"; row3.type = "button"; row3.setAttribute("data-stage3", "1");
+      row3.innerHTML = '<span class="mr-ic" style="background:linear-gradient(135deg,#7c3aed,#db2777)">📝</span>' +
+        '<span>المنشورات والفيديو واللغات<span class="mr-sub">منشورات · فيديو · هاشتاغ · تفاعلات · إعلانات · لغات</span></span><span class="mr-end">‹</span>';
+      row3.addEventListener("click", function(){ openStage3(); });
+      meList3.appendChild(row3);
+    }
+    /* بطاقة بآخر مجموعة «الغرف والترتيب» بصفحة تصفح التطبيق */
+    var browseGrid = document.querySelector("#viewBrowse .nav-browse-grid");
+    if(browseGrid && !browseGrid.querySelector("[data-stage3-browse]")){
+      var browseCard = document.createElement("button");
+      browseCard.className = "nav-browse-card"; browseCard.type = "button";
+      browseCard.setAttribute("data-stage3-browse", "1");
+      browseCard.innerHTML = '<span class="nb-ic">📝</span><b>المنشورات والفيديو</b><small>هاشتاغ وتفاعلات وإعلانات ولغات</small>';
+      browseCard.addEventListener("click", function(){ openStage3(); });
+      browseGrid.appendChild(browseCard);
+    }
+    /* زر بأدوات الغرفة بعد زر بث المرحلة 2 — التصفح بدون ما تنزل عن المايك */
+    var roomTools3 = $("roomTools");
+    if(roomTools3 && !$("stage3RoomBtn")){
+      var roomBtn3 = document.createElement("button");
+      roomBtn3.className = "tool-btn"; roomBtn3.id = "stage3RoomBtn"; roomBtn3.type = "button";
+      roomBtn3.innerHTML = '<span class="tb-ic">📝</span>منشورات وفيديو';
+      roomBtn3.addEventListener("click", function(){ openStage3(); });
+      roomTools3.appendChild(roomBtn3);
+    }
+
+    /* ---------- اللغات: ترجمة أقسام التطبيق الأساسية ---------- */
+    var STATIC_I18N = {
+      "حلا شات":["Hala Chat","Hala Chat","Hala Chat"],
+      "غرف صوتية مباشرة":["Live voice rooms","Canlı sesli odalar","Live-Sprachräume"],
+      "أهلاً فيك،":["Welcome,","Hoş geldin,","Willkommen,"],
+      "عملة":["coins","para","Münzen"],
+      "سوبر أدمن":["Super admin","Süper yönetici","Super-Admin"],
+      "غرف صوتية مباشرة 🎙️":["Live voice rooms 🎙️","Canlı sesli odalar 🎙️","Live-Sprachräume 🎙️"],
+      "ادخل أي غرفة، اطلع ع المايك واحكي مع الناس، أو اسمع وابعث هدايا لدعم المضيف.":["Enter any room, take the mic and talk, or listen and send gifts to support the host.","Bir odaya gir, mikrofona çık ve konuş ya da dinleyip ev sahibine hediye gönder.","Betritt einen Raum, nimm das Mikrofon und sprich, oder höre zu und sende Geschenke an den Host."],
+      "ادخل أشهر غرفة الآن":["Enter the most popular room now","En popüler odaya şimdi gir","Betritt jetzt den beliebtesten Raum"],
+      "🎙️ الغرف":["🎙️ Rooms","🎙️ Odalar","🎙️ Räume"],
+      "💬 الرسائل":["💬 Messages","💬 Mesajlar","💬 Nachrichten"],
+      "🛍️ المتجر":["🛍️ Store","🛍️ Mağaza","🛍️ Shop"],
+      "🎮 لعبة وفعاليات":["🎮 Games & events","🎮 Oyunlar ve etkinlikler","🎮 Spiele & Events"],
+      "🎡 المهام والحظ":["🎡 Tasks & luck","🎡 Görevler ve şans","🎡 Aufgaben & Glück"],
+      "🏢 الوكالات":["🏢 Agencies","🏢 Ajanslar","🏢 Agenturen"],
+      "💳 وكلاء الشحن":["💳 Top-up agents","💳 Bakiye bayileri","💳 Auflade-Agenten"],
+      "👤 بروفايلي":["👤 My profile","👤 Profilim","👤 Mein Profil"],
+      "🔔 الإشعارات":["🔔 Notifications","🔔 Bildirimler","🔔 Benachrichtigungen"],
+      "الغرف":["Rooms","Odalar","Räume"],
+      "لعبة":["Game","Oyun","Spiel"],
+      "إنشاء":["Create","Oluştur","Erstellen"],
+      "الرسائل":["Messages","Mesajlar","Nachrichten"],
+      "لي":["Me","Ben","Ich"],
+      "غرف مباشرة الآن":["Live rooms now","Şimdi canlı odalar","Jetzt Live-Räume"],
+      "فعالية شغالة هلأ":["Event running now","Etkinlik şimdi aktif","Event läuft jetzt"],
+      "أسبوع القرب":["Closeness Week","Yakınlık Haftası","Nähe-Woche"],
+      "اجمعوا نقاط قرب سوا واربحوا مكافآت ودخولية فخمة":["Collect closeness points together and win rewards and a luxury entrance","Birlikte yakınlık puanı toplayın, ödüller ve lüks giriş kazanın","Sammelt gemeinsam Nähe-Punkte und gewinnt Belohnungen und einen luxuriösen Auftritt"],
+      "شارك الآن ‹":["Join now ›","Şimdi katıl ›","Jetzt mitmachen ›"],
+      "🏅 الكؤوس والترتيب":["🏅 Cups & rankings","🏅 Kupalar ve sıralamalar","🏅 Pokale & Ranglisten"],
+      "كل ترتيب إلو صفحته الخاصة":["Each ranking has its own page","Her sıralamanın kendi sayfası var","Jede Rangliste hat ihre eigene Seite"],
+      "كأس التطبيق":["App cup","Uygulama kupası","App-Pokal"],
+      "أكتر أشخاص اندعموا · TOP 50":["Most supported people · TOP 50","En çok desteklenen kişiler · TOP 50","Meist unterstützte Personen · TOP 50"],
+      "الداعمين":["Supporters","Destekçiler","Unterstützer"],
+      "الداعمين والغرف · TOP 50":["Supporters & rooms · TOP 50","Destekçiler ve odalar · TOP 50","Unterstützer & Räume · TOP 50"],
+      "أقوى CP":["Strongest CP","En güçlü CP","Stärkste CP"],
+      "أكتر CP اندعم · TOP 50":["Most supported CP · TOP 50","En çok desteklenen CP · TOP 50","Meist unterstützte CP · TOP 50"],
+      "ادخل ‹":["Enter ›","Gir ›","Betreten ›"],
+      "🔥 حار":["🔥 Hot","🔥 Popüler","🔥 Beliebt"],
+      "🌍 منطقة":["🌍 Region","🌍 Bölge","🌍 Region"],
+      "تحديث":["Refresh","Yenile","Aktualisieren"],
+      "بحث":["Search","Ara","Suchen"],
+      "الكل":["All","Tümü","Alle"],
+      "دردشة":["Chat","Sohbet","Chat"],
+      "موسيقى وغناء":["Music & singing","Müzik ve şarkı","Musik & Gesang"],
+      "ألعاب وتحديات":["Games & challenges","Oyunlar ve meydan okumalar","Spiele & Herausforderungen"],
+      "ثقافة وتعلم":["Culture & learning","Kültür ve öğrenme","Kultur & Lernen"],
+      "حسب المزاج:":["By mood:","Ruh haline göre:","Nach Stimmung:"],
+      "🌙 سهرة":["🌙 Night","🌙 Gece","🌙 Abend"],
+      "😂 ضحك ووناسة":["😂 Laughs & fun","😂 Gülme ve eğlence","😂 Lachen & Spaß"],
+      "🎵 طرب":["🎵 Tarab","🎵 Tarab","🎵 Tarab"],
+      "🌿 روقان":["🌿 Calm","🌿 Sakin","🌿 Ruhig"],
+      "🔥 حماس":["🔥 Hype","🔥 Heyecan","🔥 Stimmung"],
+      "المستوى":["Level","Seviye","Level"],
+      "المتجر":["Store","Mağaza","Shop"],
+      "هدايا وإطارات ودخوليات وVIP":["Gifts, frames, entrances & VIP","Hediyeler, çerçeveler, girişler ve VIP","Geschenke, Rahmen, Auftritte & VIP"],
+      "مركز المهام":["Tasks center","Görev merkezi","Aufgabenzentrum"],
+      "مهام يومية وعجلة الحظ":["Daily tasks & luck wheel","Günlük görevler ve şans çarkı","Tägliche Aufgaben & Glücksrad"],
+      "الغرف المفضلة":["Favorite rooms","Favori odalar","Lieblingsräume"],
+      "غرفك المحفوظة للدخول السريع":["Your saved rooms for quick entry","Hızlı giriş için kayıtlı odaların","Deine gespeicherten Räume für schnellen Zugang"],
+      "تعديل الملف الشخصي":["Edit profile","Profili düzenle","Profil bearbeiten"],
+      "الصورة والكنية والبلد والتوقيع والألبوم":["Photo, nickname, country, signature & album","Fotoğraf, takma ad, ülke, imza ve albüm","Foto, Spitzname, Land, Signatur & Album"],
+      "الإعدادات":["Settings","Ayarlar","Einstellungen"],
+      "الحساب والحظر واللغة":["Account, blocking & language","Hesap, engelleme ve dil","Konto, Blockieren & Sprache"],
+      "أرباح المضيف والاسترداد":["Host earnings & redemption","Ev sahibi kazancı ve bozdurma","Host-Einnahmen & Einlösung"],
+      "راتبك ووكالتك ونقاط استردادك وسجل VIP":["Your salary, agency, redemption points & VIP history","Maaşın, ajansın, bozdurma puanların ve VIP geçmişin","Dein Gehalt, deine Agentur, Einlösepunkte & VIP-Verlauf"],
+      "البانر والثيمات والبث":["Banner, themes & broadcast","Banner, temalar ve yayın","Banner, Themen & Übertragung"],
+      "بانر اللوبي · ثيمات وأغاني · سجل الألعاب · بث مباشر":["Lobby banner · Themes & songs · Game history · Live broadcast","Lobi bannerı · Temalar ve şarkılar · Oyun geçmişi · Canlı yayın","Lobby-Banner · Themen & Songs · Spielverlauf · Live-Übertragung"],
+      "المنشورات والفيديو واللغات":["Posts, video & languages","Gönderiler, video ve diller","Beiträge, Video & Sprachen"],
+      "منشورات · فيديو · هاشتاغ · تفاعلات · إعلانات · لغات":["Posts · Video · Hashtags · Reactions · Ads · Languages","Gönderiler · Video · Etiketler · Tepkiler · Reklamlar · Diller","Beiträge · Video · Hashtags · Reaktionen · Anzeigen · Sprachen"],
+      "الحساب":["Account","Hesap","Konto"],
+      "قائمة الحظر":["Block list","Engelleme listesi","Blockierliste"],
+      "لغة":["Language","Dil","Sprache"],
+      "أخرى":["Other","Diğer","Sonstiges"],
+      "🔊 أصوات التطبيق والهدايا":["🔊 App & gift sounds","🔊 Uygulama ve hediye sesleri","🔊 App- & Geschenkgeräusche"],
+      "🔔 الإشعارات الفورية":["🔔 Instant notifications","🔔 Anlık bildirimler","🔔 Sofortbenachrichtigungen"],
+      "🎙️ إظهار حالتي «متصل الآن»":["🎙️ Show my “online now” status","🎙️ “Şimdi çevrimiçi” durumumu göster","🎙️ Meinen Status „jetzt online“ zeigen"],
+      "تحديث الصفحة":["Refresh page","Sayfayı yenile","Seite aktualisieren"],
+      "جيب آخر نسخة ‹":["Get latest version ›","En son sürümü al ›","Neueste Version holen ›"],
+      "نبذة عنا":["About us","Hakkımızda","Über uns"],
+      "تسجيل الخروج":["Log out","Çıkış yap","Abmelden"],
+      "تبديل الحساب على هالجهاز 🔄":["Switch account on this device 🔄","Bu cihazda hesap değiştir 🔄","Konto auf diesem Gerät wechseln 🔄"],
+      "الكل":["All","Tümü","Alle"],
+      "الدردشة":["Chat","Sohbet","Chat"],
+      "هدايا":["Gifts","Hediyeler","Geschenke"],
+      "مغلف أحمر":["Red envelope","Kırmızı zarf","Roter Umschlag"],
+      "نادي المعجبين":["Fan club","Hayran kulübü","Fanclub"],
+      "ألعاب الغرفة":["Room games","Oda oyunları","Raumspiele"],
+      "ملصقات":["Stickers","Çıkartmalar","Sticker"],
+      "ثيم وصورة الغرفة":["Room theme & photo","Oda teması ve fotoğrafı","Raumthema & Foto"],
+      "مكالمة خاصة":["Private call","Özel arama","Privater Anruf"],
+      "المصباح السحري":["Magic lamp","Sihirli lamba","Zauberlampe"],
+      "إعدادات المايك":["Mic settings","Mikrofon ayarları","Mikrofon-Einstellungen"],
+      "معلومات الغرفة":["Room info","Oda bilgisi","Rauminformationen"],
+      "إعدادات الغرفة":["Room settings","Oda ayarları","Raumeinstellungen"],
+      "الخلفية والكراسي":["Background & seats","Arka plan ve koltuklar","Hintergrund & Sitze"],
+      "المتصلون":["Online users","Çevrimiçi kullanıcılar","Online-Nutzer"],
+      "تصفح التطبيق":["Browse app","Uygulamayı keşfet","App durchsuchen"],
+      "لوحة التحكم":["Control panel","Kontrol paneli","Kontrollpanel"],
+      "مقاعد المايك":["Mic seats","Mikrofon koltukları","Mikrofon-Sitze"],
+      "الإداريين":["Admins","Yöneticiler","Admins"],
+      "القائمة السوداء":["Blacklist","Kara liste","Sperrliste"],
+      "قفل/فتح الغرفة":["Lock/unlock room","Odayı kilitle/aç","Raum sperren/entsperren"],
+      "البث المباشر":["Live broadcast","Canlı yayın","Live-Übertragung"],
+      "منشورات وفيديو":["Posts & video","Gönderiler ve video","Beiträge & Video"],
+      "أدوات":["Tools","Araçlar","Werkzeuge"],
+      "رسائل":["Messages","Mesajlar","Nachrichten"],
+      "ألعاب":["Games","Oyunlar","Spiele"],
+      "هدية":["Gift","Hediye","Geschenk"],
+      "اطلع مايك":["Take mic","Mikrofona çık","Mikrofon nehmen"],
+      "دردشة":["Chat","Sohbet","Chat"],
+      "🧭 تصفح التطبيق":["🧭 Browse app","🧭 Uygulamayı keşfet","🧭 App durchsuchen"],
+      "الغرف والترتيب":["Rooms & rankings","Odalar ve sıralamalar","Räume & Ranglisten"],
+      "اللوبي والغرف المباشرة":["Lobby & live rooms","Lobi ve canlı odalar","Lobby & Live-Räume"],
+      "أبطال الأسبوع":["Week champions","Haftanın şampiyonları","Wochensieger"],
+      "الترتيب العام":["General ranking","Genel sıralama","Gesamtrangliste"],
+      "ترتيب الثروة":["Wealth ranking","Servet sıralaması","Vermögensrangliste"],
+      "أغنى الحسابات":["Richest accounts","En zengin hesaplar","Reichste Konten"],
+      "الارتباطات والقرب":["Relationships & closeness","İlişkiler ve yakınlık","Beziehungen & Nähe"],
+      "حسابي":["My account","Hesabım","Mein Konto"],
+      "بروفايلي":["My profile","Profilim","Mein Profil"],
+      "صفحتي وكل شي عني":["My page & everything about me","Sayfam ve hakkımdaki her şey","Meine Seite & alles über mich"],
+      "محادثاتي الخاصة":["My private chats","Özel sohbetlerim","Meine privaten Chats"],
+      "الإشعارات":["Notifications","Bildirimler","Benachrichtigungen"],
+      "كل التنبيهات":["All alerts","Tüm bildirimler","Alle Hinweise"],
+      "حسابي والحظر":["My account & blocking","Hesabım ve engelleme","Mein Konto & Blockieren"],
+      "تعديل البروفايل":["Edit profile","Profili düzenle","Profil bearbeiten"],
+      "الاسم والصورة":["Name & photo","İsim ve fotoğraf","Name & Foto"],
+      "نقاط خبرتي":["My XP points","XP puanlarım","Meine XP-Punkte"],
+      "الأوسمة":["Badges","Rozetler","Abzeichen"],
+      "شاراتي":["My badges","Rozetlerim","Meine Abzeichen"],
+      "مستويات العضوية":["Membership levels","Üyelik seviyeleri","Mitgliedschaftsstufen"],
+      "ترفيه وتسوق":["Fun & shopping","Eğlence ve alışveriş","Spaß & Shopping"],
+      "إطارات ودخوليات وهدايا":["Frames, entrances & gifts","Çerçeveler, girişler ve hediyeler","Rahmen, Auftritte & Geschenke"],
+      "ألعاب العملات":["Coin games","Para oyunları","Münzspiele"],
+      "مهام يومية وعجلة":["Daily tasks & wheel","Günlük görevler ve çark","Tägliche Aufgaben & Rad"],
+      "مكافأة الشحن":["Top-up reward","Bakiye ödülü","Auflade-Belohnung"],
+      "صناديق شهرية":["Monthly boxes","Aylık kutular","Monatliche Boxen"],
+      "مركز الأعمال":["Business center","İş merkezi","Business-Center"],
+      "مكافآت يومية":["Daily rewards","Günlük ödüller","Tägliche Belohnungen"],
+      "وكالات وشحن":["Agencies & top-up","Ajanslar ve bakiye","Agenturen & Aufladung"],
+      "وكالتي والأعضاء":["My agency & members","Ajansım ve üyeler","Meine Agentur & Mitglieder"],
+      "اشحن عملاتك":["Top up your coins","Paralarını yükle","Lade deine Münzen auf"],
+      "المنشورات والفيديو":["Posts & video","Gönderiler ve video","Beiträge & Video"],
+      "هاشتاغ وتفاعلات وإعلانات ولغات":["Hashtags, reactions, ads & languages","Etiketler, tepkiler, reklamlar ve diller","Hashtags, Reaktionen, Anzeigen & Sprachen"],
+      "🔍 ابحث بالآيدي (1 أو ٨٨٨٠٠١) أو بالاسم…":["🔍 Search by ID (1 or 888001) or name…","🔍 ID (1 veya 888001) veya isimle ara…","🔍 Nach ID (1 oder 888001) oder Name suchen…"],
+      "اكتب رسالة أو تعليق على صورة…":["Write a message or photo comment…","Mesaj veya fotoğraf yorumu yaz…","Nachricht oder Foto-Kommentar schreiben…"],
+      "مرحباً بك في حلا شات":["Welcome to Hala Chat","Hala Chat'e hoş geldin","Willkommen bei Hala Chat"],
+      "منصّة الغرف الصوتية العربية — أنشئ حسابك الآن واستمتع بمعرّف فريد ورصيدك الخاص وغرفك المحفوظة على جميع أجهزتك.":["The Arabic voice-room platform — create your account now and enjoy a unique ID, your own balance and rooms saved across your devices.","Arapça sesli oda platformu — hesabını şimdi oluştur, benzersiz ID, kendi bakiyen ve tüm cihazlarında kayıtlı odalarının keyfini çıkar.","Die arabische Sprachraum-Plattform — erstelle jetzt dein Konto und genieße eine einzigartige ID, dein eigenes Guthaben und auf allen Geräten gespeicherte Räume."],
+      "🪪 معرّف فريد":["🪪 Unique ID","🪪 Benzersiz ID","🪪 Einzigartige ID"],
+      "🪙 رصيد محفوظ":["🪙 Saved balance","🪙 Kayıtlı bakiye","🪙 Gespeichertes Guthaben"],
+      "🔐 حساب آمن":["🔐 Secure account","🔐 Güvenli hesap","🔐 Sicheres Konto"],
+      "إنشاء حساب جديد":["Create new account","Yeni hesap oluştur","Neues Konto erstellen"],
+      "تسجيل الدخول":["Log in","Giriş yap","Anmelden"],
+      "الاسم المستعار":["Nickname","Takma ad","Spitzname"],
+      "مثال: أبو سامر":["Example: Abu Samer","Örnek: Abu Samer","Beispiel: Abu Samer"],
+      "كلمة المرور":["Password","Şifre","Passwort"],
+      "عندك حساب؟ تسجيل الدخول":["Already have an account? Log in","Hesabın var mı? Giriş yap","Schon ein Konto? Anmelden"],
+      "أو تابع عبر":["Or continue with","Veya şununla devam et","Oder weiter mit"],
+      "للمشرف العام:":["For the general admin:","Genel yönetici için:","Für den General-Admin:"],
+      "تسجيل الدخول إلى لوحة التحكم":["Log in to control panel","Kontrol paneline giriş yap","In Kontrollpanel anmelden"]
+    };
+    var originalText = new WeakMap(), originalAttr = new WeakMap();
+    function staticTranslation(text){
+      var row = STATIC_I18N[text];
+      if(!row) return null;
+      var idx = lang() === "en" ? 0 : lang() === "tr" ? 1 : lang() === "de" ? 2 : -1;
+      return idx === -1 ? text : row[idx];
+    }
+    function translateStatic(){
+      var roots = [".app-head",".hero","#mainNav","#bottomNav","#viewRooms",".me-list",".signup-overlay",".logout-overlay",
+        "#viewSettings","#viewBrowse","#roomView .chat-tabs","#roomView .room-tools","#roomView .gold-bar"];
+      roots.forEach(function(sel){
+        document.querySelectorAll(sel).forEach(function(root){
+          if(!root || root.closest("#stage3Page")) return;
+          var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+            acceptNode:function(node){
+              var p = node.parentElement;
+              if(!p || /SCRIPT|STYLE|TEXTAREA/.test(p.tagName)) return NodeFilter.FILTER_REJECT;
+              if(p.closest && p.closest("#stage3Page,#stage3Lobby,#stage3LobbyAd,#chat,.live-status,.lh-live,.coins,.lh-coins,.topbar .who,#searchResults,#rooms"))
+                return NodeFilter.FILTER_REJECT;
+              return NodeFilter.FILTER_ACCEPT;
+            }
+          });
+          var nodes = [], node;
+          while((node = walker.nextNode())) nodes.push(node);
+          nodes.forEach(function(n){
+            if(!originalText.has(n)) originalText.set(n, n.nodeValue);
+            var orig = originalText.get(n), trimmed = String(orig || "").trim();
+            var translated = staticTranslation(trimmed);
+            if(translated !== null) n.nodeValue = String(orig).replace(trimmed, translated);
+            else if(lang() === "ar") n.nodeValue = orig;
+          });
+          root.querySelectorAll("[placeholder],[title],[aria-label]").forEach(function(el){
+            if(el.closest && el.closest("#stage3Page,#stage3Lobby,#stage3LobbyAd")) return;
+            if(!originalAttr.has(el)) originalAttr.set(el, {
+              placeholder:el.getAttribute("placeholder"), title:el.getAttribute("title"),
+              aria:el.getAttribute("aria-label")
+            });
+            var orig = originalAttr.get(el);
+            [["placeholder",orig.placeholder],["title",orig.title],["aria-label",orig.aria]].forEach(function(pair){
+              if(pair[1] == null) return;
+              var translated = staticTranslation(String(pair[1]).trim());
+              if(translated !== null) el.setAttribute(pair[0], translated);
+              else if(lang() === "ar") el.setAttribute(pair[0], pair[1]);
+            });
+          });
+        });
+      });
+    }
+    function syncSettingsLanguage(){
+      var current = LANGS.filter(function(x){ return x.id === lang(); })[0] || LANGS[0];
+      var end = $("setLangEnd");
+      if(end) end.textContent = current.native + " ‹";
+      document.querySelectorAll(".lang-opt").forEach(function(b){
+        var on = b.getAttribute("data-lang") === lang();
+        b.classList.toggle("on", on);
+        var meta = LANGS.filter(function(x){ return x.id === b.getAttribute("data-lang"); })[0];
+        if(meta) b.innerHTML = meta.flag + " " + s3Esc(meta.native) +
+          (on ? ' <span style="margin-inline-start:auto">✓</span>' : "");
+      });
+    }
+    function setLanguage(code, announce){
+      S.lang = ["ar","en","tr","de"].indexOf(code) !== -1 ? code : "ar";
+      save();
+      document.documentElement.lang = lang();
+      document.documentElement.dir = lang() === "ar" ? "rtl" : "ltr";
+      document.body.setAttribute("data-hala-lang", lang());
+      syncSettingsLanguage();
+      translateStatic();
+      renderLobbySocial();
+      renderLobbyAd(false);
+      renderRoomSuggested();
+      var page = $("stage3Page");
+      if(page){
+        page.setAttribute("dir", lang() === "ar" ? "rtl" : "ltr");
+        refreshStage3("s3SecLanguages");
+      }
+      if(announce){
+        var current = LANGS.filter(function(x){ return x.id === lang(); })[0] || LANGS[0];
+        toast(current.flag + " " + t("languageApplied") + " · " + current.native);
+        sndGift();
+      }
+    }
+    document.addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest(".lang-opt") : null;
+      if(!b) return;
+      e.preventDefault(); e.stopPropagation();
+      setLanguage(b.getAttribute("data-lang") || "ar", true);
+    }, true);
+    var _showViewS3 = showView;
+    showView = function(name){
+      _showViewS3(name);
+      setTimeout(translateStatic, 40);
+    };
+    setInterval(function(){ if(lang() !== "ar") translateStatic(); }, 2500);
+    if(!reducedMotion){
+      adTimer = setInterval(function(){
+        if(document.hidden || S.adsHidden || !$("stage3LobbyAd")) return;
+        S.adIdx++; save(); renderLobbyAd(true);
+      }, 9000);
+    }
+    var lobbyHost = document.querySelector("#viewRooms .cp-wide-banner");
+    if(lobbyHost && lobbyHost.parentNode && window.MutationObserver){
+      new MutationObserver(function(){ ensureLobbyOrder(); })
+        .observe(lobbyHost.parentNode, { childList:true });
+    }
+    renderLobbySocial();
+    renderLobbyAd(true);
+    renderRoomSuggested();
+    setLanguage(S.lang, false);
   })();
 
   liveConnect();
