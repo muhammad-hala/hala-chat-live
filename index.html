@@ -19070,7 +19070,8 @@
   var VX_KEY = "hala-chat-video-v1";
   var vx = { signin:{ last:"", streak:0, claimed:"" }, host:{ micMin:0, claimed:{} },
     levelClaimed:{}, badgeClaimed:{}, recharge:{ month:"", total:0, claimed:{} },
-    vipUntil:{}, agencyLogo:{}, agencyReq:{}, comment:"" };
+    vipUntil:{}, agencyLogo:{}, agencyReq:{}, comment:"",
+    stage1:{ month:"", hostGifts:0, hostLog:[], redeemPts:0, redeemLog:[], vipHistory:[] } };
   (function vxRestore(){
     var s = lsReadJSON(VX_KEY);
     if(s && typeof s === "object" && Number(s.id) === Number(myAccountId) && s.data){
@@ -25905,6 +25906,271 @@
     if(typeof ensureChessOwner === "function" && ensureChessOwner()){
       if(typeof renderStore === "function") renderStore();
       if(typeof renderShop === "function") renderShop();
+    }
+  })();
+
+
+  /* ===== المرحلة 1: مضيفين ووكالات ورواتب واسترداد + خطط VIP وسجلها + متجر ومستويات =====
+     بينبنى فوق الموجود بدون تغيير ترتيبه: أرباح المضيف من الهدايا الواصلة إله فعلياً
+     (توزيع 60/20/20)، نقاط استرداد بتنصرف بعملات التطبيق، وسجل اشتراكات VIP. */
+  (function stage1(){
+    if(!vx.stage1 || typeof vx.stage1 !== "object")
+      vx.stage1 = { month:"", hostGifts:0, hostLog:[], redeemPts:0, redeemLog:[], vipHistory:[] };
+    var S = vx.stage1;
+    if(!Array.isArray(S.hostLog)) S.hostLog = [];
+    if(!Array.isArray(S.redeemLog)) S.redeemLog = [];
+    if(!Array.isArray(S.vipHistory)) S.vipHistory = [];
+    S.hostGifts = Number(S.hostGifts) || 0;
+    S.redeemPts = Number(S.redeemPts) || 0;
+    /* أهداف مستويات الراتب الـ19 — نفس جدول صفحة الرواتب */
+    var SALARY_TARGETS = [10000,25000,50000,100000,200000,350000,550000,800000,1200000,
+      1800000,2600000,3800000,5500000,8000000,11000000,15000000,20000000,27000000,36000000];
+    function s1Month(){
+      var m = vxMonth();
+      if(S.month !== m){
+        if(S.month && S.hostGifts > 0)
+          S.hostLog.unshift({ t:Date.now(), from:"دورة " + S.month, value:S.hostGifts, host:Math.floor(S.hostGifts * .6), cycle:true });
+        S.month = m; S.hostGifts = 0;
+        S.hostLog = S.hostLog.slice(0, 50);
+        vxSave();
+      }
+    }
+    s1Month();
+    function s1Level(){
+      var lvl = 0, next = null;
+      SALARY_TARGETS.forEach(function(t, i){ if(S.hostGifts >= t) lvl = i + 1; else if(next === null) next = t; });
+      return { lvl:lvl, next:next };
+    }
+    function s1Date(t){
+      try{ return new Date(t).toLocaleDateString("ar", { day:"numeric", month:"numeric", year:"numeric" }); }
+      catch(e){ return ""; }
+    }
+    function s1Box(id){
+      var old = $(id); if(old) old.remove();
+      var d = document.createElement("div"); d.id = id; return d;
+    }
+
+    /* --- أرباح المضيف: كل هدية واصلة إليّ بتنحسب 60% نقاط استرداد --- */
+    var _onGiftEnergyS1 = onGiftEnergy;
+    onGiftEnergy = function(fromName, totalPrice, recipients, perRecipientValue){
+      _onGiftEnergyS1(fromName, totalPrice, recipients, perRecipientValue);
+      try{
+        if(!fromName || fromName === ME) return;
+        var mine = (recipients || []).some(function(p){ return p && p.name === ME; });
+        if(!mine) return;
+        var value = Math.max(0, Math.floor(perRecipientValue || totalPrice || 0));
+        if(value < 1) return;
+        s1Month();
+        var hostShare = Math.floor(value * .6);
+        S.hostGifts += value;
+        S.redeemPts += hostShare;
+        S.hostLog.unshift({ t:Date.now(), from:String(fromName), value:value, host:hostShare });
+        S.hostLog = S.hostLog.slice(0, 50);
+        if(myAgencyId && typeof addAgencyPoints === "function") addAgencyPoints(Math.floor(value * .2));
+        vxSave();
+        toast("🎙️ هدية واصلة: حصتك كمضيف 60% = " + fmt(hostShare) + " نقطة استرداد (مجموعك " + fmt(S.redeemPts) + ")");
+        var bv = $("viewBusiness");
+        if(bv && !bv.classList.contains("hidden")) renderBusiness();
+      }catch(e){}
+    };
+
+    /* --- الاسترداد: كل 10,000 نقطة = 5,000 عملة (10,000 نقطة = 0.50$ و1$ = 10,000 عملة) --- */
+    function s1Redeem(pts){
+      pts = Math.floor(pts);
+      if(pts < 100){ toast("الحد الأدنى للاسترداد 100 نقطة — نقاطك هلأ " + fmt(S.redeemPts)); sndError(); return; }
+      if(pts > S.redeemPts){ toast("نقاطك " + fmt(S.redeemPts) + " ما بتكفي استرداد " + fmt(pts) + " نقطة"); sndError(); return; }
+      var coinsOut = Math.floor(pts / 2);
+      S.redeemPts -= pts;
+      S.redeemLog.unshift({ t:Date.now(), pts:pts, coins:coinsOut });
+      S.redeemLog = S.redeemLog.slice(0, 50);
+      vxSave();
+      vxCoinsAdd(coinsOut, "💱 استرديت " + fmt(pts) + " نقطة بـ" + fmt(coinsOut) + " عملة انضافت لرصيدك المحفوظ");
+      addNotification("💱 استرداد نقاط المضيف", "استرديت " + fmt(pts) + " نقطة بـ" + fmt(coinsOut) + " عملة تطبيق.", "💼", "business");
+      renderBusiness();
+    }
+
+    /* --- مركز الأعمال: قسم المضيف والراتب والاسترداد بعد الموجود --- */
+    var _renderBusinessS1 = renderBusiness;
+    renderBusiness = function(){
+      _renderBusinessS1();
+      var view = $("viewBusiness"); if(!view) return;
+      s1Month();
+      var lv = s1Level();
+      var myAg = AGENCIES.filter(function(x){ return x.id === myAgencyId; })[0];
+      var pct = lv.next ? Math.min(100, Math.round(S.hostGifts / lv.next * 100)) : 100;
+      var box = s1Box("stage1BusinessBox");
+      box.innerHTML =
+        '<div class="sec-title" style="margin-top:22px">🎙️ أرباحي كمضيف — دورة ' + esc(S.month) + '</div>' +
+        '<p class="sound-hint" style="margin-top:-6px">كل هدية مؤهلة بتوصلك عالمايك بتتوزع: مضيف 60% نقاط استرداد إلك · وكالة 20% · تطبيق 20%. هدايا الحظ والألعاب برّا التوزيع.</p>' +
+        '<div class="vx-row"><span style="font-size:28px" aria-hidden="true">🎁</span>' +
+        '<span class="vx-body"><b>هدايا وصلتني: ' + fmt(S.hostGifts) + '</b><small>' +
+        (lv.lvl ? "مستوى راتبك الحالي: " + lv.lvl + " من 19" : "لسا ما وصلت مستوى الراتب 1 (هدف " + fmt(SALARY_TARGETS[0]) + ")") +
+        (lv.next ? " · باقيلك " + fmt(lv.next - S.hostGifts) + " للهدف الجاي " + fmt(lv.next) : " · وصلت أعلى مستوى 👑") +
+        '</small><span class="vx-bar" style="display:block"><i style="width:' + pct + '%"></i></span></span>' +
+        '<span class="vx-val">' + (lv.lvl ? "Lv." + lv.lvl : "—") + '</span></div>' +
+        '<div class="vx-row"><span style="font-size:28px" aria-hidden="true">🏢</span>' +
+        '<span class="vx-body"><b>' + (myAg ? "وكالتي: " + esc(myAg.name) : "مو منضم لوكالة") + '</b><small>' +
+        (myAg ? "الصاحب: " + esc(myAg.owner) + " · " + myAg.members.length + " عضو · نقاط الوكالة " + fmt(myAg.points) + " — حصة الوكالة 20% من هداياك بتزيد نقاطها"
+              : "بدون وكالة حصة الـ20% بتروح للتطبيق، ومستواك وراتبك ما بيتأثروا. انضم أو أنشئ وكالة من قسم الوكالات") +
+        '</small></span></div>' +
+        '<div class="sec-title" style="margin-top:22px">💱 استرداد نقاط المضيف</div>' +
+        '<div class="vx-row"><span style="font-size:28px" aria-hidden="true">💱</span>' +
+        '<span class="vx-body"><b>نقاط الاسترداد: ' + fmt(S.redeemPts) + ' نقطة</b>' +
+        '<small>كل 10,000 نقطة = 5,000 عملة تطبيق بتنضاف لرصيدك المحفوظ فوراً (الصرف النقدي قيد التفعيل). الحد الأدنى 100 نقطة.</small></span>' +
+        '<span class="vx-val">🪙 ' + fmt(Math.floor(S.redeemPts / 2)) + '</span></div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px">' +
+        '<button type="button" class="vx-claim" id="s1Redeem10k"' + (S.redeemPts >= 10000 ? "" : " disabled") + '>استرد 10,000 نقطة</button>' +
+        '<button type="button" class="vx-claim" id="s1RedeemAll"' + (S.redeemPts >= 100 ? "" : " disabled") + '>استرد كل نقاطي</button></div>' +
+        '<div class="sec-title" style="margin-top:22px">🧾 سجل هدايا المضيف والاسترداد</div>' +
+        (S.hostLog.length || S.redeemLog.length
+          ? S.hostLog.slice(0, 10).map(function(g){
+              return '<div class="vx-row"><span style="font-size:24px" aria-hidden="true">' + (g.cycle ? "📅" : "🎁") + '</span>' +
+                '<span class="vx-body"><b>' + (g.cycle ? "إغلاق دورة " + esc(String(g.from).replace("دورة ", "")) : "هدية من " + esc(g.from)) + ' — ' + fmt(g.value) + '</b>' +
+                '<small>' + s1Date(g.t) + ' · حصتك 60%: ' + fmt(g.host) + ' نقطة</small></span></div>';
+            }).join("") +
+            S.redeemLog.slice(0, 5).map(function(r){
+              return '<div class="vx-row"><span style="font-size:24px" aria-hidden="true">💱</span>' +
+                '<span class="vx-body"><b>استرداد ' + fmt(r.pts) + ' نقطة</b>' +
+                '<small>' + s1Date(r.t) + ' · انضاف لرصيدك ' + fmt(r.coins) + ' عملة</small></span></div>';
+            }).join("")
+          : '<div class="agent-card"><b>لسا ما وصلك هدايا هالدورة.</b><div style="font-size:13px;color:var(--ink2);line-height:1.8;margin-top:4px">اطلع عالمايك بأي غرفة، وكل هدية بتوصلك بتظهر هون مع حصتك ونقاط استردادك.</div></div>') +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' +
+        '<button type="button" class="mini-btn" id="s1ToSalary">💵 جدول رواتب الـ19 مستوى</button>' +
+        '<button type="button" class="mini-btn" id="s1ToPolicy">📜 سياسة توزيع الأرباح 60/20/20</button>' +
+        '<button type="button" class="mini-btn" id="s1ToAgencies">🏢 الوكالات</button>' +
+        '<button type="button" class="mini-btn" id="s1ToVip">👑 خطط VIP وسجل اشتراكاتي</button></div>';
+      view.appendChild(box);
+      var r10 = $("s1Redeem10k"); if(r10) r10.addEventListener("click", function(){ s1Redeem(10000); });
+      var rAll = $("s1RedeemAll"); if(rAll) rAll.addEventListener("click", function(){ s1Redeem(S.redeemPts); });
+      var ts = $("s1ToSalary"); if(ts) ts.addEventListener("click", function(){ if(window.halaOpenSalary) window.halaOpenSalary(); });
+      var tp = $("s1ToPolicy"); if(tp) tp.addEventListener("click", function(){ if(window.halaOpenPolicy) window.halaOpenPolicy(); });
+      var ta = $("s1ToAgencies"); if(ta) ta.addEventListener("click", function(){ showView("agencies"); });
+      var tv = $("s1ToVip"); if(tv) tv.addEventListener("click", function(){ showView("vip"); });
+    };
+
+    /* --- الوكالات: ملخص حصتي كمضيف بعد تقارير الوكالات الموجودة --- */
+    var _renderAgenciesS1 = renderAgencies;
+    renderAgencies = function(){
+      _renderAgenciesS1();
+      var view = $("viewAgencies"); if(!view) return;
+      s1Month();
+      var box = s1Box("stage1AgencyBox");
+      box.innerHTML = '<div class="admin-sec">🎙️ حصتي كمضيف هالدورة</div>' +
+        '<div class="agent-card"><div style="font-size:13.5px;line-height:1.9">هدايا وصلتني: <b>' + fmt(S.hostGifts) + '</b> · ' +
+        'نقاط استردادي: <b>' + fmt(S.redeemPts) + ' نقطة</b> (🪙 ' + fmt(Math.floor(S.redeemPts / 2)) + ' عملة) · ' +
+        'مستوى راتبي: <b>' + (s1Level().lvl ? s1Level().lvl + " من 19" : "لسا قبل المستوى 1") + '</b></div>' +
+        '<button type="button" class="btn-primary" id="s1AgencyToBiz" style="width:100%;margin-top:10px">💼 أرباحي واستردادي بمركز الأعمال</button></div>';
+      view.appendChild(box);
+      var b = $("s1AgencyToBiz"); if(b) b.addEventListener("click", function(){ showView("business"); });
+    };
+
+    /* --- VIP: الخطط كلها + سجل الاشتراكات بعد صفحة المستوى المختار --- */
+    function s1LogVip(kind, tier, price, who){
+      var now = Date.now();
+      var last = S.vipHistory[0];
+      if(last && now - last.t < 2000 && last.kind === kind && last.tier === tier && last.price === price) return;
+      S.vipHistory.unshift({ t:now, kind:kind, tier:tier, price:price, who:who || "" });
+      S.vipHistory = S.vipHistory.slice(0, 50);
+      vxSave();
+    }
+    var _renderVipPageS1 = renderVipPage;
+    renderVipPage = function(){
+      _renderVipPageS1();
+      var body = $("vipPageBody"); if(!body) return;
+      var tierId = vipPageTier;
+      var tier = VIP_TIERS.filter(function(x){ return x.id === tierId; })[0];
+      var beforeUntil = tier ? (vx.vipUntil[tier.id] || 0) : 0;
+      var beforeCoins = coins;
+      var buy = $("vipBuyBtn");
+      if(buy && tier) buy.addEventListener("click", function(){
+        setTimeout(function(){
+          if((vx.vipUntil[tier.id] || 0) > beforeUntil){
+            s1LogVip(beforeUntil > Date.now() ? "تجديد" : "تفعيل", tier.name, tier.price, ME);
+            renderVipPage();
+          }
+        }, 60);
+      });
+      var gift = $("vipGiftBtn");
+      if(gift && tier) gift.addEventListener("click", function(){
+        var sel = $("vipGiftFriend");
+        var who = sel ? sel.value : "";
+        setTimeout(function(){
+          if(coins < beforeCoins){ s1LogVip("إهداء", tier.name, tier.price, who); renderVipPage(); }
+        }, 60);
+      });
+      var box = s1Box("stage1VipBox");
+      box.innerHTML = '<div class="sec-title" style="margin-top:22px">👑 خطط VIP — الأسعار والمدة</div>' +
+        VIP_TIERS.map(function(t){
+          var days = vipDaysLeft(t.id);
+          return '<div class="vx-row' + (vipTier === t.id ? " me" : "") + '"><span style="font-size:26px" aria-hidden="true">' + t.icon + '</span>' +
+            '<span class="vx-body"><b>' + esc(t.name) + (vipTier === t.id ? " ✓ خطتك" : "") + '</b>' +
+            '<small>' + fmt(t.price) + ' عملة / 30 يوم' + (days ? " · باقي إلك " + days + " يوم بهالمستوى" : "") + ' · ' + esc(t.desc) + '</small></span>' +
+            '<span class="vx-val">🪙 ' + fmt(t.price) + '</span></div>';
+        }).join("") +
+        '<div class="sec-title" style="margin-top:22px">🧾 سجل اشتراكاتي VIP</div>' +
+        (S.vipHistory.length
+          ? S.vipHistory.slice(0, 15).map(function(h){
+              return '<div class="vx-row"><span style="font-size:24px" aria-hidden="true">👑</span>' +
+                '<span class="vx-body"><b>' + esc(h.kind) + ' ' + esc(h.tier) + (h.who && h.who !== ME ? " إلى " + esc(h.who) : "") + '</b>' +
+                '<small>' + s1Date(h.t) + ' · ' + fmt(h.price) + ' عملة / 30 يوم</small></span></div>';
+            }).join("")
+          : '<div class="agent-card"><b>لسا ما عندك اشتراكات VIP مسجلة.</b><div style="font-size:13px;color:var(--ink2);line-height:1.8;margin-top:4px">بس تفعّل أو تجدّد أو تهدي أي مستوى، بيظهر هون بتاريخه وسعره.</div></div>');
+      body.appendChild(box);
+    };
+
+    /* --- المتجر: ملخص ملكيتي وروابط المستوى وVIP بعد شبكة المنتجات --- */
+    var _renderStoreS1 = renderStore;
+    renderStore = function(){
+      _renderStoreS1();
+      var grid = $("hsGrid"); if(!grid || !grid.parentNode) return;
+      var owned = 0, active = 0;
+      try{ owned = Object.keys(storeOwned || {}).filter(function(k){ return storeOwned[k]; }).length; }catch(e){}
+      try{ active = Object.keys(storeActive || {}).filter(function(k){ return storeActive[k]; }).length; }catch(e){}
+      var box = s1Box("stage1StoreBox");
+      box.style.cssText = "margin:12px 0 4px";
+      box.innerHTML = '<div class="vx-row"><span style="font-size:26px" aria-hidden="true">🛍️</span>' +
+        '<span class="vx-body"><b>ملكيتي: ' + fmt(owned) + ' منتج · مفعّل: ' + fmt(active) + '</b>' +
+        '<small>مستواي Lv.' + xpLevel + (vipTier ? " · خطتي " + esc((vipObj() || {}).name || "VIP") : " · بدون VIP") +
+        ' · نقاط استرداد المضيف: ' + fmt(S.redeemPts) + ' نقطة</small></span></div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+        '<button type="button" class="mini-btn" id="s1StoreLevel">⭐ صفحتي بالمستويات</button>' +
+        '<button type="button" class="mini-btn" id="s1StoreVip">👑 خطط VIP وسجلها</button>' +
+        '<button type="button" class="mini-btn" id="s1StoreBiz">💼 أرباح المضيف والاسترداد</button></div>';
+      grid.parentNode.insertBefore(box, grid);
+      var bl = $("s1StoreLevel"); if(bl) bl.addEventListener("click", function(){ showView("level"); });
+      var bv2 = $("s1StoreVip"); if(bv2) bv2.addEventListener("click", function(){ showView("vip"); });
+      var bb = $("s1StoreBiz"); if(bb) bb.addEventListener("click", function(){ showView("business"); });
+    };
+
+    /* --- المستويات: مستوى راتب المضيف بعد امتيازات المستوى الموجودة --- */
+    var _renderLevelPageS1 = renderLevelPage;
+    renderLevelPage = function(){
+      _renderLevelPageS1();
+      var view = $("viewLevel"); if(!view) return;
+      s1Month();
+      var lv = s1Level();
+      var box = s1Box("stage1LevelBox");
+      box.innerHTML = '<div class="sec-title" style="margin-top:22px">🎙️ مستوى راتبي كمضيف</div>' +
+        '<div class="vx-row"><span style="font-size:28px" aria-hidden="true">💵</span>' +
+        '<span class="vx-body"><b>' + (lv.lvl ? "مستوى الراتب " + lv.lvl + " من 19" : "لسا قبل مستوى الراتب 1") + '</b>' +
+        '<small>هدايا هالدورة: ' + fmt(S.hostGifts) +
+        (lv.next ? " · باقيلك " + fmt(lv.next - S.hostGifts) + " لهدف " + fmt(lv.next) : " · أعلى هدف محقق 👑") +
+        ' · نقاط استردادك: ' + fmt(S.redeemPts) + ' نقطة</small></span>' +
+        '<span class="vx-val">' + (lv.lvl ? "Lv." + lv.lvl : "—") + '</span></div>' +
+        '<button type="button" class="btn-primary" id="s1LevelToBiz" style="width:100%;min-height:3rem">💼 أرباحي واستردادي بمركز الأعمال</button>';
+      view.appendChild(box);
+      var b = $("s1LevelToBiz"); if(b) b.addEventListener("click", function(){ showView("business"); });
+    };
+
+    /* --- صف بروفايل جديد بآخر القائمة — ترتيب الموجود ما بيتغير --- */
+    var meList = document.querySelector(".me-list");
+    if(meList && !meList.querySelector("[data-stage1-host]")){
+      var row = document.createElement("button");
+      row.className = "me-row"; row.type = "button"; row.setAttribute("data-stage1-host", "1");
+      row.innerHTML = '<span class="mr-ic" style="background:linear-gradient(135deg,#0f766e,#f59e0b)">🎙️</span>' +
+        '<span>أرباح المضيف والاسترداد<span class="mr-sub">راتبك ووكالتك ونقاط استردادك وسجل VIP</span></span><span class="mr-end">‹</span>';
+      row.addEventListener("click", function(){ showView("business"); });
+      meList.appendChild(row);
     }
   })();
 
