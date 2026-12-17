@@ -7300,6 +7300,12 @@
      غرفك المحفوظة على جهازك متل قبل، وبتتسجل بس يرجع الخادم. */
   var registryLoaded = false;
   var registryLoading = false;
+  var registryLoadingSince = 0;
+  var registryLoadSeq = 0;
+  var registryFailures = 0;
+  var registryRetryTimer = null;
+  var registryLastLoadedAt = 0;
+  var registryRoomIds = {};
   var roomRegAuthWarned = false;
   function validCoverUrl(u){
     return typeof u === "string" && u.length < 400000 &&
@@ -7389,7 +7395,10 @@
          ومنرجّع آيديها لآيدي الخادم فوراً. */
       var existing = rooms.filter(function(r){ return Number(r.roomId) === rid; })[0] ||
         (ownerId > 0 ? rooms.filter(function(r){
-          return r.mine && Number(r.ownerId || 0) === ownerId;
+          /* غرفة محلية لنفس المالك بس باسم/آيدي مختلف ما بتاخد مكان
+             غرفة الخادم: كونان 1 لازم تظهر باسمها، وكايتو كيد 3 باسمها */
+          return r.mine && Number(r.ownerId || 0) === ownerId &&
+            (!r.roomId || Number(r.roomId) === rid || r.name === name);
         })[0] : null);
       var isMine = !!myRole && ownerId > 0 && Number(ownerId) === Number(serverAccountId());
       if(existing){
@@ -7404,32 +7413,37 @@
           existing.listeners = (typeof rec.listeners === "number" && rec.listeners > 0)
             ? Math.floor(rec.listeners) : 1;
         }
-        if(!existing.mine){
-          existing.name = name; existing.cat = cat;
-          if(rec.mood && ["night","fun","tarab","calm","hype"].indexOf(rec.mood) !== -1) existing.mood = rec.mood;
-          if(validCoverUrl(rec.cover)) existing.cover = rec.cover;
-          if(typeof rec.passcode === "string") existing.passcode = rec.passcode;
-          existing.hasPasscode = !!(rec.hasPasscode || existing.passcode);
-          if(typeof rec.country === "string") existing.country = rec.country.slice(0, 30);
-          if(typeof rec.flag === "string") existing.flag = rec.flag.slice(0, 8);
-          if(typeof rec.cupPoints === "number") existing.cupPoints = Math.max(0, Math.floor(rec.cupPoints));
-          existing.closed = !!rec.closed;
-          if(typeof rec.listeners === "number") existing.listeners = Math.max(1, Math.floor(rec.listeners));
-          if(existing.host && ownerName) existing.host.name = String(ownerName).slice(0, 24);
-        }
+        /* بيانات سجل الخادم هي المرجع للعرض حتى لغرفتي: الاسم والآيدي
+           والمضيف والتصنيف بيظهروا متل ما هنن على الخادم بالضبط */
+        existing.name = name; existing.cat = cat;
+        if(rec.mood && ["night","fun","tarab","calm","hype"].indexOf(rec.mood) !== -1) existing.mood = rec.mood;
+        if(!existing.mood || ["night","fun","tarab","calm","hype"].indexOf(existing.mood) === -1) existing.mood = "fun";
+        if(validCoverUrl(rec.cover)) existing.cover = rec.cover;
+        if(typeof rec.passcode === "string" && rec.passcode) existing.passcode = rec.passcode;
+        existing.hasPasscode = !!(rec.hasPasscode || rec.hasPassword || existing.passcode);
+        if(typeof rec.country === "string" && rec.country) existing.country = rec.country.slice(0, 30);
+        if(typeof rec.flag === "string" && rec.flag) existing.flag = rec.flag.slice(0, 8);
+        if(typeof rec.cupPoints === "number") existing.cupPoints = Math.max(0, Math.floor(rec.cupPoints));
+        existing.closed = !!rec.closed;
+        if(typeof rec.listeners === "number") existing.listeners = Math.max(1, Math.floor(rec.listeners));
+        if(!isFinite(Number(existing.listeners)) || Number(existing.listeners) < 1) existing.listeners = 1;
+        if(!existing.host || typeof existing.host !== "object")
+          existing.host = person(String(ownerName).slice(0, 24), 8);
+        else if(ownerName) existing.host.name = String(ownerName).slice(0, 24);
+        if(!Array.isArray(existing.seaters)) existing.seaters = [];
         return;
       }
       var internalId = rooms.some(function(r){ return r.id === rid; }) ? rid + 500000000 : rid;
       rooms.push({
         id:internalId, roomId:rid, name:name, cat:cat,
-        mood:rec.mood || "fun", hot:!!rec.hot,
+        mood:(["night","fun","tarab","calm","hype"].indexOf(rec.mood) !== -1 ? rec.mood : "fun"), hot:!!rec.hot,
         listeners:(typeof rec.listeners === "number" && rec.listeners > 0) ? Math.floor(rec.listeners) : 1,
         mine:isMine, serverRoom:true, ownerId:ownerId,
         createdAt:rec.createdAt || rid,
         host:person(String(ownerName).slice(0, 24), 8),
         cover:validCoverUrl(rec.cover) ? rec.cover : null,
         passcode:(typeof rec.passcode === "string") ? rec.passcode : "",
-        hasPasscode:!!(rec.hasPasscode || rec.passcode),
+        hasPasscode:!!(rec.hasPasscode || rec.hasPassword || rec.passcode),
         cupPoints:rec.cupPoints || 0, closed:!!rec.closed,
         giftsEnabled:rec.giftsEnabled !== false,
         country:rec.country || "سوريا", flag:rec.flag || "🇸🇾",
@@ -7445,7 +7459,9 @@
       if(r.serverRoom && !r.mine && !seenRoomIds[Number(r.roomId || r.id)]) return false;
       return true;
     });
+    registryRoomIds = seenRoomIds;
     registryLoaded = true;
+    registryLastLoadedAt = Date.now();
     saveMyRooms();
     if(currentRoom && typeof liveJoinRoom === "function" &&
        typeof liveRoomKey !== "undefined" &&
@@ -7454,24 +7470,57 @@
     if(typeof renderRegionRow === "function") renderRegionRow();
     renderRooms(currentCat());
   }
-  function loadRoomRegistry(){
-    if(registryLoading) return;
+  function loadRoomRegistry(force){
+    var now = Date.now();
+    /* طلب علّق على شبكة التلفون ما بيوقف تحديث الغرف كل الجلسة:
+       بعد 15 ثانية بينسمح بطلب جديد، والرد القديم بينتجاهل */
+    if(registryLoading && now - registryLoadingSince < 15000) return;
+    if(!force && registryLoaded && now - registryLastLoadedAt < 8000) return;
+    if(registryRetryTimer){ clearTimeout(registryRetryTimer); registryRetryTimer = null; }
     registryLoading = true;
-    fetch(HALA_SERVER + "/rooms")
+    registryLoadingSince = now;
+    var seq = ++registryLoadSeq;
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 12000) : null;
+    var opts = { cache:"no-store", headers:{ "Accept":"application/json" } };
+    if(ctrl) opts.signal = ctrl.signal;
+    fetch(HALA_SERVER + "/rooms?t=" + now, opts)
       .then(function(r){ if(!r.ok) throw new Error("rooms failed"); return r.json(); })
       .then(function(data){
+        if(timer) clearTimeout(timer);
+        if(seq !== registryLoadSeq) return;
         registryLoading = false;
-        var list = Array.isArray(data) ? data : (data && (data.rooms || data.data)) || [];
+        var list = Array.isArray(data) ? data : (data && (data.rooms || data.data));
+        if(!Array.isArray(list)) throw new Error("rooms shape");
+        registryFailures = 0;
         mergeRegistryRooms(list);
         syncMyRoomsToServer();
       })
       .catch(function(){
+        if(timer) clearTimeout(timer);
+        if(seq !== registryLoadSeq) return;
         registryLoading = false;
-        /* الخادم مو متاح: اللوبي المحلي بيضل شغال، وبنعيد المحاولة */
-        syncMyRoomsToServer();
-        setTimeout(loadRoomRegistry, 30000);
+        /* الخادم مو متاح لحظياً: الغرف الحقيقية اللي وصلت قبل بتضل
+           ظاهرة، وبنعيد المحاولة بسرعة بدل انتظار 30 ثانية */
+        if(typeof renderRooms === "function" && typeof currentCat === "function")
+          renderRooms(currentCat());
+        registryFailures++;
+        var wait = Math.min(30000, 3000 * Math.pow(2, registryFailures - 1));
+        registryRetryTimer = setTimeout(function(){ loadRoomRegistry(true); }, wait);
       });
   }
+  /* رجوعك للتطبيق أو لتبويب الغرف بيجيب سجل الغرف فوراً */
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible") loadRoomRegistry(true);
+  });
+  window.addEventListener("focus", function(){ loadRoomRegistry(); });
+  window.addEventListener("pageshow", function(){ loadRoomRegistry(true); });
+  document.addEventListener("click", function(e){
+    var t = e.target && e.target.closest ?
+      e.target.closest('[data-view="rooms"],[data-back-rooms],[data-go-view="rooms"]') : null;
+    if(t) setTimeout(function(){ loadRoomRegistry(true); }, 0);
+  });
+  loadRoomRegistry(true);
   var CP_LEVELS = [
     { lvl:1, name:"تعارف", need:0, ring:"🤍", next:500 },
     { lvl:2, name:"أصدقاء مقربين", need:500, ring:"💛", next:1500 },
@@ -8202,38 +8251,61 @@
     return '<div class="room-cover has-img"><img class="rc-img" src="' + esc(safeImgSrc(art)) + '" alt="" loading="lazy" /><span class="rc-eq"><i></i><i></i><i></i><i></i><i></i></span></div>';
   }
   function renderRooms(cat){
-    var wrap = $("rooms"); wrap.innerHTML = "";
-    var _list = rooms.filter(function(r){ return r.mine || ((cat==="all" || r.cat===cat) && (moodFilter==="all" || r.mood===moodFilter) && (typeof regionFilter === "undefined" || regionFilter === "all" || (r.country || "سوريا") === regionFilter)); });
-    /* الغرف المنشأة على هالجهاز دايماً بأعلى اللوبي حتى يلاقيها صاحبها فوراً بعد الخروج،
-       وما بتنزل تحت الغرف الرائجة ولا بتختفي بسبب فلتر تصنيف/مزاج/منطقة */
-    var _mine = _list.filter(function(r){ return r.mine; }).sort(function(a,b){ return (b.createdAt||b.id) - (a.createdAt||a.id); });
-    var _rest = _list.filter(function(r){ return !r.mine; });
-    /* غرف سجل الخادم الحقيقية قبل الغرف التجريبية، وبعدين حسب المستمعين */
-    _rest.sort(function(a,b){
-      var sa = a.serverRoom ? 0 : 1, sb = b.serverRoom ? 0 : 1;
-      if(sa !== sb) return sa - sb;
-      if(typeof lobbyMode !== "undefined" && lobbyMode === "hot") return b.listeners - a.listeners;
-      return 0;
+    var wrap = $("rooms"); if(!wrap) return; wrap.innerHTML = "";
+    /* غرف سجل الخادم الحقيقية (كونان 1، قعدة روقان 2، كايتو كيد 3…)
+       إلها الأولوية المطلقة باللوبي: بتظهر أول شي وبترتيب آيديها،
+       وما بيخفيها فلتر تصنيف/مزاج/منطقة عند حساب كونان ID 1،
+       والغرف التجريبية بتختفي من اللوبي بس توصل الحقيقية */
+    var _isId1 = isOwner() || Number(myAccountId) === 1 || Number(serverAccountId()) === 1;
+    function _isRegistryRoom(r){
+      return !!r.serverRoom && (!registryLoaded || !!registryRoomIds[Number(r.roomId || r.id)]);
+    }
+    var _hasLiveRooms = registryLoaded
+      ? rooms.some(_isRegistryRoom)
+      : rooms.some(function(r){ return r.serverRoom && !r.mine; });
+    var _list = rooms.filter(function(r){
+      if(_hasLiveRooms && !r.serverRoom && !r.mine) return false;
+      if(_isId1 && r.serverRoom) return true;
+      if(r.mine) return true;
+      return ((cat==="all" || r.cat===cat) && (moodFilter==="all" || r.mood===moodFilter) && (typeof regionFilter === "undefined" || regionFilter === "all" || (r.country || "سوريا") === regionFilter));
     });
-    _list = _mine.concat(_rest);
+    function _roomRank(r){
+      if(_isRegistryRoom(r)) return 0;
+      if(r.mine) return 1;
+      if(r.serverRoom) return 2;
+      return 3;
+    }
+    _list.sort(function(a,b){
+      var ra = _roomRank(a), rb = _roomRank(b);
+      if(ra !== rb) return ra - rb;
+      if(ra === 0) return Number(a.roomId || a.id) - Number(b.roomId || b.id);
+      if(ra === 1) return (b.createdAt||b.id) - (a.createdAt||a.id);
+      return (b.listeners || 0) - (a.listeners || 0);
+    });
     var _rankById = {};
-    rooms.slice().sort(function(a,b){ return b.listeners - a.listeners; }).slice(0,3).forEach(function(r,i){ _rankById[r.id] = i + 1; });
+    _list.slice().sort(function(a,b){ return (b.listeners || 0) - (a.listeners || 0); }).slice(0,3).forEach(function(r,i){ _rankById[r.id] = i + 1; });
     _list.forEach(function(r){
+      if(!r.host || typeof r.host.name !== "string" || !r.host.name)
+        r.host = person(r.mine ? ME : "مضيف الغرفة", 8);
+      if(!Array.isArray(r.seaters)) r.seaters = [];
+      if(!isFinite(Number(r.listeners)) || Number(r.listeners) < 1) r.listeners = 1;
       var faces = [r.host].concat(r.seaters.filter(Boolean)).slice(0,4).map(function(p){
         if(p.name === ME && myPhoto) return '<span class="f"><img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" /></span>';
-        return '<span class="f" style="background:'+p.color+'">'+esc(p.name.charAt(0))+'</span>';
+        return '<span class="f" style="background:'+(p.color || "#7c3aed")+'">'+esc(String(p.name || "؟").charAt(0))+'</span>';
       }).join("");
       var btn = document.createElement("button");
       btn.className = "room-card";
+      btn.setAttribute("data-room-id", String(r.roomId || r.id));
+      if(r.serverRoom) btn.setAttribute("data-live-room", "1");
       btn.innerHTML =
         '<div class="rc-top">'+ roomCover(r.cat, r.hot, r.cover, r.id) +
           (_rankById[r.id] ? '<span class="rc-rank r' + _rankById[r.id] + '">TOP ' + _rankById[r.id] + '</span>' : '') +
           '<span class="rc-flag">' + esc(r.flag || "🇸🇾") + ' ' + esc(r.country || "سوريا") + '</span>' +
           '<div style="flex:1;min-width:0"><h3>'+esc(r.name)+'</h3><div class="host">المضيف: '+esc(r.host.name)+'</div></div>' +
-          (r.mine ? '<span class="tag hot">' + ((!r.ownerId || r.ownerId === myAccountId) ? '👑 غرفتي' : '🎙️ غرفة محفوظة') + '</span>' : r.closed ? '<span class="tag" style="background:#fde8e8;color:#b91c1c">🔒 مغلقة</span>' : (r.passcode || r.hasPasscode) ? '<span class="tag" style="background:#fef3c7;color:#92400e">🔑 بكلمة سر</span>' : r.serverRoom ? '<span class="tag" style="background:#dcfce7;color:#166534">🌐 غرفة حقيقية</span>' : (r.hot ? '<span class="tag hot">رائجة</span>' : '<span class="tag">'+CATS[r.cat]+'</span>')) +
+          (r.mine ? '<span class="tag hot">' + ((!r.ownerId || Number(r.ownerId) === Number(myAccountId)) ? '👑 غرفتي' : '🎙️ غرفة محفوظة') + '</span>' : r.closed ? '<span class="tag" style="background:#fde8e8;color:#b91c1c">🔒 مغلقة</span>' : (r.passcode || r.hasPasscode) ? '<span class="tag" style="background:#fef3c7;color:#92400e">🔑 بكلمة سر</span>' : r.serverRoom ? '<span class="tag" style="background:#dcfce7;color:#166534">🌐 غرفة حقيقية</span>' : (r.hot ? '<span class="tag hot">رائجة</span>' : '<span class="tag">'+(CATS[r.cat] || CATS.chat)+'</span>')) +
         '</div>' +
         '<div class="rc-meta"><span class="faces">'+faces+'</span>' +
-          '<span class="tag mood-tag">'+MOODS[r.mood]+'</span>' +
+          '<span class="tag mood-tag">'+(MOODS[r.mood] || MOODS.fun)+'</span>' +
           '<span class="m">'+PEOPLE_SVG+' '+fmt(r.listeners)+' مستمع</span>' +
           '<span class="m"><span class="live-dot" style="width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block"></span> مباشر</span>' +
           '<span class="room-id-chip' + (r.roomId === 888001 ? ' goldroom' : '') + '">Room ID: ' + (r.roomId || r.id) + '</span>' +
@@ -16057,7 +16129,7 @@
        POST /auth/google   {credential}   -> {id,name,token}
        POST /auth/facebook {accessToken}  -> {id,name,token}
      الآيديات فريدة من الخادم، وآيدي 1 بيضل للسوبر أدمن بس. */
-  window.HALA_GOOGLE_CLIENT_ID = window.HALA_GOOGLE_CLIENT_ID || "712919767026-ebbk0rd8cni58dh1ddvdvehgtn2rt75m.apps.googleusercontent.com";
+  window.HALA_GOOGLE_CLIENT_ID = window.HALA_GOOGLE_CLIENT_ID || "";
   window.HALA_FACEBOOK_APP_ID = window.HALA_FACEBOOK_APP_ID || "";
   function altMsg(block, msg, ok){
     var el = block ? block.querySelector(".alt-msg") : null;
@@ -17604,8 +17676,8 @@
   if(myRole) loadAccountState();   // مزامنة حساب هالجهاز مع الخادم — وبلا حساب ما في مزامنة أبداً
   loadRoomRegistry();              // سجل غرف الخادم: غرف كل المستخدمين باللوبي
   setInterval(function(){
-    if($("lobby") && !$("lobby").classList.contains("hidden")) loadRoomRegistry();
-  }, 60000);
+    if($("lobby") && !$("lobby").classList.contains("hidden")) loadRoomRegistry(true);
+  }, 30000);
 
   /* ============================================================
      LIVE SERVER — Railway (Socket.IO)
@@ -18112,8 +18184,8 @@
     if(!id || !liveSocket || id === liveSocket.id || rtcPeers[id]) return rtcPeers[id];
     if(typeof RTCPeerConnection === "undefined") return null;
     var pc;
-    try{ pc = new RTCPeerConnection({ iceServers:[{ urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302","stun:stun2.l.google.com:19302","stun:stun.cloudflare.com:3478"] }], iceCandidatePoolSize:4 }); }catch(e){ return null; }
-    var rec = { pc: pc, audio: null, pendingIce: [], restarts: 0, restartTimer: null };
+    try{ pc = new RTCPeerConnection({ iceServers:[{ urls:"stun:stun.l.google.com:19302" }] }); }catch(e){ return null; }
+    var rec = { pc: pc, audio: null };
     rtcPeers[id] = rec;
     if(micStream){
       micStream.getAudioTracks().forEach(function(t){ try{ pc.addTrack(t, micStream); }catch(e){} });
@@ -18130,20 +18202,6 @@
     pc.onicecandidate = function(ev){
       if(ev.candidate && liveSocket) liveSocket.emit("signal", { to:id, data:{ type:"ice", candidate: ev.candidate } });
     };
-    pc.oniceconnectionstatechange = function(){
-      var st = pc.iceConnectionState;
-      if(st === "connected" || st === "completed"){ rec.restarts = 0; return; }
-      if(st !== "failed" && st !== "disconnected") return;
-      if(rec.restartTimer || rec.restarts >= 5) return;
-      rec.restartTimer = setTimeout(function(){
-        rec.restartTimer = null;
-        if(!rtcPeers[id] || pc.signalingState === "closed") return;
-        if(pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed") return;
-        rec.restarts++;
-        if(liveSocket && liveSocket.id < id) rtcForceOffer(id, true);
-        else if(liveSocket) liveSocket.emit("signal", { to:id, data:{ type:"ping-offer", restart:true } });
-      }, st === "failed" ? 600 : 2500);
-    };
     pc.onnegotiationneeded = function(){
       if(!liveSocket || !(liveSocket.id < id)) return;   // smaller socket id offers — both sides agree, no collisions
       if(pc.signalingState !== "stable") return;
@@ -18153,17 +18211,13 @@
     };
     return rec;
   }
-  function rtcForceOffer(id, restart){
+  function rtcForceOffer(id){
     var rec = rtcPeers[id]; if(!rec || !liveSocket) return;
     var pc = rec.pc;
     if(pc.signalingState !== "stable") return;
-    pc.createOffer(restart ? { iceRestart:true } : undefined).then(function(off){ return pc.setLocalDescription(off); }).then(function(){
+    pc.createOffer().then(function(off){ return pc.setLocalDescription(off); }).then(function(){
       if(liveSocket) liveSocket.emit("signal", { to:id, data:{ type:"sdp", sdp: pc.localDescription } });
     }).catch(function(){});
-  }
-  function rtcFlushIce(rec){
-    var q = rec.pendingIce || []; rec.pendingIce = [];
-    q.forEach(function(c){ rec.pc.addIceCandidate(new RTCIceCandidate(c)).catch(function(){}); });
   }
   function rtcHandleSignal(from, data){
     if(!data || !liveJoined) return;
@@ -18172,22 +18226,21 @@
        data.type === "mic-request" || data.type === "mic-approved" || data.type === "mic-declined"){
       roomControlReceive(from, data); return;
     }
-    if(data.type === "ping-offer"){ rtcEnsurePeer(from); rtcForceOffer(from, !!data.restart); return; }
+    if(data.type === "ping-offer"){ rtcEnsurePeer(from); rtcForceOffer(from); return; }
     var rec = rtcEnsurePeer(from); if(!rec) return;
     var pc = rec.pc;
     try{
       if(data.type === "sdp" && data.sdp){
         var desc = new RTCSessionDescription(data.sdp);
         if(data.sdp.type === "offer"){
-          pc.setRemoteDescription(desc).then(function(){ rtcFlushIce(rec); return pc.createAnswer(); }).then(function(ans){ return pc.setLocalDescription(ans); }).then(function(){
+          pc.setRemoteDescription(desc).then(function(){ return pc.createAnswer(); }).then(function(ans){ return pc.setLocalDescription(ans); }).then(function(){
             if(liveSocket) liveSocket.emit("signal", { to:from, data:{ type:"sdp", sdp: pc.localDescription } });
           }).catch(function(){});
         } else if(data.sdp.type === "answer"){
-          if(pc.signalingState !== "stable") pc.setRemoteDescription(desc).then(function(){ rtcFlushIce(rec); }).catch(function(){});
+          if(pc.signalingState !== "stable") pc.setRemoteDescription(desc).catch(function(){});
         }
       } else if(data.type === "ice" && data.candidate){
-        if(pc.remoteDescription) pc.addIceCandidate(new RTCIceCandidate(data.candidate)).catch(function(){});
-        else rec.pendingIce.push(data.candidate);
+        pc.addIceCandidate(new RTCIceCandidate(data.candidate)).catch(function(){});
       }
     }catch(e){ /* signalling is best-effort */ }
   }
@@ -18390,9 +18443,6 @@
       }
     });
     liveSocket.on("signal", function(sg){ rtcHandleSignal(sg.from, sg.data); });
-    liveSocket.on("balance-update", function(){
-      if(window.HALA_BALANCE && window.HALA_BALANCE.refresh) window.HALA_BALANCE.refresh();
-    });
     liveSocket.on("user-meta", function(u){ if(u && window.HALA_SET_USER_META) window.HALA_SET_USER_META(u.name, u.meta); });
     liveSocket.on("error", function(e){ if(e && e.message) toast(e.message); });
   }
