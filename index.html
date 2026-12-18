@@ -29659,7 +29659,7 @@
       '<div class="hog-carrom-wrap"><canvas id="hogCarromCanvas" class="hog-carrom" width="640" height="640"></canvas>'+
       (seat>=0?'<div class="hog-aim">'+
       '<div class="hog-power" aria-hidden="true"><i id="hogCarromPowerBar"></i></div>'+
-      '<small id="hogCarromHint">'+(myTurn?'👆 اسحب الستيك يمين ويسار لتحديد مكانه، بعدين شدّه لتحت لتحديد القوة والاتجاه، واتركه ليضرب':'بانتظار دورك…')+
+      '<small id="hogCarromHint">'+(myTurn?'👆 حرّك المضرب بس من الشريط اللي تحت، واسحب على اللوحة لتحت لتحديد القوة والاتجاه، واتركه ليضرب':'بانتظار دورك…')+
       '<br>أنت '+(seat===0?"الأبيض ⚪":"الأسود ⚫")+
       ' · القطعة ١٠ نقاط · الملكة ٥٠ ولازم تغطيها بقطعة من لونك'+
       (t.carrom.lastShot&&t.carrom.lastShot.note?'<br>'+esc(t.carrom.lastShot.note):'')+'</small></div>'
@@ -29722,7 +29722,7 @@
         pg.addColorStop(0,"#555");pg.addColorStop(.45,"#111");pg.addColorStop(1,"#000");
         ctx.fillStyle=pg;ctx.beginPath();ctx.arc(p[0]*k,p[1]*k,5.25*k,0,6.2832);ctx.fill();
         ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=1.5;ctx.stroke();});
-      var kinds={}; t.carrom.pieces.forEach(function(p){kinds[p.id]=p.kind;});
+      var kinds={0:"queen"}; (t.carrom.pieces||[]).forEach(function(p){kinds[p.id]=p.kind;});for(var ki=1;ki<19;ki++)if(!kinds[ki])kinds[ki]=ki%2?"black":"white";
       // aim guide: dotted line + orange arrow like the screenshots
       if(myTurn){
         var a=carromAim.angle*Math.PI/180, len=13+carromAim.power*0.42;
@@ -29755,7 +29755,7 @@
         var id=pos[0],x=pos[1],y=pos[2];if(x<0)return;
         var q=xy(x,y);x=q[0];y=q[1];
         var kind=id===-1?"striker":kinds[id];
-        var r=(kind==="striker"?2.35:1.82)*k;
+        var r=(kind==="striker"?2.7:2.15)*k;
         ctx.save();
         ctx.fillStyle="rgba(0,0,0,.32)";ctx.beginPath();
         ctx.ellipse(x*k+2,y*k+r*.62,r*.92,r*.38,0,0,6.2832);ctx.fill();
@@ -29789,19 +29789,33 @@
       });
     }
     function finalPositions(){
-      var pos=t.carrom.pieces.filter(function(p){return p.active;}).map(function(p){return [p.id,p.x,p.y];});
-      if(myTurn||t.status==="playing"){
-        var sx=flip?100-carromAim.x:carromAim.x, sy=seat===1?12:88;
-        if(seat>=0&&t.turnSeat===seat) pos.push([-1,sx,sy]);
+      var pieces=(t.carrom&&Array.isArray(t.carrom.pieces))?t.carrom.pieces:[];
+      var pos=pieces.filter(function(p){return p&&p.active!==false&&isFinite(p.x)&&isFinite(p.y);})
+        .map(function(p){return [p.id,Number(p.x),Number(p.y)];});
+      if(!pos.length){ // never show an empty board: fall back to the opening layout
+        pos=[[0,50,50]];
+        for(var i=0;i<6;i++){var a=i*Math.PI/3;pos.push([i+1,50+Math.cos(a)*3.7,50+Math.sin(a)*3.7]);}
+        for(var j=0;j<12;j++){var b=(j+0.5)*Math.PI/6;pos.push([j+7,50+Math.cos(b)*7.4,50+Math.sin(b)*7.4]);}
+      }
+      if(t.status==="playing"&&t.turnSeat>=0){
+        var mine=t.turnSeat===seat;
+        var sx=mine?(flip?100-carromAim.x:carromAim.x):50;
+        var sy=t.turnSeat===1?12:88;
+        pos.push([-1,sx,sy]);
       }
       return pos;
     }
     var shot=t.carrom.lastShot;
+    // Always paint the board+pieces synchronously on every render (incl. turn
+    // switch for the opponent) before any animation, so the canvas can never
+    // sit blank-orange waiting for requestAnimationFrame.
+    try{ draw(finalPositions()); }catch(e){}
     if(shot&&shot.at!==carromAnimAt&&shot.frames&&shot.frames.length>1&&Date.now()-shot.at<15000){
       carromAnimAt=shot.at; carromAnimating=true;
       if(carromRaf)cancelAnimationFrame(carromRaf);
       var frames=shot.frames, start=performance.now(), frameMs=Math.max(16,Math.min(50,2600/frames.length));
       var step=function(now){
+        if(!canvas.isConnected){ carromAnimating=false; carromRaf=0; return; }
         var f=Math.min(frames.length-1,(now-start)/frameMs);
         var i=Math.floor(f), frac=f-i;
         var a=frames[i], b=frames[Math.min(frames.length-1,i+1)];
@@ -29810,13 +29824,17 @@
           if(p[1]<0||q[1]<0) return frac<0.5?p:q;
           return [p[0],p[1]+(q[1]-p[1])*frac,p[2]+(q[2]-p[2])*frac];
         });
-        draw(pos);
+        try{ draw(pos); }catch(e){ try{draw(finalPositions());}catch(e2){} }
         if(f<frames.length-1) carromRaf=requestAnimationFrame(step);
         else { carromAnimating=false; carromRaf=0; if(current&&current.id===t.id)renderGame(); }
       };
       carromRaf=requestAnimationFrame(step);
-    } else { if(shot)carromAnimAt=shot.at; draw(finalPositions()); }
-    window.__hogCarromRedraw=function(){ if(!carromAnimating)draw(finalPositions()); };
+    } else { if(shot)carromAnimAt=shot.at; carromAnimating=false; try{draw(finalPositions());}catch(e){} }
+    window.__hogCarromRedraw=function(){ if(canvas.isConnected&&!carromAnimating){try{draw(finalPositions());}catch(e){}} };
+    // Belt-and-braces repaint after layout/turn change (rAF can be throttled).
+    [60,250,700].forEach(function(ms){ setTimeout(function(){
+      if(canvas.isConnected&&current&&current.id===t.id&&!carromAnimating){
+        try{draw(finalPositions());}catch(e){} } },ms); });
     if(seat<0) return;
     function boardPoint(ev){
       var rect=canvas.getBoundingClientRect();
@@ -29828,7 +29846,7 @@
       if(bar)bar.style.width=Math.round(carromAim.power)+"%";
       var hint=document.getElementById("hogCarromHint");
       if(hint&&carromDrag&&carromDrag.phase==="pull")
-        hint.innerHTML="القوة "+Math.round(carromAim.power)+"٪ — اترك الستيك ليضرب 🎯";
+        hint.innerHTML="القوة "+Math.round(carromAim.power)+"٪ — اترك ليضرب 🎯 (مكان المضرب من الشريط تحت بس)";
     }
     function shoot(){
       carromBeep();
@@ -29841,11 +29859,11 @@
     canvas.onpointerdown=function(ev){
       if(!myTurn)return;
       var pt=boardPoint(ev);
-      // generous touch target around the striker itself
-      if(Math.hypot(pt.x-carromAim.x,pt.y-88)>11)return;
       ev.preventDefault();
       try{canvas.setPointerCapture(ev.pointerId);}catch(e){}
-      carromDrag={phase:"position",pullX:pt.x,pullY:pt.y,grabDx:carromAim.x-pt.x};
+      // Board touch is ONLY for aiming: striker position comes solely from
+      // the bottom slider, so x is frozen for the whole drag.
+      carromDrag={phase:"pull",startX:pt.x,startY:pt.y,pullX:carromAim.x,pullY:88,fixedX:carromAim.x};
       carromAim.angle=0; carromAim.power=0;
       updatePowerBar(); draw(finalPositions());
     };
@@ -29853,29 +29871,22 @@
       if(!myTurn||!carromDrag)return;
       ev.preventDefault();
       var pt=boardPoint(ev);
-      if(carromDrag.phase==="position"){
-        if(pt.y>91){ carromDrag.phase="pull"; } // pulled back: freeze place, start aiming
-        else carromAim.x=Math.max(20,Math.min(80,pt.x+carromDrag.grabDx));
-      }
-      if(carromDrag.phase==="pull"){
-        if(pt.y<=89){ // pushed back up: cancel the pull, reposition again
-          carromDrag.phase="position"; carromAim.angle=0; carromAim.power=0;
-          carromAim.x=Math.max(20,Math.min(80,pt.x+carromDrag.grabDx));
-        }else{
-          carromDrag.pullX=pt.x; carromDrag.pullY=Math.min(99,pt.y);
-          var dx=carromAim.x-pt.x, dy=pt.y-88; // shot goes opposite the pull
-          carromAim.angle=Math.max(-82,Math.min(82,Math.atan2(dx,dy)*180/Math.PI));
-          carromAim.power=Math.max(0,Math.min(100,Math.hypot(dx,dy)*8));
-        }
-      }
-      var sl=document.getElementById("hogStrikerSlider"); if(sl)sl.value=carromAim.x;
+      carromAim.x=carromDrag.fixedX; // position never moves from the board
+      var dragX=pt.x-carromDrag.startX, dragY=pt.y-carromDrag.startY;
+      // Pull back (down, optionally sideways): shot goes opposite the pull.
+      carromDrag.pullX=carromAim.x+dragX;
+      carromDrag.pullY=Math.min(99,88+Math.max(0,dragY));
+      var dy=Math.max(0,dragY);
+      carromAim.angle=Math.max(-82,Math.min(82,Math.atan2(-dragX,Math.max(1,dy))*180/Math.PI));
+      carromAim.power=dy<=0?0:Math.max(0,Math.min(100,Math.hypot(dragX,dy)*8));
       updatePowerBar(); draw(finalPositions());
     };
     function endDrag(ev,cancelled){
       if(!carromDrag)return;
-      var wasPull=carromDrag.phase==="pull", power=carromAim.power;
+      var power=carromAim.power;
+      carromAim.x=carromDrag.fixedX;
       carromDrag=null;
-      if(!cancelled&&myTurn&&wasPull&&power>=10){ shoot(); }
+      if(!cancelled&&myTurn&&power>=10){ shoot(); }
       else { carromAim.power=0; carromAim.angle=0; }
       updatePowerBar(); if(!carromAnimating)draw(finalPositions());
     }
