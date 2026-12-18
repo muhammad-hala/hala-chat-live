@@ -29235,9 +29235,10 @@
 .hog-sq.hint{box-shadow:inset 0 0 0 4px rgba(34,197,94,.75)}
 .hog-carrom-wrap{text-align:center}
 .hog-carrom{width:min(94vw,520px);height:min(94vw,520px);border-radius:14px;touch-action:none;background:#e8c890}
-.hog-aim{display:grid;gap:6px;max-width:520px;margin:8px auto;text-align:right;font-size:13px}
-.hog-aim label{display:flex;align-items:center;gap:8px}
-.hog-aim input[type=range]{flex:1}
+.hog-aim{display:grid;gap:6px;max-width:520px;margin:8px auto;text-align:center;font-size:13px}
+.hog-power{height:14px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;border:1px solid rgba(255,217,122,.5)}
+.hog-power i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#eab308,#dc2626);transition:width .05s}
+.hog-carrom{cursor:grab}.hog-carrom:active{cursor:grabbing}
 .hog-ludo{display:grid;grid-template-columns:repeat(15,1fr);gap:1px;direction:ltr;background:rgba(255,255,255,.15);padding:4px;border-radius:12px}
 .hog-cell{aspect-ratio:1;background:rgba(255,255,255,.88);border-radius:3px;position:relative;display:flex;align-items:center;justify-content:center}
 .hog-cell.safe{background:#fde68a}.hog-cell.center{background:#7c3aed;color:#fff;font-size:14px}
@@ -29258,7 +29259,7 @@
 (function(){
   var SERVER="https://hala-chat-server-production.up.railway.app";
   var socket=null, tables=[], current=null, selected=null;
-  var carromAim={x:50,angle:0,power:55}, carromAnimAt=0, carromAnimating=false;
+  var carromAim={x:50,angle:0,power:0}, carromAnimAt=0, carromAnimating=false, carromDrag=null;
   var guestId=localStorage.getItem("hala-game-guest")||("g"+Math.random().toString(36).slice(2,12));
   try{localStorage.setItem("hala-game-guest",guestId);}catch(e){}
   function identity(){
@@ -29405,11 +29406,9 @@
     var myTurn=t.status==="playing"&&seat>=0&&t.turnSeat===seat&&!carromAnimating;
     boardEl.innerHTML='<div class="hog-carrom-wrap"><canvas id="hogCarromCanvas" class="hog-carrom" width="640" height="640"></canvas>'+
       (seat>=0?'<div class="hog-aim">'+
-      '<label>مكان المضرب <input id="hogCarromX" type="range" min="20" max="80" step="0.5" value="'+carromAim.x+'"></label>'+
-      '<label>الزاوية <input id="hogCarromAngle" type="range" min="-82" max="82" step="1" value="'+carromAim.angle+'"></label>'+
-      '<label>القوة <input id="hogCarromPower" type="range" min="10" max="100" step="1" value="'+carromAim.power+'"></label>'+
-      '<button type="button" id="hogCarromShoot" '+(myTurn?"":"disabled")+'>🎯 اضرب</button>'+
-      '<small>اسحب على اللوحة للتصويب، أو حرّك السلايدرات. أنت '+(seat===0?"الأبيض ⚪":"الأسود ⚫")+
+      '<div class="hog-power" aria-hidden="true"><i id="hogCarromPowerBar"></i></div>'+
+      '<small id="hogCarromHint">'+(myTurn?'👆 اسحب الستيك ★ يمين ويسار لتحديد مكانه، بعدين شدّه لتحت لتحديد القوة والاتجاه، واتركه ليضرب':'بانتظار دورك…')+
+      '<br>أنت '+(seat===0?"الأبيض ⚪":"الأسود ⚫")+
       ' · القطعة ١٠ نقاط · الملكة ٥٠ ولازم تغطيها بقطعة من لونك</small></div>'
       :'<p>عم تتفرج 👀</p>')+"</div>";
     var canvas=document.getElementById("hogCarromCanvas");
@@ -29431,10 +29430,22 @@
       var kinds={}; t.carrom.pieces.forEach(function(p){kinds[p.id]=p.kind;});
       // aim guide
       if(myTurn){
-        var a=carromAim.angle*Math.PI/180, len=12+carromAim.power*0.35;
-        ctx.strokeStyle="rgba(220,38,38,.85)"; ctx.lineWidth=3; ctx.setLineDash([7,6]);
+        var a=carromAim.angle*Math.PI/180, len=10+carromAim.power*0.38;
+        ctx.strokeStyle=carromDrag&&carromDrag.phase==="pull"?"rgba(220,38,38,.95)":"rgba(220,38,38,.45)";
+        ctx.lineWidth=3; ctx.setLineDash([7,6]);
         ctx.beginPath(); ctx.moveTo(carromAim.x*k,88*k);
         ctx.lineTo((carromAim.x+Math.sin(a)*len)*k,(88-Math.cos(a)*len)*k); ctx.stroke(); ctx.setLineDash([]);
+        // elastic band from striker to the pulling finger
+        if(carromDrag&&carromDrag.phase==="pull"){
+          ctx.strokeStyle="#7c2d12"; ctx.lineWidth=4;
+          ctx.beginPath(); ctx.moveTo(carromAim.x*k,88*k);
+          ctx.lineTo(carromDrag.pullX*k,carromDrag.pullY*k); ctx.stroke();
+          ctx.fillStyle="#7c2d12"; ctx.beginPath();
+          ctx.arc(carromDrag.pullX*k,carromDrag.pullY*k,1.6*k,0,7); ctx.fill();
+        }
+        // glowing ring so the striker reads as draggable
+        ctx.strokeStyle="rgba(34,197,94,.9)"; ctx.lineWidth=3;
+        ctx.beginPath(); ctx.arc(carromAim.x*k,88*k,3.6*k,0,7); ctx.stroke();
       }
       positions.forEach(function(pos){
         var id=pos[0],x=pos[1],y=pos[2]; if(x<0)return;
@@ -29479,31 +29490,67 @@
       requestAnimationFrame(step);
     } else draw(finalPositions());
     if(seat<0) return;
-    var bindRange=function(id,key){
-      var el=document.getElementById(id); if(!el)return;
-      el.oninput=function(){ carromAim[key]=Number(el.value); if(!carromAnimating)draw(finalPositions()); };
-    };
-    bindRange("hogCarromX","x"); bindRange("hogCarromAngle","angle"); bindRange("hogCarromPower","power");
-    canvas.onpointerdown=canvas.onpointermove=function(ev){
-      if(!myTurn||(ev.type==="pointermove"&&!ev.buttons))return;
+    function boardPoint(ev){
       var rect=canvas.getBoundingClientRect();
-      var x=(ev.clientX-rect.left)/rect.width*100, y=(ev.clientY-rect.top)/rect.height*100;
-      var dx=x-carromAim.x, dy=88-y;
-      if(dy<4)return;
-      carromAim.angle=Math.max(-82,Math.min(82,Math.atan2(dx,dy)*180/Math.PI));
-      carromAim.power=Math.max(10,Math.min(100,Math.hypot(dx,dy)*1.6));
-      var ae=document.getElementById("hogCarromAngle"),pe=document.getElementById("hogCarromPower");
-      if(ae)ae.value=carromAim.angle; if(pe)pe.value=carromAim.power;
-      draw(finalPositions());
-    };
-    var shoot=document.getElementById("hogCarromShoot");
-    if(shoot) shoot.onclick=function(){
-      if(!myTurn)return;
+      return {x:(ev.clientX-rect.left)/rect.width*100,
+              y:(ev.clientY-rect.top)/rect.height*100};
+    }
+    function updatePowerBar(){
+      var bar=document.getElementById("hogCarromPowerBar");
+      if(bar)bar.style.width=Math.round(carromAim.power)+"%";
+      var hint=document.getElementById("hogCarromHint");
+      if(hint&&carromDrag&&carromDrag.phase==="pull")
+        hint.innerHTML="القوة "+Math.round(carromAim.power)+"٪ — اترك الستيك ليضرب 🎯";
+    }
+    function shoot(){
       socket.emit("carrom:shot",Object.assign({tableId:t.id,
         strikerX:flip?100-carromAim.x:carromAim.x,
         angle:flip?-carromAim.angle:carromAim.angle,
-        power:carromAim.power},identity()));
+        power:Math.round(carromAim.power)},identity()));
+      carromAim.power=0; carromAim.angle=0;
+    }
+    canvas.onpointerdown=function(ev){
+      if(!myTurn)return;
+      var pt=boardPoint(ev);
+      // generous touch target around the striker itself
+      if(Math.hypot(pt.x-carromAim.x,pt.y-88)>11)return;
+      ev.preventDefault();
+      try{canvas.setPointerCapture(ev.pointerId);}catch(e){}
+      carromDrag={phase:"position",pullX:pt.x,pullY:pt.y,grabDx:carromAim.x-pt.x};
+      carromAim.angle=0; carromAim.power=0;
+      updatePowerBar(); draw(finalPositions());
     };
+    canvas.onpointermove=function(ev){
+      if(!myTurn||!carromDrag)return;
+      ev.preventDefault();
+      var pt=boardPoint(ev);
+      if(carromDrag.phase==="position"){
+        if(pt.y>91){ carromDrag.phase="pull"; } // pulled back: freeze place, start aiming
+        else carromAim.x=Math.max(20,Math.min(80,pt.x+carromDrag.grabDx));
+      }
+      if(carromDrag.phase==="pull"){
+        if(pt.y<=89){ // pushed back up: cancel the pull, reposition again
+          carromDrag.phase="position"; carromAim.angle=0; carromAim.power=0;
+          carromAim.x=Math.max(20,Math.min(80,pt.x+carromDrag.grabDx));
+        }else{
+          carromDrag.pullX=pt.x; carromDrag.pullY=Math.min(99,pt.y);
+          var dx=carromAim.x-pt.x, dy=pt.y-88; // shot goes opposite the pull
+          carromAim.angle=Math.max(-82,Math.min(82,Math.atan2(dx,dy)*180/Math.PI));
+          carromAim.power=Math.max(0,Math.min(100,Math.hypot(dx,dy)*8));
+        }
+      }
+      updatePowerBar(); draw(finalPositions());
+    };
+    function endDrag(ev,cancelled){
+      if(!carromDrag)return;
+      var wasPull=carromDrag.phase==="pull", power=carromAim.power;
+      carromDrag=null;
+      if(!cancelled&&myTurn&&wasPull&&power>=10){ shoot(); }
+      else { carromAim.power=0; carromAim.angle=0; }
+      updatePowerBar(); if(!carromAnimating)draw(finalPositions());
+    }
+    canvas.onpointerup=function(ev){ endDrag(ev,false); };
+    canvas.onpointercancel=function(ev){ endDrag(ev,true); };
   }
   var TRACK=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],
     [1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],
