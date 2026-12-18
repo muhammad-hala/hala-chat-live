@@ -29233,8 +29233,15 @@
 .hog-sq.light{background:#e8d0b3}.hog-sq.dark{background:#8a5a44}
 .hog-sq.sel{box-shadow:inset 0 0 0 4px #22c55e}
 .hog-sq.hint{box-shadow:inset 0 0 0 4px rgba(34,197,94,.75)}
-.hog-carrom-wrap{text-align:center}
-.hog-carrom{width:min(94vw,520px);height:min(94vw,520px);border-radius:14px;touch-action:none;background:#e8c890}
+.hog-carrom-wrap{text-align:center;position:relative;padding:14px;border-radius:24px;background:linear-gradient(145deg,#2a0a4a,#7c3aed 45%,#db2777);box-shadow:0 0 0 3px #ffd97a,0 18px 45px rgba(0,0,0,.55),inset 0 0 35px rgba(255,217,122,.35)}
+.hog-carrom-wrap:before{content:"✦ 👑 حلا شات 👑 ✦";display:block;color:#ffd97a;font-weight:900;letter-spacing:2px;margin-bottom:10px;text-shadow:0 2px 8px #000}
+.hog-win{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:3;color:#fff;text-shadow:0 3px 12px #000}
+.hog-win .trophy{font-size:92px;animation:hogTrophy 1s ease-in-out infinite alternate}
+.hog-win h2{font-size:34px;margin:4px;color:#ffd97a}
+.hog-confetti{position:absolute;top:-10px;width:10px;height:16px;animation:hogFall 2.8s linear infinite}
+@keyframes hogTrophy{from{transform:scale(1) rotate(-5deg)}to{transform:scale(1.18) rotate(5deg)}}
+@keyframes hogFall{to{transform:translateY(560px) rotate(720deg);opacity:.2}}
+.hog-carrom{width:min(88vw,520px);height:min(88vw,520px);border-radius:18px;touch-action:none;background:#e8c890;box-shadow:0 0 0 5px #ffd97a,0 0 0 10px #4c1d95,0 12px 30px rgba(0,0,0,.5)}
 .hog-aim{display:grid;gap:6px;max-width:520px;margin:8px auto;text-align:center;font-size:13px}
 .hog-power{height:14px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;border:1px solid rgba(255,217,122,.5)}
 .hog-power i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#eab308,#dc2626);transition:width .05s}
@@ -29410,7 +29417,7 @@
       '<small id="hogCarromHint">'+(myTurn?'👆 اسحب الستيك ★ يمين ويسار لتحديد مكانه، بعدين شدّه لتحت لتحديد القوة والاتجاه، واتركه ليضرب':'بانتظار دورك…')+
       '<br>أنت '+(seat===0?"الأبيض ⚪":"الأسود ⚫")+
       ' · القطعة ١٠ نقاط · الملكة ٥٠ ولازم تغطيها بقطعة من لونك</small></div>'
-      :'<p>عم تتفرج 👀</p>')+"</div>";
+      :'<p>عم تتفرج 👀</p>')+(t.status==="finished"?'<div class="hog-win">'+Array.from({length:36},function(_,i){return '<i class="hog-confetti" style="left:'+(i*2.7)+'%;background:'+["#ffd97a","#db2777","#7c3aed","#22c55e"][i%4]+';animation-delay:'+(i%12*.22)+'s"></i>'}).join("")+'<div class="trophy">🏆</div><h2>🎉 فوز! 🎉</h2><div>'+esc(t.result||"خلصت اللعبة")+'</div><div>⭐ 👑 ⭐</div></div>':"")+"</div>";
     var canvas=document.getElementById("hogCarromCanvas");
     var flip=seat===1;
     function xy(x,y){ return flip?[100-x,100-y]:[x,y]; }
@@ -29427,6 +29434,17 @@
         [20,80].forEach(function(x){ ctx.beginPath(); ctx.arc(x*k,y*k,3.1*k,0,7); ctx.stroke(); }); });
       [[4,4],[96,4],[4,96],[96,96]].forEach(function(p){
         ctx.fillStyle="#1c1008"; ctx.beginPath(); ctx.arc(p[0]*k,p[1]*k,5.2*k,0,7); ctx.fill(); });
+      // Hala gold/purple ornaments: corner flourishes, stars, center medallion
+      ctx.fillStyle="rgba(124,58,237,.16)";ctx.beginPath();ctx.arc(50*k,50*k,17*k,0,7);ctx.fill();
+      ctx.strokeStyle="#b45309";ctx.lineWidth=3;ctx.beginPath();ctx.arc(50*k,50*k,13*k,0,7);ctx.stroke();
+      ctx.fillStyle="rgba(180,83,9,.55)";ctx.font="bold "+Math.round(7*k)+"px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText("✦",50*k,36*k);ctx.fillText("✦",50*k,64*k);ctx.fillText("✦",36*k,50*k);ctx.fillText("✦",64*k,50*k);
+      ctx.font="bold "+Math.round(4.2*k)+"px sans-serif";ctx.fillStyle="rgba(76,29,149,.75)";
+      ctx.fillText("حلا شات",50*k,50*k);
+      [[10,10],[90,10],[10,90],[90,90]].forEach(function(c){ctx.strokeStyle="#7c3aed";ctx.lineWidth=3;
+        ctx.beginPath();ctx.arc(c[0]*k,c[1]*k,4.5*k,0,7);ctx.stroke();
+        ctx.fillStyle="#db2777";ctx.font="bold "+Math.round(4*k)+"px sans-serif";ctx.fillText("✿",c[0]*k,c[1]*k);});
+      ctx.strokeStyle="rgba(219,39,119,.65)";ctx.lineWidth=2;ctx.strokeRect(8*k,8*k,84*k,84*k);
       var kinds={}; t.carrom.pieces.forEach(function(p){kinds[p.id]=p.kind;});
       // aim guide
       if(myTurn){
