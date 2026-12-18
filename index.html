@@ -29577,7 +29577,7 @@
     }
     var sliderOn=current.status==="playing"&&seat>=0&&current.turnSeat===seat;
     return '<div class="hog-carrom-bottom">'+card(leftSeat)+
-      '<div><div class="hog-striker-tray"><input type="range" id="hogStrikerSlider" min="20" max="80" step="0.5" value="'+carromAim.x+'" '+(sliderOn?"":"disabled")+' aria-label="تحريك المضرب"></div>'+
+      '<div><div class="hog-striker-tray"><input type="range" id="hogStrikerSlider" min="22.5" max="77.5" step="0.5" value="'+carromAim.x+'" '+(sliderOn?"":"disabled")+' aria-label="تحريك المضرب"></div>'+
       '<div style="font-size:12px;font-weight:900;color:#ffe2a8;margin-top:5px">طاولة '+esc(current.id)+
       (current.status==="waiting"?" · بانتظار لاعب":current.status==="finished"?" · انتهت":" · الدور: "+esc((carromPlayer(current.turnSeat)||{}).name||""))+'</div></div>'+
       card(rightSeat)+'</div>';
@@ -29691,50 +29691,50 @@
       ctx.lineCap="butt";
       // four baseline tracks with orange end circles
       ctx.strokeStyle="rgba(91,45,24,.78)";ctx.lineWidth=2.4;
-      [[20,10.2,80,10.2],[20,13.8,80,13.8],[20,86.2,80,86.2],[20,89.8,80,89.8],
-       [10.2,20,10.2,80],[13.8,20,13.8,80],[86.2,20,86.2,80],[89.8,20,89.8,80]].forEach(function(l){
+      [[22.5,13.7,77.5,13.7],[22.5,17.3,77.5,17.3],[22.5,82.7,77.5,82.7],[22.5,86.3,77.5,86.3],
+       [13.7,22.5,13.7,77.5],[17.3,22.5,17.3,77.5],[82.7,22.5,82.7,77.5],[86.3,22.5,86.3,77.5]].forEach(function(l){
         ctx.beginPath();ctx.moveTo(l[0]*k,l[1]*k);ctx.lineTo(l[2]*k,l[3]*k);ctx.stroke();});
-      [[20,12],[80,12],[20,88],[80,88],[12,20],[12,80],[88,20],[88,80]].forEach(function(c){
-        ctx.beginPath();ctx.arc(c[0]*k,c[1]*k,3.15*k,0,6.2832);
+      [[22.5,15.5],[77.5,15.5],[22.5,84.5],[77.5,84.5],[15.5,22.5],[15.5,77.5],[84.5,22.5],[84.5,77.5]].forEach(function(c){
+        ctx.beginPath();ctx.arc(c[0]*k,c[1]*k,3.4*k,0,6.2832);
         ctx.fillStyle="#e8791d";ctx.fill();ctx.strokeStyle="#7c3f1d";ctx.lineWidth=2;ctx.stroke();});
       // diagonal guide arrows + curved return arrows
       ctx.strokeStyle="rgba(91,45,24,.62)";ctx.fillStyle="rgba(91,45,24,.72)";ctx.lineWidth=2;
-      [[42,42,18,18],[58,42,82,18],[58,58,82,82],[42,58,18,82]].forEach(function(a){
+      [[39,39,19.5,19.5],[61,39,80.5,19.5],[61,61,80.5,80.5],[39,61,19.5,80.5]].forEach(function(a){
         ctx.beginPath();ctx.moveTo(a[0]*k,a[1]*k);ctx.lineTo(a[2]*k,a[3]*k);ctx.stroke();
         var ang=Math.atan2(a[3]-a[1],a[2]-a[0]);
         ctx.beginPath();ctx.moveTo(a[2]*k,a[3]*k);
         ctx.lineTo((a[2]-Math.cos(ang-.45)*3)*k,(a[3]-Math.sin(ang-.45)*3)*k);
         ctx.lineTo((a[2]-Math.cos(ang+.45)*3)*k,(a[3]-Math.sin(ang+.45)*3)*k);ctx.closePath();ctx.fill();});
-      [[31,31,-.4],[69,31,2.2],[69,69,1.2],[31,69,3.6]].forEach(function(c){
+      [[29,29,-.4],[71,29,2.2],[71,71,1.2],[29,71,3.6]].forEach(function(c){
         ctx.beginPath();ctx.arc(c[0]*k,c[1]*k,6.5*k,c[2],c[2]+3.7);ctx.stroke();});
       // centre medallion / compass star
       ctx.beginPath();ctx.arc(50*k,50*k,17*k,0,6.2832);ctx.strokeStyle="rgba(91,45,24,.75)";ctx.lineWidth=2.2;ctx.stroke();
       ctx.beginPath();
-      for(var si=0;si<16;si++){var sr=si%2?5.2:15.5,sa=si*Math.PI/8-Math.PI/2;
+      for(var si=0;si<16;si++){var sr=si%2?4.2:16.2,sa=si*Math.PI/8-Math.PI/2;
         var sx2=50+Math.cos(sa)*sr,sy2=50+Math.sin(sa)*sr;
         si===0?ctx.moveTo(sx2*k,sy2*k):ctx.lineTo(sx2*k,sy2*k);}
-      ctx.closePath();ctx.fillStyle="rgba(217,119,6,.42)";ctx.fill();
+      ctx.closePath();ctx.fillStyle="rgba(217,119,6,.20)";ctx.fill();
       ctx.strokeStyle="rgba(124,63,29,.7)";ctx.stroke();
-      ctx.beginPath();ctx.arc(50*k,50*k,3.5*k,0,6.2832);ctx.fillStyle="#d97706";ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.arc(50*k,50*k,2.6*k,0,6.2832);ctx.fillStyle="#d97706";ctx.fill();ctx.stroke();
       // corner pockets
-      [[4.6,4.6],[95.4,4.6],[4.6,95.4],[95.4,95.4]].forEach(function(p){
+      [[5.2,5.2],[94.8,5.2],[5.2,94.8],[94.8,94.8]].forEach(function(p){
         var pg=ctx.createRadialGradient((p[0]-1.4)*k,(p[1]-1.4)*k,2,p[0]*k,p[1]*k,5.4*k);
         pg.addColorStop(0,"#555");pg.addColorStop(.45,"#111");pg.addColorStop(1,"#000");
-        ctx.fillStyle=pg;ctx.beginPath();ctx.arc(p[0]*k,p[1]*k,5.25*k,0,6.2832);ctx.fill();
+        ctx.fillStyle=pg;ctx.beginPath();ctx.arc(p[0]*k,p[1]*k,5.7*k,0,6.2832);ctx.fill();
         ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=1.5;ctx.stroke();});
       var kinds={0:"queen"}; (t.carrom.pieces||[]).forEach(function(p){kinds[p.id]=p.kind;});for(var ki=1;ki<19;ki++)if(!kinds[ki])kinds[ki]=ki%2?"black":"white";
       // aim guide: dotted line + orange arrow like the screenshots
       if(myTurn){
         var a=carromAim.angle*Math.PI/180, len=13+carromAim.power*0.42;
-        var tx=carromAim.x+Math.sin(a)*len, ty=88-Math.cos(a)*len;
+        var tx=carromAim.x+Math.sin(a)*len, ty=84.5-Math.cos(a)*len;
         ctx.strokeStyle="rgba(255,255,255,.92)";ctx.lineWidth=3.4;ctx.lineCap="round";ctx.setLineDash([0.1,8]);
-        ctx.beginPath();ctx.moveTo(carromAim.x*k,88*k);ctx.lineTo(tx*k,ty*k);ctx.stroke();ctx.setLineDash([]);
+        ctx.beginPath();ctx.moveTo(carromAim.x*k,84.5*k);ctx.lineTo(tx*k,ty*k);ctx.stroke();ctx.setLineDash([]);
         var arrowLen=Math.min(len,8+carromAim.power*.16);
-        var ax=carromAim.x+Math.sin(a)*arrowLen, ay=88-Math.cos(a)*arrowLen;
-        var ag=ctx.createLinearGradient(carromAim.x*k,88*k,ax*k,ay*k);
+        var ax=carromAim.x+Math.sin(a)*arrowLen, ay=84.5-Math.cos(a)*arrowLen;
+        var ag=ctx.createLinearGradient(carromAim.x*k,84.5*k,ax*k,ay*k);
         ag.addColorStop(0,"#dc2626");ag.addColorStop(1,"#ffb300");
         ctx.strokeStyle=ag;ctx.lineWidth=6;ctx.beginPath();
-        ctx.moveTo(carromAim.x*k,88*k);ctx.lineTo(ax*k,ay*k);ctx.stroke();
+        ctx.moveTo(carromAim.x*k,84.5*k);ctx.lineTo(ax*k,ay*k);ctx.stroke();
         ctx.fillStyle="#ffb300";ctx.beginPath();
         ctx.moveTo((ax+Math.sin(a)*3.4)*k,(ay-Math.cos(a)*3.4)*k);
         ctx.lineTo((ax+Math.cos(a)*2.1)*k,(ay+Math.sin(a)*2.1)*k);
@@ -29742,20 +29742,20 @@
         ctx.closePath();ctx.fill();ctx.lineCap="butt";
         if(carromDrag&&carromDrag.phase==="pull"){
           ctx.strokeStyle="#7c2d12";ctx.lineWidth=4;
-          ctx.beginPath();ctx.moveTo(carromAim.x*k,88*k);
+          ctx.beginPath();ctx.moveTo(carromAim.x*k,84.5*k);
           ctx.lineTo(carromDrag.pullX*k,carromDrag.pullY*k);ctx.stroke();
           ctx.fillStyle="#7c2d12";ctx.beginPath();
           ctx.arc(carromDrag.pullX*k,carromDrag.pullY*k,1.6*k,0,6.2832);ctx.fill();
         }
         ctx.strokeStyle="rgba(255,214,0,.95)";ctx.lineWidth=3;
         ctx.shadowColor="#ffcf00";ctx.shadowBlur=12;
-        ctx.beginPath();ctx.arc(carromAim.x*k,88*k,3.65*k,0,6.2832);ctx.stroke();ctx.shadowBlur=0;
+        ctx.beginPath();ctx.arc(carromAim.x*k,84.5*k,3.65*k,0,6.2832);ctx.stroke();ctx.shadowBlur=0;
       }
       positions.forEach(function(pos){
         var id=pos[0],x=pos[1],y=pos[2];if(x<0)return;
         var q=xy(x,y);x=q[0];y=q[1];
         var kind=id===-1?"striker":kinds[id];
-        var r=(kind==="striker"?2.7:2.15)*k;
+        var r=(kind==="striker"?3.55:3.05)*k;
         ctx.save();
         ctx.fillStyle="rgba(0,0,0,.32)";ctx.beginPath();
         ctx.ellipse(x*k+2,y*k+r*.62,r*.92,r*.38,0,0,6.2832);ctx.fill();
@@ -29794,13 +29794,13 @@
         .map(function(p){return [p.id,Number(p.x),Number(p.y)];});
       if(!pos.length){ // never show an empty board: fall back to the opening layout
         pos=[[0,50,50]];
-        for(var i=0;i<6;i++){var a=i*Math.PI/3;pos.push([i+1,50+Math.cos(a)*3.7,50+Math.sin(a)*3.7]);}
-        for(var j=0;j<12;j++){var b=(j+0.5)*Math.PI/6;pos.push([j+7,50+Math.cos(b)*7.4,50+Math.sin(b)*7.4]);}
+        for(var i=0;i<6;i++){var a=i*Math.PI/3;pos.push([i+1,50+Math.cos(a)*6.3,50+Math.sin(a)*6.3]);}
+        for(var j=0;j<12;j++){var b=(j+0.5)*Math.PI/6;pos.push([j+7,50+Math.cos(b)*12.1,50+Math.sin(b)*12.1]);}
       }
       if(t.status==="playing"&&t.turnSeat>=0){
         var mine=t.turnSeat===seat;
         var sx=mine?(flip?100-carromAim.x:carromAim.x):50;
-        var sy=t.turnSeat===1?12:88;
+        var sy=t.turnSeat===1?15.5:84.5;
         pos.push([-1,sx,sy]);
       }
       return pos;
@@ -29863,7 +29863,7 @@
       try{canvas.setPointerCapture(ev.pointerId);}catch(e){}
       // Board touch is ONLY for aiming: striker position comes solely from
       // the bottom slider, so x is frozen for the whole drag.
-      carromDrag={phase:"pull",startX:pt.x,startY:pt.y,pullX:carromAim.x,pullY:88,fixedX:carromAim.x};
+      carromDrag={phase:"pull",startX:pt.x,startY:pt.y,pullX:carromAim.x,pullY:84.5,fixedX:carromAim.x};
       carromAim.angle=0; carromAim.power=0;
       updatePowerBar(); draw(finalPositions());
     };
@@ -29875,7 +29875,7 @@
       var dragX=pt.x-carromDrag.startX, dragY=pt.y-carromDrag.startY;
       // Pull back (down, optionally sideways): shot goes opposite the pull.
       carromDrag.pullX=carromAim.x+dragX;
-      carromDrag.pullY=Math.min(99,88+Math.max(0,dragY));
+      carromDrag.pullY=Math.min(99,84.5+Math.max(0,dragY));
       var dy=Math.max(0,dragY);
       carromAim.angle=Math.max(-82,Math.min(82,Math.atan2(-dragX,Math.max(1,dy))*180/Math.PI));
       carromAim.power=dy<=0?0:Math.max(0,Math.min(100,Math.hypot(dragX,dy)*8));
