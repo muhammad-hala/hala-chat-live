@@ -29656,7 +29656,7 @@
     }
     var myTurn=t.status==="playing"&&seat>=0&&t.turnSeat===seat&&!carromAnimating;
     boardEl.innerHTML='<div class="hog-carrom-screen">'+carromTopHtml(seat)+
-      '<div class="hog-carrom-wrap"><canvas id="hogCarromCanvas" class="hog-carrom" width="640" height="640"></canvas>'+
+      '<div class="hog-carrom-wrap"><canvas id="hogCarromCanvas" class="hog-carrom" width="560" height="560"></canvas>'+
       (seat>=0?'<div class="hog-aim">'+
       '<div class="hog-power" aria-hidden="true"><i id="hogCarromPowerBar"></i></div>'+
       '<small id="hogCarromHint">'+(myTurn?'👆 حرّك المضرب بس من الشريط اللي تحت، واسحب على اللوحة لتحت لتحديد القوة والاتجاه، واتركه ليضرب':'بانتظار دورك…')+
@@ -29669,59 +29669,60 @@
     var canvas=document.getElementById("hogCarromCanvas");
     var flip=seat===1;
     function xy(x,y){ return flip?[100-x,100-y]:[x,y]; }
+    function paintBoard(ctx,W,k){
+    // wooden board like the screenshots
+    var wood=ctx.createLinearGradient(0,0,W,W);
+    wood.addColorStop(0,"#e0a06d");wood.addColorStop(.45,"#cf8657");wood.addColorStop(1,"#b96f43");
+    ctx.fillStyle=wood;ctx.fillRect(0,0,W,W);
+          // dark frame + orange corner caps
+    ctx.strokeStyle="#4a2418";ctx.lineWidth=13;ctx.strokeRect(7,7,W-14,W-14);
+    ctx.strokeStyle="#ff6a00";ctx.lineWidth=15;ctx.lineCap="round";
+    [[3,18,3,3,18,3],[82,3,97,3,97,18],[97,82,97,97,82,97],[18,97,3,97,3,82]].forEach(function(c){
+      ctx.beginPath();ctx.moveTo(c[0]*k,c[1]*k);ctx.lineTo(c[2]*k,c[3]*k);ctx.lineTo(c[4]*k,c[5]*k);ctx.stroke();});
+    ctx.lineCap="butt";
+    // four baseline tracks with orange end circles
+    ctx.strokeStyle="rgba(91,45,24,.78)";ctx.lineWidth=2.4;
+    [[22.5,13.7,77.5,13.7],[22.5,17.3,77.5,17.3],[22.5,82.7,77.5,82.7],[22.5,86.3,77.5,86.3],
+     [13.7,22.5,13.7,77.5],[17.3,22.5,17.3,77.5],[82.7,22.5,82.7,77.5],[86.3,22.5,86.3,77.5]].forEach(function(l){
+      ctx.beginPath();ctx.moveTo(l[0]*k,l[1]*k);ctx.lineTo(l[2]*k,l[3]*k);ctx.stroke();});
+    [[22.5,15.5],[77.5,15.5],[22.5,84.5],[77.5,84.5],[15.5,22.5],[15.5,77.5],[84.5,22.5],[84.5,77.5]].forEach(function(c){
+      ctx.beginPath();ctx.arc(c[0]*k,c[1]*k,3.4*k,0,6.2832);
+      ctx.fillStyle="#e8791d";ctx.fill();ctx.strokeStyle="#7c3f1d";ctx.lineWidth=2;ctx.stroke();});
+    // diagonal guide arrows + curved return arrows
+    ctx.strokeStyle="rgba(91,45,24,.62)";ctx.fillStyle="rgba(91,45,24,.72)";ctx.lineWidth=2;
+    [[39,39,19.5,19.5],[61,39,80.5,19.5],[61,61,80.5,80.5],[39,61,19.5,80.5]].forEach(function(a){
+      ctx.beginPath();ctx.moveTo(a[0]*k,a[1]*k);ctx.lineTo(a[2]*k,a[3]*k);ctx.stroke();
+      var ang=Math.atan2(a[3]-a[1],a[2]-a[0]);
+      ctx.beginPath();ctx.moveTo(a[2]*k,a[3]*k);
+      ctx.lineTo((a[2]-Math.cos(ang-.45)*3)*k,(a[3]-Math.sin(ang-.45)*3)*k);
+      ctx.lineTo((a[2]-Math.cos(ang+.45)*3)*k,(a[3]-Math.sin(ang+.45)*3)*k);ctx.closePath();ctx.fill();});
+    [[29,29,-.4],[71,29,2.2],[71,71,1.2],[29,71,3.6]].forEach(function(c){
+      ctx.beginPath();ctx.arc(c[0]*k,c[1]*k,6.5*k,c[2],c[2]+3.7);ctx.stroke();});
+    // centre medallion / compass star
+    ctx.beginPath();ctx.arc(50*k,50*k,17*k,0,6.2832);ctx.strokeStyle="rgba(91,45,24,.75)";ctx.lineWidth=2.2;ctx.stroke();
+    ctx.beginPath();
+    for(var si=0;si<16;si++){var sr=si%2?4.2:16.2,sa=si*Math.PI/8-Math.PI/2;
+      var sx2=50+Math.cos(sa)*sr,sy2=50+Math.sin(sa)*sr;
+      si===0?ctx.moveTo(sx2*k,sy2*k):ctx.lineTo(sx2*k,sy2*k);}
+    ctx.closePath();ctx.fillStyle="rgba(217,119,6,.20)";ctx.fill();
+    ctx.strokeStyle="rgba(124,63,29,.7)";ctx.stroke();
+    ctx.beginPath();ctx.arc(50*k,50*k,2.6*k,0,6.2832);ctx.fillStyle="#d97706";ctx.fill();ctx.stroke();
+    // corner pockets
+    [[5.2,5.2],[94.8,5.2],[5.2,94.8],[94.8,94.8]].forEach(function(p){
+      ctx.fillStyle="#0a0a0a";ctx.beginPath();ctx.arc(p[0]*k,p[1]*k,5.7*k,0,6.2832);ctx.fill();
+      ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=1.5;ctx.stroke();});
+    }
     function draw(positions){
-      var ctx=canvas.getContext("2d"), W=640, k=W/100;
-      var dpr=Math.min(2,window.devicePixelRatio||1);
+      var ctx=canvas.getContext("2d"), W=560, k=W/100;
+      var dpr=1; /* fixed 1x: full-board redraws at DPR2 froze mid-range phones */
       if(canvas.width!==W*dpr){canvas.width=W*dpr;canvas.height=W*dpr;}
       ctx.setTransform(dpr,0,0,dpr,0,0);
       ctx.clearRect(0,0,W,W);
-      // wooden board like the screenshots
-      var wood=ctx.createLinearGradient(0,0,W,W);
-      wood.addColorStop(0,"#e0a06d");wood.addColorStop(.45,"#cf8657");wood.addColorStop(1,"#b96f43");
-      ctx.fillStyle=wood;ctx.fillRect(0,0,W,W);
-      ctx.save();ctx.globalAlpha=.16;ctx.strokeStyle="#7c3f1d";ctx.lineWidth=1.4;
-      for(var gy=8;gy<100;gy+=5){ctx.beginPath();for(var gx=0;gx<=100;gx+=4){
-        var yy=gy+Math.sin(gx*.35+gy)*0.45;gx===0?ctx.moveTo(gx*k,yy*k):ctx.lineTo(gx*k,yy*k);}ctx.stroke();}
-      ctx.restore();
-      // dark frame + orange corner caps
-      ctx.strokeStyle="#4a2418";ctx.lineWidth=13;ctx.strokeRect(7,7,W-14,W-14);
-      ctx.strokeStyle="#ff6a00";ctx.lineWidth=15;ctx.lineCap="round";
-      [[3,18,3,3,18,3],[82,3,97,3,97,18],[97,82,97,97,82,97],[18,97,3,97,3,82]].forEach(function(c){
-        ctx.beginPath();ctx.moveTo(c[0]*k,c[1]*k);ctx.lineTo(c[2]*k,c[3]*k);ctx.lineTo(c[4]*k,c[5]*k);ctx.stroke();});
-      ctx.lineCap="butt";
-      // four baseline tracks with orange end circles
-      ctx.strokeStyle="rgba(91,45,24,.78)";ctx.lineWidth=2.4;
-      [[22.5,13.7,77.5,13.7],[22.5,17.3,77.5,17.3],[22.5,82.7,77.5,82.7],[22.5,86.3,77.5,86.3],
-       [13.7,22.5,13.7,77.5],[17.3,22.5,17.3,77.5],[82.7,22.5,82.7,77.5],[86.3,22.5,86.3,77.5]].forEach(function(l){
-        ctx.beginPath();ctx.moveTo(l[0]*k,l[1]*k);ctx.lineTo(l[2]*k,l[3]*k);ctx.stroke();});
-      [[22.5,15.5],[77.5,15.5],[22.5,84.5],[77.5,84.5],[15.5,22.5],[15.5,77.5],[84.5,22.5],[84.5,77.5]].forEach(function(c){
-        ctx.beginPath();ctx.arc(c[0]*k,c[1]*k,3.4*k,0,6.2832);
-        ctx.fillStyle="#e8791d";ctx.fill();ctx.strokeStyle="#7c3f1d";ctx.lineWidth=2;ctx.stroke();});
-      // diagonal guide arrows + curved return arrows
-      ctx.strokeStyle="rgba(91,45,24,.62)";ctx.fillStyle="rgba(91,45,24,.72)";ctx.lineWidth=2;
-      [[39,39,19.5,19.5],[61,39,80.5,19.5],[61,61,80.5,80.5],[39,61,19.5,80.5]].forEach(function(a){
-        ctx.beginPath();ctx.moveTo(a[0]*k,a[1]*k);ctx.lineTo(a[2]*k,a[3]*k);ctx.stroke();
-        var ang=Math.atan2(a[3]-a[1],a[2]-a[0]);
-        ctx.beginPath();ctx.moveTo(a[2]*k,a[3]*k);
-        ctx.lineTo((a[2]-Math.cos(ang-.45)*3)*k,(a[3]-Math.sin(ang-.45)*3)*k);
-        ctx.lineTo((a[2]-Math.cos(ang+.45)*3)*k,(a[3]-Math.sin(ang+.45)*3)*k);ctx.closePath();ctx.fill();});
-      [[29,29,-.4],[71,29,2.2],[71,71,1.2],[29,71,3.6]].forEach(function(c){
-        ctx.beginPath();ctx.arc(c[0]*k,c[1]*k,6.5*k,c[2],c[2]+3.7);ctx.stroke();});
-      // centre medallion / compass star
-      ctx.beginPath();ctx.arc(50*k,50*k,17*k,0,6.2832);ctx.strokeStyle="rgba(91,45,24,.75)";ctx.lineWidth=2.2;ctx.stroke();
-      ctx.beginPath();
-      for(var si=0;si<16;si++){var sr=si%2?4.2:16.2,sa=si*Math.PI/8-Math.PI/2;
-        var sx2=50+Math.cos(sa)*sr,sy2=50+Math.sin(sa)*sr;
-        si===0?ctx.moveTo(sx2*k,sy2*k):ctx.lineTo(sx2*k,sy2*k);}
-      ctx.closePath();ctx.fillStyle="rgba(217,119,6,.20)";ctx.fill();
-      ctx.strokeStyle="rgba(124,63,29,.7)";ctx.stroke();
-      ctx.beginPath();ctx.arc(50*k,50*k,2.6*k,0,6.2832);ctx.fillStyle="#d97706";ctx.fill();ctx.stroke();
-      // corner pockets
-      [[5.2,5.2],[94.8,5.2],[5.2,94.8],[94.8,94.8]].forEach(function(p){
-        var pg=ctx.createRadialGradient((p[0]-1.4)*k,(p[1]-1.4)*k,2,p[0]*k,p[1]*k,5.4*k);
-        pg.addColorStop(0,"#555");pg.addColorStop(.45,"#111");pg.addColorStop(1,"#000");
-        ctx.fillStyle=pg;ctx.beginPath();ctx.arc(p[0]*k,p[1]*k,5.7*k,0,6.2832);ctx.fill();
-        ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=1.5;ctx.stroke();});
+      if(!window.__carromBoardCache){
+        var oc=document.createElement("canvas"); oc.width=W; oc.height=W;
+        paintBoard(oc.getContext("2d"),W,k); window.__carromBoardCache=oc;
+      }
+      ctx.drawImage(window.__carromBoardCache,0,0);
       var kinds={0:"queen"}; (t.carrom.pieces||[]).forEach(function(p){kinds[p.id]=p.kind;});for(var ki=1;ki<19;ki++)if(!kinds[ki])kinds[ki]=ki%2?"black":"white";
       // aim guide: dotted line + orange arrow like the screenshots
       if(myTurn){
@@ -29731,9 +29732,7 @@
         ctx.beginPath();ctx.moveTo(carromAim.x*k,84.5*k);ctx.lineTo(tx*k,ty*k);ctx.stroke();ctx.setLineDash([]);
         var arrowLen=Math.min(len,8+carromAim.power*.16);
         var ax=carromAim.x+Math.sin(a)*arrowLen, ay=84.5-Math.cos(a)*arrowLen;
-        var ag=ctx.createLinearGradient(carromAim.x*k,84.5*k,ax*k,ay*k);
-        ag.addColorStop(0,"#dc2626");ag.addColorStop(1,"#ffb300");
-        ctx.strokeStyle=ag;ctx.lineWidth=6;ctx.beginPath();
+        ctx.strokeStyle="#f97316";ctx.lineWidth=6;ctx.beginPath();
         ctx.moveTo(carromAim.x*k,84.5*k);ctx.lineTo(ax*k,ay*k);ctx.stroke();
         ctx.fillStyle="#ffb300";ctx.beginPath();
         ctx.moveTo((ax+Math.sin(a)*3.4)*k,(ay-Math.cos(a)*3.4)*k);
@@ -29748,8 +29747,8 @@
           ctx.arc(carromDrag.pullX*k,carromDrag.pullY*k,1.6*k,0,6.2832);ctx.fill();
         }
         ctx.strokeStyle="rgba(255,214,0,.95)";ctx.lineWidth=3;
-        ctx.shadowColor="#ffcf00";ctx.shadowBlur=12;
-        ctx.beginPath();ctx.arc(carromAim.x*k,84.5*k,3.65*k,0,6.2832);ctx.stroke();ctx.shadowBlur=0;
+        
+        ctx.beginPath();ctx.arc(carromAim.x*k,84.5*k,3.65*k,0,6.2832);ctx.stroke();
       }
       positions.forEach(function(pos){
         var id=pos[0],x=pos[1],y=pos[2];if(x<0)return;
@@ -29757,13 +29756,7 @@
         var kind=id===-1?"striker":kinds[id];
         var r=(kind==="striker"?3.55:3.05)*k;
         ctx.save();
-        ctx.fillStyle="rgba(0,0,0,.32)";ctx.beginPath();
-        ctx.ellipse(x*k+2,y*k+r*.62,r*.92,r*.38,0,0,6.2832);ctx.fill();
-        var pg=ctx.createRadialGradient(x*k-r*.38,y*k-r*.42,r*.12,x*k,y*k,r);
-        if(kind==="white"){pg.addColorStop(0,"#fffdf4");pg.addColorStop(.62,"#f3e3c2");pg.addColorStop(1,"#c8a878");}
-        else if(kind==="black"){pg.addColorStop(0,"#8b8794");pg.addColorStop(.35,"#2b2633");pg.addColorStop(1,"#09070d");}
-        else if(kind==="queen"){pg.addColorStop(0,"#ff8a7a");pg.addColorStop(.55,"#dc2626");pg.addColorStop(1,"#8f1111");}
-        else{pg.addColorStop(0,"#fffdf4");pg.addColorStop(.55,"#ffe9c4");pg.addColorStop(1,"#e7b977");}
+                var pg=kind==="white"?"#f7ead0":kind==="black"?"#211d29":kind==="queen"?"#dc2626":"#fff3d6";
         ctx.beginPath();ctx.arc(x*k,y*k,r,0,6.2832);ctx.fillStyle=pg;ctx.fill();
         ctx.lineWidth=2;ctx.strokeStyle=kind==="striker"?"#b91c1c":"rgba(60,32,18,.55)";ctx.stroke();
         ctx.beginPath();ctx.arc(x*k,y*k,r*.66,0,6.2832);
@@ -29809,11 +29802,10 @@
     // Always paint the board+pieces synchronously on every render (incl. turn
     // switch for the opponent) before any animation, so the canvas can never
     // sit blank-orange waiting for requestAnimationFrame.
-    try{ draw(finalPositions()); }catch(e){}
     if(shot&&shot.at!==carromAnimAt&&shot.frames&&shot.frames.length>1&&Date.now()-shot.at<15000){
       carromAnimAt=shot.at; carromAnimating=true;
       if(carromRaf)cancelAnimationFrame(carromRaf);
-      var frames=shot.frames, start=performance.now(), frameMs=Math.max(16,Math.min(50,2600/frames.length));
+      var frames=shot.frames, start=performance.now(), frameMs=Math.max(16,Math.min(40,1400/frames.length));
       var step=function(now){
         if(!canvas.isConnected){ carromAnimating=false; carromRaf=0; return; }
         var f=Math.min(frames.length-1,(now-start)/frameMs);
@@ -29879,7 +29871,8 @@
       var dy=Math.max(0,dragY);
       carromAim.angle=Math.max(-82,Math.min(82,Math.atan2(-dragX,Math.max(1,dy))*180/Math.PI));
       carromAim.power=dy<=0?0:Math.max(0,Math.min(100,Math.hypot(dragX,dy)*8));
-      updatePowerBar(); draw(finalPositions());
+      updatePowerBar();
+      if(!carromDrag.raf)carromDrag.raf=requestAnimationFrame(function(){ if(carromDrag)carromDrag.raf=0; draw(finalPositions()); });
     };
     function endDrag(ev,cancelled){
       if(!carromDrag)return;
