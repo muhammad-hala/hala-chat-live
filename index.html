@@ -29208,5 +29208,232 @@
     document.addEventListener("touchcancel", endPull, { passive:true });
   })();
 </script>
+<!-- Stage 1 online games: chess + ludo tables -->
+<style>
+#halaOnlineGames{margin:12px 0;padding:14px;border-radius:18px;background:linear-gradient(160deg,rgba(124,58,237,.28),rgba(20,16,48,.65));border:1px solid rgba(255,217,122,.35);color:#fff}
+#halaOnlineGames h3{margin:0 0 4px;font-size:17px}
+#halaOnlineGames .hog-sub{font-size:12.5px;opacity:.85;margin-bottom:10px}
+#halaOnlineGames .hog-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#halaOnlineGames button{border:0;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff}
+#halaOnlineGames button.ghost{background:rgba(255,255,255,.12)}
+#halaOnlineGames select,#halaOnlineGames input{border-radius:10px;padding:9px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff}
+#hogTables{margin-top:10px;display:grid;gap:8px}
+.hog-table{display:flex;justify-content:space-between;gap:8px;align-items:center;background:rgba(0,0,0,.32);border-radius:12px;padding:10px}
+.hog-table small{display:block;opacity:.8}
+#hogOverlay{position:fixed;inset:0;z-index:9999;background:rgba(8,6,24,.96);color:#fff;overflow:auto;padding:14px;box-sizing:border-box}
+#hogOverlay.hidden{display:none}
+#hogOverlay .hog-head{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:560px;margin:0 auto}
+#hogStatus{max-width:560px;margin:8px auto;font-weight:800;text-align:center}
+#hogPlayers{max-width:560px;margin:6px auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#hogPlayers span{background:rgba(255,255,255,.12);padding:6px 10px;border-radius:999px;font-size:13px}
+#hogPlayers span.turn{outline:2px solid #ffd97a}
+#hogBoard{max-width:min(94vw,520px);margin:10px auto}
+.hog-chess{display:grid;grid-template-columns:repeat(8,1fr);border:3px solid #ffd97a;border-radius:10px;overflow:hidden;direction:ltr}
+.hog-sq{aspect-ratio:1;border:0;font-size:clamp(24px,8vw,42px);cursor:pointer;padding:0;line-height:1}
+.hog-sq.light{background:#e8d0b3}.hog-sq.dark{background:#8a5a44}
+.hog-sq.sel{box-shadow:inset 0 0 0 4px #22c55e}
+.hog-sq.hint{box-shadow:inset 0 0 0 4px rgba(34,197,94,.75)}
+.hog-ludo{display:grid;grid-template-columns:repeat(15,1fr);gap:1px;direction:ltr;background:rgba(255,255,255,.15);padding:4px;border-radius:12px}
+.hog-cell{aspect-ratio:1;background:rgba(255,255,255,.88);border-radius:3px;position:relative;display:flex;align-items:center;justify-content:center}
+.hog-cell.safe{background:#fde68a}.hog-cell.center{background:#7c3aed;color:#fff;font-size:14px}
+.hog-piece{width:82%;height:82%;border-radius:50%;border:2px solid #fff;color:#fff;font-size:10px;font-weight:900;cursor:pointer;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.hog-piece.legal{outline:3px solid #22c55e;animation:hogPulse .7s infinite alternate}
+@keyframes hogPulse{from{transform:scale(1)}to{transform:scale(1.18)}}
+#hogActions{max-width:560px;margin:10px auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#hogActions button{border:0;border-radius:12px;padding:11px 16px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff}
+#hogActions button.ghost{background:rgba(255,255,255,.14)}
+#hogHistory{max-width:560px;margin:8px auto;font-size:12.5px;opacity:.9;text-align:center;direction:ltr}
+</style>
+<div id="hogOverlay" class="hidden" role="dialog" aria-modal="true" aria-label="طاولة لعب أونلاين">
+  <div class="hog-head"><h3 id="hogTitle">🎮 طاولة</h3><button id="hogClose" type="button" style="border:0;border-radius:10px;padding:8px 12px;font-weight:900;cursor:pointer">✕ إغلاق</button></div>
+  <div id="hogStatus"></div><div id="hogPlayers"></div><div id="hogBoard"></div>
+  <div id="hogActions"></div><div id="hogHistory"></div>
+</div>
+<script>
+(function(){
+  var SERVER="https://hala-chat-server-production.up.railway.app";
+  var socket=null, tables=[], current=null, selected=null;
+  var guestId=localStorage.getItem("hala-game-guest")||("g"+Math.random().toString(36).slice(2,12));
+  try{localStorage.setItem("hala-game-guest",guestId);}catch(e){}
+  function identity(){
+    var idn={}; try{idn=JSON.parse(localStorage.getItem("hala-chat-identity-v2")||"{}");}catch(e){}
+    var who=(window.HALA_MY_IDENTITY?window.HALA_MY_IDENTITY():{});
+    return { name:who.name||idn.name||"لاعب", token:idn.token||undefined, guestId:guestId,
+      myId:idn.token&&idn.id?String(idn.id):"guest:"+guestId };
+  }
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function ensureSocket(cb){
+    if(typeof io==="undefined"){ alert("مكتبة الاتصال غير متاحة حالياً"); return; }
+    if(socket){ if(!socket.connected)socket.connect(); if(cb)cb(); return; }
+    socket=io(SERVER,{transports:["polling","websocket"],timeout:10000,reconnection:true});
+    socket.on("connect",function(){ socket.emit("game:list");
+      if(current) socket.emit("game:join",Object.assign({tableId:current.id},identity()));
+      if(cb)cb(); });
+    socket.on("game:tables",function(list){ tables=list||[]; renderTables(); });
+    socket.on("game:state",function(st){ current=st; selected=null; renderGame(); });
+    socket.on("game:error",function(e){ if(e&&e.message) alert(e.message); });
+  }
+  function panel(){
+    var pane=document.getElementById("gamesPane"); if(!pane||document.getElementById("halaOnlineGames"))return;
+    var box=document.createElement("section"); box.id="halaOnlineGames";
+    box.innerHTML='<h3>♟️🎲 العب أونلاين مع لاعبين حقيقيين</h3>'+
+      '<div class="hog-sub">شطرنج ولودو على طاولات حية — الحركات والنرد محسومة بالخادم. افتح طاولة وابعث رقمها لصديقك، أو انضم لطاولة مفتوحة.</div>'+
+      '<div class="hog-row"><button type="button" id="hogCreateChess">♟️ طاولة شطرنج</button>'+
+      '<select id="hogLudoN" aria-label="عدد لاعبي اللودو"><option value="2">لودو: لاعبان</option><option value="3">لودو: ٣ لاعبين</option><option value="4" selected>لودو: ٤ لاعبين</option></select>'+
+      '<button type="button" id="hogCreateLudo">🎲 طاولة لودو</button>'+
+      '<input id="hogCode" inputmode="numeric" placeholder="رقم الطاولة" style="width:110px">'+
+      '<button type="button" class="ghost" id="hogJoinCode">انضم بالرقم</button>'+
+      '<button type="button" class="ghost" id="hogRefresh">↻ الطاولات</button></div>'+
+      '<div id="hogTables"><small>اضغط «الطاولات» لعرض الطاولات المفتوحة…</small></div>';
+    pane.insertBefore(box,pane.firstChild);
+    document.getElementById("hogCreateChess").onclick=function(){ensureSocket(function(){socket.emit("game:create",Object.assign({game:"chess"},identity()));openOverlay();});};
+    document.getElementById("hogCreateLudo").onclick=function(){ensureSocket(function(){socket.emit("game:create",Object.assign({game:"ludo",maxPlayers:Number(document.getElementById("hogLudoN").value)},identity()));openOverlay();});};
+    document.getElementById("hogJoinCode").onclick=function(){var code=document.getElementById("hogCode").value.trim();if(!code)return;
+      ensureSocket(function(){socket.emit("game:join",Object.assign({tableId:code},identity()));openOverlay();});};
+    document.getElementById("hogRefresh").onclick=function(){ensureSocket(function(){socket.emit("game:list");});};
+    if("IntersectionObserver" in window){
+      var io2=new IntersectionObserver(function(en){ if(en[0].isIntersecting){ ensureSocket(); io2.disconnect(); } });
+      io2.observe(box);
+    }
+  }
+  function renderTables(){
+    var el=document.getElementById("hogTables"); if(!el)return;
+    if(!tables.length){ el.innerHTML="<small>ما في طاولات مفتوحة هلق — افتح وحدة وادعي صديقك برقمها.</small>"; return; }
+    el.innerHTML=tables.map(function(t){
+      return '<div class="hog-table"><div><b>'+(t.game==="chess"?"♟️ شطرنج":"🎲 لودو")+' · طاولة '+esc(t.id)+'</b>'+
+        '<small>'+t.players.map(function(p){return esc(p.name);}).join(" ضد ")+' · '+t.players.length+"/"+t.maxPlayers+
+        (t.status==="playing"?" · عم تلعب":" · بانتظار لاعبين")+'</small></div>'+
+        '<button type="button" data-hog-join="'+esc(t.id)+'">'+(t.status==="playing"?"تفرّج":"انضم")+'</button></div>';
+    }).join("");
+    el.querySelectorAll("[data-hog-join]").forEach(function(b){ b.onclick=function(){
+      ensureSocket(function(){socket.emit("game:join",Object.assign({tableId:b.getAttribute("data-hog-join")},identity()));openOverlay();}); }; });
+  }
+  function openOverlay(){ document.getElementById("hogOverlay").classList.remove("hidden"); }
+  document.getElementById("hogClose").onclick=function(){
+    document.getElementById("hogOverlay").classList.add("hidden");
+  };
+  function mySeat(){ if(!current)return -1; var me=identity().myId;
+    var p=current.players.filter(function(x){return x.id===me;})[0]; return p?p.seat:-1; }
+  function fmtClock(ms){ ms=Math.max(0,ms||0); var s=Math.ceil(ms/1000);
+    return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
+  var GLYPH={wK:"♔",wQ:"♕",wR:"♖",wB:"♗",wN:"♘",wP:"♙",bK:"♚",bQ:"♛",bR:"♜",bB:"♝",bN:"♞",bP:"♟"};
+  var COLORS=["#dc2626","#16a34a","#eab308","#2563eb"];
+  var COLOR_NAMES=["الأحمر","الأخضر","الأصفر","الأزرق"];
+  function renderGame(){
+    if(!current)return; openOverlay();
+    var seat=mySeat(), t=current;
+    document.getElementById("hogTitle").textContent=(t.game==="chess"?"♟️ شطرنج":"🎲 لودو")+" · طاولة "+t.id;
+    var status="";
+    if(t.status==="waiting") status="بانتظار اللاعبين ("+t.players.length+"/"+t.maxPlayers+") — ابعث رقم الطاولة "+t.id+" لصديقك";
+    else if(t.status==="finished") status="🏁 "+(t.result||"خلصت اللعبة");
+    else if(seat<0) status="عم تتفرج 👀";
+    else if(t.turnSeat===seat) status="دورك! 🎯";
+    else status="دور "+(t.players[t.turnSeat]?t.players[t.turnSeat].name:"الخصم")+"…";
+    if(t.game==="chess"&&t.chess&&t.status==="playing")
+      status+=" · ⏰ أبيض "+fmtClock(t.chess.clocks.w)+" / أسود "+fmtClock(t.chess.clocks.b)+(t.chess.check?" · كش!":"");
+    if(t.game==="ludo"&&t.ludo&&t.ludo.dice) status+=" · 🎲 النرد: "+t.ludo.dice;
+    document.getElementById("hogStatus").textContent=status;
+    document.getElementById("hogPlayers").innerHTML=t.players.map(function(p){
+      var label=t.game==="chess"?(p.seat===0?"⚪ ":"⚫ "):"● ";
+      return '<span class="'+(t.status==="playing"&&t.turnSeat===p.seat?"turn":"")+'"'+
+        (t.game==="ludo"?' style="color:'+COLORS[p.seat]+'"':"")+'>'+label+esc(p.name)+
+        (p.seat===seat?" (أنت)":"")+(p.connected?"":" 📴")+"</span>"; }).join("");
+    if(t.game==="chess") renderChess(seat); else renderLudo(seat);
+    var actions="";
+    if(t.status==="waiting"&&t.hostId===identity().myId&&t.players.length>=2)
+      actions+='<button type="button" id="hogStart">▶️ ابدأ اللعبة</button>';
+    if(t.game==="ludo"&&t.status==="playing"&&seat>=0&&t.turnSeat===seat&&t.ludo&&!t.ludo.awaitingMove)
+      actions+='<button type="button" id="hogRoll">🎲 ارمِ النرد</button>';
+    if(t.game==="chess"&&t.status==="playing"&&seat>=0)
+      actions+='<button type="button" class="ghost" id="hogDraw">🤝 '+(t.chess&&t.chess.drawOfferBy&&t.chess.drawOfferBy!==identity().myId?"اقبل التعادل":"اعرض تعادل")+'</button>';
+    if(seat>=0&&t.status!=="finished")
+      actions+='<button type="button" class="ghost" id="hogLeave">'+(t.status==="playing"?"🏳️ انسحب":"اخرج من الطاولة")+'</button>';
+    actions+='<button type="button" class="ghost" id="hogCopy">📋 انسخ رقم الطاولة</button>';
+    document.getElementById("hogActions").innerHTML=actions;
+    var bind=function(id,fn){var e=document.getElementById(id);if(e)e.onclick=fn;};
+    bind("hogStart",function(){socket.emit("game:start",Object.assign({tableId:t.id},identity()));});
+    bind("hogRoll",function(){socket.emit("ludo:roll",Object.assign({tableId:t.id},identity()));});
+    bind("hogDraw",function(){socket.emit("chess:draw",Object.assign({tableId:t.id},identity()));});
+    bind("hogLeave",function(){ if(t.status==="playing"&&!confirm("متأكد بدك تنسحب؟"))return;
+      socket.emit("game:leave",Object.assign({tableId:t.id},identity()));
+      document.getElementById("hogOverlay").classList.add("hidden"); current=null; });
+    bind("hogCopy",function(){ if(navigator.clipboard)navigator.clipboard.writeText(t.id); alert("رقم الطاولة: "+t.id); });
+    document.getElementById("hogHistory").textContent=
+      t.game==="chess"&&t.chess?t.chess.history.join("  "):"";
+  }
+  function renderChess(seat){
+    var boardEl=document.getElementById("hogBoard"); var t=current;
+    if(!t.chess){ boardEl.innerHTML="<p style='text-align:center'>اللوحة بتظهر بس تبدأ اللعبة</p>"; return; }
+    var order=[]; for(var i=0;i<64;i++)order.push(i);
+    if(seat===1)order.reverse();
+    var legal=t.chess.legalMoves||[];
+    var hints=selected==null?[]:legal.filter(function(m){return m.from===selected;}).map(function(m){return m.to;});
+    boardEl.innerHTML='<div class="hog-chess">'+order.map(function(i){
+      var p=t.chess.board[i]; var dark=((Math.floor(i/8)+i%8)%2===1);
+      return '<button type="button" class="hog-sq '+(dark?"dark":"light")+(selected===i?" sel":"")+(hints.indexOf(i)>=0?" hint":"")+
+        '" data-sq="'+i+'" style="color:'+(p&&p[0]==="w"?"#fff":"#111")+';text-shadow:0 1px 2px rgba(0,0,0,.6)">'+(p?GLYPH[p]:"")+"</button>";
+    }).join("")+"</div>";
+    boardEl.querySelectorAll("[data-sq]").forEach(function(b){ b.onclick=function(){
+      var sq=Number(b.getAttribute("data-sq"));
+      if(t.status!=="playing"||seat<0||t.turnSeat!==seat)return;
+      if(selected!=null&&hints.indexOf(sq)>=0){
+        var promo="Q";
+        var mv=legal.filter(function(m){return m.from===selected&&m.to===sq;})[0];
+        if(mv&&mv.promotion){ promo=(prompt("ترقية البيدق: Q وزير، R قلعة، B فيل، N حصان","Q")||"Q").toUpperCase(); }
+        socket.emit("chess:move",Object.assign({tableId:t.id,from:selected,to:sq,promotion:promo},identity()));
+        selected=null; return;
+      }
+      var p=t.chess.board[sq];
+      selected=(p&&p[0]===(seat===0?"w":"b"))?sq:null;
+      renderGame();
+    }; });
+  }
+  var TRACK=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],
+    [1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],
+    [8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],
+    [13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
+  var HOME=[[[7,1],[7,2],[7,3],[7,4],[7,5]],[[1,7],[2,7],[3,7],[4,7],[5,7]],
+    [[7,13],[7,12],[7,11],[7,10],[7,9]],[[13,7],[12,7],[11,7],[10,7],[9,7]]];
+  var BASE=[[[2,2],[2,3],[3,2],[3,3]],[[2,11],[2,12],[3,11],[3,12]],
+    [[11,11],[11,12],[12,11],[12,12]],[[11,2],[11,3],[12,2],[12,3]]];
+  var SAFE=[0,8,13,21,26,34,39,47];
+  function renderLudo(seat){
+    var boardEl=document.getElementById("hogBoard"); var t=current;
+    if(!t.ludo){ boardEl.innerHTML="<p style='text-align:center'>اللوحة بتظهر بس تبدأ اللعبة — صاحب الطاولة بيضغط «ابدأ»</p>"; return; }
+    var cells={};
+    TRACK.forEach(function(rc,i){ cells[rc[0]+","+rc[1]]={safe:SAFE.indexOf(i)>=0}; });
+    HOME.forEach(function(col,s){ col.forEach(function(rc){ cells[rc[0]+","+rc[1]]={home:s}; }); });
+    var piecesAt={};
+    t.ludo.pieces.forEach(function(pieces,s){ pieces.forEach(function(pos,i){
+      var rc=pos===-1?BASE[s][i]:pos===56?[7,7]:pos<51?TRACK[(s*13+pos)%52]:HOME[s][pos-51];
+      var key=rc[0]+","+rc[1]; (piecesAt[key]=piecesAt[key]||[]).push({seat:s,piece:i});
+    }); });
+    var html='<div class="hog-ludo">';
+    for(var r=0;r<15;r++)for(var c=0;c<15;c++){
+      var key=r+","+c, cell=cells[key];
+      var style="";
+      if(cell&&cell.home!=null)style=' style="background:'+COLORS[cell.home]+'55"';
+      var inner=(r===7&&c===7)?"🏠":"";
+      var here=piecesAt[key]||[];
+      if(here.length){
+        inner=here.map(function(pc){
+          var legal=t.status==="playing"&&seat===pc.seat&&t.turnSeat===seat&&t.ludo.awaitingMove&&t.ludo.legalPieces.indexOf(pc.piece)>=0;
+          return '<button type="button" class="hog-piece'+(legal?" legal":"")+'" data-piece="'+pc.piece+
+            '" data-seat="'+pc.seat+'" style="background:'+COLORS[pc.seat]+'">'+(pc.piece+1)+"</button>";
+        }).join("");
+      }
+      html+='<div class="hog-cell'+(cell&&cell.safe?" safe":"")+((r===7&&c===7)?" center":"")+'"'+style+">"+inner+"</div>";
+    }
+    boardEl.innerHTML=html+"</div>"+
+      "<p style='text-align:center;font-size:13px'>أنت "+(seat>=0?COLOR_NAMES[seat]:"متفرج")+
+      " · الخانات الصفرا آمنة · لازم ٦ لتطلع من القاعدة</p>";
+    boardEl.querySelectorAll(".hog-piece.legal").forEach(function(b){ b.onclick=function(){
+      socket.emit("ludo:move",Object.assign({tableId:t.id,piece:Number(b.getAttribute("data-piece"))},identity()));
+    }; });
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",panel);
+  else panel();
+})();
+</script>
 </body>
 </html>
