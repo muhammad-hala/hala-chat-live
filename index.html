@@ -29233,17 +29233,64 @@
 .hog-sq.light{background:#e8d0b3}.hog-sq.dark{background:#8a5a44}
 .hog-sq.sel{box-shadow:inset 0 0 0 4px #22c55e}
 .hog-sq.hint{box-shadow:inset 0 0 0 4px rgba(34,197,94,.75)}
-.hog-carrom-wrap{text-align:center;position:relative;padding:14px;border-radius:24px;background:linear-gradient(145deg,#2a0a4a,#7c3aed 45%,#db2777);box-shadow:0 0 0 3px #ffd97a,0 18px 45px rgba(0,0,0,.55),inset 0 0 35px rgba(255,217,122,.35)}
-.hog-carrom-wrap:before{content:"✦ 👑 حلا شات 👑 ✦";display:block;color:#ffd97a;font-weight:900;letter-spacing:2px;margin-bottom:10px;text-shadow:0 2px 8px #000}
+#hogOverlay.hog-carrom-mode{background:radial-gradient(circle at 50% 18%,#8f1622 0,#5c0710 42%,#2b0207 100%);padding:10px 10px 18px}
+#hogOverlay.hog-carrom-mode .hog-head,#hogOverlay.hog-carrom-mode #hogStatus,#hogOverlay.hog-carrom-mode #hogPlayers,#hogOverlay.hog-carrom-mode #hogActions,#hogOverlay.hog-carrom-mode #hogHistory{display:none}
+#hogOverlay.hog-carrom-mode #hogBoard{max-width:min(97vw,560px);margin:0 auto}
+.hog-carrom-screen{position:relative;direction:rtl;color:#fff;text-align:center;padding:2px 0 4px}
+.hog-carrom-screen:before{content:"";position:absolute;inset:54px -8px 70px;background:radial-gradient(circle at 15% 20%,rgba(255,180,84,.16),transparent 28%),radial-gradient(circle at 85% 78%,rgba(255,90,90,.13),transparent 30%);pointer-events:none}
+.hog-carrom-top{position:relative;z-index:2;direction:ltr;display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:560px;margin:0 auto 10px}
+.hog-carrom-icons{display:flex;gap:8px}
+.hog-carrom-icon{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,190,105,.75);background:radial-gradient(circle at 35% 30%,#7d1a22,#2d050a 72%);color:#ffd98a;font-size:22px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45),inset 0 1px 3px rgba(255,255,255,.35)}
+.hog-carrom-icon.off{opacity:.45;text-decoration:line-through}
+.hog-carrom-opp{direction:rtl;display:flex;align-items:center;gap:8px;min-width:0;font-weight:900;color:#ffe2a8;text-shadow:0 2px 7px #000}
+.hog-carrom-opp .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.hog-avatar{width:54px;height:54px;flex:0 0 auto;border-radius:50%;border:3px solid #f5c86e;background:linear-gradient(145deg,#7c3aed,#db2777);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#fff;overflow:hidden;box-shadow:0 5px 16px rgba(0,0,0,.5)}
+.hog-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.hog-carrom-wrap{text-align:center;position:relative;padding:8px;border-radius:26px;background:linear-gradient(145deg,#4a0b12,#7f1220 55%,#38050c);box-shadow:0 0 0 2px rgba(255,190,105,.65),0 18px 45px rgba(0,0,0,.6),inset 0 0 35px rgba(0,0,0,.35)}
+.hog-carrom-bottom{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1.35fr 1fr;align-items:center;gap:8px;max-width:560px;margin:12px auto 0}
+.hog-player-card{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.hog-player-card .hog-avatar{width:64px;height:64px;border-width:4px}
+.hog-player-card.turn .hog-avatar{border-color:#ffe600;box-shadow:0 0 0 4px rgba(255,230,0,.35),0 0 24px #ffcf00;animation:hogPulse .7s infinite alternate}
+.hog-player-card .pname{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:900;color:#ffe2a8;text-shadow:0 2px 6px #000}
+.hog-score{display:flex;align-items:center;justify-content:center;gap:7px;font-size:24px;font-weight:900;text-shadow:0 2px 7px #000}
+.hog-disc{width:25px;height:25px;border-radius:50%;display:inline-block;box-shadow:inset 0 2px 4px rgba(255,255,255,.65),0 3px 7px rgba(0,0,0,.5)}
+.hog-disc.white{background:radial-gradient(circle at 35% 30%,#fff,#e9d7b8 65%,#b99b6d)}
+.hog-disc.black{background:radial-gradient(circle at 32% 28%,#777,#17131d 58%,#000)}
+.hog-striker-tray{height:48px;border-radius:16px;background:linear-gradient(180deg,#8a3b25,#5b2117);border:2px solid rgba(255,190,105,.45);box-shadow:inset 0 3px 10px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}
+.hog-striker-tray span{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#7fbf3f 0 18%,#fff3d6 20% 42%,#d92323 44% 58%,#fff3d6 60%);border:2px solid #8a2b1d;opacity:.85}
+.hog-room-live{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;max-width:560px;margin:-2px auto 10px;padding:8px 10px;border-radius:999px;background:rgba(45,5,10,.78);border:1.5px solid rgba(255,217,122,.65);color:#ffe9b8;font-size:13px;font-weight:900;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.hog-room-live button{border:0;border-radius:999px;padding:8px 13px;font-weight:1000;cursor:pointer;background:linear-gradient(180deg,#ffe58a,#e6a817);color:#5b2b00}
+.hog-room-live button.mic{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.45)}
+#hogCarromResume{position:fixed;z-index:9998;inset-inline:12px;bottom:calc(max(env(safe-area-inset-bottom,0px),0px) + 92px);max-width:520px;margin:0 auto;border:2px solid #ffd97a;border-radius:999px;padding:13px 18px;background:linear-gradient(135deg,#7f1220,#c81e2b);color:#fff;font-weight:1000;font-size:16px;box-shadow:0 16px 38px rgba(0,0,0,.55);cursor:pointer}
+#hogCarromResume.hidden{display:none}
+#hogCarromResume.turn{animation:hogPulse .65s infinite alternate;background:linear-gradient(135deg,#b45309,#dc2626)}
+.hog-carrom-lobby{position:relative;z-index:2;padding:18px 4px 8px}
+.hog-hala-carrom-logo{font-size:clamp(42px,13vw,76px);line-height:.95;font-weight:1000;letter-spacing:1px;color:#fff;text-shadow:0 4px 0 #b91c1c,0 8px 0 #7f1d1d,0 14px 28px rgba(0,0,0,.65);transform:rotate(-3deg)}
+.hog-hala-carrom-logo b{display:block;color:#ffd23f;text-shadow:0 4px 0 #b45309,0 9px 0 #7c2d12,0 15px 30px rgba(0,0,0,.65)}
+.hog-hala-carrom-logo small{display:block;font-size:15px;letter-spacing:3px;color:#ffe2a8;text-shadow:0 2px 8px #000;margin-top:8px;transform:rotate(3deg)}
+.hog-invite-panel{margin:28px auto 18px;padding:20px 12px;border-radius:24px;background:rgba(69,6,16,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 14px 35px rgba(0,0,0,.35)}
+.hog-invite-slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:start}
+.hog-slot{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.hog-slot .hog-avatar,.hog-slot-empty{width:clamp(58px,17vw,82px);height:clamp(58px,17vw,82px);border-radius:50%}
+.hog-slot-empty{border:3px solid rgba(255,220,170,.45);background:rgba(255,255,255,.13);color:rgba(255,255,255,.75);font-size:42px;font-weight:300;display:flex;align-items:center;justify-content:center}
+.hog-invite-btn{border:0;border-radius:10px;padding:8px 18px;background:linear-gradient(180deg,#ffe58a,#e6a817);color:#5b2b00;font-weight:1000;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.hog-start-btn{display:block;width:min(82vw,380px);margin:18px auto 4px;border:0;border-radius:18px;padding:16px;font-size:24px;font-weight:1000;color:#431407;background:linear-gradient(180deg,#fff7ed,#cbd5e1);box-shadow:0 8px 22px rgba(0,0,0,.45);cursor:pointer}
+.hog-start-btn:disabled{opacity:.55;cursor:not-allowed}
+.hog-rules-back{position:fixed;inset:0;z-index:10020;background:rgba(25,0,5,.72);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+.hog-rules-back.hidden{display:none}
+.hog-rules{width:min(94vw,520px);max-height:88vh;overflow:auto;background:#f7e8c3;color:#4a2b12;border:4px solid #d9a441;border-radius:26px;box-shadow:0 24px 60px rgba(0,0,0,.65);text-align:right}
+.hog-rules h2{margin:0;padding:18px;background:linear-gradient(180deg,#c81e2b,#7f1220);color:#ffe9a8;text-align:center;border-radius:20px 20px 0 0}
+.hog-rules .body{padding:18px 22px;font-size:17px;line-height:1.9;font-weight:700}
+.hog-rules .close{display:block;margin:0 auto 18px;border:0;border-radius:12px;padding:11px 28px;background:linear-gradient(180deg,#ffe58a,#e6a817);color:#5b2b00;font-weight:1000;cursor:pointer}
 .hog-win{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:3;color:#fff;text-shadow:0 3px 12px #000}
 .hog-win .trophy{font-size:92px;animation:hogTrophy 1s ease-in-out infinite alternate}
 .hog-win h2{font-size:34px;margin:4px;color:#ffd97a}
 .hog-confetti{position:absolute;top:-10px;width:10px;height:16px;animation:hogFall 2.8s linear infinite}
 @keyframes hogTrophy{from{transform:scale(1) rotate(-5deg)}to{transform:scale(1.18) rotate(5deg)}}
 @keyframes hogFall{to{transform:translateY(560px) rotate(720deg);opacity:.2}}
-.hog-carrom{width:min(88vw,520px);height:min(88vw,520px);border-radius:18px;touch-action:none;background:#e8c890;box-shadow:0 0 0 5px #ffd97a,0 0 0 10px #4c1d95,0 12px 30px rgba(0,0,0,.5)}
+.hog-carrom{display:block;width:min(92vw,540px);height:min(92vw,540px);margin:0 auto;border-radius:20px;touch-action:none;background:#cf8a5a;box-shadow:0 0 0 4px #5b2117,0 14px 34px rgba(0,0,0,.55)}
 .hog-aim{display:grid;gap:6px;max-width:520px;margin:8px auto;text-align:center;font-size:13px}
-.hog-power{height:14px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;border:1px solid rgba(255,217,122,.5)}
+.hog-power{height:12px;margin-top:8px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;border:1px solid rgba(255,217,122,.5)}
 .hog-power i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#eab308,#dc2626);transition:width .05s}
 .hog-carrom{cursor:grab}.hog-carrom:active{cursor:grabbing}
 .hog-ludo{display:grid;grid-template-columns:repeat(15,1fr);gap:1px;direction:ltr;background:rgba(255,255,255,.15);padding:4px;border-radius:12px}
@@ -29266,7 +29313,7 @@
 (function(){
   var SERVER="https://hala-chat-server-production.up.railway.app";
   var socket=null, tables=[], current=null, selected=null;
-  var carromAim={x:50,angle:0,power:0}, carromAnimAt=0, carromAnimating=false, carromDrag=null;
+  var carromAim={x:50,angle:0,power:0}, carromAnimAt=0, carromAnimating=false, carromDrag=null, carromSound=true, carromMinimized=false;
   var guestId=localStorage.getItem("hala-game-guest")||("g"+Math.random().toString(36).slice(2,12));
   try{localStorage.setItem("hala-game-guest",guestId);}catch(e){}
   function identity(){
@@ -29284,10 +29331,65 @@
       if(current) socket.emit("game:join",Object.assign({tableId:current.id},identity()));
       if(cb)cb(); });
     socket.on("game:tables",function(list){ tables=list||[]; renderTables(); });
-    socket.on("game:state",function(st){ current=st; selected=null; renderGame(); });
+    socket.on("game:state",function(st){ current=st; selected=null;
+      if(carromMinimized&&st.game==="carrom"){ updateCarromResume(); return; }
+      renderGame(); });
     socket.on("game:error",function(e){ if(e&&e.message) alert(e.message); });
   }
+  function updateCarromResume(){
+    var b=document.getElementById("hogCarromResume"); if(!b)return;
+    var show=!!(carromMinimized&&current&&current.game==="carrom"&&current.status!=="finished");
+    b.classList.toggle("hidden",!show);
+    if(show){
+      var mine=current.status==="playing"&&current.turnSeat===mySeat();
+      b.classList.toggle("turn",mine);
+      b.textContent=mine?"🎯 دورك بالكيرم — ارجع للطاولة (مقعدك عالمايك محفوظ)":"🎯 الكيرم شغال — ارجع للطاولة (مقعدك عالمايك محفوظ)";
+    }
+  }
+  function minimizeCarrom(){
+    /* تصغير بس: ما منترك الطاولة ولا الغرفة ولا المايك */
+    carromMinimized=true;
+    var ov=document.getElementById("hogOverlay");
+    ov.classList.add("hidden"); ov.classList.remove("hog-carrom-mode");
+    var mini=document.getElementById("navMiniRoom");
+    if(mini&&!mini.classList.contains("hidden")){
+      var ret=document.getElementById("navMiniReturn");
+      if(ret)ret.click();
+    }
+    updateCarromResume();
+  }
+  function openCarromFromRoom(){
+    ["rsOverlay","gamesOverlay"].forEach(function(id){
+      var el=document.getElementById(id); if(el)el.classList.add("hidden");
+    });
+    carromMinimized=false; updateCarromResume();
+    ensureSocket(function(){
+      if(current&&current.status!=="finished"){ renderGame(); return; }
+      socket.emit("game:create",Object.assign({game:"carrom"},identity()));
+      openOverlay();
+    });
+  }
+  window.HALA_OPEN_CARROM=openCarromFromRoom;
+  function installRoomCarrom(){
+    if(!document.getElementById("hogCarromResume")){
+      var resume=document.createElement("button");
+      resume.id="hogCarromResume"; resume.type="button"; resume.className="hidden";
+      resume.textContent="🎯 ارجع لطاولة الكيرم";
+      resume.onclick=function(){ carromMinimized=false; updateCarromResume(); renderGame(); };
+      document.body.appendChild(resume);
+    }
+    var tools=document.getElementById("roomTools");
+    if(tools&&!document.getElementById("roomCarromBtn")){
+      var b=document.createElement("button");
+      b.className="tool-btn"; b.id="roomCarromBtn"; b.type="button";
+      b.innerHTML='<span class="tb-ic">🎯</span>كيرم بالغرفة';
+      b.title="العب كيرم وانت قاعد عالمايك — بدون ما تخسر مقعدك أو صوتك";
+      b.onclick=openCarromFromRoom;
+      tools.appendChild(b);
+    }
+  }
   function panel(){
+    installRoomCarrom();
     var pane=document.getElementById("gamesPane"); if(!pane||document.getElementById("halaOnlineGames"))return;
     var box=document.createElement("section"); box.id="halaOnlineGames";
     box.innerHTML='<h3>♟️🎲🎯 العب أونلاين مع لاعبين حقيقيين</h3>'+
@@ -29324,9 +29426,10 @@
     el.querySelectorAll("[data-hog-join]").forEach(function(b){ b.onclick=function(){
       ensureSocket(function(){socket.emit("game:join",Object.assign({tableId:b.getAttribute("data-hog-join")},identity()));openOverlay();}); }; });
   }
-  function openOverlay(){ document.getElementById("hogOverlay").classList.remove("hidden"); }
+  function openOverlay(){ carromMinimized=false; updateCarromResume(); document.getElementById("hogOverlay").classList.remove("hidden"); }
   document.getElementById("hogClose").onclick=function(){
-    document.getElementById("hogOverlay").classList.add("hidden");
+    if(current&&current.game==="carrom"&&current.status!=="finished"){ minimizeCarrom(); return; }
+    var ov=document.getElementById("hogOverlay"); ov.classList.add("hidden"); ov.classList.remove("hog-carrom-mode");
   };
   function mySeat(){ if(!current)return -1; var me=identity().myId;
     var p=current.players.filter(function(x){return x.id===me;})[0]; return p?p.seat:-1; }
@@ -29338,6 +29441,7 @@
   function renderGame(){
     if(!current)return; openOverlay();
     var seat=mySeat(), t=current;
+    document.getElementById("hogOverlay").classList.toggle("hog-carrom-mode",t.game==="carrom");
     document.getElementById("hogTitle").textContent=(t.game==="chess"?"♟️ شطرنج":t.game==="carrom"?"🎯 كيرم":"🎲 لودو")+" · طاولة "+t.id;
     var status="";
     if(t.status==="waiting") status="بانتظار اللاعبين ("+t.players.length+"/"+t.maxPlayers+") — ابعث رقم الطاولة "+t.id+" لصديقك";
@@ -29374,7 +29478,7 @@
     bind("hogDraw",function(){socket.emit("chess:draw",Object.assign({tableId:t.id},identity()));});
     bind("hogLeave",function(){ if(t.status==="playing"&&!confirm("متأكد بدك تنسحب؟"))return;
       socket.emit("game:leave",Object.assign({tableId:t.id},identity()));
-      document.getElementById("hogOverlay").classList.add("hidden"); current=null; });
+      var ov=document.getElementById("hogOverlay"); ov.classList.add("hidden"); ov.classList.remove("hog-carrom-mode"); current=null; carromMinimized=false; updateCarromResume(); });
     bind("hogCopy",function(){ if(navigator.clipboard)navigator.clipboard.writeText(t.id); alert("رقم الطاولة: "+t.id); });
     document.getElementById("hogHistory").textContent=
       t.game==="chess"&&t.chess?t.chess.history.join("  "):"";
@@ -29407,77 +29511,269 @@
     }; });
   }
 
+
+  function carromPlayer(seatWanted){
+    return current.players.filter(function(p){return p.seat===seatWanted;})[0]||null;
+  }
+  function carromAvatar(player,fallback){
+    var name=player?player.name:(fallback||"لاعب");
+    var photo=player&&(player.photo||player.avatar||player.avatarUrl);
+    if(player&&identity().myId===player.id&&!photo){
+      try{var rec=JSON.parse(localStorage.getItem("hala-chat-account-v1")||"{}");photo=rec.photo;}catch(e){}
+    }
+    if(photo&&/^(data:image\/|https:\/\/)/.test(photo))
+      return '<span class="hog-avatar"><img src="'+esc(photo)+'" alt=""></span>';
+    return '<span class="hog-avatar">'+esc(String(name||"؟").trim().charAt(0)||"؟")+'</span>';
+  }
+  function carromRulesHtml(){
+    return '<div class="hog-rules-back hidden" id="hogCarromRules" role="dialog" aria-modal="true" aria-label="قواعد الكيرم">'+
+      '<div class="hog-rules"><h2>قواعد</h2><div class="body"><b>قواعد اللعبة</b><br>'+
+      '1. عدد اللاعبين: يمكن لشخصين أو 4 أشخاص اللعب.<br>'+
+      '2. الفوز: يفوز اللاعب الذي يدخل جميع كراته المستهدفة أولاً.<br>'+
+      '3. قواعد اللعبة:<br>'+
+      '① تنتهي اللعبة عند إدخال الكرة الحمراء.<br>'+
+      '② بعد إدخال الكرة الحمراء، يجب إدخال كرة أخرى لتغطيتها، أو تُعاد الكرة الحمراء للطاولة.<br>'+
+      '③ يمكن ضرب الكرة الحمراء في أي وقت قبل الكرة الأخيرة.<br>'+
+      '④ إذا تم إدخال الكرة الرئيسية أو الأخيرة أثناء وجود الكرة الحمراء، يُعتبر خطأً، وتُعاد الكرات للطاولة.<br>'+
+      '⑤ إذا لم تبدأ اللعبة بعد 30 دقيقة من إنشائها، فسيتم إغلاق اللعبة تلقائياً.'+
+      '</div><button type="button" class="close" id="hogCarromRulesClose">إغلاق</button></div></div>';
+  }
+  function carromTopHtml(seat){
+    var oppSeat=seat===0?1:0, opp=carromPlayer(oppSeat);
+    var title=opp?('💥💫 '+opp.name+' 💫💥'):'💥💫 كيرم حلا شات 💫💥';
+    return '<div class="hog-carrom-top"><div class="hog-carrom-icons">'+
+      '<button type="button" class="hog-carrom-icon" id="hogCarromPower" aria-label="خروج">⏻</button>'+
+      '<button type="button" class="hog-carrom-icon" id="hogCarromExpand" aria-label="ملء الشاشة">⤢</button>'+
+      '<button type="button" class="hog-carrom-icon" id="hogCarromHelp" aria-label="القواعد">؟</button>'+
+      '<button type="button" class="hog-carrom-icon'+(carromSound?"":" off")+'" id="hogCarromMusic" aria-label="الصوت">♪</button></div>'+
+      '<div class="hog-carrom-opp"><span class="nm">'+esc(title)+'</span>'+carromAvatar(opp,"كيرم")+'</div></div>'+
+      carromRoomHtml();
+  }
+  function carromRoomHtml(){
+    var roomView=document.getElementById("roomView");
+    var mini=document.getElementById("navMiniRoom");
+    var inRoom=!!((roomView&&!roomView.classList.contains("hidden"))||
+      (mini&&!mini.classList.contains("hidden")));
+    if(!inRoom)return "";
+    var micTxt=(document.getElementById("micBtnTxt")||{}).textContent||"";
+    var seated=micTxt&&micTxt.indexOf("اطلع مايك")===-1;
+    return '<div class="hog-room-live"><span>'+(seated?"🎙️ أنت عالمايك — مقعدك وصوتك محفوظين وانت عم تلعب":"👂 أنت بالغرفة — العب بدون ما تطلع منها")+'</span>'+
+      '<button type="button" id="hogCarromRoomReturn">ارجع للغرفة</button>'+
+      (seated?'<button type="button" class="mic" id="hogCarromMic">'+esc(micTxt)+'</button>':"")+'</div>';
+  }
+  function carromBottomHtml(seat){
+    var leftSeat=seat===1?1:0, rightSeat=leftSeat===0?1:0;
+    function card(s){
+      var p=carromPlayer(s), score=current.carrom?current.carrom.scores[s]:0;
+      return '<div class="hog-player-card'+(current.status==="playing"&&current.turnSeat===s?" turn":"")+'">'+
+        carromAvatar(p,s===0?"أبيض":"أسود")+
+        '<div class="pname">'+esc(p?p.name:"بانتظار لاعب")+(p&&p.seat===seat?" (أنت)":"")+'</div>'+
+        '<div class="hog-score"><span>'+score+'</span><i class="hog-disc '+(s===0?"white":"black")+'"></i></div></div>';
+    }
+    return '<div class="hog-carrom-bottom">'+card(leftSeat)+
+      '<div><div class="hog-striker-tray"><span></span></div>'+
+      '<div style="font-size:12px;font-weight:900;color:#ffe2a8;margin-top:5px">طاولة '+esc(current.id)+
+      (current.status==="waiting"?" · بانتظار لاعب":current.status==="finished"?" · انتهت":" · الدور: "+esc((carromPlayer(current.turnSeat)||{}).name||""))+'</div></div>'+
+      card(rightSeat)+'</div>';
+  }
+  function bindCarromChrome(seat){
+    var t=current;
+    var bind=function(id,fn){var e=document.getElementById(id);if(e)e.onclick=fn;};
+    bind("hogCarromHelp",function(){var r=document.getElementById("hogCarromRules");if(r)r.classList.remove("hidden");});
+    bind("hogCarromRulesClose",function(){var r=document.getElementById("hogCarromRules");if(r)r.classList.add("hidden");});
+    bind("hogCarromMusic",function(){carromSound=!carromSound;renderGame();});
+    bind("hogCarromExpand",function(){
+      var ov=document.getElementById("hogOverlay");
+      try{
+        if(document.fullscreenElement)document.exitFullscreen();
+        else if(ov.requestFullscreen)ov.requestFullscreen();
+      }catch(e){}
+    });
+    bind("hogCarromPower",function(){
+      if(seat>=0&&t.status==="playing"&&!confirm("متأكد بدك تنسحب من الكيرم؟"))return;
+      if(seat>=0)socket.emit("game:leave",Object.assign({tableId:t.id},identity()));
+      var ov=document.getElementById("hogOverlay");ov.classList.add("hidden");ov.classList.remove("hog-carrom-mode");current=null;carromMinimized=false;updateCarromResume();
+    });
+    document.querySelectorAll("[data-hog-invite]").forEach(function(b){b.onclick=function(){
+      var text="تعال العب كيرم معي بحلا شات 🎯 رقم الطاولة: "+t.id+"\nhttps://muhammad-hala.github.io/hala-chat-live/";
+      if(navigator.share)navigator.share({title:"كيرم حلا شات",text:text}).catch(function(){});
+      else if(navigator.clipboard){navigator.clipboard.writeText(text);alert("انسخت الدعوة ورقم الطاولة: "+t.id);}
+      else alert(text);
+    };});
+    bind("hogCarromStart",function(){socket.emit("game:start",Object.assign({tableId:t.id},identity()));});
+    bind("hogCarromRoomReturn",function(){ minimizeCarrom(); });
+    bind("hogCarromMic",function(){
+      var mb=document.getElementById("micBtn"); if(mb)mb.click();
+      setTimeout(function(){
+        var btn=document.getElementById("hogCarromMic");
+        var txt=(document.getElementById("micBtnTxt")||{}).textContent;
+        if(btn&&txt)btn.textContent=txt;
+      },160);
+    });
+  }
+  function carromBeep(){
+    if(!carromSound)return;
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+      var ac=carromBeep._ac||(carromBeep._ac=new AC()),o=ac.createOscillator(),g=ac.createGain();
+      o.frequency.value=660;g.gain.setValueAtTime(.08,ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.16);
+      o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.17);
+    }catch(e){}
+  }
+
   function renderCarrom(seat){
     var boardEl=document.getElementById("hogBoard"); var t=current;
-    if(!t.carrom){ boardEl.innerHTML="<p style='text-align:center'>اللوحة بتظهر بس ينضم اللاعب التاني</p>"; return; }
+    if(!t.carrom){
+      var host=carromPlayer(0), guest=carromPlayer(1);
+      var slots="";
+      [host,guest,null,null].forEach(function(p,i){
+        if(p)slots+='<div class="hog-slot">'+carromAvatar(p,"لاعب")+
+          '<div class="pname" style="font-weight:900;color:#ffe2a8;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(p.name)+'</div>'+
+          '<button type="button" class="hog-invite-btn" data-hog-invite="1">دعوة</button></div>';
+        else slots+='<div class="hog-slot"><div class="hog-slot-empty">+</div>'+
+          '<button type="button" class="hog-invite-btn" data-hog-invite="1">دعوة</button></div>';
+      });
+      var canStart=t.status==="waiting"&&t.hostId===identity().myId&&t.players.length>=2;
+      boardEl.innerHTML='<div class="hog-carrom-screen">'+carromTopHtml(seat)+
+        '<div class="hog-carrom-lobby"><div class="hog-hala-carrom-logo">HALA<b>CARROM</b><small>✦ حلا شات ✦</small></div>'+
+        '<div class="hog-invite-panel"><div class="hog-invite-slots">'+slots+'</div>'+
+        '<div style="margin-top:14px;font-weight:900;color:#ffe2a8">رقم الطاولة '+esc(t.id)+' — ابعته لصديقك لينضم</div></div>'+
+        '<button type="button" class="hog-start-btn" id="hogCarromStart"'+(canStart?"":" disabled")+'>'+
+        (t.players.length<2?"بانتظار لاعب…":"بدء")+'</button></div>'+
+        carromBottomHtml(seat)+carromRulesHtml()+'</div>';
+      bindCarromChrome(seat);
+      return;
+    }
     var myTurn=t.status==="playing"&&seat>=0&&t.turnSeat===seat&&!carromAnimating;
-    boardEl.innerHTML='<div class="hog-carrom-wrap"><canvas id="hogCarromCanvas" class="hog-carrom" width="640" height="640"></canvas>'+
+    boardEl.innerHTML='<div class="hog-carrom-screen">'+carromTopHtml(seat)+
+      '<div class="hog-carrom-wrap"><canvas id="hogCarromCanvas" class="hog-carrom" width="640" height="640"></canvas>'+
       (seat>=0?'<div class="hog-aim">'+
       '<div class="hog-power" aria-hidden="true"><i id="hogCarromPowerBar"></i></div>'+
-      '<small id="hogCarromHint">'+(myTurn?'👆 اسحب الستيك ★ يمين ويسار لتحديد مكانه، بعدين شدّه لتحت لتحديد القوة والاتجاه، واتركه ليضرب':'بانتظار دورك…')+
+      '<small id="hogCarromHint">'+(myTurn?'👆 اسحب الستيك يمين ويسار لتحديد مكانه، بعدين شدّه لتحت لتحديد القوة والاتجاه، واتركه ليضرب':'بانتظار دورك…')+
       '<br>أنت '+(seat===0?"الأبيض ⚪":"الأسود ⚫")+
-      ' · القطعة ١٠ نقاط · الملكة ٥٠ ولازم تغطيها بقطعة من لونك</small></div>'
-      :'<p>عم تتفرج 👀</p>')+(t.status==="finished"?'<div class="hog-win">'+Array.from({length:36},function(_,i){return '<i class="hog-confetti" style="left:'+(i*2.7)+'%;background:'+["#ffd97a","#db2777","#7c3aed","#22c55e"][i%4]+';animation-delay:'+(i%12*.22)+'s"></i>'}).join("")+'<div class="trophy">🏆</div><h2>🎉 فوز! 🎉</h2><div>'+esc(t.result||"خلصت اللعبة")+'</div><div>⭐ 👑 ⭐</div></div>':"")+"</div>";
+      ' · القطعة ١٠ نقاط · الملكة ٥٠ ولازم تغطيها بقطعة من لونك'+
+      (t.carrom.lastShot&&t.carrom.lastShot.note?'<br>'+esc(t.carrom.lastShot.note):'')+'</small></div>'
+      :'<p>عم تتفرج 👀</p>')+(t.status==="finished"?'<div class="hog-win">'+Array.from({length:36},function(_,i){return '<i class="hog-confetti" style="left:'+(i*2.7)+'%;background:'+["#ffd97a","#ff5a3c","#facc15","#22c55e"][i%4]+';animation-delay:'+(i%12*.22)+'s"></i>'}).join("")+'<div class="trophy">🏆</div><h2>🎉 فوز! 🎉</h2><div>'+esc(t.result||"خلصت اللعبة")+'</div><div>⭐ 👑 ⭐</div></div>':"")+"</div>"+
+      carromBottomHtml(seat)+carromRulesHtml()+'</div>';
+    bindCarromChrome(seat);
     var canvas=document.getElementById("hogCarromCanvas");
     var flip=seat===1;
     function xy(x,y){ return flip?[100-x,100-y]:[x,y]; }
     function draw(positions){
       var ctx=canvas.getContext("2d"), W=640, k=W/100;
       ctx.clearRect(0,0,W,W);
-      ctx.fillStyle="#e8c890"; ctx.fillRect(0,0,W,W);
-      ctx.strokeStyle="#7c4a21"; ctx.lineWidth=10; ctx.strokeRect(5,5,W-10,W-10);
-      ctx.lineWidth=2; ctx.strokeStyle="rgba(124,74,33,.65)";
-      ctx.beginPath(); ctx.arc(50*k,50*k,17*k,0,7); ctx.stroke();
-      ctx.beginPath(); ctx.arc(50*k,50*k,3.4*k,0,7); ctx.stroke();
-      // baselines (top and bottom) and corner pockets
-      [12,88].forEach(function(y){ ctx.beginPath(); ctx.moveTo(20*k,y*k); ctx.lineTo(80*k,y*k); ctx.stroke();
-        [20,80].forEach(function(x){ ctx.beginPath(); ctx.arc(x*k,y*k,3.1*k,0,7); ctx.stroke(); }); });
-      [[4,4],[96,4],[4,96],[96,96]].forEach(function(p){
-        ctx.fillStyle="#1c1008"; ctx.beginPath(); ctx.arc(p[0]*k,p[1]*k,5.2*k,0,7); ctx.fill(); });
-      // Hala gold/purple ornaments: corner flourishes, stars, center medallion
-      ctx.fillStyle="rgba(124,58,237,.16)";ctx.beginPath();ctx.arc(50*k,50*k,17*k,0,7);ctx.fill();
-      ctx.strokeStyle="#b45309";ctx.lineWidth=3;ctx.beginPath();ctx.arc(50*k,50*k,13*k,0,7);ctx.stroke();
-      ctx.fillStyle="rgba(180,83,9,.55)";ctx.font="bold "+Math.round(7*k)+"px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
-      ctx.fillText("✦",50*k,36*k);ctx.fillText("✦",50*k,64*k);ctx.fillText("✦",36*k,50*k);ctx.fillText("✦",64*k,50*k);
-      ctx.font="bold "+Math.round(4.2*k)+"px sans-serif";ctx.fillStyle="rgba(76,29,149,.75)";
-      ctx.fillText("حلا شات",50*k,50*k);
-      [[10,10],[90,10],[10,90],[90,90]].forEach(function(c){ctx.strokeStyle="#7c3aed";ctx.lineWidth=3;
-        ctx.beginPath();ctx.arc(c[0]*k,c[1]*k,4.5*k,0,7);ctx.stroke();
-        ctx.fillStyle="#db2777";ctx.font="bold "+Math.round(4*k)+"px sans-serif";ctx.fillText("✿",c[0]*k,c[1]*k);});
-      ctx.strokeStyle="rgba(219,39,119,.65)";ctx.lineWidth=2;ctx.strokeRect(8*k,8*k,84*k,84*k);
+      // wooden board like the screenshots
+      var wood=ctx.createLinearGradient(0,0,W,W);
+      wood.addColorStop(0,"#e0a06d");wood.addColorStop(.45,"#cf8657");wood.addColorStop(1,"#b96f43");
+      ctx.fillStyle=wood;ctx.fillRect(0,0,W,W);
+      ctx.save();ctx.globalAlpha=.16;ctx.strokeStyle="#7c3f1d";ctx.lineWidth=1.4;
+      for(var gy=8;gy<100;gy+=5){ctx.beginPath();for(var gx=0;gx<=100;gx+=4){
+        var yy=gy+Math.sin(gx*.35+gy)*0.45;gx===0?ctx.moveTo(gx*k,yy*k):ctx.lineTo(gx*k,yy*k);}ctx.stroke();}
+      ctx.restore();
+      // dark frame + orange corner caps
+      ctx.strokeStyle="#4a2418";ctx.lineWidth=13;ctx.strokeRect(7,7,W-14,W-14);
+      ctx.strokeStyle="#ff6a00";ctx.lineWidth=15;ctx.lineCap="round";
+      [[3,18,3,3,18,3],[82,3,97,3,97,18],[97,82,97,97,82,97],[18,97,3,97,3,82]].forEach(function(c){
+        ctx.beginPath();ctx.moveTo(c[0]*k,c[1]*k);ctx.lineTo(c[2]*k,c[3]*k);ctx.lineTo(c[4]*k,c[5]*k);ctx.stroke();});
+      ctx.lineCap="butt";
+      // four baseline tracks with orange end circles
+      ctx.strokeStyle="rgba(91,45,24,.78)";ctx.lineWidth=2.4;
+      [[20,10.2,80,10.2],[20,13.8,80,13.8],[20,86.2,80,86.2],[20,89.8,80,89.8],
+       [10.2,20,10.2,80],[13.8,20,13.8,80],[86.2,20,86.2,80],[89.8,20,89.8,80]].forEach(function(l){
+        ctx.beginPath();ctx.moveTo(l[0]*k,l[1]*k);ctx.lineTo(l[2]*k,l[3]*k);ctx.stroke();});
+      [[20,12],[80,12],[20,88],[80,88],[12,20],[12,80],[88,20],[88,80]].forEach(function(c){
+        ctx.beginPath();ctx.arc(c[0]*k,c[1]*k,3.15*k,0,7);
+        ctx.fillStyle="#e8791d";ctx.fill();ctx.strokeStyle="#7c3f1d";ctx.lineWidth=2;ctx.stroke();});
+      // diagonal guide arrows + curved return arrows
+      ctx.strokeStyle="rgba(91,45,24,.62)";ctx.fillStyle="rgba(91,45,24,.72)";ctx.lineWidth=2;
+      [[42,42,18,18],[58,42,82,18],[58,58,82,82],[42,58,18,82]].forEach(function(a){
+        ctx.beginPath();ctx.moveTo(a[0]*k,a[1]*k);ctx.lineTo(a[2]*k,a[3]*k);ctx.stroke();
+        var ang=Math.atan2(a[3]-a[1],a[2]-a[0]);
+        ctx.beginPath();ctx.moveTo(a[2]*k,a[3]*k);
+        ctx.lineTo((a[2]-Math.cos(ang-.45)*3)*k,(a[3]-Math.sin(ang-.45)*3)*k);
+        ctx.lineTo((a[2]-Math.cos(ang+.45)*3)*k,(a[3]-Math.sin(ang+.45)*3)*k);ctx.closePath();ctx.fill();});
+      [[31,31,-.4],[69,31,2.2],[69,69,1.2],[31,69,3.6]].forEach(function(c){
+        ctx.beginPath();ctx.arc(c[0]*k,c[1]*k,6.5*k,c[2],c[2]+3.7);ctx.stroke();});
+      // centre medallion / compass star
+      ctx.beginPath();ctx.arc(50*k,50*k,17*k,0,7);ctx.strokeStyle="rgba(91,45,24,.75)";ctx.lineWidth=2.2;ctx.stroke();
+      ctx.beginPath();
+      for(var si=0;si<16;si++){var sr=si%2?5.2:15.5,sa=si*Math.PI/8-Math.PI/2;
+        var sx2=50+Math.cos(sa)*sr,sy2=50+Math.sin(sa)*sr;
+        si===0?ctx.moveTo(sx2*k,sy2*k):ctx.lineTo(sx2*k,sy2*k);}
+      ctx.closePath();ctx.fillStyle="rgba(217,119,6,.42)";ctx.fill();
+      ctx.strokeStyle="rgba(124,63,29,.7)";ctx.stroke();
+      ctx.beginPath();ctx.arc(50*k,50*k,3.5*k,0,7);ctx.fillStyle="#d97706";ctx.fill();ctx.stroke();
+      // corner pockets
+      [[4.6,4.6],[95.4,4.6],[4.6,95.4],[95.4,95.4]].forEach(function(p){
+        var pg=ctx.createRadialGradient((p[0]-1.4)*k,(p[1]-1.4)*k,2,p[0]*k,p[1]*k,5.4*k);
+        pg.addColorStop(0,"#555");pg.addColorStop(.45,"#111");pg.addColorStop(1,"#000");
+        ctx.fillStyle=pg;ctx.beginPath();ctx.arc(p[0]*k,p[1]*k,5.25*k,0,7);ctx.fill();
+        ctx.strokeStyle="rgba(255,255,255,.22)";ctx.lineWidth=1.5;ctx.stroke();});
       var kinds={}; t.carrom.pieces.forEach(function(p){kinds[p.id]=p.kind;});
-      // aim guide
+      // aim guide: dotted line + orange arrow like the screenshots
       if(myTurn){
-        var a=carromAim.angle*Math.PI/180, len=10+carromAim.power*0.38;
-        ctx.strokeStyle=carromDrag&&carromDrag.phase==="pull"?"rgba(220,38,38,.95)":"rgba(220,38,38,.45)";
-        ctx.lineWidth=3; ctx.setLineDash([7,6]);
-        ctx.beginPath(); ctx.moveTo(carromAim.x*k,88*k);
-        ctx.lineTo((carromAim.x+Math.sin(a)*len)*k,(88-Math.cos(a)*len)*k); ctx.stroke(); ctx.setLineDash([]);
-        // elastic band from striker to the pulling finger
+        var a=carromAim.angle*Math.PI/180, len=13+carromAim.power*0.42;
+        var tx=carromAim.x+Math.sin(a)*len, ty=88-Math.cos(a)*len;
+        ctx.strokeStyle="rgba(255,255,255,.92)";ctx.lineWidth=3.4;ctx.lineCap="round";ctx.setLineDash([0.1,8]);
+        ctx.beginPath();ctx.moveTo(carromAim.x*k,88*k);ctx.lineTo(tx*k,ty*k);ctx.stroke();ctx.setLineDash([]);
+        var arrowLen=Math.min(len,8+carromAim.power*.16);
+        var ax=carromAim.x+Math.sin(a)*arrowLen, ay=88-Math.cos(a)*arrowLen;
+        var ag=ctx.createLinearGradient(carromAim.x*k,88*k,ax*k,ay*k);
+        ag.addColorStop(0,"#dc2626");ag.addColorStop(1,"#ffb300");
+        ctx.strokeStyle=ag;ctx.lineWidth=6;ctx.beginPath();
+        ctx.moveTo(carromAim.x*k,88*k);ctx.lineTo(ax*k,ay*k);ctx.stroke();
+        ctx.fillStyle="#ffb300";ctx.beginPath();
+        ctx.moveTo((ax+Math.sin(a)*3.4)*k,(ay-Math.cos(a)*3.4)*k);
+        ctx.lineTo((ax+Math.cos(a)*2.1)*k,(ay+Math.sin(a)*2.1)*k);
+        ctx.lineTo((ax-Math.cos(a)*2.1)*k,(ay-Math.sin(a)*2.1)*k);
+        ctx.closePath();ctx.fill();ctx.lineCap="butt";
         if(carromDrag&&carromDrag.phase==="pull"){
-          ctx.strokeStyle="#7c2d12"; ctx.lineWidth=4;
-          ctx.beginPath(); ctx.moveTo(carromAim.x*k,88*k);
-          ctx.lineTo(carromDrag.pullX*k,carromDrag.pullY*k); ctx.stroke();
-          ctx.fillStyle="#7c2d12"; ctx.beginPath();
-          ctx.arc(carromDrag.pullX*k,carromDrag.pullY*k,1.6*k,0,7); ctx.fill();
+          ctx.strokeStyle="#7c2d12";ctx.lineWidth=4;
+          ctx.beginPath();ctx.moveTo(carromAim.x*k,88*k);
+          ctx.lineTo(carromDrag.pullX*k,carromDrag.pullY*k);ctx.stroke();
+          ctx.fillStyle="#7c2d12";ctx.beginPath();
+          ctx.arc(carromDrag.pullX*k,carromDrag.pullY*k,1.6*k,0,7);ctx.fill();
         }
-        // glowing ring so the striker reads as draggable
-        ctx.strokeStyle="rgba(34,197,94,.9)"; ctx.lineWidth=3;
-        ctx.beginPath(); ctx.arc(carromAim.x*k,88*k,3.6*k,0,7); ctx.stroke();
+        ctx.strokeStyle="rgba(255,214,0,.95)";ctx.lineWidth=3;
+        ctx.shadowColor="#ffcf00";ctx.shadowBlur=12;
+        ctx.beginPath();ctx.arc(carromAim.x*k,88*k,3.65*k,0,7);ctx.stroke();ctx.shadowBlur=0;
       }
       positions.forEach(function(pos){
-        var id=pos[0],x=pos[1],y=pos[2]; if(x<0)return;
-        var q=xy(x,y); x=q[0]; y=q[1];
+        var id=pos[0],x=pos[1],y=pos[2];if(x<0)return;
+        var q=xy(x,y);x=q[0];y=q[1];
         var kind=id===-1?"striker":kinds[id];
-        var r=(kind==="striker"?2.25:1.75)*k;
-        ctx.beginPath(); ctx.arc(x*k,y*k,r,0,7);
-        ctx.fillStyle=kind==="white"?"#fff7e6":kind==="black"?"#26202e":kind==="queen"?"#dc2626":"#f59e0b";
-        ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=kind==="striker"?"#7c2d12":"rgba(0,0,0,.45)"; ctx.stroke();
-        if(kind==="queen"||kind==="striker"){
-          ctx.fillStyle="#fff"; ctx.font="bold "+Math.round(r*1.15)+"px sans-serif";
-          ctx.textAlign="center"; ctx.textBaseline="middle";
-          ctx.fillText(kind==="queen"?"♛":"★",x*k,y*k+1);
+        var r=(kind==="striker"?2.35:1.82)*k;
+        ctx.save();
+        ctx.fillStyle="rgba(0,0,0,.32)";ctx.beginPath();
+        ctx.ellipse(x*k+2,y*k+r*.62,r*.92,r*.38,0,0,7);ctx.fill();
+        var pg=ctx.createRadialGradient(x*k-r*.38,y*k-r*.42,r*.12,x*k,y*k,r);
+        if(kind==="white"){pg.addColorStop(0,"#fffdf4");pg.addColorStop(.62,"#f3e3c2");pg.addColorStop(1,"#c8a878");}
+        else if(kind==="black"){pg.addColorStop(0,"#8b8794");pg.addColorStop(.35,"#2b2633");pg.addColorStop(1,"#09070d");}
+        else if(kind==="queen"){pg.addColorStop(0,"#ff8a7a");pg.addColorStop(.55,"#dc2626");pg.addColorStop(1,"#8f1111");}
+        else{pg.addColorStop(0,"#fffdf4");pg.addColorStop(.55,"#ffe9c4");pg.addColorStop(1,"#e7b977");}
+        ctx.beginPath();ctx.arc(x*k,y*k,r,0,7);ctx.fillStyle=pg;ctx.fill();
+        ctx.lineWidth=2;ctx.strokeStyle=kind==="striker"?"#b91c1c":"rgba(60,32,18,.55)";ctx.stroke();
+        ctx.beginPath();ctx.arc(x*k,y*k,r*.66,0,7);
+        ctx.strokeStyle=kind==="black"?"rgba(255,255,255,.28)":"rgba(124,63,29,.42)";ctx.lineWidth=1.6;ctx.stroke();
+        ctx.beginPath();ctx.arc(x*k,y*k,r*.34,0,7);ctx.stroke();
+        if(kind==="black"){
+          ctx.fillStyle="rgba(255,255,255,.88)";ctx.beginPath();
+          ctx.ellipse(x*k+r*.42,y*k+r*.45,r*.34,r*.2,-.7,0,7);ctx.fill();
         }
+        if(kind==="queen"){
+          ctx.fillStyle="#fff";ctx.font="bold "+Math.round(r*1.05)+"px sans-serif";
+          ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("♛",x*k,y*k+1);
+        }
+        if(kind==="striker"){
+          ctx.strokeStyle="#dc2626";ctx.lineWidth=2;
+          for(var ri=0;ri<12;ri++){var ra=ri*Math.PI/6;
+            ctx.beginPath();ctx.moveTo((x+Math.cos(ra)*1.05)*k,(y+Math.sin(ra)*1.05)*k);
+            ctx.lineTo((x+Math.cos(ra)*1.85)*k,(y+Math.sin(ra)*1.85)*k);ctx.stroke();}
+          ctx.beginPath();ctx.arc(x*k,y*k,r*.38,0,7);ctx.fillStyle="#7fbf3f";ctx.fill();
+          ctx.strokeStyle="#166534";ctx.stroke();
+        }
+        ctx.restore();
       });
     }
     function finalPositions(){
@@ -29521,6 +29817,7 @@
         hint.innerHTML="القوة "+Math.round(carromAim.power)+"٪ — اترك الستيك ليضرب 🎯";
     }
     function shoot(){
+      carromBeep();
       socket.emit("carrom:shot",Object.assign({tableId:t.id,
         strikerX:flip?100-carromAim.x:carromAim.x,
         angle:flip?-carromAim.angle:carromAim.angle,
