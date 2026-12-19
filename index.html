@@ -30040,10 +30040,10 @@
 #halaCoinGames.roulette-mode .hcg-stage{background:transparent;border:0}
 #halaCoinGames.roulette-mode .hcg-stage:before{display:none}
 #halaCoinGames.roulette-mode .hcg-controls{gap:7px;padding-top:2px}
-.rl-wrap{position:relative;width:min(74vw,36dvh,300px);height:min(74vw,36dvh,300px);flex:none}
+.rl-wrap{--rl-size:min(74vw,36dvh,300px);position:relative;width:var(--rl-size);height:var(--rl-size);flex:none}
 .rl-pointer{position:absolute;top:-4px;left:50%;transform:translateX(-50%);z-index:3;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:24px solid #facc15;filter:drop-shadow(0 2px 3px #000)}
 .rl-wheel{position:absolute;inset:0;border-radius:50%;border:8px solid #d4af37;box-shadow:0 12px 34px #000,inset 0 0 0 4px #7c2d12;transition:transform 1.6s cubic-bezier(.12,.8,.16,1)}
-.rl-num{position:absolute;left:50%;top:50%;font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000;transform-origin:0 0}
+.rl-num{position:absolute;left:calc(50% - 11px);top:calc(50% - 8px);width:22px;height:16px;line-height:16px;text-align:center;font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000;transform-origin:50% 50%}
 .rl-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:34%;height:34%;border-radius:50%;background:radial-gradient(circle,#fde68a,#d4af37 65%,#92400e);border:4px solid #fff3;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#451a03;box-shadow:0 6px 18px #000a}
 .rl-center b{font-size:34px;line-height:1}
 .rl-center span{font-size:13px;font-weight:900}
@@ -30062,7 +30062,7 @@
 #halaCoinGames.roulette-mode #hcgStats{display:block}
 #hcgStats .rl-last{display:inline-flex;gap:4px;margin-inline-start:6px;vertical-align:middle}
 #hcgStats .rl-last i{font-style:normal;min-width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:11px}
-@media (max-height:640px){.rl-wrap{width:min(70vw,31dvh,260px);height:min(70vw,31dvh,260px)}.rl-box{min-height:44px}}
+@media (max-height:640px){.rl-wrap{--rl-size:min(70vw,31dvh,260px)}.rl-box{min-height:44px}}
 
 /* Game animations (2026-12-19): every game moves to the server result */
 .hcg-reel.spinning{animation:hcgReel .13s linear infinite}
@@ -30168,7 +30168,7 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
     }).join(",");
     var nums=RL_ORDER.map(function(n,i){
       var a=i*seg; /* segment i is centered at i*seg (gradient starts at -seg/2), number sits at its center */
-      return '<span class="rl-num" style="transform:rotate('+a+'deg) translateY(calc(min(74vw,36dvh,300px)/-2 + 20px)) translateX(-50%)">'+n+'</span>';
+      return '<span class="rl-num" style="transform:rotate('+a+'deg) translateY(calc(var(--rl-size)/-2 + 19px))">'+n+'</span>';
     }).join("");
     var col=centerNum==null?"":rlColor(centerNum);
     var colAr={red:"أحمر 🔴",black:"أسود ⚫",green:"أخضر 🟢"}[col]||"حلا شات 👑";
