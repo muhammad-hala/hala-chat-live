@@ -29898,8 +29898,6 @@
       socket.emit("ludo:move",Object.assign({tableId:t.id,piece:Number(b.getAttribute("data-piece"))},identity()));
     }; });
   }
-  window.HALA_COIN_OPEN=function(g){ panel(); if(GAMES[g]){cur=g;render();} var box=$("halaCoinGames"); if(box)box.scrollIntoView({behavior:"smooth",block:"start"}); };
-  document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest('#gamesGrid .game-card'):null;if(b&&GAMES[b.dataset.gameId])window.HALA_COIN_OPEN(b.dataset.gameId);});
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",panel);
   else panel();
 })();
@@ -29957,6 +29955,36 @@
 #hcgChoices,#halaCoinGames .hcg-row,#hcgLimits,#hcgHist{padding:0 14px}
 .hcg-play{background:linear-gradient(180deg,#fbbf24,#d97706);color:#111;border:2px solid #fff3;font-size:19px;padding:14px 34px;border-radius:999px}
 
+/* Own full page per game (2026-12-19): no stacked panel, no duplicate tabs */
+#halaCoinGames{position:fixed;inset:0;z-index:9999;margin:0;border:0;border-radius:0;overflow-y:auto;display:none;flex-direction:column;background:#160b2e}
+#halaCoinGames.open{display:flex}
+.hcg-top{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:12px 14px;background:#160b2e;border-bottom:1px solid rgba(255,217,122,.35)}
+.hcg-back{border:1px solid rgba(255,217,122,.6);background:rgba(255,255,255,.1);color:#ffd97a;border-radius:999px;min-height:48px;padding:8px 16px;font-size:16px;font-weight:900;cursor:pointer}
+.hcg-title{flex:1;text-align:center;font-size:22px;font-weight:900;color:#ffd97a}
+.hcg-bal{font-weight:900;color:#fff;background:rgba(255,255,255,.12);border-radius:999px;padding:9px 12px;white-space:nowrap}
+#halaCoinGames .hcg-sub{padding:10px 16px 2px;font-size:14px}
+.hcg-stage{min-height:44vh;flex:none;padding:20px 14px}
+.hcg-controls{padding:16px 16px 34px;display:flex;flex-direction:column;gap:14px;max-width:640px;width:100%;margin:0 auto;box-sizing:border-box}
+#hcgChoices{padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.hcg-choice{min-height:48px;font-size:15px}
+.hcg-betrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+.hcg-betrow label{font-weight:900;font-size:16px}
+.hcg-betrow input{flex:1;min-width:120px;padding:13px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-weight:900;text-align:center;font-size:18px}
+.hcg-chip{min-height:48px;font-size:15px}
+.hcg-play{width:100%;min-height:60px;font-size:21px}
+#hcgBjActions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#hcgBjActions .hcg-ghost{min-height:52px;font-size:16px;flex:1}
+#hcgLimits{padding:0;text-align:center;font-size:13px}
+.hcg-hist-wrap{border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:10px 14px}
+.hcg-hist-wrap summary{cursor:pointer;font-weight:900;color:#ffd97a;min-height:32px}
+#hcgHist{padding:6px 0 0}
+.hcg-grid25{grid-template-columns:repeat(5,min(16vw,66px))}
+.hcg-tile{height:min(16vw,66px);cursor:pointer;font-family:inherit}
+.hcg-tile.sel{outline:3px solid #ffd97a;background:linear-gradient(145deg,#b45309,#92400e);color:#fff}
+.hcg-wheel{width:min(64vw,250px);height:min(64vw,250px)}
+.hcg-reel{width:min(24vw,90px);height:112px}
+.hcg-card{width:64px;height:90px}
+
 </style>
 <script>
 (function(){
@@ -29984,7 +30012,7 @@
   function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
   function fmt(n){return Number(n||0).toLocaleString("en-US");}
   function token(){try{var idn=JSON.parse(localStorage.getItem("hala-chat-identity-v2")||"{}");return idn.token||null;}catch(e){return null;}}
-  function adopt(bal){ if(typeof bal==="number"&&isFinite(bal)&&window.HALA_BALANCE&&window.HALA_BALANCE.adopt) window.HALA_BALANCE.adopt(bal); }
+  function adopt(bal){ if(typeof bal==="number"&&isFinite(bal)){ if(window.HALA_BALANCE&&window.HALA_BALANCE.adopt) window.HALA_BALANCE.adopt(bal); if($("hcgBal"))$("hcgBal").textContent=fmt(bal); } }
   function api(path,opts){
     opts=opts||{}; var h={"Content-Type":"application/json"}; var t=token();
     if(t)h["Authorization"]="Bearer "+t;
@@ -30009,34 +30037,41 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
     if(cur.indexOf("slots")>=0||cur==="royal-jackpot")return '<div class="hcg-reels"><span class="hcg-reel">7️⃣</span><span class="hcg-reel">💎</span><span class="hcg-reel">👑</span></div>';
     if(cur==="dice-luck")return '<span class="hcg-die">⚅</span><span class="hcg-die">⚄</span>';
     if(cur==="crash")return '<div class="hcg-crash">🚀</div><div class="hcg-mult">×1.00</div>';
-    if(cur==="mines")return '<div class="hcg-grid25">'+Array.from({length:25},function(){return '<span class="hcg-tile" style="display:flex;align-items:center;justify-content:center">?</span>';}).join("")+'</div>';
+    if(cur==="mines")return '<div class="hcg-grid25">'+Array.from({length:25},function(_,i){return '<button type="button" class="hcg-tile'+(choice.mines===String(i)?" sel":"")+'" data-hcg-pick="'+i+'" aria-label="خانة '+(i+1)+'" style="display:flex;align-items:center;justify-content:center">?</button>';}).join("")+'</div>';
     if(cur==="plinko")return '<div>🔵</div><div class="hcg-pegs">• • • •<br>• • • • •<br>• • • • • •</div><div class="hcg-slots9">'+[10,3,1.5,.5,.2,.5,1.5,3,10].map(function(m){return '<span>×'+m+'</span>';}).join("")+'</div>';
     if(cur==="fairy-wheel")return '<div class="hcg-wheel" style="background:repeating-conic-gradient(#ec4899 0 30deg,#38bdf8 30deg 60deg,#f59e0b 60deg 90deg,#a855f7 90deg 120deg)"><b>🧚</b></div>';
     return '<div class="hcg-cards"><span class="hcg-card">A♠</span><span class="hcg-card red">K♥</span><span class="hcg-card">Q♦</span></div>';
   }
+  function syncBal(){ var g=$("gamesCoins"); if(g&&$("hcgBal"))$("hcgBal").textContent=g.textContent; }
+  function openPage(){ panel(); var box=$("halaCoinGames"); if(box){box.classList.add("open");box.scrollTop=0;} document.body.style.overflow="hidden"; syncBal(); }
+  function closePage(){ var box=$("halaCoinGames"); if(box)box.classList.remove("open"); document.body.style.overflow=""; }
   function panel(){
-    var pane=$("gamesPane"); if(!pane||$("halaCoinGames"))return;
+    if($("halaCoinGames"))return;
     var box=document.createElement("section"); box.id="halaCoinGames";
-    box.innerHTML='<h3>🪙 ألعاب العملات</h3>'+
-      '<div class="hcg-sub">الألعاب الـ١٣ بعملات حلا شات — النتيجة والرهان والمردود محسومة بالخادم وبتنخصم وبتنضاف لرصيدك فوراً.</div>'+
-      '<div class="hcg-tabs">'+Object.keys(GAMES).map(function(g){
-        return '<button type="button" data-hcg-game="'+g+'" class="'+(g===cur?"on":"")+'">'+GAMES[g].name+'</button>';}).join("")+'</div>'+
-      '<div class="hcg-stage" id="hcgStage"><small id="hcgDesc"></small><div id="hcgVisual">🎰 🎡 🃏 🎴</div><small id="hcgResult">اختر رهانك والعب 🍀</small></div>'+
-      '<div class="hcg-row" id="hcgChoices"></div>'+
-      '<div class="hcg-row"><span>رهانك 🪙</span><input id="hcgBet" type="number" inputmode="numeric" value="500" min="1">'+
-      [100,500,1000,5000,10000].map(function(v){return '<button type="button" class="hcg-chip" data-hcg-bet="'+v+'">'+fmt(v)+'</button>';}).join("")+
-      '<button type="button" class="hcg-play" id="hcgPlay">العب</button><span id="hcgBjActions"></span></div>'+
+    box.setAttribute("role","dialog"); box.setAttribute("aria-modal","true"); box.setAttribute("aria-label","صفحة اللعبة");
+    box.innerHTML=
+      '<div class="hcg-top"><button type="button" class="hcg-back" id="hcgBack" aria-label="رجوع لقائمة الألعاب">› رجوع</button>'+
+      '<div class="hcg-title" id="hcgTitle"></div>'+
+      '<div class="hcg-bal">🪙 <span id="hcgBal">—</span></div></div>'+
+      '<div class="hcg-sub" id="hcgDesc"></div>'+
+      '<div class="hcg-stage" id="hcgStage"><div id="hcgVisual"></div><small id="hcgResult">اختر رهانك والعب 🍀</small></div>'+
+      '<div class="hcg-controls">'+
+      '<div id="hcgChoices"></div>'+
+      '<div class="hcg-betrow"><label for="hcgBet">رهانك 🪙</label><input id="hcgBet" type="number" inputmode="numeric" value="500" min="1">'+
+      [100,500,1000,5000,10000].map(function(v){return '<button type="button" class="hcg-chip'+(v===500?" on":"")+'" data-hcg-bet="'+v+'">'+fmt(v)+'</button>';}).join("")+'</div>'+
+      '<button type="button" class="hcg-play" id="hcgPlay">🎮 العب</button><span id="hcgBjActions"></span>'+
       '<div class="hcg-limits" id="hcgLimits"></div>'+
-      '<div class="hcg-hist" id="hcgHist"></div>';
-    pane.appendChild(box); /* coin games below the 12 classic games */
-    box.querySelectorAll("[data-hcg-game]").forEach(function(b){b.onclick=function(){cur=b.getAttribute("data-hcg-game");render();};});
-    box.querySelectorAll("[data-hcg-bet]").forEach(function(b){b.onclick=function(){$("hcgBet").value=b.getAttribute("data-hcg-bet");};});
+      '<details class="hcg-hist-wrap"><summary>آخر ألعابك</summary><div class="hcg-hist" id="hcgHist"></div></details>'+
+      '</div>';
+    document.body.appendChild(box);
+    $("hcgBack").onclick=closePage;
+    box.querySelectorAll("[data-hcg-bet]").forEach(function(b){b.onclick=function(){$("hcgBet").value=b.getAttribute("data-hcg-bet");box.querySelectorAll("[data-hcg-bet]").forEach(function(x){x.classList.toggle("on",x===b);});};});
     $("hcgPlay").onclick=play;
     render(); loadConfig(); loadHistory(); loadBjState();
   }
   function render(){
-    document.querySelectorAll("[data-hcg-game]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-hcg-game")===cur);});
-    if($("hcgDesc"))$("hcgDesc").textContent=GAMES[cur].name+" — "+GAMES[cur].desc; var st=$("hcgStage"); if(st)st.setAttribute("data-theme",THEME[cur]||"felt"); if($("hcgVisual"))$("hcgVisual").innerHTML=initialVisual(); if($("hcgResult"))$("hcgResult").textContent="اختر رهانك واضغط العب 🍀";
+    if($("hcgTitle"))$("hcgTitle").textContent=GAMES[cur].name;
+    if($("hcgDesc"))$("hcgDesc").textContent=GAMES[cur].desc+" · النتيجة محسومة بالخادم، والرهان والمردود بينخصموا وبينضافوا لرصيدك فوراً."; syncBal(); var st=$("hcgStage"); if(st)st.setAttribute("data-theme",THEME[cur]||"felt"); if($("hcgVisual"))$("hcgVisual").innerHTML=initialVisual(); if($("hcgResult"))$("hcgResult").textContent="اختر رهانك واضغط العب 🍀";
     var ch=$("hcgChoices"), html="";
     if(cur==="roulette"||cur==="royal-roulette"){
       html=[["red","🔴 أحمر"],["black","⚫ أسود"],["green","🟢 أخضر"],["even","زوجي"],["odd","فردي"],
@@ -30047,14 +30082,16 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
       html=[["1.5","اسحب ×1.5"],["2","اسحب ×2"],["3","اسحب ×3"],["5","اسحب ×5"],["10","اسحب ×10"]].map(function(o){
         return '<button type="button" class="hcg-choice'+(choice.crash===o[0]?" on":"")+'" data-hcg-choice="'+o[0]+'">'+o[1]+'</button>';}).join("");
     }else if(cur==="mines"){
-      html='<span>اختر خانة:</span>'+Array.from({length:25},function(_,i){return '<button type="button" class="hcg-choice'+(choice.mines===String(i)?" on":"")+'" data-hcg-choice="'+i+'">'+(i+1)+'</button>';}).join("");
+      html='<span style="font-weight:900">اضغط خانة من اللوحة فوق 👆</span>';
     }else if(cur==="baccarat"){
       html=[["player","اللاعب"],["banker","البنكر"],["tie","تعادل"]].map(function(o){
         return '<button type="button" class="hcg-choice'+(choice.baccarat===o[0]?" on":"")+'" data-hcg-choice="'+o[0]+'">'+o[1]+'</button>';}).join("");
     }
     if(ch){ch.innerHTML=html;
       ch.querySelectorAll("[data-hcg-choice]").forEach(function(b){b.onclick=function(){choice[cur]=b.getAttribute("data-hcg-choice");render();};});}
+    document.querySelectorAll("[data-hcg-pick]").forEach(function(b){b.onclick=function(){choice.mines=b.getAttribute("data-hcg-pick");render();};});
     renderLimits(); renderBjActions();
+    if(cur==="blackjack"&&bjHand&&bjHand.status==="playing")renderHand(bjHand);
   }
   function renderLimits(){
     var el=$("hcgLimits"); if(!el)return;
@@ -30156,7 +30193,7 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
   function loadBjState(){
     if(!token())return;
     api("/casino/blackjack/state").then(function(d){
-      if(d.ok){adopt(d.balance); if(d.hand&&d.hand.status==="playing"){cur="blackjack";render();renderHand(d.hand);}}
+      if(d.ok){adopt(d.balance); if(d.hand&&d.hand.status==="playing")bjHand=d.hand;}
     }).catch(function(){});
   }
   function loadHistory(){
@@ -30165,13 +30202,13 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
       if(!d.ok||!$("hcgHist"))return;
       adopt(d.balance);
       if(!d.entries.length){$("hcgHist").innerHTML="";return;}
-      $("hcgHist").innerHTML="<b>آخر ألعابك:</b><br>"+d.entries.slice(0,8).map(function(e){
+      $("hcgHist").innerHTML=d.entries.slice(0,8).map(function(e){
         return esc(GAMES[e.game]?GAMES[e.game].name:e.game)+" · "+esc(e.result)+" · رهان "+fmt(e.bet)+
           " · مردود "+fmt(e.payout)+" · "+(e.net>0?"+"+fmt(e.net):fmt(e.net))+" 🪙";
       }).join("<br>");
     }).catch(function(){});
   }
-  window.HALA_COIN_OPEN=function(g){ panel(); if(GAMES[g]){cur=g;render();} var box=$("halaCoinGames"); if(box)box.scrollIntoView({behavior:"smooth",block:"start"}); };
+  window.HALA_COIN_OPEN=function(g){ panel(); if(GAMES[g]){cur=g;render();} openPage(); };
   document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest('#gamesGrid .game-card'):null;if(b&&GAMES[b.dataset.gameId])window.HALA_COIN_OPEN(b.dataset.gameId);});
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",panel);
   else panel();
