@@ -18650,7 +18650,7 @@
       grid.innerHTML = "";
       HALA_GAMES.forEach(function(g){
         var b = document.createElement("button");
-        b.type = "button"; b.className = "game-card"; b.style.background = g.bg;
+        b.type = "button"; b.className = "game-card"; b.dataset.gameId = g.id; b.style.background = g.bg;
         b.setAttribute("aria-label", "العب " + g.name + " — مردود " + g.max);
         b.innerHTML =
           (g.hot ? '<span class="hot-badge">🔥 HOT!</span>' : "") +
@@ -30127,6 +30127,24 @@
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",panel);
   else panel();
+})();
+</script>
+<script>
+/* Games on/off from owner panel (/games/config). Fail-open if server unreachable. */
+(function(){
+  var classic={wheel:1,slot:1,fishing:1,roulette:1,football:1,pinata:1,dj:1,gems:1,cards:1,fruit:1,dice:1,treasure:1};
+  function apply(games){
+    if(!games)return;
+    document.querySelectorAll('#gamesGrid .game-card').forEach(function(b){
+      var id=b.dataset.gameId; if(id&&classic[id]) b.style.display=games['classic-'+id]===false?'none':'';
+    });
+    var map={hogCreateChess:'online-chess',hogCreateLudo:'online-ludo',hogCreateCarrom:'online-carrom',roomCarromBtn:'online-carrom'};
+    Object.keys(map).forEach(function(elId){var el=document.getElementById(elId);if(el)el.style.display=games[map[elId]]===false?'none':'';});
+    var ludoN=document.getElementById('hogLudoN'); if(ludoN)ludoN.style.display=games['online-ludo']===false?'none':'';
+  }
+  function load(){fetch('https://hala-chat-server-production.up.railway.app/games/config').then(function(r){return r.json()}).then(function(j){apply(j.games);setTimeout(function(){apply(j.games)},1500)}).catch(function(){});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load);else load();
+  document.addEventListener('click',function(){setTimeout(load,300)},true);
 })();
 </script>
 </body>
