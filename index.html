@@ -30099,6 +30099,10 @@
 .hcg-tile .hcg-num{position:absolute;top:2px;inset-inline-start:6px;font-size:12px;font-weight:900;line-height:1;color:#ffe9a8;text-shadow:0 1px 2px #000;pointer-events:none}
 .hcg-tile.sel .hcg-num{color:#111;text-shadow:none}
 .hcg-tile.hit .hcg-num,.hcg-tile.safe .hcg-num{color:#fff}
+.hcg-cashout{background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;border:2px solid #bbf7d0;font-size:19px;font-weight:900;padding:14px 26px;border-radius:999px;min-height:52px;cursor:pointer;box-shadow:0 6px 18px #16a34a66}
+.hcg-cashout:disabled{opacity:.45;cursor:default}
+.hcg-mines-info{font-weight:900;font-size:16px;color:#ffe9a8;text-align:center;line-height:1.7}
+.hcg-tile:disabled{opacity:.85}
 @keyframes hcgPulse{from{box-shadow:0 0 0 #f59e0b00}to{box-shadow:0 0 18px #f59e0bcc}}
 .hcg-stage.win{box-shadow:inset 0 0 0 3px #facc15,inset 0 0 44px #facc1566}
 @media (prefers-reduced-motion:reduce){.hcg-reel.spinning,.hcg-die.rolling,.hcg-card.deal{animation-duration:.01s}}
@@ -30117,13 +30121,13 @@
     "baccarat":{name:"🎴 باكارات",desc:"لاعب ×2 · بنكر ×1.95 · تعادل ×9"},
     "dice-luck":{name:"🎲 نرد الحظ",desc:"مجموع ١٢ ×6 · ٩-١١ ×2 · ٧-٨ بيرجع رهانك"},
     "crash":{name:"🚀 صاروخ كراش",desc:"اختر هدف السحب — إذا وصل الصاروخ قبله بتربح"},
-    "mines":{name:"💣 ألغام الكنز",desc:"اختر خانة من ٢٥ — ٥ ألغام مخباية، الآمنة ×1.2"},
+    "mines":{name:"💣 ألغام الكنز",desc:"٥ ألغام بين ٢٥ خانة — اكشف جواهر 💎 والمضاعف بيكبر، واسحب إيمت ما بدك"},
     "plinko":{name:"🔵 بلينكو",desc:"الكرة بتنزل لخانة — الأطراف ×10"},
     "casino":{name:"🎰 كازينو",desc:"ورقتك ضد ورقة الديار — الأعلى بيربح"},
     "fairy-wheel":{name:"🧚 عجلة فيري",desc:"دوّر عجلة فيري — حتى ×10"},
     "teenpatti":{name:"🂡 تينباتي",desc:"٣ ورقات ضد الديار — الأقوى بيربح حتى ×10"}
   };
-  var cur="slots", cfg=null, busy=false, bjHand=null, histEntries=[], rlRot=0, rlLast=null, fwRot=0;
+  var cur="slots", cfg=null, busy=false, bjHand=null, minesSess=null, histEntries=[], rlRot=0, rlLast=null, fwRot=0;
   var animTimers=[], animIntervals=[], animSeq=0;
   var choice={roulette:"red","royal-roulette":"red",baccarat:"player",crash:"2",mines:""};
   function $(id){return document.getElementById(id);}
@@ -30144,6 +30148,9 @@
     if(e.indexOf("above maximum")>=0)return "الرهان أكبر من الحد الأقصى: "+fmt(e.replace(/\D/g,""));
     if(e.indexOf("disabled")>=0)return "هاللعبة موقوفة حالياً من الإدارة";
     if(e.indexOf("banned")>=0)return "الحساب محظور من اللعب";
+    if(e.indexOf("mines round in progress")>=0)return "عندك جولة ألغام شغالة، كمّلها أول";
+    if(e.indexOf("reveal a gem")>=0)return "اكشف جوهرة وحدة على الأقل قبل السحب";
+    if(e.indexOf("no active mines")>=0)return "ما في جولة ألغام شغالة، ابدأ جولة أول";
     if(e.indexOf("in progress")>=0)return "عندك يد بلاك جاك شغالة، كمّلها أول";
     if(e.indexOf("no active")>=0)return "ما في يد بلاك جاك شغالة";
     if(e.indexOf("unauthorized")>=0)return "سجّل دخولك بحسابك أول حتى تلعب بعملاتك";
@@ -30244,7 +30251,7 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
       return;
     }
     if(cur==="mines"){
-      document.querySelectorAll("[data-hcg-pick]").forEach(function(b){if(b.getAttribute("data-hcg-pick")===String(choice.mines))b.classList.add("pulse");});
+      if(cur!=="mines")document.querySelectorAll("[data-hcg-pick]").forEach(function(b){if(b.getAttribute("data-hcg-pick")===String(choice.mines))b.classList.add("pulse");});
       if($("hcgResult"))$("hcgResult").textContent="💣 عم نكشف الخانة…"; return;
     }
     showResult('<div class="hcg-cards"><span class="hcg-card back deal">🂠</span><span class="hcg-card back deal" style="animation-delay:.18s">🂠</span><span class="hcg-card back deal" style="animation-delay:.36s">🂠</span></div>',"🃏 عم نوزع الورق…");
@@ -30264,10 +30271,102 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
     if(cur.indexOf("slots")>=0||cur==="royal-jackpot")return '<div class="hcg-reels"><span class="hcg-reel">7️⃣</span><span class="hcg-reel">💎</span><span class="hcg-reel">👑</span></div>';
     if(cur==="dice-luck")return '<span class="hcg-die">⚅</span><span class="hcg-die">⚄</span>';
     if(cur==="crash")return crashScene(1,"");
-    if(cur==="mines")return '<div class="hcg-grid25">'+Array.from({length:25},function(_,i){return mineTile(i,choice.mines===String(i)?"💎":"?",choice.mines===String(i)?" sel":"");}).join("")+'</div>';
+    if(cur==="mines")return minesBoard();
     if(cur==="plinko")return plinkoBoard(-1,50,4);
     if(cur==="fairy-wheel")return fairyWheel("🧚");
     return '<div class="hcg-cards"><span class="hcg-card">A♠</span><span class="hcg-card red">K♥</span><span class="hcg-card">Q♦</span></div>';
+  }
+
+  function minesBoard(){
+    var sess=minesSess, rev=sess?sess.revealed:[], mines=(sess&&sess.status==="done"&&sess.mines)?sess.mines:[];
+    return '<div class="hcg-grid25">'+Array.from({length:25},function(_,i){
+      var isGem=rev.indexOf(i)>=0, isMine=mines.indexOf(i)>=0, hit=sess&&sess.hitTile===i;
+      var inner=isGem?"💎":isMine?"💣":"?";
+      var cls=isGem?" safe revealed":isMine?(hit?" hit revealed":" revealed"):"";
+      return mineTile(i,inner,cls);
+    }).join("")+'</div>';
+  }
+  function minesStats(){
+    var es=histEntries.filter(function(e){return e.game==="mines";});
+    if(!es.length)return "";
+    var wins=es.filter(function(e){return e.net>0;}).length, net=es.reduce(function(a,e){return a+(e.net||0);},0);
+    return "📊 جولاتك: "+es.length+" · فوز: "+wins+" · خسارة: "+(es.length-wins)+" · الصافي: "+(net>=0?"+":"")+fmt(net)+" 🪙";
+  }
+  function renderMines(hint){
+    if(cur!=="mines")return;
+    if($("hcgVisual"))$("hcgVisual").innerHTML=minesBoard();
+    bindPickTiles();
+    var sess=minesSess, playing=sess&&sess.status==="playing", done=sess&&sess.status==="done";
+    var info=$("hcgMinesInfo");
+    if(info){
+      if(playing)info.innerHTML="💎 جواهر: "+sess.gems+" · المضاعف الحالي ×"+Number(sess.multiplier).toFixed(2)+(sess.nextMultiplier?" · الجوهرة الجاية ×"+Number(sess.nextMultiplier).toFixed(2):"")+"<br>💰 السحب هلأ: "+fmt(sess.cashout)+" 🪙";
+      else if(done)info.innerHTML="💎 جواهر: "+sess.gems+" · المضاعف ×"+Number(sess.multiplier).toFixed(2)+"<br>"+minesStats();
+      else info.innerHTML="٥ ألغام 💣 مخباية — كل جوهرة 💎 بتكبّر المضاعف<br>"+minesStats();
+    }
+    var co=$("hcgCashout");
+    if(co){co.style.display=playing?"":"none";co.disabled=busy||!playing||sess.gems<1;
+      co.textContent=playing?("💰 اسحب "+fmt(sess.cashout)+" 🪙 · ×"+Number(sess.multiplier).toFixed(2)):"💰 اسحب";}
+    var playBtn=$("hcgPlay");
+    if(playBtn){
+      playBtn.textContent=playing?"💎 اضغط خانة للكشف":done?"🔄 جولة جديدة":"🎮 ابدأ الجولة";
+      playBtn.classList.toggle("ready",!playing);
+    }
+    var betIn=$("hcgBet"); if(betIn)betIn.disabled=!!playing;
+    document.querySelectorAll("[data-hcg-bet]").forEach(function(b){b.disabled=!!playing;});
+    if(hint&&$("hcgResult"))$("hcgResult").textContent=hint;
+    renderLimits();
+  }
+  function loadMinesState(){
+    if(!token())return;
+    api("/casino/mines/state").then(function(d){
+      if(!d.ok)return;
+      minesSess=d.session; adopt(d.balance);
+      if(cur==="mines")renderMines(minesSess&&minesSess.status==="playing"?"💣 جولتك لسا شغالة — اكشف خانة أو اسحب 💰":null);
+    }).catch(function(){});
+  }
+  function minesStart(){
+    if(busy)return;
+    if(!token()){if($("hcgResult"))$("hcgResult").textContent="🔐 سجّل دخولك بحسابك أول حتى تلعب بعملاتك";return;}
+    var bet=Math.floor(Number($("hcgBet").value));
+    if(!bet||bet<=0){if($("hcgResult"))$("hcgResult").textContent="🪙 حط رهان صحيح";return;}
+    setBusy(true);
+    api("/casino/mines/start",{method:"POST",body:{bet:bet,clientRequestId:"mn-"+Date.now()+"-"+Math.random().toString(36).slice(2,10)}}).then(function(d){
+      setBusy(false);
+      if(d.session)minesSess=d.session;
+      if(!d.ok){renderMines("⚠️ "+errAr(d.error));return;}
+      adopt(d.balance);
+      renderMines("💣 بلّشت الجولة! اضغط خانة للكشف 💎 — ٥ ألغام مخباية");
+    }).catch(function(){setBusy(false);renderMines("⚠️ الخادم ما رد، جرّب مرة تانية");});
+  }
+  function minesReveal(tile){
+    if(busy)return;
+    setBusy(true);
+    api("/casino/mines/reveal",{method:"POST",body:{tile:tile}}).then(function(d){
+      setBusy(false);
+      if(d.session)minesSess=d.session;
+      if(!d.ok){renderMines("⚠️ "+errAr(d.error));return;}
+      adopt(d.balance);
+      if(d.result){ // mine hit or all gems: settled
+        var st=$("hcgStage"); if(st)st.classList.toggle("win",d.payout>d.bet);
+        renderMines(settleText(d)+" · اضغط «جولة جديدة» للعب مرة تانية 🔄");
+        loadHistory();
+      }else{
+        renderMines("💎 جوهرة! صرت ×"+Number(minesSess.multiplier).toFixed(2)+" — كمّل أو اسحب "+fmt(minesSess.cashout)+" 🪙");
+      }
+    }).catch(function(){setBusy(false);renderMines("⚠️ الخادم ما رد، جرّب مرة تانية");});
+  }
+  function minesCashout(){
+    if(busy||!minesSess||minesSess.status!=="playing"||minesSess.gems<1)return;
+    setBusy(true);
+    api("/casino/mines/cashout",{method:"POST",body:{}}).then(function(d){
+      setBusy(false);
+      if(d.session)minesSess=d.session;
+      if(!d.ok){renderMines("⚠️ "+errAr(d.error));return;}
+      adopt(d.balance);
+      var st=$("hcgStage"); if(st)st.classList.toggle("win",d.payout>d.bet);
+      renderMines(settleText(d)+" · اضغط «جولة جديدة» للعب مرة تانية 🔄");
+      loadHistory();
+    }).catch(function(){setBusy(false);renderMines("⚠️ الخادم ما رد، جرّب مرة تانية");});
   }
   function syncBal(){ var g=$("gamesCoins"); if(g&&$("hcgBal"))$("hcgBal").textContent=g.textContent; }
   function openPage(){ panel(); var box=$("halaCoinGames"); if(box){box.classList.add("open");box.scrollTop=0;} document.body.style.overflow="hidden"; syncBal(); }
@@ -30286,15 +30385,18 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
       '<div id="hcgChoices"></div>'+
       '<div class="hcg-betrow"><label for="hcgBet">رهانك 🪙</label><input id="hcgBet" type="number" inputmode="numeric" value="500" min="1">'+
       [100,500,1000,5000,10000].map(function(v){return '<button type="button" class="hcg-chip'+(v===500?" on":"")+'" data-hcg-bet="'+v+'">'+fmt(v)+'</button>';}).join("")+'</div>'+
-      '<button type="button" class="hcg-play" id="hcgPlay">🎮 العب</button><span id="hcgBjActions"></span>'+
+       '<div class="hcg-mines-info" id="hcgMinesInfo" style="display:none"></div>'+
+      '<button type="button" class="hcg-play" id="hcgPlay">🎮 العب</button> '+
+      '<button type="button" class="hcg-cashout" id="hcgCashout" style="display:none">💰 اسحب</button><span id="hcgBjActions"></span>'+
       '<div id="hcgStats"></div><div class="hcg-limits" id="hcgLimits"></div>'+
       '<details class="hcg-hist-wrap"><summary>آخر ألعابك</summary><div class="hcg-hist" id="hcgHist"></div></details>'+
       '</div>';
     document.body.appendChild(box);
     $("hcgBack").onclick=closePage;
     box.querySelectorAll("[data-hcg-bet]").forEach(function(b){b.onclick=function(){$("hcgBet").value=b.getAttribute("data-hcg-bet");box.querySelectorAll("[data-hcg-bet]").forEach(function(x){x.classList.toggle("on",x===b);});};});
-    $("hcgPlay").onclick=play;
-    render(); loadConfig(); loadHistory(); loadBjState();
+    $("hcgPlay").onclick=function(){if(cur==="mines"){if(minesSess&&minesSess.status==="playing")return;minesStart();}else play();};
+    $("hcgCashout").onclick=minesCashout;
+    render(); loadConfig(); loadHistory(); loadBjState(); loadMinesState();
   }
 
   function choiceLabel(){
@@ -30310,7 +30412,7 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
     var numBox=$("rlNumBox"), numIn2=$("hcgNum");
     if(numBox)numBox.classList.toggle("on",!!(numIn2&&numIn2.value!==""));
     var lab=choiceLabel(), playBtn=$("hcgPlay");
-    if(playBtn){
+    if(playBtn&&cur!=="mines"){
       if(cur==="royal-roulette"||cur==="roulette")playBtn.textContent="🎡 دور الروليت"+(lab?" · "+lab:"");
       else playBtn.textContent=lab?("🎮 العب · "+lab):"🎮 العب";
       playBtn.classList.toggle("ready",!!lab);
@@ -30320,11 +30422,11 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
   }
   function bindPickTiles(){
     document.querySelectorAll("[data-hcg-pick]").forEach(function(b){b.onclick=function(){
-      if(busy)return;
-      var v=b.getAttribute("data-hcg-pick");
-      if(b.classList.contains("revealed")){ choice.mines=v; if($("hcgVisual"))$("hcgVisual").innerHTML=initialVisual(); bindPickTiles(); syncChoiceUI("جولة جديدة 💎 اخترت خانة "+(Number(v)+1)+" — اضغط العب، أو اضغطها مرة تانية للعب فوراً"); return; }
-      if(choice.mines===v&&b.classList.contains("sel")){play();return;}
-      choice.mines=v;syncChoiceUI("اخترت خانة "+(Number(v)+1)+" 💎 — اضغط العب، أو اضغطها مرة تانية للعب فوراً");
+      if(busy||cur!=="mines")return;
+      var v=Number(b.getAttribute("data-hcg-pick"));
+      if(!minesSess||minesSess.status!=="playing"){renderMines("🎮 ابدأ الجولة أول، بعدين اضغط الخانات للكشف 💎");return;}
+      if(minesSess.revealed.indexOf(v)>=0)return;
+      minesReveal(v);
     };});
   }
   function render(){
@@ -30342,7 +30444,7 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
       html=[["1.5","اسحب ×1.5"],["2","اسحب ×2"],["3","اسحب ×3"],["5","اسحب ×5"],["10","اسحب ×10"]].map(function(o){
         return '<button type="button" class="hcg-choice'+(choice.crash===o[0]?" on":"")+'" data-hcg-choice="'+o[0]+'">'+o[1]+'</button>';}).join("");
     }else if(cur==="mines"){
-      html='<span style="font-weight:900">اضغط خانة لتحديدها 💎 — اضغطها مرة تانية للعب فوراً</span>';
+      html='<span style="font-weight:900">ابدأ الجولة، اكشف جواهر 💎 وحدة وحدة، واسحب قبل ما تضرب لغم 💣</span>';
     }else if(cur==="baccarat"){
       html=[["player","اللاعب"],["banker","البنكر"],["tie","تعادل"]].map(function(o){
         return '<button type="button" class="hcg-choice'+(choice.baccarat===o[0]?" on":"")+'" data-hcg-choice="'+o[0]+'">'+o[1]+'</button>';}).join("");
@@ -30351,7 +30453,11 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
       ch.querySelectorAll("[data-hcg-choice]").forEach(function(b){b.onclick=function(){choice[cur]=b.getAttribute("data-hcg-choice");var n=$("hcgNum");if(n)n.value="";syncChoiceUI("اخترت: "+choiceLabel()+" — اضغط العب 👇");};});
       var numIn=$("hcgNum"); if(numIn)numIn.oninput=function(){syncChoiceUI(numIn.value!==""?("اخترت رقم "+numIn.value+" — اضغط العب 👇"):"اختر رهانك واضغط العب 🍀");};}
     bindPickTiles();
+    if($("hcgMinesInfo"))$("hcgMinesInfo").style.display=cur==="mines"?"":"none";
+    if($("hcgCashout")&&cur!=="mines")$("hcgCashout").style.display="none";
+    var betIn2=$("hcgBet"); if(betIn2&&cur!=="mines")betIn2.disabled=false;
     renderLimits(); renderBjActions(); syncChoiceUI();
+    if(cur==="mines"){renderMines();loadMinesState();}
     if(cur==="blackjack"&&bjHand&&bjHand.status==="playing")renderHand(bjHand);
   }
   function renderLimits(){
@@ -30360,7 +30466,7 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
     var c=cfg[cur];
     el.textContent=c.enabled?("الحد الأدنى "+fmt(c.minBet)+" · الأقصى "+fmt(c.maxBet)+" عملة")
       :"⛔ هاللعبة موقوفة حالياً من الإدارة";
-    if($("hcgPlay"))$("hcgPlay").disabled=busy||!c.enabled||(cur==="blackjack"&&bjHand&&bjHand.status==="playing");
+    if($("hcgPlay"))$("hcgPlay").disabled=busy||(!c.enabled&&!(cur==="mines"&&minesSess&&minesSess.status==="playing"))||(cur==="blackjack"&&bjHand&&bjHand.status==="playing")||(cur==="mines"&&minesSess&&minesSess.status==="playing");
   }
   function cardHtml(c,i){
     var red=(c.suit==="♥"||c.suit==="♦");
@@ -30393,7 +30499,7 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
   function play(){
     if(busy)return;
     if(!token()){if($("hcgResult"))$("hcgResult").textContent="🔐 سجّل دخولك بحسابك أول حتى تلعب بعملاتك";return;}
-    if(cur==="mines"&&choice.mines===""){if($("hcgResult"))$("hcgResult").textContent="💣 اضغط خانة من اللوحة أول 💎";return;}
+    if(cur==="mines"){minesStart();return;}
     var bet=Math.floor(Number($("hcgBet").value));
     if(!bet||bet<=0){if($("hcgResult"))$("hcgResult").textContent="🪙 حط رهان صحيح";return;}
     var body={game:cur,bet:bet,clientRequestId:"cg-"+Date.now()+"-"+Math.random().toString(36).slice(2,10)};
@@ -30588,7 +30694,7 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
     if(!token())return;
     api("/casino/history").then(function(d){
       if(!d.ok||!$("hcgHist"))return;
-      adopt(d.balance); histEntries=d.entries||[]; rlStats();
+      adopt(d.balance); histEntries=d.entries||[]; rlStats(); if(cur==="mines")renderMines();
       if(!d.entries.length){$("hcgHist").innerHTML="";return;}
       $("hcgHist").innerHTML=d.entries.slice(0,8).map(function(e){
         return esc(GAMES[e.game]?GAMES[e.game].name:e.game)+" · "+esc(e.result)+" · رهان "+fmt(e.bet)+
