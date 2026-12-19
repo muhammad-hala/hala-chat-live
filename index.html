@@ -5862,7 +5862,7 @@
         <div class="gs"><b id="gsBest">—</b><span>أكبر مردود</span></div>
       </div>
       <div id="gamesPane">
-        <div class="mini-games-head" id="halaAllGamesHead">🎮 كل ألعاب حلا شات (١٢ لعبة)</div>
+        <div class="mini-games-head" id="halaAllGamesHead" style="font-size:20px;margin-top:6px">🎮 كل ألعاب حلا شات (١٢ لعبة)</div>
         <div class="games-grid" id="gamesGrid"></div>
         <div class="mini-games-head">🎲 ألعاب الغرفة الصغيرة</div>
         <div class="mini-games-row">
@@ -29408,7 +29408,7 @@
       '<button type="button" class="ghost" id="hogJoinCode">انضم بالرقم</button>'+
       '<button type="button" class="ghost" id="hogRefresh">↻ الطاولات</button></div>'+
       '<div id="hogTables"><small>اضغط «الطاولات» لعرض الطاولات المفتوحة…</small></div>';
-    pane.insertBefore(box,pane.firstChild);
+    pane.appendChild(box); /* 12 classic games stay at top */
     document.getElementById("hogCreateChess").onclick=function(){ensureSocket(function(){socket.emit("game:create",Object.assign({game:"chess"},identity()));openOverlay();});};
     document.getElementById("hogCreateLudo").onclick=function(){ensureSocket(function(){socket.emit("game:create",Object.assign({game:"ludo",maxPlayers:Number(document.getElementById("hogLudoN").value)},identity()));openOverlay();});};
     document.getElementById("hogCreateCarrom").onclick=function(){ensureSocket(function(){socket.emit("game:create",Object.assign({game:"carrom"},identity()));openOverlay();});};
@@ -30002,8 +30002,7 @@
       '<button type="button" class="hcg-play" id="hcgPlay">العب</button><span id="hcgBjActions"></span></div>'+
       '<div class="hcg-limits" id="hcgLimits"></div>'+
       '<div class="hcg-hist" id="hcgHist"></div>';
-    var grid=$("gamesGrid");
-    if(grid) pane.insertBefore(box,grid); else pane.appendChild(box);
+    pane.appendChild(box); /* coin games below the 12 classic games */
     box.querySelectorAll("[data-hcg-game]").forEach(function(b){b.onclick=function(){cur=b.getAttribute("data-hcg-game");render();};});
     box.querySelectorAll("[data-hcg-bet]").forEach(function(b){b.onclick=function(){$("hcgBet").value=b.getAttribute("data-hcg-bet");};});
     $("hcgPlay").onclick=play;
@@ -30142,7 +30141,7 @@
     Object.keys(map).forEach(function(elId){var el=document.getElementById(elId);if(el)el.style.display=games[map[elId]]===false?'none':'';});
     var ludoN=document.getElementById('hogLudoN'); if(ludoN)ludoN.style.display=games['online-ludo']===false?'none':'';
   }
-  function load(){fetch('https://hala-chat-server-production.up.railway.app/games/config').then(function(r){return r.json()}).then(function(j){apply(j.games);setTimeout(function(){apply(j.games)},1500)}).catch(function(){});}
+  function load(){fetch('https://hala-chat-server-production.up.railway.app/games/config').then(function(r){return r.json()}).then(function(j){apply(j.games);setTimeout(function(){apply(j.games)},1500)}).catch(function(){apply({});});}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load);else load();
   document.addEventListener('click',function(){setTimeout(load,300)},true);
 })();
