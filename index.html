@@ -30126,10 +30126,19 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
   }
   function syncChoiceUI(hint){
     document.querySelectorAll("[data-hcg-choice]").forEach(function(b){var on=b.getAttribute("data-hcg-choice")===String(choice[cur]);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");});
-    document.querySelectorAll("[data-hcg-pick]").forEach(function(b){var on=b.getAttribute("data-hcg-pick")===String(choice.mines);b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on?"true":"false");b.textContent=on?"💎":"?";});
+    document.querySelectorAll("[data-hcg-pick]").forEach(function(b){var on=b.getAttribute("data-hcg-pick")===String(choice.mines)&&!b.classList.contains("revealed");b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on?"true":"false");if(!b.classList.contains("revealed"))b.textContent=on?"💎":"?";});
     var lab=choiceLabel(), playBtn=$("hcgPlay");
     if(playBtn){playBtn.textContent=lab?("🎮 العب · "+lab):"🎮 العب";playBtn.classList.toggle("ready",!!lab);}
     if(hint&&$("hcgResult"))$("hcgResult").textContent=hint;
+  }
+  function bindPickTiles(){
+    document.querySelectorAll("[data-hcg-pick]").forEach(function(b){b.onclick=function(){
+      if(busy)return;
+      var v=b.getAttribute("data-hcg-pick");
+      if(b.classList.contains("revealed")){ choice.mines=v; if($("hcgVisual"))$("hcgVisual").innerHTML=initialVisual(); bindPickTiles(); syncChoiceUI("جولة جديدة 💎 اخترت خانة "+(Number(v)+1)+" — اضغط العب، أو اضغطها مرة تانية للعب فوراً"); return; }
+      if(choice.mines===v&&b.classList.contains("sel")){play();return;}
+      choice.mines=v;syncChoiceUI("اخترت خانة "+(Number(v)+1)+" 💎 — اضغط العب، أو اضغطها مرة تانية للعب فوراً");
+    };});
   }
   function render(){
     if($("hcgTitle"))$("hcgTitle").textContent=GAMES[cur].name;
@@ -30152,7 +30161,7 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
     if(ch){ch.innerHTML=html;
       ch.querySelectorAll("[data-hcg-choice]").forEach(function(b){b.onclick=function(){choice[cur]=b.getAttribute("data-hcg-choice");var n=$("hcgNum");if(n)n.value="";syncChoiceUI("اخترت: "+choiceLabel()+" — اضغط العب 👇");};});
       var numIn=$("hcgNum"); if(numIn)numIn.oninput=function(){syncChoiceUI(numIn.value!==""?("اخترت رقم "+numIn.value+" — اضغط العب 👇"):"اختر رهانك واضغط العب 🍀");};}
-    document.querySelectorAll("[data-hcg-pick]").forEach(function(b){b.onclick=function(){var v=b.getAttribute("data-hcg-pick");if(choice.mines===v&&b.classList.contains("sel")){play();return;}choice.mines=v;syncChoiceUI("اخترت خانة "+(Number(v)+1)+" 💎 — اضغط العب، أو اضغطها مرة تانية للعب فوراً");};});
+    bindPickTiles();
     renderLimits(); renderBjActions(); syncChoiceUI();
     if(cur==="blackjack"&&bjHand&&bjHand.status==="playing")renderHand(bjHand);
   }
@@ -30194,10 +30203,10 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
   function setBusy(v){busy=v; if($("hcgPlay"))$("hcgPlay").disabled=v; renderLimits();}
   function play(){
     if(busy)return;
-    if(!token()){showResult("🔐","سجّل دخولك بحسابك أول حتى تلعب بعملاتك");return;}
-    if(cur==="mines"&&choice.mines===""){showResult("💣","اضغط خانة من اللوحة أول 💎");return;}
+    if(!token()){if($("hcgResult"))$("hcgResult").textContent="🔐 سجّل دخولك بحسابك أول حتى تلعب بعملاتك";return;}
+    if(cur==="mines"&&choice.mines===""){if($("hcgResult"))$("hcgResult").textContent="💣 اضغط خانة من اللوحة أول 💎";return;}
     var bet=Math.floor(Number($("hcgBet").value));
-    if(!bet||bet<=0){showResult("🪙","حط رهان صحيح");return;}
+    if(!bet||bet<=0){if($("hcgResult"))$("hcgResult").textContent="🪙 حط رهان صحيح";return;}
     var body={game:cur,bet:bet,clientRequestId:"cg-"+Date.now()+"-"+Math.random().toString(36).slice(2,10)};
     if(cur==="roulette"||cur==="royal-roulette"){
       var numEl=$("hcgNum");
@@ -30212,6 +30221,7 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
       if(cur==="blackjack"){
         if(d.hand)renderHand(d.hand);
         if(d.result)showResult($("hcgVisual").innerHTML,settleText(d));
+        if(d.hand&&d.hand.status==="done"){bjHand=null;renderBjActions();renderLimits();}
       }else if(cur==="slots"){
         showResult(esc((d.detail.reels||[]).join(" ")),settleText(d));
       }else if(cur==="roulette"||cur==="royal-roulette"){
@@ -30227,7 +30237,8 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
       }else if(cur==="mines"){
         showResult('<div class="hcg-grid25">'+Array.from({length:25},function(_,i){
           var isMine=d.detail.mines.indexOf(i)>=0, isPick=d.detail.pick===i;
-          return '<span class="hcg-tile '+(isPick?(isMine?"hit":"safe"):"")+'" style="display:flex;align-items:center;justify-content:center">'+(isMine?"💣":isPick?"💎":"?")+'</span>';}).join("")+'</div>',settleText(d));
+          return '<button type="button" class="hcg-tile revealed '+(isPick?(isMine?"hit":"safe"):"")+'" data-hcg-pick="'+i+'" aria-label="خانة '+(i+1)+' للجولة الجديدة" style="display:flex;align-items:center;justify-content:center">'+(isMine?"💣":isPick?"💎":"?")+'</button>';}).join("")+'</div>',settleText(d)+" · للجولة التانية اضغط أي خانة 💎");
+        choice.mines=""; bindPickTiles(); syncChoiceUI();
       }else if(cur==="plinko"){
         showResult('<div class="hcg-pegs">• • • •<br>• • • • •<br>• • • • • •</div><div class="hcg-slots9">'+[10,3,1.5,.5,.2,.5,1.5,3,10].map(function(m,i){return '<span class="'+(i===d.detail.slot?"on":"")+'">×'+m+'</span>';}).join("")+'</div>',settleText(d));
       }else if(cur==="fairy-wheel"){
@@ -30237,8 +30248,9 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
       }else if(cur==="baccarat"){
         showResult('<small>بنكر '+d.detail.bankerValue+'</small><div class="hcg-cards">'+d.detail.banker.map(cardHtml).join("")+'</div><small>لاعب '+d.detail.playerValue+'</small><div class="hcg-cards">'+d.detail.player.map(cardHtml).join("")+'</div>',settleText(d));
       }
+      if(cur!=="mines")syncChoiceUI();
       loadHistory();
-    }).catch(function(){setBusy(false);showResult("⚠️","الخادم ما رد، جرّب مرة تانية");});
+    }).catch(function(){setBusy(false);if($("hcgResult"))$("hcgResult").textContent="⚠️ الخادم ما رد، جرّب مرة تانية";});
   }
   function bjAction(action){
     if(busy)return; setBusy(true);
@@ -30247,8 +30259,8 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
       if(!d.ok){showResult("⚠️",errAr(d.error));return;}
       adopt(d.balance);
       if(d.hand)renderHand(d.hand);
-      if(d.result)showResult($("hcgVisual").innerHTML,settleText(d));
-      if(d.hand&&d.hand.status==="done")loadHistory();
+      if(d.result)showResult($("hcgVisual").innerHTML,settleText(d)+" · اضغط العب لجولة جديدة");
+      if(d.hand&&d.hand.status==="done"){bjHand=null;renderBjActions();renderLimits();syncChoiceUI();loadHistory();}
     }).catch(function(){setBusy(false);showResult("⚠️","الخادم ما رد، جرّب مرة تانية");});
   }
   function loadConfig(){
