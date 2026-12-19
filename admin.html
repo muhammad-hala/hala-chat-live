@@ -66,15 +66,15 @@ async function addCollection(sec){const title=$('col-'+sec+'-title').value.trim(
 async function toggleCollection(sec,id){const x=(COLS[sec]||[]).find(y=>y.id===id);if(!x)return;try{await api('/admin/collections/'+sec,{method:'POST',body:JSON.stringify({...x,enabled:x.enabled===false})});await loadCollections()}catch(e){alert('ما تمت العملية')}}
 async function deleteCollection(sec,id){if(!confirm('حذف هالعنصر نهائياً؟'))return;try{await api('/admin/collections/'+sec+'/'+encodeURIComponent(id),{method:'DELETE'});await loadCollections()}catch(e){alert('ما تم الحذف')}}
 </script><div class="card" id="sec-games-control"><h2>🎮 تحكم بالألعاب</h2>
-<p class="muted">فعّل أو وقّف كل لعبة. الإيقاف بينحفظ على الخادم: الأونلاين بينمنع إنشاء طاولة جديدة أو انضمام جديد، وألعاب العملات بتنمنع بالخادم، والألعاب الـ١٢ بتختفي من صفحة الألعاب بعد تحديث التطبيق. حدود رهان ألعاب العملات ونسبة الربح لسا من قسم «🎰 ألعاب العملات» تحت.</p>
+<p class="muted">فعّل أو وقّف كل لعبة. الإيقاف بينحفظ على الخادم: الأونلاين بينمنع إنشاء طاولة جديدة أو انضمام جديد، وألعاب العملات بتنمنع بالخادم، والألعاب الـ١٣ بتختفي وبتنمنع بالخادم من صفحة الألعاب بعد تحديث التطبيق. حدود رهان ألعاب العملات ونسبة الربح لسا من قسم «🎰 ألعاب العملات» تحت.</p>
 <div id="gamesControlRows" class="muted">سجّل دخول واضغط تحديث.</div>
 <button style="width:100%" onclick="saveGamesControl()">حفظ تفعيل / إيقاف الألعاب</button>
 <div style="display:flex;gap:8px"><button style="flex:1" onclick="setAllGames(true)">تشغيل الكل</button><button style="flex:1" onclick="setAllGames(false)">إيقاف الكل</button></div>
 <p id="gamesControlMsg" class="muted"></p></div>
 <script>
-const GAME_GROUPS=[['🎮 ألعاب حلا شات الـ١٣',[['classic-wheel','🎡 عجلة حلا الليلية'],['classic-slot','⭐ ثلاث نجوم حلا'],['classic-fishing','🎣 صيد كنز الشام'],['classic-roulette','🎯 دوّار ألوان حلا'],['classic-football','🏆 كأس حلا الذهبي'],['classic-pinata','🪅 بينياتا حلا الذهبية'],['classic-dj','🎧 ليلة دي جي حلا'],['classic-gems','💎 جواهر حلا'],['classic-cards','🃏 بطاقات النجوم'],['classic-fruit','🍓 سلة فواكه حلا'],['classic-dice','🎲 نرد التاج الذهبي'],['classic-treasure','🗺️ خريطة كنز حلا'],['classic-lamp','🪔 مصباح حلا السحري']]],
+const GAME_GROUPS=[['🎮 الألعاب الـ١٣',[['coin-royal-roulette','👑 روليت الملكي'],['coin-slots777','7️⃣ سلوتس 777'],['coin-slots777-fruit','🍒 سلوتس 777 فواكه'],['coin-royal-jackpot','💎 الجاك بوت الملكي'],['coin-blackjack','🃏 بلاك جاك'],['coin-baccarat','🎴 باكارات'],['coin-dice-luck','🎲 نرد الحظ'],['coin-crash','🚀 صاروخ كراش'],['coin-mines','💣 ألغام الكنز'],['coin-plinko','🔵 بلينكو'],['coin-casino','🎰 كازينو'],['coin-fairy-wheel','🧚 عجلة فيري'],['coin-teenpatti','🂡 تينباتي']]],
 ['♟️ أونلاين مع لاعبين حقيقيين',[['online-chess','♟️ شطرنج'],['online-ludo','🎲 لودو'],['online-carrom','🎯 كيرم']]],
-['🪙 ألعاب العملات',[['coin-slots','🎰 سلوتس'],['coin-roulette','🎡 روليت'],['coin-blackjack','🃏 بلاك جاك'],['coin-baccarat','🎴 باكارات']]]];
+['🪙 ألعاب عملات إضافية',[['coin-slots','🎰 سلوتس'],['coin-roulette','🎡 روليت']]]];
 async function loadGamesControl(){const j=await api('/admin/games');
  $('gamesControlRows').innerHTML=GAME_GROUPS.map(([title,games])=>'<h3>'+title+'</h3>'+games.map(([id,name])=>'<div class="row"><span>'+name+'</span><label><input type="checkbox" id="gc-'+id+'" '+(j.games[id]!==false?'checked':'')+' style="width:auto"> مفعّلة</label></div>').join('')).join('');}
 function setAllGames(on){document.querySelectorAll('[id^="gc-"]').forEach(x=>x.checked=on);$('gamesControlMsg').textContent='اضغط «حفظ» لتطبيق '+(on?'تشغيل الكل':'إيقاف الكل');}
@@ -89,7 +89,7 @@ async function saveGamesControl(){const games={};for(const [,list] of GAME_GROUP
 <h3>الإحصائيات</h3><div id="casinoStats" class="muted">—</div>
 <h3>سجل الرهانات</h3><div id="casinoLog" class="muted">—</div></div>
 <script>
-const CASINO_NAMES={slots:'🎰 سلوتس',roulette:'🎡 روليت',blackjack:'🃏 بلاك جاك',baccarat:'🎴 باكارات'};
+const CASINO_NAMES={slots:'🎰 سلوتس',roulette:'🎡 روليت','royal-roulette':'👑 روليت الملكي','slots777':'7️⃣ سلوتس 777','slots777-fruit':'🍒 سلوتس 777 فواكه','royal-jackpot':'💎 الجاك بوت الملكي','blackjack':'🃏 بلاك جاك','baccarat':'🎴 باكارات','dice-luck':'🎲 نرد الحظ','crash':'🚀 صاروخ كراش','mines':'💣 ألغام الكنز','plinko':'🔵 بلينكو','casino':'🎰 كازينو','fairy-wheel':'🧚 عجلة فيري','teenpatti':'🂡 تينباتي'};
 async function loadCasino(){const j=await api('/admin/casino');
  $('casinoRows').innerHTML=Object.keys(CASINO_NAMES).map(g=>{const c=j.games[g];return '<div class="row" style="flex-wrap:wrap;gap:6px"><span style="min-width:110px">'+CASINO_NAMES[g]+'</span>'
  +'<label><input type="checkbox" id="cs-'+g+'-on" '+(c.enabled?'checked':'')+'> مفعّلة</label>'
