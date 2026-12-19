@@ -30032,6 +30032,37 @@
  .hcg-tile{height:min(15.5vw,7.6dvh,56px)}
 }
 
+
+/* Roulette old-design match (2026-12-19): deep purple, numbered wheel, 6 boxes */
+#halaCoinGames.roulette-mode{background:radial-gradient(circle at 50% 18%,#4c1d95,#2e1065 55%,#1e0a45)}
+#halaCoinGames.roulette-mode .hcg-top{background:transparent;border-bottom:0}
+#halaCoinGames.roulette-mode .hcg-sub{display:none}
+#halaCoinGames.roulette-mode .hcg-stage{background:transparent;border:0}
+#halaCoinGames.roulette-mode .hcg-stage:before{display:none}
+#halaCoinGames.roulette-mode .hcg-controls{gap:7px;padding-top:2px}
+.rl-wrap{position:relative;width:min(74vw,36dvh,300px);height:min(74vw,36dvh,300px);flex:none}
+.rl-pointer{position:absolute;top:-4px;left:50%;transform:translateX(-50%);z-index:3;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:24px solid #facc15;filter:drop-shadow(0 2px 3px #000)}
+.rl-wheel{position:absolute;inset:0;border-radius:50%;border:8px solid #d4af37;box-shadow:0 12px 34px #000,inset 0 0 0 4px #7c2d12;transition:transform 1.6s cubic-bezier(.12,.8,.16,1)}
+.rl-num{position:absolute;left:50%;top:50%;font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000;transform-origin:0 0}
+.rl-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:34%;height:34%;border-radius:50%;background:radial-gradient(circle,#fde68a,#d4af37 65%,#92400e);border:4px solid #fff3;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#451a03;box-shadow:0 6px 18px #000a}
+.rl-center b{font-size:34px;line-height:1}
+.rl-center span{font-size:13px;font-weight:900}
+#halaCoinGames.roulette-mode #hcgResult{font-size:15px;font-weight:900;color:#fde68a;min-height:20px}
+#halaCoinGames.roulette-mode #hcgChoices{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible;gap:7px}
+.rl-box{min-height:52px;border-radius:14px;border:2px solid #ffffff33;color:#fff;font-weight:900;font-size:15px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-family:inherit;padding:4px}
+.rl-box small{font-size:12px;color:#fde68a}
+.rl-box.red{background:linear-gradient(160deg,#ef4444,#991b1b)}
+.rl-box.black{background:linear-gradient(160deg,#374151,#030712)}
+.rl-box.green{background:linear-gradient(160deg,#22c55e,#14532d)}
+.rl-box.plain{background:linear-gradient(160deg,#6d28d9,#3b0764)}
+.rl-box.on{outline:3px solid #facc15;box-shadow:0 0 16px #facc15aa;transform:scale(1.03)}
+.rl-box input{width:64px;padding:4px;border-radius:8px;border:1px solid #facc15;background:#1e0a45;color:#fff;text-align:center;font-weight:900;font-size:15px}
+#halaCoinGames.roulette-mode .hcg-play{background:linear-gradient(180deg,#fde047,#eab308);color:#451a03;font-size:22px}
+#hcgStats{display:none;text-align:center;font-size:12.5px;font-weight:800;color:#e9d5ff;line-height:1.5}
+#halaCoinGames.roulette-mode #hcgStats{display:block}
+#hcgStats .rl-last{display:inline-flex;gap:4px;margin-inline-start:6px;vertical-align:middle}
+#hcgStats .rl-last i{font-style:normal;min-width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:11px}
+@media (max-height:640px){.rl-wrap{width:min(70vw,31dvh,260px);height:min(70vw,31dvh,260px)}.rl-box{min-height:44px}}
 </style>
 <script>
 (function(){
@@ -30039,7 +30070,7 @@
   var GAMES={
     slots:{name:"🎰 سلوتس الفواكه",desc:"طابِق ٣ رموز للمردود الكبير، أو أي زوج ×1.5"},
     roulette:{name:"🎡 روليت",desc:"أحمر/أسود/زوجي/فردي ×2 · دزينة ×3 · أخضر ×14 · رقم ×36"},
-    "royal-roulette":{name:"👑 روليت الملكي",desc:"أحمر/أسود ×2 · أخضر ×14 · رقم ×36"},
+    "royal-roulette":{name:"👑 روليت الملكي",desc:"أحمر/أسود/زوجي/فردي ×2 · أخضر (0) ×14 · رقم محدد ×36"},
     "slots777":{name:"7️⃣ سلوتس 777",desc:"طابِق ٧٧٧ للمردود الأكبر، أو أي زوج ×1.5"},
     "slots777-fruit":{name:"🍒 سلوتس 777 فواكه",desc:"سلوتس فواكه — طابِق ٣ رموز أو أي زوج ×1.5"},
     "royal-jackpot":{name:"💎 الجاك بوت الملكي",desc:"ثلاثة تيجان = الجاك بوت الملكي 👑"},
@@ -30053,7 +30084,7 @@
     "fairy-wheel":{name:"🧚 عجلة فيري",desc:"دوّر عجلة فيري — حتى ×10"},
     "teenpatti":{name:"🂡 تينباتي",desc:"٣ ورقات ضد الديار — الأقوى بيربح حتى ×10"}
   };
-  var cur="slots", cfg=null, busy=false, bjHand=null;
+  var cur="slots", cfg=null, busy=false, bjHand=null, histEntries=[], rlRot=0, rlLast=null;
   var choice={roulette:"red","royal-roulette":"red",baccarat:"player",crash:"2",mines:""};
   function $(id){return document.getElementById(id);}
   function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -30079,8 +30110,41 @@
     return "صار خطأ، جرّب مرة تانية";
   }
 var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slots:"slots","slots777-fruit":"fruit","royal-jackpot":"jackpot",blackjack:"felt",baccarat:"felt",casino:"felt",teenpatti:"felt","dice-luck":"dice",crash:"crash",mines:"mines",plinko:"plinko","fairy-wheel":"fairy"};
+
+  var RL_ORDER=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+  var RL_RED={1:1,3:1,5:1,7:1,9:1,12:1,14:1,16:1,18:1,19:1,21:1,23:1,25:1,27:1,30:1,32:1,34:1,36:1};
+  function rlColor(n){return n===0?"green":RL_RED[n]?"red":"black";}
+  function rlWheel(centerNum,spinTo){
+    var seg=360/37, grad=RL_ORDER.map(function(n,i){
+      var c=n===0?"#16a34a":RL_RED[n]?"#dc2626":"#111827";
+      return c+" "+(i*seg)+"deg "+((i+1)*seg)+"deg";
+    }).join(",");
+    var nums=RL_ORDER.map(function(n,i){
+      var a=(i+.5)*seg;
+      return '<span class="rl-num" style="transform:rotate('+a+'deg) translateY(calc(min(74vw,36dvh,300px)/-2 + 20px)) translateX(-50%)">'+n+'</span>';
+    }).join("");
+    var col=centerNum==null?"":rlColor(centerNum);
+    var colAr={red:"أحمر 🔴",black:"أسود ⚫",green:"أخضر 🟢"}[col]||"حلا شات 👑";
+    return '<div class="rl-wrap"><div class="rl-pointer"></div>'+
+      '<div class="rl-wheel" id="rlWheel" style="background:conic-gradient(from -'+(seg/2)+'deg,'+grad+');transform:rotate('+rlRot+'deg)">'+nums+'</div>'+
+      '<div class="rl-center"><b>'+(centerNum==null?"👑":centerNum)+'</b><span>'+colAr+'</span></div></div>';
+  }
+  function rlStats(){
+    var el=$("hcgStats"); if(!el)return;
+    var es=histEntries.filter(function(e){return e.game==="royal-roulette"||e.game==="roulette";});
+    if(!es.length){el.textContent="📊 إحصائياتك: لسا ما لعبت روليت";return;}
+    var wins=es.filter(function(e){return e.net>0;}).length, net=es.reduce(function(a,e){return a+(e.net||0);},0);
+    var last=es.slice(0,6).map(function(e){
+      var n=e.detail&&typeof e.detail.number==="number"?e.detail.number:null;
+      if(n==null)return "";
+      var c=rlColor(n)==="red"?"#dc2626":rlColor(n)==="green"?"#16a34a":"#111827";
+      return '<i style="background:'+c+'">'+n+'</i>';
+    }).join("");
+    el.innerHTML="📊 جولات "+es.length+" · فوز "+wins+" · خسارة "+(es.length-wins)+" · صافي "+(net>0?"+":"")+fmt(net)+" 🪙"+
+      (last?'<span class="rl-last">'+last+'</span>':"");
+  }
   function initialVisual(){
-    if(cur==="royal-roulette"||cur==="roulette")return '<div class="hcg-wheel"><b>👑</b></div>';
+    if(cur==="royal-roulette"||cur==="roulette")return rlWheel(rlLast);
     if(cur.indexOf("slots")>=0||cur==="royal-jackpot")return '<div class="hcg-reels"><span class="hcg-reel">7️⃣</span><span class="hcg-reel">💎</span><span class="hcg-reel">👑</span></div>';
     if(cur==="dice-luck")return '<span class="hcg-die">⚅</span><span class="hcg-die">⚄</span>';
     if(cur==="crash")return '<div class="hcg-crash">🚀</div><div class="hcg-mult">×1.00</div>';
@@ -30107,7 +30171,7 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
       '<div class="hcg-betrow"><label for="hcgBet">رهانك 🪙</label><input id="hcgBet" type="number" inputmode="numeric" value="500" min="1">'+
       [100,500,1000,5000,10000].map(function(v){return '<button type="button" class="hcg-chip'+(v===500?" on":"")+'" data-hcg-bet="'+v+'">'+fmt(v)+'</button>';}).join("")+'</div>'+
       '<button type="button" class="hcg-play" id="hcgPlay">🎮 العب</button><span id="hcgBjActions"></span>'+
-      '<div class="hcg-limits" id="hcgLimits"></div>'+
+      '<div id="hcgStats"></div><div class="hcg-limits" id="hcgLimits"></div>'+
       '<details class="hcg-hist-wrap"><summary>آخر ألعابك</summary><div class="hcg-hist" id="hcgHist"></div></details>'+
       '</div>';
     document.body.appendChild(box);
@@ -30127,8 +30191,15 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
   function syncChoiceUI(hint){
     document.querySelectorAll("[data-hcg-choice]").forEach(function(b){var on=b.getAttribute("data-hcg-choice")===String(choice[cur]);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");});
     document.querySelectorAll("[data-hcg-pick]").forEach(function(b){var on=b.getAttribute("data-hcg-pick")===String(choice.mines)&&!b.classList.contains("revealed");b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on?"true":"false");if(!b.classList.contains("revealed"))b.textContent=on?"💎":"?";});
+    var numBox=$("rlNumBox"), numIn2=$("hcgNum");
+    if(numBox)numBox.classList.toggle("on",!!(numIn2&&numIn2.value!==""));
     var lab=choiceLabel(), playBtn=$("hcgPlay");
-    if(playBtn){playBtn.textContent=lab?("🎮 العب · "+lab):"🎮 العب";playBtn.classList.toggle("ready",!!lab);}
+    if(playBtn){
+      if(cur==="royal-roulette"||cur==="roulette")playBtn.textContent="🎡 دور الروليت"+(lab?" · "+lab:"");
+      else playBtn.textContent=lab?("🎮 العب · "+lab):"🎮 العب";
+      playBtn.classList.toggle("ready",!!lab);
+    }
+    if(cur==="royal-roulette"||cur==="roulette")rlStats();
     if(hint&&$("hcgResult"))$("hcgResult").textContent=hint;
   }
   function bindPickTiles(){
@@ -30141,14 +30212,15 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
     };});
   }
   function render(){
+    var boxEl=$("halaCoinGames"); if(boxEl)boxEl.classList.toggle("roulette-mode",cur==="royal-roulette"||cur==="roulette");
     if($("hcgTitle"))$("hcgTitle").textContent=GAMES[cur].name;
     if($("hcgDesc"))$("hcgDesc").textContent=GAMES[cur].desc+" · النتيجة محسومة بالخادم، والرهان والمردود بينخصموا وبينضافوا لرصيدك فوراً."; syncBal(); var st=$("hcgStage"); if(st)st.setAttribute("data-theme",THEME[cur]||"felt"); if($("hcgVisual"))$("hcgVisual").innerHTML=initialVisual(); if($("hcgResult"))$("hcgResult").textContent="اختر رهانك واضغط العب 🍀";
     var ch=$("hcgChoices"), html="";
     if(cur==="roulette"||cur==="royal-roulette"){
-      html=[["red","🔴 أحمر"],["black","⚫ أسود"],["green","🟢 أخضر"],["even","زوجي"],["odd","فردي"],
-        ["dozen1","١-١٢"],["dozen2","١٣-٢٤"],["dozen3","٢٥-٣٦"]].map(function(o){
-        return '<button type="button" class="hcg-choice'+(choice[cur]===o[0]?" on":"")+'" data-hcg-choice="'+o[0]+'">'+o[1]+'</button>';}).join("")+
-        '<input id="hcgNum" type="number" min="0" max="36" placeholder="رقم ٠-٣٦" style="width:110px;padding:10px;border-radius:12px">';
+      html=[["red","🔴 أحمر","×2","red"],["black","⚫ أسود","×2","black"],["green","🟢 أخضر (0)","×14","green"],
+        ["even","زوجي","×2","plain"],["odd","فردي","×2","plain"]].map(function(o){
+        return '<button type="button" class="rl-box '+o[3]+(choice[cur]===o[0]?" on":"")+'" data-hcg-choice="'+o[0]+'" aria-pressed="'+(choice[cur]===o[0])+'">'+o[1]+'<small>'+o[2]+'</small></button>';}).join("")+
+        '<div class="rl-box plain" id="rlNumBox">رقم محدد<small>×36</small><input id="hcgNum" type="number" min="0" max="36" inputmode="numeric" placeholder="٠-٣٦" aria-label="رقم محدد من ٠ إلى ٣٦"></div>';
     }else if(cur==="crash"){
       html=[["1.5","اسحب ×1.5"],["2","اسحب ×2"],["3","اسحب ×3"],["5","اسحب ×5"],["10","اسحب ×10"]].map(function(o){
         return '<button type="button" class="hcg-choice'+(choice.crash===o[0]?" on":"")+'" data-hcg-choice="'+o[0]+'">'+o[1]+'</button>';}).join("");
@@ -30210,10 +30282,10 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
     var body={game:cur,bet:bet,clientRequestId:"cg-"+Date.now()+"-"+Math.random().toString(36).slice(2,10)};
     if(cur==="roulette"||cur==="royal-roulette"){
       var numEl=$("hcgNum");
-      body.choice=(numEl&&numEl.value!=="")?("num:"+Math.floor(Number(numEl.value))):choice.roulette;
+      body.choice=(numEl&&numEl.value!=="")?("num:"+Math.floor(Number(numEl.value))):choice[cur];
     }
     if(cur==="baccarat")body.choice=choice.baccarat; if(cur==="crash")body.choice=choice.crash; if(cur==="mines")body.choice=choice.mines;
-    setBusy(true); showResult("⏳","عم نلعب…");
+    setBusy(true); if(cur==="royal-roulette"||cur==="roulette"){rlRot+=720;var w0=$("rlWheel");if(w0)w0.style.transform="rotate("+rlRot+"deg)";if($("hcgResult"))$("hcgResult").textContent="🎡 عم تدور…";}else showResult("⏳","عم نلعب…");
     api("/casino/play",{method:"POST",body:body}).then(function(d){
       setBusy(false);
       if(!d.ok){ if(d.hand)renderHand(d.hand); showResult("⚠️",errAr(d.error)); return; }
@@ -30225,8 +30297,12 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
       }else if(cur==="slots"){
         showResult(esc((d.detail.reels||[]).join(" ")),settleText(d));
       }else if(cur==="roulette"||cur==="royal-roulette"){
-        var col=d.detail.color==="red"?"🔴":d.detail.color==="black"?"⚫":"🟢";
-        showResult('<div class="hcg-wheel hcg-spin"><b>'+d.detail.number+'</b></div>'+col,settleText(d));
+        rlLast=d.detail.number;
+        var idx=RL_ORDER.indexOf(d.detail.number), segA=360/37;
+        var target=-(idx+.5)*segA;
+        rlRot=Math.ceil((rlRot+360)/360)*360+target;
+        showResult(rlWheel(d.detail.number),settleText(d));
+        requestAnimationFrame(function(){var w=$("rlWheel");if(w){w.style.transition="none";w.style.transform="rotate("+(rlRot-720)+"deg)";requestAnimationFrame(function(){w.style.transition="";w.style.transform="rotate("+rlRot+"deg)";});}});
       }else if(cur==="slots777"||cur==="slots777-fruit"||cur==="royal-jackpot"){
         showResult('<div class="hcg-reels">'+(d.detail.reels||[]).map(function(r){return '<span class="hcg-reel">'+esc(r)+'</span>';}).join("")+'</div>',settleText(d));
       }else if(cur==="dice-luck"){
@@ -30276,7 +30352,7 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
     if(!token())return;
     api("/casino/history").then(function(d){
       if(!d.ok||!$("hcgHist"))return;
-      adopt(d.balance);
+      adopt(d.balance); histEntries=d.entries||[]; rlStats();
       if(!d.entries.length){$("hcgHist").innerHTML="";return;}
       $("hcgHist").innerHTML=d.entries.slice(0,8).map(function(e){
         return esc(GAMES[e.game]?GAMES[e.game].name:e.game)+" · "+esc(e.result)+" · رهان "+fmt(e.bet)+
