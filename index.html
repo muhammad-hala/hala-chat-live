@@ -30158,8 +30158,8 @@
   }
 var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slots:"slots","slots777-fruit":"fruit","royal-jackpot":"jackpot",blackjack:"felt",baccarat:"felt",casino:"felt",teenpatti:"felt","dice-luck":"dice",crash:"crash",mines:"mines",plinko:"plinko","fairy-wheel":"fairy"};
 
-  var RL_ORDER=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
-  var RL_RED={1:1,3:1,5:1,7:1,9:1,12:1,14:1,16:1,18:1,19:1,21:1,23:1,25:1,27:1,30:1,32:1,34:1,36:1};
+  var RL_ORDER=Array.from({length:37},function(_,i){return i;}); /* sequential 0,1,2,...36 per design */
+  var RL_RED={1:1,3:1,5:1,7:1,9:1,11:1,13:1,15:1,17:1,19:1,21:1,23:1,25:1,27:1,29:1,31:1,33:1,35:1}; /* alternating: odd red, even black, 0 green */
   function rlColor(n){return n===0?"green":RL_RED[n]?"red":"black";}
   function rlWheel(centerNum,spinTo){
     var seg=360/37, grad=RL_ORDER.map(function(n,i){
@@ -30167,14 +30167,14 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
       return c+" "+(i*seg)+"deg "+((i+1)*seg)+"deg";
     }).join(",");
     var nums=RL_ORDER.map(function(n,i){
-      var a=(i+.5)*seg;
+      var a=i*seg; /* segment i is centered at i*seg (gradient starts at -seg/2), number sits at its center */
       return '<span class="rl-num" style="transform:rotate('+a+'deg) translateY(calc(min(74vw,36dvh,300px)/-2 + 20px)) translateX(-50%)">'+n+'</span>';
     }).join("");
     var col=centerNum==null?"":rlColor(centerNum);
     var colAr={red:"أحمر 🔴",black:"أسود ⚫",green:"أخضر 🟢"}[col]||"حلا شات 👑";
     return '<div class="rl-wrap"><div class="rl-pointer"></div>'+
       '<div class="rl-wheel" id="rlWheel" style="background:conic-gradient(from -'+(seg/2)+'deg,'+grad+');transform:rotate('+rlRot+'deg)">'+nums+'</div>'+
-      '<div class="rl-center"><b>'+(centerNum==null?"👑":centerNum)+'</b><span>'+colAr+'</span></div></div>';
+      '<div class="rl-center" id="rlCenter"><b>'+(centerNum==null?"👑":centerNum)+'</b><span>'+colAr+'</span></div></div>';
   }
   function rlStats(){
     var el=$("hcgStats"); if(!el)return;
@@ -30229,6 +30229,7 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
     var st=$("hcgStage"); if(st)st.classList.remove("win");
     if(cur==="royal-roulette"||cur==="roulette"){
       rlRot+=720; var w=$("rlWheel"); if(w)w.style.transform="rotate("+rlRot+"deg)";
+      var rc=$("rlCenter"); if(rc)rc.innerHTML="<b>👑</b><span>عم تدور…</span>"; /* center reveals stopped number+color only after spin */
       if($("hcgResult"))$("hcgResult").textContent="🎡 عم تدور العجلة…"; return;
     }
     if(cur.indexOf("slots")>=0||cur==="royal-jackpot"||cur==="slots"){
@@ -30526,7 +30527,7 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
       }else if(cur==="roulette"||cur==="royal-roulette"){
         rlLast=d.detail.number;
         var idx=RL_ORDER.indexOf(d.detail.number), segA=360/37;
-        var target=-(idx+.5)*segA;
+        var target=-idx*segA; /* bring segment center exactly under top pointer */
         rlRot=Math.ceil((rlRot+360)/360)*360+target;
         var w=$("rlWheel"); if(w)w.style.transform="rotate("+rlRot+"deg)";
         later(function(){finishPlay(d,rlWheel(d.detail.number));},1750);
