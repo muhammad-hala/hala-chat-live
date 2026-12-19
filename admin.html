@@ -72,7 +72,7 @@ async function deleteCollection(sec,id){if(!confirm('حذف هالعنصر نه�
 <div style="display:flex;gap:8px"><button style="flex:1" onclick="setAllGames(true)">تشغيل الكل</button><button style="flex:1" onclick="setAllGames(false)">إيقاف الكل</button></div>
 <p id="gamesControlMsg" class="muted"></p></div>
 <script>
-const GAME_GROUPS=[['🎮 ألعاب حلا شات الـ١٢',[['classic-wheel','🎡 عجلة حلا الليلية'],['classic-slot','⭐ ثلاث نجوم حلا'],['classic-fishing','🎣 صيد كنز الشام'],['classic-roulette','🎯 دوّار ألوان حلا'],['classic-football','🏆 كأس حلا الذهبي'],['classic-pinata','🪅 بينياتا حلا الذهبية'],['classic-dj','🎧 ليلة دي جي حلا'],['classic-gems','💎 جواهر حلا'],['classic-cards','🃏 بطاقات النجوم'],['classic-fruit','🍓 سلة فواكه حلا'],['classic-dice','🎲 نرد التاج الذهبي'],['classic-treasure','🗺️ خريطة كنز حلا']]],
+const GAME_GROUPS=[['🎮 ألعاب حلا شات الـ١٣',[['classic-wheel','🎡 عجلة حلا الليلية'],['classic-slot','⭐ ثلاث نجوم حلا'],['classic-fishing','🎣 صيد كنز الشام'],['classic-roulette','🎯 دوّار ألوان حلا'],['classic-football','🏆 كأس حلا الذهبي'],['classic-pinata','🪅 بينياتا حلا الذهبية'],['classic-dj','🎧 ليلة دي جي حلا'],['classic-gems','💎 جواهر حلا'],['classic-cards','🃏 بطاقات النجوم'],['classic-fruit','🍓 سلة فواكه حلا'],['classic-dice','🎲 نرد التاج الذهبي'],['classic-treasure','🗺️ خريطة كنز حلا'],['classic-lamp','🪔 مصباح حلا السحري']]],
 ['♟️ أونلاين مع لاعبين حقيقيين',[['online-chess','♟️ شطرنج'],['online-ludo','🎲 لودو'],['online-carrom','🎯 كيرم']]],
 ['🪙 ألعاب العملات',[['coin-slots','🎰 سلوتس'],['coin-roulette','🎡 روليت'],['coin-blackjack','🃏 بلاك جاك'],['coin-baccarat','🎴 باكارات']]]];
 async function loadGamesControl(){const j=await api('/admin/games');

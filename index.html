@@ -5862,7 +5862,7 @@
         <div class="gs"><b id="gsBest">—</b><span>أكبر مردود</span></div>
       </div>
       <div id="gamesPane">
-        <div class="mini-games-head" id="halaAllGamesHead" style="font-size:20px;margin-top:6px">🎮 كل ألعاب حلا شات (١٢ لعبة)</div>
+        <div class="mini-games-head" id="halaAllGamesHead" style="font-size:20px;margin-top:6px">🎮 كل ألعاب حلا شات (١٣ لعبة)</div>
         <div class="games-grid" id="gamesGrid"></div>
         <div class="mini-games-head">🎲 ألعاب الغرفة الصغيرة</div>
         <div class="mini-games-row">
@@ -18610,7 +18610,12 @@
       bg:"linear-gradient(160deg,#0f766e,#0891b2 55%,#f59e0b)",
       desc:"ست علامات على الخريطة ووحدة فوق الكنز — حط إصبعك وجرّب.",
       pickCount:6, pickEmoji:"📍", pickLabel:"علامة", pickCols:"c3", pickValues:[3,2,1,0,0,0],
-      odds:[["🧰 الكنز ×3","16.7%"],["🪙 كيس عملات ×2","16.7%"],["✨ عملات متناثرة ×1","16.7%"],["🏜️ رمل وبس ×0","50%"]] }
+      odds:[["🧰 الكنز ×3","16.7%"],["🪙 كيس عملات ×2","16.7%"],["✨ عملات متناثرة ×1","16.7%"],["🏜️ رمل وبس ×0","50%"]] },
+    { id:"lamp", type:"pick", name:"مصباح حلا السحري", emoji:"🪔", side:["✨","🌙"], hot:true, max:"حتى ×5",
+      bg:"linear-gradient(160deg,#581c87,#9333ea 55%,#f59e0b)",
+      desc:"ستة مصابيح سحرية وواحد منهن بيحقّق الأمنية — اختر مصباحك وافركه.",
+      pickCount:6, pickEmoji:"🪔", pickLabel:"مصباح", pickCols:"c3", pickValues:[5,2,1,0,0,0],
+      odds:[["🪔 المصباح الذهبي ×5","16.7%"],["✨ مصباح مضيء ×2","16.7%"],["🌙 مصباح صغير ×1","16.7%"],["💨 دخان وبس ×0","50%"]] }
   ];
   var WHEEL_SEGS = [0,0,0,0,0,0,0,1,1,2,3,5];
   var WHEEL_COLORS = ["#475569","#64748b","#475569","#64748b","#475569","#64748b","#475569","#22c07a","#16a34a","#0ea5e9","#a855f7","#f59e0b"];
@@ -26432,7 +26437,7 @@
         title:S.banner.title, sub:S.banner.sub || "بانرك الخاص بحلا شات",
         go:S.banner.go || "games", cta:"افتح ‹" });
       slides.push({ id:"games", img:"assets/ac54f25236006.webp", title:"ألعاب حلا شات 🎮",
-        sub:"١٢ لعبة بعملات افتراضية — احتمالات الفوز معروضة قبل ما تلعب، وسجل ربحك وخسارتك محفوظ",
+        sub:"١٣ لعبة بعملات افتراضية — احتمالات الفوز معروضة قبل ما تلعب، وسجل ربحك وخسارتك محفوظ",
         go:"games", cta:"العب ‹" });
       slides.push({ id:"music", img:"assets/abd9d1238099e.webp", title:"غرف الموسيقى والغناء 🎵",
         sub:"سهرات طرب وأغاني MP3 وثيمات غرف جديدة — اختر غرفتك واطلع عالمايك",
@@ -30131,7 +30136,7 @@
 <script>
 /* Games on/off from owner panel (/games/config). Fail-open if server unreachable. */
 (function(){
-  var classic={wheel:1,slot:1,fishing:1,roulette:1,football:1,pinata:1,dj:1,gems:1,cards:1,fruit:1,dice:1,treasure:1};
+  var classic={wheel:1,slot:1,fishing:1,roulette:1,football:1,pinata:1,dj:1,gems:1,cards:1,fruit:1,dice:1,treasure:1,lamp:1};
   function apply(games){
     if(!games)return;
     document.querySelectorAll('#gamesGrid .game-card').forEach(function(b){
