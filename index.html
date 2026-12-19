@@ -5862,8 +5862,8 @@
         <div class="gs"><b id="gsBest">—</b><span>أكبر مردود</span></div>
       </div>
       <div id="gamesPane">
-        <div class="mini-games-head" id="halaAllGamesHead" style="font-size:20px;margin-top:6px">🎮 كل ألعاب حلا شات (١٣ لعبة)</div>
-        <div class="games-grid" id="gamesGrid"></div>
+        <div class="mini-games-head" id="halaAllGamesHead" style="font-size:20px;margin-top:6px">🎮 كل ألعاب حلا شات (١٣ لعبة) <small style="font-size:11px;opacity:.75">· تحديث ١٩-١٢</small></div>
+        <div class="games-grid" id="gamesGrid"><button type="button" class="game-card" data-game-id="wheel" style="background:linear-gradient(150deg,#4c1d95,#db2777)" aria-label="العب عجلة حلا الليلية"><span class="gc-art"><span class="gc-emoji">🎡</span></span><span class="gc-name">عجلة حلا الليلية</span></button><button type="button" class="game-card" data-game-id="slot" style="background:linear-gradient(150deg,#4c1d95,#db2777)" aria-label="العب ثلاث نجوم حلا"><span class="gc-art"><span class="gc-emoji">⭐</span></span><span class="gc-name">ثلاث نجوم حلا</span></button><button type="button" class="game-card" data-game-id="fishing" style="background:linear-gradient(150deg,#4c1d95,#db2777)" aria-label="العب صيد كنز الشام"><span class="gc-art"><span class="gc-emoji">🎣</span></span><span class="gc-name">صيد كنز الشام</span></button><button type="button" class="game-card" data-game-id="roulette" style="background:linear-gradient(150deg,#4c1d95,#db2777)" aria-label="العب دوّار ألوان حلا"><span class="gc-art"><span class="gc-emoji">🎯</span></span><span class="gc-name">دوّار ألوان حلا</span></button><button type="button" class="game-card" data-game-id="football" style="background:linear-gradient(150deg,#4c1d95,#db2777)" aria-label="العب كأس حلا الذهبي"><span class="gc-art"><span class="gc-emoji">🏆</span></span><span class="gc-name">كأس حلا الذهبي</span></button><button type="button" class="game-card" data-game-id="pinata" style="background:linear-gradient(150deg,#4c1d95,#db2777)" aria-label="العب بينياتا حلا الذهبية"><span class="gc-art"><span class="gc-emoji">🪅</span></span><span class="gc-name">بينياتا حلا الذهبية</span></button><button type="button" class="game-card" data-game-id="dj" style="background:linear-gradient(150deg,#4c1d95,#db2777)" aria-label="العب ليلة دي جي حلا"><span class="gc-art"><span class="gc-emoji">🎧</span></span><span class="gc-name">ليلة دي جي حلا</span></button><button type="button" class="game-card" data-game-id="gems" style="background:linear-gradient(150deg,#4c1d95,#db2777)" aria-label="العب جواهر حلا"><span class="gc-art"><span class="gc-emoji">💎</span></span><span class="gc-name">جواهر حلا</span></button><button type="button" class="game-card" data-game-id="cards" style="background:linear-gradient(150deg,#4c1d95,#db2777)" aria-label="العب بطاقات النجوم"><span class="gc-art"><span class="gc-emoji">🃏</span></span><span class="gc-name">بطاقات النجوم</span></button><button type="button" class="game-card" data-game-id="fruit" style="background:linear-gradient(150deg,#4c1d95,#db2777)" aria-label="العب سلة فواكه حلا"><span class="gc-art"><span class="gc-emoji">🍓</span></span><span class="gc-name">سلة فواكه حلا</span></button><button type="button" class="game-card" data-game-id="dice" style="background:linear-gradient(150deg,#4c1d95,#db2777)" aria-label="العب نرد التاج الذهبي"><span class="gc-art"><span class="gc-emoji">👑</span></span><span class="gc-name">نرد التاج الذهبي</span></button><button type="button" class="game-card" data-game-id="treasure" style="background:linear-gradient(150deg,#4c1d95,#db2777)" aria-label="العب خريطة كنز حلا"><span class="gc-art"><span class="gc-emoji">🗺️</span></span><span class="gc-name">خريطة كنز حلا</span></button><button type="button" class="game-card" data-game-id="lamp" style="background:linear-gradient(150deg,#4c1d95,#db2777)" aria-label="العب مصباح حلا السحري"><span class="gc-art"><span class="gc-emoji">🪔</span></span><span class="gc-name">مصباح حلا السحري</span></button></div>
         <div class="mini-games-head">🎲 ألعاب الغرفة الصغيرة</div>
         <div class="mini-games-row">
           <button type="button" class="mini-game-btn" data-mini-game="dice"><span>🎲</span>نرد الحظ</button>
@@ -6365,6 +6365,26 @@
     <button class="bnav-btn" data-view="messages"><span class="bn-ic">💬</span>الرسائل<span class="bnav-dot hidden" id="bnavMsgDot"></span></button>
     <button class="bnav-btn" data-view="profile"><span class="bn-ic">👤</span>لي</button>
   </nav>
+<script>
+/* Failsafe: games button works even while the main script is still loading.
+   Only forces the games view visible; main navigation later does the same. */
+(function(){
+  function openGames(){
+    ["rooms","cup","ranks","cp","messages","shop","profile","agencies","agents","tasks","notifications"].forEach(function(v){
+      var el=document.getElementById("view"+v.charAt(0).toUpperCase()+v.slice(1));
+      if(el)el.classList.add("hidden");
+    });
+    var g=document.getElementById("viewGames"); if(g)g.classList.remove("hidden");
+    var pane=document.getElementById("gamesPane"); if(pane)pane.classList.remove("hidden");
+    var ev=document.getElementById("eventsPane"); if(ev)ev.classList.add("hidden");
+    window.scrollTo(0,0);
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target.closest?e.target.closest('#bottomNav .bnav-btn[data-view="games"],#mainNav .nav-tab[data-view="games"]'):null;
+    if(b)openGames();
+  },true);
+})();
+</script>
 
 <!-- ============ إنشاء حساب الزائر الجديد ============ -->
 <div class="signup-overlay hidden" id="signupOverlay" role="dialog" aria-modal="true" aria-label="إنشاء حسابك في حلا شات">
@@ -18651,7 +18671,7 @@
     if($("gsWon")) $("gsWon").textContent = (gameStats.net > 0 ? "+" : "") + fmt(gameStats.net);
     if($("gsBest")) $("gsBest").textContent = gameStats.bestMult > 0 ? "×" + gameStats.bestMult : "—";
     var grid = $("gamesGrid");
-    if(grid && grid.children.length !== HALA_GAMES.length){
+    if(grid && grid.dataset.live !== "1"){
       grid.innerHTML = "";
       HALA_GAMES.forEach(function(g){
         var b = document.createElement("button");
@@ -18666,6 +18686,7 @@
         b.addEventListener("click", function(){ openGame(g.id); });
         grid.appendChild(b);
       });
+      grid.dataset.live = "1";
     }
     renderEvents();
   }
@@ -28853,7 +28874,13 @@
       });
       window.addEventListener("load", function(){
         navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
-          .then(function(reg){ if(reg) reg.update().catch(function(){}); })
+          .then(function(reg){
+            if(!reg) return;
+            reg.update().catch(function(){});
+            document.addEventListener("visibilitychange", function(){
+              if(!document.hidden) reg.update().catch(function(){});
+            });
+          })
           .catch(function(){});
       });
     }
