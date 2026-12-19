@@ -30095,6 +30095,10 @@
 .fw-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:32%;height:32%;border-radius:50%;background:radial-gradient(circle,#fdf4ff,#f9a8d4 65%,#be185d);display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 6px 18px #000a}
 .hcg-tile.reveal-anim{animation:hcgPop .38s ease both}
 .hcg-tile.pulse{animation:hcgPulse .5s ease-in-out infinite alternate}
+.hcg-tile{position:relative}
+.hcg-tile .hcg-num{position:absolute;top:2px;inset-inline-start:6px;font-size:12px;font-weight:900;line-height:1;color:#ffe9a8;text-shadow:0 1px 2px #000;pointer-events:none}
+.hcg-tile.sel .hcg-num{color:#111;text-shadow:none}
+.hcg-tile.hit .hcg-num,.hcg-tile.safe .hcg-num{color:#fff}
 @keyframes hcgPulse{from{box-shadow:0 0 0 #f59e0b00}to{box-shadow:0 0 18px #f59e0bcc}}
 .hcg-stage.win{box-shadow:inset 0 0 0 3px #facc15,inset 0 0 44px #facc1566}
 @media (prefers-reduced-motion:reduce){.hcg-reel.spinning,.hcg-die.rolling,.hcg-card.deal{animation-duration:.01s}}
@@ -30254,12 +30258,13 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
     if(cur!=="mines")syncChoiceUI();
     loadHistory();
   }
+  function mineTile(i,inner,cls){return '<button type="button" class="hcg-tile'+(cls||"")+'" data-hcg-pick="'+i+'" aria-label="خانة '+(i+1)+'" style="display:flex;align-items:center;justify-content:center"><span class="hcg-num">'+(i+1)+'</span>'+inner+'</button>';}
   function initialVisual(){
     if(cur==="royal-roulette"||cur==="roulette")return rlWheel(rlLast);
     if(cur.indexOf("slots")>=0||cur==="royal-jackpot")return '<div class="hcg-reels"><span class="hcg-reel">7️⃣</span><span class="hcg-reel">💎</span><span class="hcg-reel">👑</span></div>';
     if(cur==="dice-luck")return '<span class="hcg-die">⚅</span><span class="hcg-die">⚄</span>';
     if(cur==="crash")return crashScene(1,"");
-    if(cur==="mines")return '<div class="hcg-grid25">'+Array.from({length:25},function(_,i){return '<button type="button" class="hcg-tile'+(choice.mines===String(i)?" sel":"")+'" data-hcg-pick="'+i+'" aria-label="خانة '+(i+1)+'" style="display:flex;align-items:center;justify-content:center">?</button>';}).join("")+'</div>';
+    if(cur==="mines")return '<div class="hcg-grid25">'+Array.from({length:25},function(_,i){return mineTile(i,choice.mines===String(i)?"💎":"?",choice.mines===String(i)?" sel":"");}).join("")+'</div>';
     if(cur==="plinko")return plinkoBoard(-1,50,4);
     if(cur==="fairy-wheel")return fairyWheel("🧚");
     return '<div class="hcg-cards"><span class="hcg-card">A♠</span><span class="hcg-card red">K♥</span><span class="hcg-card">Q♦</span></div>';
@@ -30301,7 +30306,7 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
   }
   function syncChoiceUI(hint){
     document.querySelectorAll("[data-hcg-choice]").forEach(function(b){var on=b.getAttribute("data-hcg-choice")===String(choice[cur]);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");});
-    document.querySelectorAll("[data-hcg-pick]").forEach(function(b){var on=b.getAttribute("data-hcg-pick")===String(choice.mines)&&!b.classList.contains("revealed");b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on?"true":"false");if(!b.classList.contains("revealed"))b.textContent=on?"💎":"?";});
+    document.querySelectorAll("[data-hcg-pick]").forEach(function(b){var on=b.getAttribute("data-hcg-pick")===String(choice.mines)&&!b.classList.contains("revealed");b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on?"true":"false");if(!b.classList.contains("revealed"))b.innerHTML='<span class="hcg-num">'+(Number(b.getAttribute("data-hcg-pick"))+1)+'</span>'+(on?"💎":"?");});
     var numBox=$("rlNumBox"), numIn2=$("hcgNum");
     if(numBox)numBox.classList.toggle("on",!!(numIn2&&numIn2.value!==""));
     var lab=choiceLabel(), playBtn=$("hcgPlay");
@@ -30503,7 +30508,7 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
   }
   function animateMines(d){
     showResult('<div class="hcg-grid25">'+Array.from({length:25},function(_,i){
-      return '<button type="button" class="hcg-tile'+(d.detail.pick===i?" sel pulse":"")+'" data-hcg-pick="'+i+'" aria-label="خانة '+(i+1)+'" style="display:flex;align-items:center;justify-content:center">'+(d.detail.pick===i?"💎":"?")+'</button>';
+      return mineTile(i,d.detail.pick===i?"💎":"?",d.detail.pick===i?" sel pulse":"");
     }).join("")+'</div>',"💣 عم نكشف…");
     var order=[d.detail.pick].concat(d.detail.mines.filter(function(i){return i!==d.detail.pick;}));
     order.forEach(function(idx,j){
@@ -30512,7 +30517,7 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
         var isMine=d.detail.mines.indexOf(idx)>=0, isPick=d.detail.pick===idx;
         el.classList.remove("sel","pulse"); el.classList.add("revealed","reveal-anim");
         if(isPick)el.classList.add(isMine?"hit":"safe");
-        el.textContent=isMine?"💣":isPick?"💎":"?";
+        el.innerHTML='<span class="hcg-num">'+(idx+1)+'</span>'+(isMine?"💣":isPick?"💎":"?");
         if(j===order.length-1)later(function(){
           document.querySelectorAll("[data-hcg-pick]").forEach(function(b){b.classList.add("revealed");});
           choice.mines=""; bindPickTiles();
