@@ -1,4 +1,4 @@
-const CACHE='hala-chat-v11-profile-20261220';
+const CACHE='hala-chat-v12-profile-20261220';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>clients.claim()))});
 self.addEventListener('fetch',e=>{

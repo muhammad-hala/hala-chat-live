@@ -878,7 +878,8 @@
     padding:10px 13px; box-shadow:var(--shadow); font-size:13px; font-weight:700; color:var(--ink2);
   }
   .live-status .ls-dot{ width:11px; height:11px; border-radius:50%; background:#f59e0b; flex:0 0 auto; }
-  .live-status.on .ls-dot{ background:var(--green); animation:pulse 1.6s infinite; }
+  #viewSubPage #xpDetailCard,#viewSubPage .profile-card .stat-grid{display:none!important}
+.live-status.on .ls-dot{ background:var(--green); animation:pulse 1.6s infinite; }
   .live-status.off .ls-dot{ background:var(--ink3); animation:none; }
   .live-status b{ color:var(--ink); }
   .live-status .ls-retry{
@@ -6484,7 +6485,7 @@
       <h2 id="roomTitle">—</h2>
       <div class="rh-sub">
         <span class="m"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.9 0-9 2-9 5v3h18v-3c0-3-5.1-5-9-5z"/></svg><span id="roomListeners">0</span> مستمع</span>
-        <span class="room-id-chip" id="roomIdChip">Room ID: —</span><span class="room-id-chip" id="buildStamp" title="نسخة التطبيق">نسخة ٢٠-١٢د</span>
+        <span class="room-id-chip" id="roomIdChip">Room ID: —</span><span class="room-id-chip" id="buildStamp" title="نسخة التطبيق">نسخة ٢٠-١٢ه</span>
         <span class="m"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zm7 8a7 7 0 0 1-14 0H3a9 9 0 0 0 8 8.9V22h2v-2.1A9 9 0 0 0 21 11h-2z"/></svg>غرفة صوتية</span>
       </div>
     </div>
@@ -28886,7 +28887,7 @@
        the source root (data:application/javascript;base64,Lyog2K3ZhNinINi02KfYqiDigJQgc2VydmljZSB3b3JrZXIgZm9yIHRoZSBpbnN0YWxsZWQgcGhvbmUgYXBwIChQV0EpLgogICBUaGlzIGZpbGUgc2hpcHMgYXQgdGhlIHNpdGUgUk9PVCBhcyAvc3cuanMgKG5leHQgdG8gaW5kZXguaHRtbCkgYW5kIG11c3QKICAgYmUgcHVibGlzaGVkIHRoZXJlIG9uIHRoZSBsaXZlIGhvc3QgKEdpdEh1YiBQYWdlcyByZXBvIHJvb3QpLCBiZWNhdXNlIGEKICAgc2VydmljZSB3b3JrZXIgY2FuIG9ubHkgY29udHJvbCBwYWdlcyBhdCBvciBiZWxvdyBpdHMgb3duIHBhdGguCiAgIFRoZSBwYWdlIHJlZ2lzdGVycyAic3cuanMiIGZyb20gdGhlIHJvb3Qgd2hlbiBzZXJ2ZWQgZnJvbSBnaXRodWIuaW8uCiAgIGFzc2V0cy9zdy5qcyBpcyBhbiBpZGVudGljYWwgY29weSDigJQga2VlcCBib3RoIGluIHN5bmMsIGFuZCBidW1wIENBQ0hFCiAgIG9uIGV2ZXJ5IHJlbGVhc2Ugc28gbm8gcGhvbmUga2VlcHMgc2VydmluZyBhbiBvbGQgdmVyc2lvbi4gKi8KdmFyIENBQ0hFID0gImhhbGEtY2hhdC12Ni12aWRlb2dpZnRzIjsKdmFyIENPUkUgPSBbCiAgIi4vYXNzZXRzL2ljb24tMTkyLnBuZyIsCiAgIi4vYXNzZXRzL2ljb24tNTEyLnBuZyIsCiAgIi4vYXNzZXRzL2ljb24tbWFza2FibGUtNTEyLnBuZyIsCiAgIi4vYXNzZXRzL2FwcGxlLXRvdWNoLWljb24ucG5nIiwKICAiLi9hc3NldHMvbWFuaWZlc3Qud2VibWFuaWZlc3QiCl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsKICAgICAgLyogY2FjaGU6InJlbG9hZCIg4oCUIG5ldmVyIHByZWNhY2hlIGZyb20gdGhlIGJyb3dzZXIgSFRUUCBjYWNoZSAqLwogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoQ09SRS5tYXAoZnVuY3Rpb24gKHUpIHsKICAgICAgICByZXR1cm4gYy5hZGQobmV3IFJlcXVlc3QodSwgeyBjYWNoZTogInJlbG9hZCIgfSkpLmNhdGNoKGZ1bmN0aW9uICgpIHt9KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgICAgIC5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5tYXAoZnVuY3Rpb24gKGspIHsKICAgICAgICByZXR1cm4gayA9PT0gQ0FDSEUgPyBudWxsIDogY2FjaGVzLmRlbGV0ZShrKTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCBmdW5jdGlvbiAoZSkgewogIHZhciByZXEgPSBlLnJlcXVlc3Q7CiAgaWYgKHJlcS5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgdmFyIHVybCA9IG5ldyBVUkwocmVxLnVybCk7CiAgLyogTGl2ZSBzZXJ2ZXIgLyBzb2NrZXRzIC8gZm9udHM6IGFsd2F5cyBzdHJhaWdodCB0byB0aGUgbmV0d29yay4gKi8KICBpZiAodXJsLm9yaWdpbiAhPT0gc2VsZi5sb2NhdGlvbi5vcmlnaW4pIHJldHVybjsKCiAgdmFyIGlzUGFnZSA9IHJlcS5tb2RlID09PSAibmF2aWdhdGUiIHx8CiAgICB1cmwucGF0aG5hbWUgPT09ICIvIiB8fCAvXC9pbmRleFwuaHRtbCQvLnRlc3QodXJsLnBhdGhuYW1lKSB8fAogICAgL1wvJC8udGVzdCh1cmwucGF0aG5hbWUpOwoKICAvKiBQYWdlIGxvYWRzOiBuZXR3b3JrIGZpcnN0LCBieXBhc3NpbmcgdGhlIEhUVFAgY2FjaGUgdG9vLCBzbyBhIG5ldwogICAgIHJlbGVhc2UgaXMgbmV2ZXIgbWFza2VkIGJ5IGEgc2F2ZWQgb2xkIGluZGV4Lmh0bWwuIFRoZSBmcmVzaCBjb3B5IGlzCiAgICAga2VwdCBvbmx5IGFzIGFuIG9mZmxpbmUgZmFsbGJhY2suICovCiAgaWYgKGlzUGFnZSkgewogICAgZS5yZXNwb25kV2l0aCgKICAgICAgZmV0Y2gocmVxLnVybCwgeyBjYWNoZTogIm5vLXN0b3JlIiwgY3JlZGVudGlhbHM6ICJzYW1lLW9yaWdpbiIgfSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIHsKICAgICAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgeyBjLnB1dCgiLi9pbmRleC5odG1sIiwgY29weSk7IH0pOwogICAgICAgIH0KICAgICAgICByZXR1cm4gcmVzOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7CiAgICAgICAgcmV0dXJuIGNhY2hlcy5tYXRjaCgiLi9pbmRleC5odG1sIikudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgICAgICByZXR1cm4gaGl0IHx8IGNhY2hlcy5tYXRjaCgiLi8iKTsKICAgICAgICB9KTsKICAgICAgfSkKICAgICk7CiAgICByZXR1cm47CiAgfQoKICAvKiBTYW1lLW9yaWdpbiBhc3NldHMgKGljb25zLCBtYW5pZmVzdCwgaW1hZ2VzKTogY2FjaGUgZmlyc3QsIHRoZW4KICAgICBuZXR3b3JrIChhbmQgcmVtZW1iZXIgaXQpLiBUaGUgY2FjaGUgbmFtZSBpcyBidW1wZWQgZXZlcnkgcmVsZWFzZSwKICAgICBzbyBzdGFsZSBhc3NldHMgYXJlIHB1cmdlZCBvbiBhY3RpdmF0ZS4gKi8KICBlLnJlc3BvbmRXaXRoKAogICAgY2FjaGVzLm1hdGNoKHJlcSkudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgIGlmIChoaXQpIHJldHVybiBoaXQ7CiAgICAgIHJldHVybiBmZXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsgYy5wdXQocmVxLCBjb3B5KTsgfSk7CiAgICAgICAgfQogICAgICAgIHJldHVybiByZXM7CiAgICAgIH0pOwogICAgfSkKICApOwp9KTsK is an identical copy) to publish there. Only attempted on the live GitHub Pages host
        so preview iframes stay clean. */
     /* Build stamp + one forced reload when a new build replaces an old cached one */
-    window.HALA_BUILD = "20261220-presence2";
+    window.HALA_BUILD = "20261220-profile3";
     try{
       var prevBuild = localStorage.getItem("hala-build");
       if(prevBuild && prevBuild !== window.HALA_BUILD && !sessionStorage.getItem("hala-build-reloaded")){
@@ -30939,6 +30940,121 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
    if(t&&t.closest&&t.closest('[data-nav="me"],[data-nav="profile"]')){ setTimeout(organize,80); setTimeout(organize,600); }
  },true);
  setTimeout(organize,400); setTimeout(organize,1600); setInterval(organize,3000);
+})();
+</script>
+
+<style id="hala-profile-compact-css">
+/* ===== صفحة «لي» مضغوطة: صفوف بس، بلا بطاقات مكدّسة ===== */
+.lobby{padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 150px)!important}
+#viewProfile,#viewSubPage{padding-bottom:36px}
+.bottom-nav{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 8px)!important;min-height:68px!important}
+#viewProfile .me-hero{padding:12px 14px 12px!important;margin-top:0!important;border-radius:0 0 22px 22px}
+#viewProfile .me-ava{width:62px!important;height:62px!important;font-size:26px!important}
+#viewProfile .me-name{font-size:20px!important}
+#viewProfile .me-stats{margin-top:10px!important}
+#viewProfile .me-stats b{font-size:18px!important}
+#viewProfile .me-cards{margin-top:10px!important;gap:8px!important}
+#viewProfile .wallet-card,#viewProfile .vip-me-card{padding:10px 12px!important;border-radius:16px!important}
+#viewProfile .me-menu{margin-top:10px}
+#viewProfile .me-list{margin-top:10px}
+#viewProfile .me-row{min-height:52px;padding:7px 8px}
+#viewProfile .account-actions{margin-top:14px;padding:12px}
+#viewSubPage .profile-card{padding:14px 12px!important;margin-top:8px!important}
+#viewSubPage .profile-ava{width:72px!important;height:72px!important;margin:0 auto}
+#viewSubPage .identity-edit{margin-top:10px!important;padding:10px!important}
+#viewSubPage .identity-edit.hala-collapsed .preset-row,
+#viewSubPage .identity-edit.hala-collapsed .preset-hint,
+#viewSubPage .identity-edit.hala-collapsed #removePhotoBtn{display:none!important}
+.hala-edit-toggle{width:100%;min-height:44px;margin-top:8px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-weight:900;font-size:14px}
+.live-status.on .ls-dot{background:#22c55e!important;box-shadow:0 0 0 4px rgba(34,197,94,.25)}
+</style>
+<script id="hala-profile-compact">
+/* إصلاح تخبيص «لي»: أي بطاقة مكدّسة بتنتقل لمخزنها وبتفتح
+   من صفها بصفحة لحالها مع رجوع، وشارة الاتصال بتتحدث من
+   صحة الخادم حتى لو اتصال الغرفة ما بلّش بعد. */
+(function(){
+  var vault=document.createElement("div");
+  vault.id="halaProfileVault"; vault.className="hidden";
+  vault.setAttribute("aria-hidden","true");
+  document.body.appendChild(vault);
+  var KEEP=["page-head","me-hero","me-menu","me-list","account-actions"];
+  function vaultStray(){
+    var view=document.getElementById("viewProfile"); if(!view) return;
+    Array.prototype.slice.call(view.children).forEach(function(el){
+      var keep=KEEP.some(function(c){return el.classList&&el.classList.contains(c);});
+      if(!keep) vault.appendChild(el);
+    });
+  }
+  function ensureRows(){
+    var list=document.querySelector("#viewProfile .me-list"); if(!list) return;
+    var defs=[
+      ["friends","👥","أصدقائي","أصدقاء وأشخاص لمتابعتهم"],
+      ["fanclub","❤️","نادي معجبيني","أعضاء النادي وأقوى معجب"],
+      ["trophies","🏆","كؤوسي","كؤوس التطبيق والغرف"],
+      ["cpCard","💑","ارتباطي CP","شريكك ونقاط القرب"],
+      ["identity","🪪","حسابي وصورتي","الصورة والاسم والآيدي والنبذة"],
+      ["idAdmin","🛡️","إدارة الآيديات","تعيين آيدي لأي حساب — سوبر أدمن"]
+    ];
+    defs.forEach(function(d){
+      if(list.querySelector('[data-subpage="'+d[0]+'"]')) return;
+      var b=document.createElement("button");
+      b.className="me-row"; b.type="button"; b.setAttribute("data-subpage",d[0]);
+      b.innerHTML='<span class="mr-ic">'+d[1]+'</span><span>'+d[2]+
+        '<span class="mr-sub">'+d[3]+'</span></span><span class="mr-end">‹</span>';
+      list.appendChild(b);
+    });
+  }
+  function collapseEdit(){
+    var box=document.querySelector(".identity-edit"); if(!box) return;
+    if(!box.classList.contains("hala-ready")){
+      box.classList.add("hala-ready","hala-collapsed");
+      var t=document.createElement("button");
+      t.type="button"; t.className="hala-edit-toggle";
+      t.textContent="📷 صور جاهزة وإزالة الصورة ‹";
+      t.addEventListener("click",function(){
+        var c=box.classList.toggle("hala-collapsed");
+        t.textContent=c?"📷 صور جاهزة وإزالة الصورة ‹":"إخفاء الصور الجاهزة ›";
+      });
+      var row=box.querySelector(".identity-row");
+      if(row&&row.nextSibling) box.insertBefore(t,row.nextSibling);
+      else box.appendChild(t);
+    }
+  }
+  function badge(){
+    fetch("https://hala-chat-server-production.up.railway.app/health",{cache:"no-store"})
+    .then(function(r){return r.json();})
+    .then(function(j){
+      var txt=document.getElementById("liveStatusTxt"),
+          box=document.getElementById("liveStatus"),
+          dot=document.getElementById("liveDot"),
+          btn=document.getElementById("liveRetryBtn"),
+          lt=document.getElementById("lobbyLiveTxt");
+      if(j&&j.ok){
+        if(txt) txt.innerHTML="<b>متصل بالخادم الحي 🟢</b>";
+        if(box){box.classList.add("on");box.classList.remove("off");}
+        if(dot) dot.style.background="#22c55e";
+        if(btn) btn.classList.add("hidden");
+        if(lt) lt.textContent="متصل بالخادم الحي 🟢";
+      }
+    }).catch(function(){});
+  }
+  function run(){ vaultStray(); ensureRows(); collapseEdit();
+    var view=document.getElementById("viewProfile");
+    if(view&&!view.classList.contains("hidden")){
+      var ah=document.querySelector(".app-head"); if(ah) ah.classList.add("hidden");
+      var ex=document.getElementById("lobbyTopExtras"); if(ex) ex.classList.add("hidden");
+    }
+  }
+  run(); badge();
+  setTimeout(run,400); setTimeout(run,1500);
+  setInterval(run,3000); setInterval(badge,15000);
+  document.addEventListener("click",function(e){
+    var t=e.target;
+    if(t&&t.closest&&t.closest('[data-view="profile"],[data-subpage]')){
+      setTimeout(run,80); setTimeout(run,500); badge();
+    }
+  },true);
+  window.HALA_PROFILE_COMPACT=run;
 })();
 </script>
 </body>
