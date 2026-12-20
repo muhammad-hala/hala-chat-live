@@ -32035,4 +32035,34 @@ body.hala-profile-clean #viewProfile .aa-btns button{min-height:48px;width:100%}
 })();
 </script>
 
+
+<script id="hala-levels">
+(function(){
+ var API="https://hala-chat-server-production.up.railway.app";
+ function token(){try{var j=JSON.parse(localStorage.getItem("hala-chat-identity-v2")||"null");return j&&j.token;}catch(e){return null;}}
+ function fmt(n){return Number(n||0).toLocaleString("en");}
+ function cardHTML(){return '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'
+  +'<div style="flex:1;min-width:150px;background:linear-gradient(135deg,#312e81,#b45309);border:1px solid #fbbf24;border-radius:16px;padding:12px;color:#fff"><div style="font-weight:900">💎 لفل الثروة <span data-hl="wealthLvl">Lv.1</span></div><div data-hl="wealthName" style="font-size:13px;opacity:.92">—</div><div style="height:8px;background:#0006;border-radius:99px;margin:8px 0"><i data-hl="wealthBar" style="display:block;height:100%;width:0%;background:#fbbf24;border-radius:99px"></i></div><small data-hl="wealthSub">عم ينجاب من الخادم…</small></div>'
+  +'<div style="flex:1;min-width:150px;background:linear-gradient(135deg,#831843,#dc2626);border:1px solid #fda4af;border-radius:16px;padding:12px;color:#fff"><div style="font-weight:900">❤️ لفل الدعم <span data-hl="supportLvl">Lv.1</span></div><div data-hl="supportName" style="font-size:13px;opacity:.92">—</div><div style="height:8px;background:#0006;border-radius:99px;margin:8px 0"><i data-hl="supportBar" style="display:block;height:100%;width:0%;background:#fda4af;border-radius:99px"></i></div><small data-hl="supportSub">عم ينجاب من الخادم…</small></div>'
+  +'<div style="flex:1;min-width:150px;background:linear-gradient(135deg,#581c87,#db2777);border:1px solid #f0abfc;border-radius:16px;padding:12px;color:#fff"><div style="font-weight:900">✨ لفل الجاذبية <span data-hl="attractionLvl">Lv.1</span></div><div data-hl="attractionName" style="font-size:13px;opacity:.92">—</div><div style="height:8px;background:#0006;border-radius:99px;margin:8px 0"><i data-hl="attractionBar" style="display:block;height:100%;width:0%;background:#f0abfc;border-radius:99px"></i></div><small data-hl="attractionSub">عم ينجاب من الخادم…</small></div></div>';}
+ function ensure(){
+  var lvl=document.querySelector(".lvl-wrap");
+  if(lvl&&!document.getElementById("halaLevelsCard")){var d=document.createElement("div");d.id="halaLevelsCard";d.innerHTML=cardHTML();lvl.parentNode.insertBefore(d,lvl.nextSibling);}
+  var view=document.getElementById("viewLevel");
+  if(view&&!document.getElementById("halaLevelsCard2")){var d2=document.createElement("div");d2.id="halaLevelsCard2";d2.innerHTML=cardHTML();var head=view.querySelector("h2");if(head&&head.parentNode)head.parentNode.insertBefore(d2,head.nextSibling);else view.appendChild(d2);}
+ }
+ function paint(levels){
+  ["wealth","support","attraction"].forEach(function(k){var x=levels[k];if(!x)return;
+   document.querySelectorAll('[data-hl="'+k+'Lvl"]').forEach(function(e){e.textContent="Lv."+x.level+(x.pinned?" 📌":"");});
+   document.querySelectorAll('[data-hl="'+k+'Name"]').forEach(function(e){e.textContent=x.name||"";});
+   document.querySelectorAll('[data-hl="'+k+'Bar"]').forEach(function(e){e.style.width=(x.progress||0)+"%";});
+   document.querySelectorAll('[data-hl="'+k+'Sub"]').forEach(function(e){e.textContent=fmt(x.points)+" نقطة"+(x.nextAt?" · باقي "+fmt(x.remaining)+" للفل "+(x.level+1):" · أعلى لفل 👑");});
+  });}
+ function load(){ensure();var t=token();if(!t)return;
+  fetch(API+"/levels/me",{headers:{Authorization:"Bearer "+t}}).then(function(r){return r.json();}).then(function(j){if(j&&j.ok)paint(j.levels);}).catch(function(){});}
+ ensure();load();setInterval(load,15000);
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)load();});
+ window.HALA_LEVELS={refresh:load};
+})();
+</script>
 </html>
