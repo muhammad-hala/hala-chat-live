@@ -31171,10 +31171,6 @@ body.hala-profile-clean #viewProfile .aa-btns button{min-height:48px;width:100%}
 #halaTwoGames .htg-bal .lbl{font-size:13px;color:#d8b4fe;font-weight:800}
 #halaTwoGames .htg-bal .val{font-size:24px;font-weight:900}
 #halaTwoGames .htg-back{margin-inline-start:auto;background:#ffffff22;color:#fff;border:0;border-radius:999px;padding:9px 16px;font-weight:900}
-#halaTwoGames .htg-tabs{display:flex;gap:10px;margin-bottom:12px}
-#halaTwoGames .htg-tabs button{flex:1;border:1px solid #ffffff2b;background:#2a1656;color:#fff;border-radius:16px;padding:14px 6px;font-size:17px;font-weight:900;position:relative}
-#halaTwoGames .htg-tabs button.sel{background:linear-gradient(180deg,#fde68a,#f59e0b);border-color:#facc15;color:#451a03;box-shadow:0 4px 18px #f59e0b66}
-#halaTwoGames .htg-tabs .off{position:absolute;top:-8px;inset-inline-end:8px;background:#dc2626;border-radius:999px;font-size:11px;padding:2px 8px}
 #halaTwoGames .htg-title{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:900}
 #halaTwoGames .htg-title .sp{flex:1}
 #halaTwoGames .htg-icon{width:38px;height:38px;border-radius:50%;border:1px solid #ffffff33;background:#ffffff1c;color:#fff;font-size:17px;font-weight:900}
@@ -31271,7 +31267,6 @@ body.hala-profile-clean #viewProfile .aa-btns button{min-height:48px;width:100%}
 </style>
 <div id="halaTwoGames" dir="rtl"><div class="htg-wrap">
 <div class="htg-card htg-bal"><span class="coin">🪙</span><div><div class="lbl">رصيدك (كونزات)</div><div class="val" id="htgBal">—</div></div><button class="htg-back" id="htgBack">› رجوع</button></div>
-<div class="htg-tabs"><button id="htgTabRain">🌧️ مطر الهدايا</button><button id="htgTabJewels">💎 جواهر</button></div>
 <div class="htg-card">
 <div class="htg-title"><span id="htgTitle"></span><span class="sp"></span><button class="htg-icon" id="htgTrophy" aria-label="الكأس">🏆</button><button class="htg-icon" id="htgHelp" aria-label="الشرح">؟</button></div>
 <div class="htg-desc" id="htgDesc"></div>
@@ -31307,10 +31302,10 @@ body.hala-profile-clean #viewProfile .aa-btns button{min-height:48px;width:100%}
  function msg(t){$("htgMsg").textContent=t||""}
  function addHist(game,betAmt,payout){hist.unshift({game:game,bet:betAmt,net:payout-betAmt});hist=hist.slice(0,10);renderHist()}
  function renderHist(){$("htgHist").innerHTML=hist.length?hist.map(function(h){
-   return '<div class="row"><span>'+(h.game==="jewels"?"💎 جواهر":"🌧️ مطر الهدايا")+' · رهان '+fmt(h.bet)+'</span><span class="'+(h.net>=0?"pos":"neg")+'">'+(h.net>=0?"+":"")+fmt(h.net)+'</span></div>'}).join("")
+   return '<div class="row"><span>'+'رهان '+fmt(h.bet)+'</span><span class="'+(h.net>=0?"pos":"neg")+'">'+(h.net>=0?"+":"")+fmt(h.net)+'</span></div>'}).join("")
   :'<div class="empty">لا توجد جولات بعد</div>'}
  function loadHist(){if(!token())return;api("/casino/history").then(function(d){if(!d.ok)return;adopt(d.balance);
-   hist=(d.entries||[]).filter(function(e){return e.game==="jewels"||e.game==="gift-rain"}).slice(0,10)
+   hist=(d.entries||[]).filter(function(e){return e.game===cur}).slice(0,10)
     .map(function(e){return{game:e.game,bet:e.bet,net:(e.payout||0)-e.bet}});renderHist()}).catch(function(){})}
  function ensureCards(){var grid=$("gamesGrid");if(!grid)return;
   [["gift-rain","🎁","مطر الهدايا","linear-gradient(160deg,#831843,#db2777 55%,#f59e0b)"],
@@ -31322,9 +31317,7 @@ body.hala-profile-clean #viewProfile .aa-btns button{min-height:48px;width:100%}
   fetch(SERVER+"/games/config").then(function(r){return r.json()}).then(function(j){["gift-rain","jewels"].forEach(function(id){
    disabled[id]=!!(j.games&&j.games["coin-"+id]===false);
    var b=grid.querySelector('[data-game-id="'+id+'"]');if(b)b.style.display=disabled[id]?"none":"";});renderTabs();}).catch(function(){});}
- function renderTabs(){$("htgTabRain").className=cur==="gift-rain"?"sel":"";$("htgTabJewels").className=cur==="jewels"?"sel":"";
-  $("htgTabRain").innerHTML="🌧️ مطر الهدايا"+(disabled["gift-rain"]?'<span class="off">موقوفة</span>':"");
-  $("htgTabJewels").innerHTML="💎 جواهر"+(disabled["jewels"]?'<span class="off">موقوفة</span>':"");}
+ function renderTabs(){}
  function renderBets(){$("htgBets").innerHTML=INFO[cur].bets.map(function(v){
    return '<button data-bet="'+v+'" class="'+(v===bet?"sel":"")+'"'+(busy?" disabled":"")+'>'+fmt(v)+'</button>'}).join("");
   $("htgBets").querySelectorAll("button").forEach(function(b){b.onclick=function(){if(busy)return;bet=Number(b.dataset.bet);syncBet()}});
@@ -31343,8 +31336,6 @@ body.hala-profile-clean #viewProfile .aa-btns button{min-height:48px;width:100%}
  function open(id){show(id);$("halaTwoGames").classList.add("open");$("halaTwoGames").scrollTop=0;loadHist()}
  function close(){timers.forEach(clearTimeout);timers=[];busy=false;$("halaTwoGames").classList.remove("open")}
  $("htgBack").onclick=close;
- $("htgTabRain").onclick=function(){if(!busy)show("gift-rain")};
- $("htgTabJewels").onclick=function(){if(!busy)show("jewels")};
  $("htgHelp").onclick=function(){$("htgModalBody").innerHTML=INFO[cur].help;$("htgModal").classList.add("open")};
  $("htgTrophy").onclick=function(){$("htgModalBody").innerHTML="<h3>🏆 الكأس</h3>🏆 لا توجد بيانات كأس بعد<br>ستظهر هنا نتائج الكأس عند توفرها من الخادم";$("htgModal").classList.add("open")};
  $("htgModalX").onclick=function(){$("htgModal").classList.remove("open")};
