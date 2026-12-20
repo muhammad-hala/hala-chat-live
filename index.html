@@ -18362,7 +18362,7 @@
     try{
       /* polling أولاً ثم ترقية websocket: أثبت على شبكات التلفون،
          وإعادة اتصال بلا حد حتى ما يضل حدا برا الغرفة بعد نوم التلفون */
-      liveSocket = io(LIVE_URL, { transports:["polling","websocket"], timeout:10000,
+      liveSocket = io(LIVE_URL, { forceNew:true, transports:["polling","websocket"], timeout:10000,
         reconnection:true, reconnectionAttempts:Infinity,
         reconnectionDelay:1000, reconnectionDelayMax:5000 });
     }catch(e){
@@ -18400,6 +18400,7 @@
     });
     liveSocket.on("room-state", function(st){
       if(!currentRoom) return;
+      if(st && st.roomId && st.roomId !== liveRoomKey) return;
       if(liveRoomKey !== liveKeyFor(currentRoom)){ liveJoinRoom(currentRoom); return; }
       var wasJoined = liveJoined;
       liveUsers = {};
@@ -18407,6 +18408,7 @@
       liveSeatsArr = (st.seats || []).slice();
       while(liveSeatsArr.length < 8) liveSeatsArr.push(null);
       liveSeatsArr.forEach(function(sid, i){ if(sid && liveUsers[sid]) liveUsers[sid].seat = i; });
+      liveSeatOwner = [null,null,null,null,null,null,null,null];
       liveJoined = true;
       liveMode = true;
       clearTimers();
@@ -18435,6 +18437,7 @@
       Object.keys(liveUsers).forEach(function(id){ if(id !== liveSocket.id) rtcEnsurePeer(id); });
     });
     liveSocket.on("user-joined", function(u){
+      if(u && u.roomId && u.roomId !== liveRoomKey) return;
       liveUsers[u.id] = { name:u.name, seat:null };
       if(u.userId || u.accountId) registerServerUserId(u.name, u.userId || u.accountId, u.photo || u.avatar);
       if(u.meta && window.HALA_SET_USER_META) window.HALA_SET_USER_META(u.name, u.meta);
@@ -18461,6 +18464,7 @@
       updateLiveBar();
     });
     liveSocket.on("user-left", function(u){
+      if(u && u.roomId && u.roomId !== liveRoomKey) return;
       var usr = liveUsers[u.id];
       if(usr && usr.seat !== null && usr.seat !== undefined && liveSeatsArr[usr.seat] === u.id) liveSeatsArr[usr.seat] = null;
       delete liveUsers[u.id];
@@ -18472,8 +18476,10 @@
       }
       updateLiveBar();
     });
-    liveSocket.on("seats", function(seats){
+    liveSocket.on("seats", function(seats, meta){
       if(!currentRoom) return;
+      if(meta && meta.roomId && meta.roomId !== liveRoomKey) return;
+      liveSeatOwner = [null,null,null,null,null,null,null,null];
       liveSeatsArr = (seats || []).slice();
       while(liveSeatsArr.length < 8) liveSeatsArr.push(null);
       Object.keys(liveUsers).forEach(function(id){ liveUsers[id].seat = null; });
@@ -18541,6 +18547,9 @@
     }
     if(!liveJoined || liveRoomKey !== liveKeyFor(currentRoom)){
       if(Date.now() - liveJoinSentAt > 3500) liveJoinRoom(currentRoom);
+    } else if(Date.now() - liveJoinSentAt > 12000){
+      liveJoinSentAt = Date.now();
+      try{ liveSocket.emit("room-sync"); }catch(e){}
     }
   }
   setInterval(liveWatchdog, 4000);
@@ -25782,12 +25791,13 @@
   function presenceConnect(){
     if(typeof io === "undefined" || presenceSocket) return;
     try{
-      presenceSocket = io(LIVE_URL, { transports:["polling","websocket"], timeout:10000,
+      presenceSocket = io(LIVE_URL, { forceNew:true, transports:["polling","websocket"], timeout:10000,
         reconnection:true, reconnectionAttempts:Infinity,
         reconnectionDelay:1500, reconnectionDelayMax:6000 });
     }catch(e){ presenceSocket = null; return; }
     presenceSocket.on("connect", function(){ presenceAnnounce(true); });
     presenceSocket.on("room-state", function(st){
+      if(st && st.roomId && st.roomId !== "hala-presence") return;
       (st.users || []).forEach(processPresenceUser);
     });
     presenceSocket.on("user-joined", processPresenceUser);
@@ -29298,7 +29308,7 @@
   function ensureSocket(cb){
     if(typeof io==="undefined"){ alert("مكتبة الاتصال غير متاحة حالياً"); return; }
     if(socket){ if(!socket.connected)socket.connect(); if(cb)cb(); return; }
-    socket=io(SERVER,{transports:["polling","websocket"],timeout:10000,reconnection:true});
+    socket=io(SERVER,{forceNew:true,transports:["polling","websocket"],timeout:10000,reconnection:true});
     socket.on("connect",function(){ socket.emit("game:list");
       if(current) socket.emit("game:join",Object.assign({tableId:current.id},identity()));
       if(cb)cb(); });
