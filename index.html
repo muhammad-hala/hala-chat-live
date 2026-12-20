@@ -11356,7 +11356,7 @@
     var isMe = name === ME;
     var fr = FRIENDS.filter(function(f){ return f.name === name; })[0];
     var lvl = isMe ? (typeof xpLevel !== "undefined" ? xpLevel : 1) : (window.HALA_LEVEL_CACHE&&window.HALA_LEVEL_CACHE[getUserId(name)]) || 1;
-    var p = person(name, lvl);
+    var p = person(name, lvl); if(window.HALA_FETCH_LEVEL)window.HALA_FETCH_LEVEL(getUserId(name));
     var bio = isMe ? $("profileBio").textContent : fr ? fr.bio : "عضو في حلا شات 🎙️ بيحب السهرات والدردشة الصوتية";
     var h2 = 0; for(var j = 0; j < name.length; j++) h2 = (h2 * 31 + name.charCodeAt(j)) % 9973;
     /* عدادات حقيقية من قوائم المتابعة المعروفة، مو أرقام وهمية */
@@ -11377,7 +11377,7 @@
     body.innerHTML =
       '<div style="text-align:center"><div class="profile-pop-ava framed' + (isMe ? " " + frameObj().cls : "") + '" style="background:linear-gradient(135deg,' + p.color + ',' + p.color + 'cc)">' + ((isMe && myPhoto) ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="صورة بروفايلي" />' : knownUserPhotos[name] ? '<img src="' + esc(safeImgSrc(knownUserPhotos[name])) + '" alt="صورة ' + esc(name) + '" />' : esc(name.charAt(0))) + '</div>' +
       '<div style="font-size:19px;font-weight:900">' + esc(name) + (isMe ? adminBadgeHTML() + vipBadgeHTML() + cpBadgeHTML() : (name === OWNER_NAME ? ownerBadgeHTML() : royalBadgeForName(name)) + (typeof vipBadgeFor === "function" ? vipBadgeFor(name) : "")) + '</div>' +
-      '<div style="margin-top:5px">' + idChipHTML(name, getUserId(name)) + ' <span class="lvl">Lv.' + lvl + '</span>' + countryChip + (agencyName ? ' <span class="tag">🏢 ' + esc(agencyName) + '</span>' : '') + '</div>' +
+      '<div style="margin-top:5px">' + idChipHTML(name, getUserId(name)) + ' <span class="lvl" data-main-lvl="'+getUserId(name)+'">Lv.' + lvl + '</span>' + countryChip + (agencyName ? ' <span class="tag">🏢 ' + esc(agencyName) + '</span>' : '') + '</div>' +
       '<p class="profile-bio">' + esc(bio) + '</p>' +
       (isMe ? '<div style="font-size:12.5px;color:var(--ink2)">🖼️ إطارك: <b>' + frameObj().name + '</b> (متحرك) · ✨ دخوليتك: <b>' + entryObj().name + '</b></div>' : '') +
       (cpPartner && (name === cpPartner) ? '<div style="margin-top:6px"><span class="cp-badge">💞 الـCP تبعك · ' + cpLevelObj().name + ' Lv.' + cpLevelObj().lvl + '</span></div>' : '') +
