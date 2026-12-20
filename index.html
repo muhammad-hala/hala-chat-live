@@ -31204,7 +31204,10 @@ body.hala-profile-clean #viewProfile .aa-btns button{min-height:48px;width:100%}
 #halaTwoGames .htg-ball{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:#fff;border:3px solid transparent;opacity:.5;transition:all .25s;text-shadow:0 1px 2px #0008}
 #halaTwoGames .htg-ball.b1{background:radial-gradient(circle at 32% 28%,#bae6fd,#0284c7 55%,#0c4a6e)}
 #halaTwoGames .htg-ball.b2{background:radial-gradient(circle at 32% 28%,#bbf7d0,#16a34a 55%,#14532d)}
-#halaTwoGames .htg-ball.b10{background:radial-gradient(circle at 32% 28%,#e9d5ff,#9333ea 55%,#581c87)}
+#halaTwoGames .htg-ball.b5{background:radial-gradient(circle at 32% 28%,#fed7aa,#ea580c 55%,#7c2d12)}
+.htg-ball.b10{background:radial-gradient(circle at 32% 28%,#e9d5ff,#9333ea 55%,#581c87)}
+.htg-ball.b15{background:radial-gradient(circle at 32% 28%,#fbcfe8,#db2777 55%,#831843)}
+.htg-ball.b20{background:radial-gradient(circle at 32% 28%,#fef08a,#ca8a04 55%,#713f12)}
 #halaTwoGames .htg-ball.on{opacity:1;transform:scale(1.22);border-color:#facc15;box-shadow:0 0 0 3px #f59e0b,0 0 22px #facc15}
 #halaTwoGames .htg-lines{display:flex;flex-direction:column;justify-content:space-around;align-items:center;color:#c4b5fd;font-weight:900}
 #halaTwoGames .htg-lines .vt{writing-mode:vertical-rl;font-size:12px;letter-spacing:1px}
@@ -31246,8 +31249,8 @@ body.hala-profile-clean #viewProfile .aa-btns button{min-height:48px;width:100%}
 #halaTwoGames .htg-jhead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 2px;font-weight:900;font-size:14px}
 #halaTwoGames .htg-jhead .mb{background:#0d0221;border:1px solid #ffffff2b;border-radius:8px;padding:3px 10px}
 #halaTwoGames.jewels-mode .htg-jwrap{gap:10px;padding:8px 12px 12px;align-items:stretch}
-#halaTwoGames.jewels-mode .htg-balls{gap:10px;justify-content:space-between}
-#halaTwoGames.jewels-mode .htg-ball{width:clamp(62px,19vw,92px);height:clamp(62px,19vw,92px);font-size:clamp(19px,5.5vw,27px);opacity:1;border:2px solid #ffffff55;position:relative;flex:none}
+#halaTwoGames.jewels-mode .htg-balls{gap:6px;justify-content:space-between}
+#halaTwoGames.jewels-mode .htg-ball{width:clamp(44px,13.5vw,64px);height:clamp(44px,13.5vw,64px);font-size:clamp(15px,4.5vw,21px);opacity:1;border:2px solid #ffffff55;position:relative;flex:none}
 #halaTwoGames.jewels-mode .htg-ball.on{transform:none;border:4px solid #f6c453;box-shadow:0 0 22px #f6c453}
 #halaTwoGames .htg-ball .act{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#ffe08a,#f2b544);color:#451a03;font-size:11px;font-weight:900;border-radius:999px;padding:1px 9px;display:none;white-space:nowrap}
 #halaTwoGames .htg-ball.on .act{display:block}
@@ -31303,7 +31306,7 @@ body.hala-profile-clean #viewProfile .aa-btns button{min-height:48px;width:100%}
    help:"<h3>🌧️ مطر الهدايا</h3>قيم القطع كنسبة من رهان الدخول:<br>🪙 عملة: 2%–4%<br>🎁 هدية: 4%–7%<br>💎 جوهرة: 9%–15%<br>💣 قنبلة: تخصم 20% من اللي جمعته حتى الآن!<br>أقصى ما يمكن استرجاعه 65% من الدخول."},
   "jewels":{name:"💎 جواهر",bets:[100,500,1000,2500,5000,10000,25000,50000,100000],betLbl:"قيمة الرهان (كونزات)",play:"💎 دوّر",
    desc:"",
-   help:"<h3>💎 جواهر — الشرح</h3>شبكة 3×3، و5 خطوط فوز: الصفوف الثلاثة والقطرين. ثلاثة رموز متطابقة على خط واحد تربح، ويمكن الربح من أكثر من خط بنفس اللفة، وخط الفوز يضاء.<br><br><b>جدول الربح</b> (لثلاثة متطابقة على خط):<br>🔴 ياقوت أحمر ×50<br>🟣 جمشت ×25<br>🟢 زمرد ×15<br>🔵 ياقوت أزرق ×10<br>A ×6 · K ×4 · Q ×3 · J ×2<br><br><b>المضاعف الفعّال</b> يضرب مجموع ربح الخطوط:<br>🔵 ×1 بنسبة 75%<br>🟢 ×2 بنسبة 20%<br>🟣 ×10 بنسبة 5%<br><br>الرهان ينخصم فوراً عند «دوّر». بلا خط فوز يخسر الرهان. أقصى مضاعف للفة الوحدة ×100."}};
+   help:"<h3>💎 جواهر — الشرح</h3>شبكة 3×3، و5 خطوط فوز: الصفوف الثلاثة والقطرين. ثلاثة رموز متطابقة على خط واحد تربح، ويمكن الربح من أكثر من خط بنفس اللفة، وخط الفوز يضاء.<br><br><b>جدول الربح</b> (لثلاثة متطابقة على خط):<br>🔴 ياقوت أحمر ×50<br>🟣 جمشت ×25<br>🟢 زمرد ×15<br>🔵 ياقوت أزرق ×10<br>A ×6 · K ×4 · Q ×3 · J ×2<br><br><b>المضاعف الفعّال</b> يضرب مجموع ربح الخطوط:<br>🔵 ×1 بنسبة 75%<br>🟢 ×2 بنسبة 16%<br>🟠 ×5 بنسبة 5%<br>🟣 ×10 بنسبة 2.5%<br>🩷 ×15 بنسبة 1%<br>🟡 ×20 بنسبة 0.5%<br><br>الرهان ينخصم فوراً عند «دوّر». بلا خط فوز يخسر الرهان. أقصى مضاعف للفة الوحدة ×100."}};
  function $(id){return document.getElementById(id)} function fmt(n){return Number(n||0).toLocaleString("en-US")}
  function token(){try{return (JSON.parse(localStorage.getItem("hala-chat-identity-v2")||"{}")).token||null}catch(e){return null}}
  function api(path,body){var h={"Content-Type":"application/json"};var t=token();if(t)h.Authorization="Bearer "+t;
@@ -31366,7 +31369,7 @@ body.hala-profile-clean #viewProfile .aa-btns button{min-height:48px;width:100%}
  function gemSVG(c){var G={blue:["#7dd3fc","#0284c7","#0c4a6e"],green:["#86efac","#16a34a","#14532d"],pink:["#f9a8d4","#db2777","#831843"],purple:["#d8b4fe","#9333ea","#581c87"],red:["#fda4af","#e11d48","#881337"],cyan:["#a5f3fc","#06b6d4","#164e63"],orange:["#fed7aa","#ea580c","#7c2d12"]}[c]||["#7dd3fc","#0284c7","#0c4a6e"];
   return '<svg viewBox="0 0 100 100"><defs><linearGradient id="g'+c+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+G[0]+'"/><stop offset=".55" stop-color="'+G[1]+'"/><stop offset="1" stop-color="'+G[2]+'"/></linearGradient></defs><polygon points="24,16 76,16 94,40 50,92 6,40" fill="url(#g'+c+')"/><polygon points="24,16 76,16 64,40 36,40" fill="#ffffff" opacity=".38"/><polygon points="6,40 36,40 50,92" fill="#000" opacity=".18"/><polygon points="94,40 64,40 50,92" fill="#fff" opacity=".14"/><ellipse cx="34" cy="27" rx="13" ry="6" fill="#fff" opacity=".55" transform="rotate(-18 34 27)"/></svg>';}
  function jwrap(grid,win,mults,active,banner){var winSet={};(win||[]).forEach(function(w){w.cells.forEach(function(c){winSet[c[0]+"-"+c[1]]=1})});
-  var ms=mults&&mults.length>=3?mults:[2,10,1];
+  var ms=mults&&mults.length===6?mults:[1,2,5,10,15,20];
   var h='<div class="htg-jhead"><span>خطوط الفوز: 3 صفوف + قطران</span><span class="mb">المضاعف</span></div><div class="htg-jwrap"><div class="htg-jgrid">';
   for(var r=0;r<3;r++)for(var c=0;c<3;c++){var sym=grid?grid[r][c]:null,letter=sym&&"AKQJ".indexOf(sym)>=0;
    h+='<div class="htg-jcell'+(winSet[r+"-"+c]?" win":"")+(grid?"":" spin")+'"><span>'+(grid?(letter?'<span class="ltr">'+sym+'</span>':gemSVG(sym)):gemSVG(["blue","green","red","purple"][(r*3+c)%4]))+'</span></div>';}

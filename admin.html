@@ -117,6 +117,15 @@ async function saveCasino(){const games={};const J=id=>{try{return JSON.parse($(
 <label>حد أدنى للرهان <input id="jw-min" inputmode="numeric" style="width:110px" value="100"></label>
 <label>حد أقصى للرهان <input id="jw-max" inputmode="numeric" style="width:120px" value="50000"></label>
 </div>
+<p class="muted">نسب ظهور المضاعف الفعّال % (الأعلى أندر؛ المجموع الافتراضي 100):</p>
+<div class="row" style="flex-wrap:wrap;gap:8px">
+<label>×1 % <input id="jw-mp1" inputmode="decimal" style="width:70px" value="75"></label>
+<label>×2 % <input id="jw-mp2" inputmode="decimal" style="width:70px" value="16"></label>
+<label>×5 % <input id="jw-mp5" inputmode="decimal" style="width:70px" value="5"></label>
+<label>×10 % <input id="jw-mp10" inputmode="decimal" style="width:70px" value="2.5"></label>
+<label>×15 % <input id="jw-mp15" inputmode="decimal" style="width:70px" value="1"></label>
+<label>×20 % <input id="jw-mp20" inputmode="decimal" style="width:70px" value="0.5"></label>
+</div>
 <button style="width:100%" onclick="saveJewels()">حفظ إعدادات جواهر</button>
 <p id="jwMsg" class="muted"></p>
 <h3>إحصائيات جواهر</h3><div id="jwStats" class="muted">سجّل دخول واضغط تحديث.</div></div>
@@ -124,11 +133,13 @@ async function saveCasino(){const games={};const J=id=>{try{return JSON.parse($(
 async function loadJewels(){try{const j=await api('/admin/casino');const c=j.games.jewels,x=j.stats.jewels;
  $('jw-on').checked=!!c.enabled;$('jw-winRateMin').value=c.winRateMin??10;$('jw-winRateMax').value=c.winRateMax??25;
  $('jw-maxWin').value=c.maxWin??100;$('jw-min').value=c.minBet;$('jw-max').value=c.maxBet;
+ const mp=c.multiplierProbs||{'1':75,'2':16,'5':5,'10':2.5,'15':1,'20':0.5};for(const m of[1,2,5,10,15,20])$('jw-mp'+m).value=mp[m]??0;
  $('jwStats').textContent=fmt(x.plays)+' لفة · رهان '+fmt(x.wagered)+' · دفع '+fmt(x.paidOut)+' · ربح البرنامج '+fmt(x.houseProfit);
 }catch(e){}}
 async function saveJewels(){const games={jewels:{enabled:$('jw-on').checked,minBet:Number(norm($('jw-min').value))||0,
  maxBet:Number(norm($('jw-max').value))||0,edge:0,winRateMin:Number($('jw-winRateMin').value),
- winRateMax:Number($('jw-winRateMax').value),maxWin:Number($('jw-maxWin').value)}};
+ winRateMax:Number($('jw-winRateMax').value),maxWin:Number($('jw-maxWin').value),
+  multiplierProbs:{'1':Number($('jw-mp1').value)||0,'2':Number($('jw-mp2').value)||0,'5':Number($('jw-mp5').value)||0,'10':Number($('jw-mp10').value)||0,'15':Number($('jw-mp15').value)||0,'20':Number($('jw-mp20').value)||0}}};
  try{await api('/admin/casino',{method:'POST',body:JSON.stringify({games})});
   $('jwMsg').textContent='✅ انحفظت إعدادات جواهر على الخادم وتسري فوراً';await loadJewels();if(window.loadCasino)loadCasino();}
  catch(e){$('jwMsg').textContent='❌ ما انحفظت: '+e.message}}
