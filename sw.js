@@ -1,4 +1,4 @@
-const CACHE='hala-chat-v8-presence-20261220';
+const CACHE='hala-chat-v9-presence2-20261220';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>clients.claim()))});
 self.addEventListener('fetch',e=>{

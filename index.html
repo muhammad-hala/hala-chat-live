@@ -6484,7 +6484,7 @@
       <h2 id="roomTitle">—</h2>
       <div class="rh-sub">
         <span class="m"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.9 0-9 2-9 5v3h18v-3c0-3-5.1-5-9-5z"/></svg><span id="roomListeners">0</span> مستمع</span>
-        <span class="room-id-chip" id="roomIdChip">Room ID: —</span><span class="room-id-chip" id="buildStamp" title="نسخة التطبيق">نسخة ٢٠-١٢</span>
+        <span class="room-id-chip" id="roomIdChip">Room ID: —</span><span class="room-id-chip" id="buildStamp" title="نسخة التطبيق">نسخة ٢٠-١٢ب</span>
         <span class="m"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zm7 8a7 7 0 0 1-14 0H3a9 9 0 0 0 8 8.9V22h2v-2.1A9 9 0 0 0 21 11h-2z"/></svg>غرفة صوتية</span>
       </div>
     </div>
@@ -8469,12 +8469,13 @@
       hostPerson = { name:hostPerson.name, lvl:hostPerson.lvl || 20,
                      color:"#475569", muted:true, speaking:false };
     }
+    var _normName = function(n){ return String(n || "").replace(/[💫✨👑\s]+/g, "").trim(); };
     var _seenNames = {};
     var _seatersHtml = currentRoom.seaters.map(function(p,i){
-      if(p && p.name){ if(_seenNames[p.name]) return safeSeatHTML(null, i, false); _seenNames[p.name]=true; }
+      if(p && p.name){ var nk = _normName(p.name); if(_seenNames[nk]) return safeSeatHTML(null, i, false); _seenNames[nk]=true; }
       return safeSeatHTML(p, i, false);
     }).join("");
-    var _hostDup = !!(hostPerson && hostPerson.name && _seenNames[hostPerson.name]);
+    var _hostDup = !!(hostPerson && hostPerson.name && _seenNames[_normName(hostPerson.name)]);
     var html = (_hostDup ? "" : safeSeatHTML(hostPerson, -1, true)) + _seatersHtml;
     if(!html || html.indexOf("seat") === -1){
       html = fallbackSeatHTML(currentRoom.host, -1, true);
@@ -18047,6 +18048,7 @@
   }
   function liveKeyFor(room){ return "hala-room-" + liveRoomNumericId(room); }
   var liveJoinSentAt = 0;
+  var liveLastStateAt = 0;
   var liveWantedSeat = -1;
   window.HALA_LIVE_NAMES = function(){
     if(!currentRoom) return null;
@@ -18100,6 +18102,11 @@
     var foundMySeat = -1;
     for(var i=0;i<8;i++){
       var sid = liveSeatsArr[i] || null;
+      if(!sid && currentRoom.seaters[i]){
+        /* مقعد قديم من زيارة سابقة/نسخة تجريبية: الخادم بيقول فاضي،
+           فبينمسح فوراً بدل ما يضل المضيف مكرر بمقعدين */
+        currentRoom.seaters[i] = null;
+      }
       if(sid !== liveSeatOwner[i]){
         if(sid === myId){
           currentRoom.seaters[i] = { name:ME, lvl:8, color:"#7c3aed", muted:myMuted, speaking:false };
@@ -18166,7 +18173,9 @@
     liveRoomKey = key;
     liveJoinSentAt = Date.now();
     if(liveSocket.id) liveUsers[liveSocket.id] = { name:ME, seat:(mySeat>=0?mySeat:null) };
-    liveSocket.emit("join-room", { roomId: liveRoomKey, name: ME, userId: myAccountId, token: myAuthToken || undefined, meta: (window.HALA_MY_META ? window.HALA_MY_META() : null) });
+    var joinMeta = null;
+    try{ joinMeta = window.HALA_MY_META ? window.HALA_MY_META() : null; }catch(e){ joinMeta = null; }
+    liveSocket.emit("join-room", { roomId: liveRoomKey, name: ME, userId: myAccountId, token: myAuthToken || undefined, meta: joinMeta });
   }
   function liveLeaveCleanup(){
     if(!liveSocket) return;
@@ -18414,6 +18423,7 @@
       if(st && st.roomId && st.roomId !== liveRoomKey) return;
       if(liveRoomKey !== liveKeyFor(currentRoom)){ liveJoinRoom(currentRoom); return; }
       var wasJoined = liveJoined;
+      liveLastStateAt = Date.now();
       liveUsers = {};
       (st.users || []).forEach(function(u){ liveUsers[u.id] = { name:u.name, seat:(u.seat === undefined ? null : u.seat) }; if(u.userId || u.accountId) registerServerUserId(u.name, u.userId || u.accountId, u.photo || u.avatar); if(u.meta && window.HALA_SET_USER_META) window.HALA_SET_USER_META(u.name, u.meta); });
       liveSeatsArr = (st.seats || []).slice();
@@ -18422,7 +18432,7 @@
       liveSeatOwner = [null,null,null,null,null,null,null,null];
       if(liveSocket.id && !liveUsers[liveSocket.id]){
         liveUsers[liveSocket.id] = { name:ME, seat:(mySeat>=0?mySeat:null) };
-        if(Date.now() - liveJoinSentAt > 2000){
+        if(Date.now() - liveJoinSentAt > 800){
           liveJoinSentAt = Date.now();
           try{ liveSocket.emit("join-room", { roomId: liveRoomKey, name: ME, userId: myAccountId, token: myAuthToken || undefined, meta: (window.HALA_MY_META ? window.HALA_MY_META() : null) }); }catch(e){}
         }
@@ -18458,6 +18468,14 @@
         if(micStream) rtcAttachLocalTracks();
       }
       Object.keys(liveUsers).forEach(function(id){ if(id !== liveSocket.id) rtcEnsurePeer(id); });
+    });
+    liveSocket.on("room-replaced", function(rp){
+      /* نسخة تانية من التطبيق بنفس الحساب دخلت نفس الغرفة وطردتنا:
+         إذا هالنسخة هي الظاهرة قدام المستخدم، الحارس بيرجعنا فوراً */
+      if(rp && rp.roomId && rp.roomId !== liveRoomKey) return;
+      liveJoined = false;
+      liveJoinSentAt = 0;
+      if(currentRoom && !document.hidden) setTimeout(liveWatchdog, 400);
     });
     liveSocket.on("user-joined", function(u){
       if(u && u.roomId && u.roomId !== liveRoomKey) return;
@@ -18575,9 +18593,16 @@
     if(!liveJoined || liveRoomKey !== liveKeyFor(currentRoom) ||
        (liveSocket.id && !liveUsers[liveSocket.id])){
       if(Date.now() - liveJoinSentAt > 3500) liveJoinRoom(currentRoom);
-    } else if(Date.now() - liveJoinSentAt > 12000){
+    } else if(Date.now() - liveLastStateAt > 16000){
+      /* ما وصلت حالة غرفة من زمان: يمكن انشال اتصالنا من الغرفة
+         (نسخة تانية بنفس الحساب) — إعادة انضمام كاملة، مو مزامنة بس */
+      liveJoined = false;
+      liveJoinRoom(currentRoom);
+    } else if(Date.now() - liveJoinSentAt > 5000){
       liveJoinSentAt = Date.now();
-      try{ liveSocket.emit("room-sync"); }catch(e){}
+      var syncMeta = null;
+      try{ syncMeta = window.HALA_MY_META ? window.HALA_MY_META() : null; }catch(e){}
+      try{ liveSocket.emit("room-sync", { token: myAuthToken || undefined, meta: syncMeta }); }catch(e){}
     }
   }
   setInterval(liveWatchdog, 4000);
@@ -26305,9 +26330,10 @@
       var row = document.createElement("button");
       row.className = "me-row"; row.type = "button"; row.setAttribute("data-stage1-host", "1");
       row.innerHTML = '<span class="mr-ic" style="background:linear-gradient(135deg,#0f766e,#f59e0b)">🎙️</span>' +
-        '<span>أرباح المضيف والاسترداد<span class="mr-sub">راتبك ووكالتك ونقاط استردادك وسجل VIP</span></span><span class="mr-end">‹</span>';
+        '<span>أرباح المضيف والاسترداد 🆕<span class="mr-sub">راتبك ووكالتك ونقاط استردادك وسجل VIP</span></span><span class="mr-end">‹</span>';
       row.addEventListener("click", function(){ showView("business"); });
-      meList.appendChild(row);
+      /* بأعلى القائمة حتى تبين فوراً بدون نزول طويل */
+      meList.insertBefore(row, meList.firstChild);
     }
   })();
 
@@ -27133,9 +27159,12 @@
       var row2 = document.createElement("button");
       row2.className = "me-row"; row2.type = "button"; row2.setAttribute("data-stage2", "1");
       row2.innerHTML = '<span class="mr-ic" style="background:linear-gradient(135deg,#312e81,#db2777)">📡</span>' +
-        '<span>البانر والثيمات والبث<span class="mr-sub">بانر اللوبي · ثيمات وأغاني · سجل الألعاب · بث مباشر</span></span><span class="mr-end">‹</span>';
+        '<span>البانر والثيمات والبث 🆕<span class="mr-sub">بانر اللوبي · ثيمات وأغاني · سجل الألعاب · بث مباشر</span></span><span class="mr-end">‹</span>';
       row2.addEventListener("click", function(){ openStage2(); });
-      meList2.appendChild(row2);
+      var s1Row = meList2.querySelector("[data-stage1-host]");
+      if(s1Row && s1Row.nextSibling) meList2.insertBefore(row2, s1Row.nextSibling);
+      else if(s1Row) meList2.appendChild(row2);
+      else meList2.insertBefore(row2, meList2.firstChild);
     }
     /* --- زر بث بآخر أدوات الغرفة — ترتيب الأدوات الموجودة ما بيتغير --- */
     var roomTools = $("roomTools");
@@ -28438,9 +28467,12 @@
       var row3 = document.createElement("button");
       row3.className = "me-row"; row3.type = "button"; row3.setAttribute("data-stage3", "1");
       row3.innerHTML = '<span class="mr-ic" style="background:linear-gradient(135deg,#7c3aed,#db2777)">📝</span>' +
-        '<span>المنشورات والفيديو واللغات<span class="mr-sub">منشورات · فيديو · هاشتاغ · تفاعلات · إعلانات · لغات</span></span><span class="mr-end">‹</span>';
+        '<span>المنشورات والفيديو واللغات 🆕<span class="mr-sub">منشورات · فيديو · هاشتاغ · تفاعلات · إعلانات · لغات</span></span><span class="mr-end">‹</span>';
       row3.addEventListener("click", function(){ openStage3(); });
-      meList3.appendChild(row3);
+      var s2Row = meList3.querySelector("[data-stage2]");
+      if(s2Row && s2Row.nextSibling) meList3.insertBefore(row3, s2Row.nextSibling);
+      else if(s2Row) meList3.appendChild(row3);
+      else meList3.insertBefore(row3, meList3.firstChild);
     }
     /* بطاقة بآخر مجموعة «الغرف والترتيب» بصفحة تصفح التطبيق */
     var browseGrid = document.querySelector("#viewBrowse .nav-browse-grid");
@@ -28839,7 +28871,7 @@
        the source root (data:application/javascript;base64,Lyog2K3ZhNinINi02KfYqiDigJQgc2VydmljZSB3b3JrZXIgZm9yIHRoZSBpbnN0YWxsZWQgcGhvbmUgYXBwIChQV0EpLgogICBUaGlzIGZpbGUgc2hpcHMgYXQgdGhlIHNpdGUgUk9PVCBhcyAvc3cuanMgKG5leHQgdG8gaW5kZXguaHRtbCkgYW5kIG11c3QKICAgYmUgcHVibGlzaGVkIHRoZXJlIG9uIHRoZSBsaXZlIGhvc3QgKEdpdEh1YiBQYWdlcyByZXBvIHJvb3QpLCBiZWNhdXNlIGEKICAgc2VydmljZSB3b3JrZXIgY2FuIG9ubHkgY29udHJvbCBwYWdlcyBhdCBvciBiZWxvdyBpdHMgb3duIHBhdGguCiAgIFRoZSBwYWdlIHJlZ2lzdGVycyAic3cuanMiIGZyb20gdGhlIHJvb3Qgd2hlbiBzZXJ2ZWQgZnJvbSBnaXRodWIuaW8uCiAgIGFzc2V0cy9zdy5qcyBpcyBhbiBpZGVudGljYWwgY29weSDigJQga2VlcCBib3RoIGluIHN5bmMsIGFuZCBidW1wIENBQ0hFCiAgIG9uIGV2ZXJ5IHJlbGVhc2Ugc28gbm8gcGhvbmUga2VlcHMgc2VydmluZyBhbiBvbGQgdmVyc2lvbi4gKi8KdmFyIENBQ0hFID0gImhhbGEtY2hhdC12Ni12aWRlb2dpZnRzIjsKdmFyIENPUkUgPSBbCiAgIi4vYXNzZXRzL2ljb24tMTkyLnBuZyIsCiAgIi4vYXNzZXRzL2ljb24tNTEyLnBuZyIsCiAgIi4vYXNzZXRzL2ljb24tbWFza2FibGUtNTEyLnBuZyIsCiAgIi4vYXNzZXRzL2FwcGxlLXRvdWNoLWljb24ucG5nIiwKICAiLi9hc3NldHMvbWFuaWZlc3Qud2VibWFuaWZlc3QiCl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsKICAgICAgLyogY2FjaGU6InJlbG9hZCIg4oCUIG5ldmVyIHByZWNhY2hlIGZyb20gdGhlIGJyb3dzZXIgSFRUUCBjYWNoZSAqLwogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoQ09SRS5tYXAoZnVuY3Rpb24gKHUpIHsKICAgICAgICByZXR1cm4gYy5hZGQobmV3IFJlcXVlc3QodSwgeyBjYWNoZTogInJlbG9hZCIgfSkpLmNhdGNoKGZ1bmN0aW9uICgpIHt9KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgICAgIC5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5tYXAoZnVuY3Rpb24gKGspIHsKICAgICAgICByZXR1cm4gayA9PT0gQ0FDSEUgPyBudWxsIDogY2FjaGVzLmRlbGV0ZShrKTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCBmdW5jdGlvbiAoZSkgewogIHZhciByZXEgPSBlLnJlcXVlc3Q7CiAgaWYgKHJlcS5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgdmFyIHVybCA9IG5ldyBVUkwocmVxLnVybCk7CiAgLyogTGl2ZSBzZXJ2ZXIgLyBzb2NrZXRzIC8gZm9udHM6IGFsd2F5cyBzdHJhaWdodCB0byB0aGUgbmV0d29yay4gKi8KICBpZiAodXJsLm9yaWdpbiAhPT0gc2VsZi5sb2NhdGlvbi5vcmlnaW4pIHJldHVybjsKCiAgdmFyIGlzUGFnZSA9IHJlcS5tb2RlID09PSAibmF2aWdhdGUiIHx8CiAgICB1cmwucGF0aG5hbWUgPT09ICIvIiB8fCAvXC9pbmRleFwuaHRtbCQvLnRlc3QodXJsLnBhdGhuYW1lKSB8fAogICAgL1wvJC8udGVzdCh1cmwucGF0aG5hbWUpOwoKICAvKiBQYWdlIGxvYWRzOiBuZXR3b3JrIGZpcnN0LCBieXBhc3NpbmcgdGhlIEhUVFAgY2FjaGUgdG9vLCBzbyBhIG5ldwogICAgIHJlbGVhc2UgaXMgbmV2ZXIgbWFza2VkIGJ5IGEgc2F2ZWQgb2xkIGluZGV4Lmh0bWwuIFRoZSBmcmVzaCBjb3B5IGlzCiAgICAga2VwdCBvbmx5IGFzIGFuIG9mZmxpbmUgZmFsbGJhY2suICovCiAgaWYgKGlzUGFnZSkgewogICAgZS5yZXNwb25kV2l0aCgKICAgICAgZmV0Y2gocmVxLnVybCwgeyBjYWNoZTogIm5vLXN0b3JlIiwgY3JlZGVudGlhbHM6ICJzYW1lLW9yaWdpbiIgfSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIHsKICAgICAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgeyBjLnB1dCgiLi9pbmRleC5odG1sIiwgY29weSk7IH0pOwogICAgICAgIH0KICAgICAgICByZXR1cm4gcmVzOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7CiAgICAgICAgcmV0dXJuIGNhY2hlcy5tYXRjaCgiLi9pbmRleC5odG1sIikudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgICAgICByZXR1cm4gaGl0IHx8IGNhY2hlcy5tYXRjaCgiLi8iKTsKICAgICAgICB9KTsKICAgICAgfSkKICAgICk7CiAgICByZXR1cm47CiAgfQoKICAvKiBTYW1lLW9yaWdpbiBhc3NldHMgKGljb25zLCBtYW5pZmVzdCwgaW1hZ2VzKTogY2FjaGUgZmlyc3QsIHRoZW4KICAgICBuZXR3b3JrIChhbmQgcmVtZW1iZXIgaXQpLiBUaGUgY2FjaGUgbmFtZSBpcyBidW1wZWQgZXZlcnkgcmVsZWFzZSwKICAgICBzbyBzdGFsZSBhc3NldHMgYXJlIHB1cmdlZCBvbiBhY3RpdmF0ZS4gKi8KICBlLnJlc3BvbmRXaXRoKAogICAgY2FjaGVzLm1hdGNoKHJlcSkudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgIGlmIChoaXQpIHJldHVybiBoaXQ7CiAgICAgIHJldHVybiBmZXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsgYy5wdXQocmVxLCBjb3B5KTsgfSk7CiAgICAgICAgfQogICAgICAgIHJldHVybiByZXM7CiAgICAgIH0pOwogICAgfSkKICApOwp9KTsK is an identical copy) to publish there. Only attempted on the live GitHub Pages host
        so preview iframes stay clean. */
     /* Build stamp + one forced reload when a new build replaces an old cached one */
-    window.HALA_BUILD = "20261220-presence";
+    window.HALA_BUILD = "20261220-presence2";
     try{
       var prevBuild = localStorage.getItem("hala-build");
       if(prevBuild && prevBuild !== window.HALA_BUILD && !sessionStorage.getItem("hala-build-reloaded")){
