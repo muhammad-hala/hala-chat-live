@@ -31230,7 +31230,44 @@ body.hala-profile-clean #viewProfile .aa-btns button{min-height:48px;width:100%}
 #halaTwoGames .htg-modal .box{background:#2a1656;border:1px solid #ffffff33;border-radius:20px;max-width:480px;width:100%;max-height:82dvh;overflow-y:auto;padding:18px;line-height:1.9;font-weight:700}
 #halaTwoGames .htg-modal h3{margin:0 0 8px}
 #halaTwoGames .htg-modal .x{float:inline-end;background:#ffffff22;color:#fff;border:0;border-radius:50%;width:34px;height:34px;font-weight:900}
-#halaTwoGames .htg-endbtn{background:linear-gradient(180deg,#facc15,#f59e0b);border:0;border-radius:14px;padding:13px 22px;font-size:16px;font-weight:900;color:#451a03}
+#halaTwoGames 
+#halaTwoGames.jewels-mode{background:radial-gradient(120% 60% at 50% 0,#2a0a5e,#150533 60%,#0d0221)}
+#halaTwoGames.jewels-mode .htg-wrap{max-width:none;padding:8px 10px 18px}
+#halaTwoGames.jewels-mode .htg-card{background:transparent;border:0;box-shadow:none;padding:4px 0;margin:0}
+#halaTwoGames.jewels-mode .htg-bal,#halaTwoGames.jewels-mode .htg-hist,#halaTwoGames.jewels-mode .htg-desc{display:none}
+#halaTwoGames.jewels-mode .htg-title{font-size:19px;padding:2px 2px 8px}
+#halaTwoGames.jewels-mode .htg-stage{background:linear-gradient(180deg,#1d0750,#120338);border:2px solid #d4a017;border-radius:18px;min-height:0;box-shadow:0 0 0 1px #7c5a00,0 10px 30px #0009}
+#halaTwoGames .htg-jhead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 2px;font-weight:900;font-size:14px}
+#halaTwoGames .htg-jhead .mb{background:#0d0221;border:1px solid #ffffff2b;border-radius:8px;padding:3px 10px}
+#halaTwoGames.jewels-mode .htg-jwrap{gap:10px;padding:8px 12px 12px;align-items:stretch}
+#halaTwoGames.jewels-mode .htg-balls{gap:10px;justify-content:space-between}
+#halaTwoGames.jewels-mode .htg-ball{width:clamp(62px,19vw,92px);height:clamp(62px,19vw,92px);font-size:clamp(19px,5.5vw,27px);opacity:1;border:2px solid #ffffff55;position:relative;flex:none}
+#halaTwoGames.jewels-mode .htg-ball.on{transform:none;border:4px solid #f6c453;box-shadow:0 0 22px #f6c453}
+#halaTwoGames .htg-ball .act{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#ffe08a,#f2b544);color:#451a03;font-size:11px;font-weight:900;border-radius:999px;padding:1px 9px;display:none;white-space:nowrap}
+#halaTwoGames .htg-ball.on .act{display:block}
+#halaTwoGames.jewels-mode .htg-jgrid{gap:9px}
+#halaTwoGames.jewels-mode .htg-jcell{background:radial-gradient(120% 120% at 50% 30%,#2a1470,#180845);border:1.5px solid #5b3ea8;border-radius:14px;padding:8px 2px;display:flex;align-items:center;justify-content:center;aspect-ratio:1}
+#halaTwoGames.jewels-mode .htg-jcell svg{width:72%;height:72%}
+#halaTwoGames.jewels-mode .htg-jcell .ltr{font-family:Georgia,serif;font-size:clamp(34px,10vw,52px);font-weight:900;color:#f6c453;text-shadow:0 2px 0 #7c5a00,0 4px 10px #000}
+#halaTwoGames.jewels-mode .htg-jcell.win{background:radial-gradient(120% 120% at 50% 30%,#6b4e00,#3a2a00);border:2.5px solid #f6c453;box-shadow:0 0 18px #f6c45388}
+#halaTwoGames .htg-banner{margin:2px 12px 12px;border:1.5px solid #d4a017;border-radius:999px;background:#0d0221cc;color:#ffe9a8;font-weight:900;text-align:center;padding:8px 10px;font-size:14.5px}
+#halaTwoGames.jewels-mode .htg-ind{gap:9px;margin-top:12px}
+#halaTwoGames.jewels-mode .htg-ind>div{background:#1a0648;border:1.5px solid #4c2a96;border-radius:14px;padding:9px 4px}
+#halaTwoGames.jewels-mode .htg-ind .k{color:#d8ccff;font-size:12.5px}
+#halaTwoGames.jewels-mode .htg-ind .v{color:#ffe9a8;font-size:clamp(16px,5vw,22px)}
+#halaTwoGames.jewels-mode .htg-betlbl{font-size:15px;color:#e9e2ff;margin:14px 2px 8px}
+#halaTwoGames.jewels-mode .htg-stepper{gap:10px;align-items:stretch}
+#halaTwoGames.jewels-mode .htg-stepper button{width:64px;height:auto;border-radius:14px;background:#24105e;border:1.5px solid #d4a017;color:#ffe9a8;font-size:26px}
+#halaTwoGames.jewels-mode .htg-stepper .bv{flex:1;background:#150338;border:1.5px solid #4c2a96;border-radius:14px;padding:7px;font-size:25px;color:#fff}
+#halaTwoGames.jewels-mode .htg-stepper .bv small{display:block;font-size:11.5px;color:#c4b5fd;font-weight:800}
+#halaTwoGames.jewels-mode .htg-bets{gap:8px;justify-content:flex-start}
+#halaTwoGames.jewels-mode .htg-bets button{background:#150338;border:1.5px solid #4c2a96;border-radius:999px;padding:10px 18px;font-size:15.5px}
+#halaTwoGames.jewels-mode .htg-bets button.sel{background:linear-gradient(180deg,#ffe08a,#f2b544);color:#451a03;border-color:#ffe08a}
+#halaTwoGames .htg-playrow{display:flex;gap:10px;margin-top:14px;align-items:stretch}
+#halaTwoGames.jewels-mode .htg-play{flex:1;margin:0;border-radius:16px;padding:17px;font-size:21px;background:linear-gradient(180deg,#ffe9a8,#f6c453 55%,#e89b2e)}
+#halaTwoGames.jewels-mode .htg-fast{margin:0;background:#1a0648;border:1.5px solid #4c2a96;border-radius:16px;padding:8px 14px;flex-direction:column;gap:2px;justify-content:center;font-size:14px}
+#halaTwoGames.jewels-mode .htg-fast input{width:20px;height:20px}
+.htg-endbtn{background:linear-gradient(180deg,#facc15,#f59e0b);border:0;border-radius:14px;padding:13px 22px;font-size:16px;font-weight:900;color:#451a03}
 </style>
 <div id="halaTwoGames" dir="rtl"><div class="htg-wrap">
 <div class="htg-card htg-bal"><span class="coin">🪙</span><div><div class="lbl">رصيدك (كونزات)</div><div class="val" id="htgBal">—</div></div><button class="htg-back" id="htgBack">› رجوع</button></div>
@@ -31243,12 +31280,11 @@ body.hala-profile-clean #viewProfile .aa-btns button{min-height:48px;width:100%}
 <div><div class="k">جمعت حتى الآن</div><div class="v" id="htgCollected">0</div></div>
 <div><div class="k">قطع جمعتها</div><div class="v" id="htgPieces">0</div></div></div>
 <div class="htg-stage" id="htgStage"></div>
-<div class="htg-betlbl" id="htgBetLbl">رهان الدخول (كونزات)</div>
-<div class="htg-stepper" id="htgStepper" style="display:none"><button id="htgMinus">−</button><span class="bv" id="htgBetVal"></span><button id="htgPlus">+</button></div>
+<div class="htg-ind" id="htgInd" style="display:none"><div><span class="k">الرصيد</span><span class="v" id="htgStatBal">—</span></div><div><span class="k">الرهان الكلي</span><span class="v" id="htgStatBet">1,000</span></div><div><span class="k">آخر ربح</span><span class="v" id="htgWin">0</span></div></div><div class="htg-betlbl" id="htgBetLbl">رهان الدخول (كونزات)</div>
+<div class="htg-stepper" id="htgStepper" style="display:none"><button id="htgMinus">−</button><span class="bv"><span id="htgBetVal"></span><small>الرهان الكلي للفة</small></span><button id="htgPlus">+</button></div>
 <div class="htg-bets" id="htgBets"></div>
-<div class="htg-ind" id="htgInd" style="display:none"><div><span class="k">المضاعف الفعّال</span><span id="htgMult">1x</span></div><div><span class="k">الربح</span><span id="htgWin">0</span></div></div>
-<label class="htg-fast" id="htgFastWrap" style="display:none"><input type="checkbox" id="htgFast"> دوران سريع</label>
-<button class="htg-play" id="htgPlay"></button><div class="htg-msg" id="htgMsg"></div>
+
+<div class="htg-playrow"><label class="htg-fast" id="htgFastWrap" style="display:none"><span>دوران</span><span>⚡ سريع</span><input type="checkbox" id="htgFast"></label><button class="htg-play" id="htgPlay"></button></div><div class="htg-msg" id="htgMsg"></div>
 </div>
 <div class="htg-card htg-hist"><h3>سجل آخر الجولات</h3><div id="htgHist"><div class="empty">لا توجد جولات بعد</div></div></div>
 </div>
@@ -31260,14 +31296,14 @@ body.hala-profile-clean #viewProfile .aa-btns button{min-height:48px;width:100%}
  var INFO={"gift-rain":{name:"🌧️ مطر الهدايا",bets:[1000,5000,10000,25000,50000,100000],betLbl:"رهان الدخول (كونزات)",play:"ابدأ المطر 🌧️",
    desc:"ادفع رهان الدخول، ثم تمطر العملات والهدايا والجواهر. اضغط القطع لجمعها قبل وصولها للأرض، واحذر القنابل 💣 فهي تخصم من اللي جمعته!",
    help:"<h3>🌧️ مطر الهدايا</h3>قيم القطع كنسبة من رهان الدخول:<br>🪙 عملة: 2%–4%<br>🎁 هدية: 4%–7%<br>💎 جوهرة: 9%–15%<br>💣 قنبلة: تخصم 20% من اللي جمعته حتى الآن!<br>أقصى ما يمكن استرجاعه 65% من الدخول."},
-  "jewels":{name:"💎 جواهر",bets:[1000,2500,5000,10000,25000,50000],betLbl:"الرهان (كونزات)",play:"دوّر 💎",
+  "jewels":{name:"💎 جواهر",bets:[100,500,1000,2500,5000,10000,25000,50000,100000],betLbl:"قيمة الرهان (كونزات)",play:"💎 دوّر",
    desc:"دوّر الشبكة 3×3، وإذا جاءت 3 رموز متطابقة في خط دفع واحد تربح، وكرة المضاعف تضاعف ربحك.",
-   help:"<h3>💎 جواهر</h3>شبكة 3×3 والخطوط هي الصفوف الثلاثة والقطرين (5 خطوط). جدول الدفع لثلاثة متطابقة:<br>🔵 أزرق 0.5x · 🟢 أخضر 0.7x · 🩷 وردي 1x<br>🟣 بنفسجي 1.4x · 🔴 أحمر 2x · 🩵 سماوي 3x · 🟠 برتقالي 5x<br>J ‏2x · Q ‏4x · K ‏6x · A ‏10x<br>كرات المضاعف: 🔵 1x · 🟢 2x · 🟣 10x، والفعّالة بحلقة ذهبية وتضرب مجموع أرباح الخطوط."}};
+   help:"<h3>💎 جواهر</h3>شبكة 3×3 والخطوط هي الصفوف الثلاثة والقطرين (5 خطوط). جدول الدفع لثلاثة متطابقة:<br>🔵 أزرق 0.5x · 🟢 أخضر 0.7x · 🩷 وردي 1x<br>🟣 بنفسجي 1.4x · 🔴 أحمر 2x · 🩵 سماوي 3x · 🟠 برتقالي 5x<br>J ‏2x · Q ‏3x · K ‏4x · A ‏6x · ياقوت أزرق 10x<br>كرات المضاعف: 🔵 1x · 🟢 2x · 🟣 10x، والفعّالة بحلقة ذهبية وتضرب مجموع أرباح الخطوط."}};
  function $(id){return document.getElementById(id)} function fmt(n){return Number(n||0).toLocaleString("en-US")}
  function token(){try{return (JSON.parse(localStorage.getItem("hala-chat-identity-v2")||"{}")).token||null}catch(e){return null}}
  function api(path,body){var h={"Content-Type":"application/json"};var t=token();if(t)h.Authorization="Bearer "+t;
   return fetch(SERVER+path,{method:body?"POST":"GET",headers:h,body:body?JSON.stringify(body):undefined}).then(function(r){return r.json()});}
- function adopt(b){if(typeof b==="number"){if(window.HALA_BALANCE&&window.HALA_BALANCE.adopt)window.HALA_BALANCE.adopt(b);$("htgBal").textContent=fmt(b)}}
+ function adopt(b){if(typeof b==="number"){if(window.HALA_BALANCE&&window.HALA_BALANCE.adopt)window.HALA_BALANCE.adopt(b);$("htgBal").textContent=fmt(b);var sb=$("htgStatBal");if(sb)sb.textContent=fmt(b)}}
  function msg(t){$("htgMsg").textContent=t||""}
  function addHist(game,betAmt,payout){hist.unshift({game:game,bet:betAmt,net:payout-betAmt});hist=hist.slice(0,10);renderHist()}
  function renderHist(){$("htgHist").innerHTML=hist.length?hist.map(function(h){
@@ -31292,10 +31328,10 @@ body.hala-profile-clean #viewProfile .aa-btns button{min-height:48px;width:100%}
  function renderBets(){$("htgBets").innerHTML=INFO[cur].bets.map(function(v){
    return '<button data-bet="'+v+'" class="'+(v===bet?"sel":"")+'"'+(busy?" disabled":"")+'>'+fmt(v)+'</button>'}).join("");
   $("htgBets").querySelectorAll("button").forEach(function(b){b.onclick=function(){if(busy)return;bet=Number(b.dataset.bet);syncBet()}});
-  $("htgBetVal").textContent=fmt(bet);}
+   $("htgBetVal").textContent=fmt(bet);var st=$("htgStatBet");if(st)st.textContent=fmt(bet);}
  function syncBet(){renderBets()}
  function readyRain(){$("htgStage").innerHTML='<div class="htg-ready"><div class="big">🌧️ جاهز للمطر؟</div><div class="sub">القطع ستسقط 20 ثانية، اضغط عليها لجمعها قبل وصولها للأرض.</div></div>'}
- function show(id){cur=id;bet=INFO[id].bets[0];msg("");
+ function show(id){cur=id;bet=id==="jewels"?10000:INFO[id].bets[0];$("halaTwoGames").classList.toggle("jewels-mode",id==="jewels");msg("");
   $("htgTitle").textContent=INFO[id].name;$("htgDesc").textContent=INFO[id].desc;$("htgBetLbl").textContent=INFO[id].betLbl;
   $("htgCounters").style.display=id==="gift-rain"?"flex":"none";
   $("htgStepper").style.display=id==="jewels"?"flex":"none";
@@ -31317,31 +31353,32 @@ body.hala-profile-clean #viewProfile .aa-btns button{min-height:48px;width:100%}
  $("htgPlus").onclick=function(){if(busy)return;var bs=INFO[cur].bets,i=bs.indexOf(bet);if(i<bs.length-1){bet=bs[i+1];syncBet()}};
  document.addEventListener("click",function(e){var b=e.target.closest?e.target.closest('#gamesGrid .game-card'):null;
   if(b&&INFO[b.dataset.gameId]){e.stopPropagation();open(b.dataset.gameId);}},true);
- function setMult(m){$("htgMult").textContent=m+"x";
+ function setMult(m){
   document.querySelectorAll("#htgStage .htg-ball").forEach(function(b){b.classList.toggle("on",Number(b.dataset.m)===m)})}
- function jwrap(grid,win,mults){var EM={blue:"🔵",green:"🟢",pink:"🩷",purple:"🟣",red:"🔴",cyan:"🩵",orange:"🟠",A:"A",K:"K",Q:"Q",J:"J"};
-  var winSet={};(win||[]).forEach(function(w){w.cells.forEach(function(c){winSet[c[0]+"-"+c[1]]=1})});
-  var ms=mults&&mults.length>=3?mults:[1,2,10];
-  var h='<div class="htg-jwrap"><div class="htg-balls">'
-   +ms.map(function(m,i){return '<div class="htg-ball b'+m+(i===0?" on":"")+'" data-m="'+m+'">'+m+'x</div>'}).join("")
-   +'</div><div class="htg-jgrid">';
-  for(var r=0;r<3;r++)for(var c=0;c<3;c++){
-   var sym=grid?grid[r][c]:null,letter=sym&&"AKQJ".indexOf(sym)>=0;
-   h+='<div class="htg-jcell'+(winSet[r+"-"+c]?" win":"")+(grid?"":" spin")+'"'+(letter?' style="color:#facc15;font-weight:900"':"")+'>'
-     +'<span>'+(grid?EM[sym]:"💎")+'</span></div>';}
-  h+='</div><div class="htg-lines"><span class="vt">خطوط الدفع</span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>';
+ function gemSVG(c){var G={blue:["#7dd3fc","#0284c7","#0c4a6e"],green:["#86efac","#16a34a","#14532d"],pink:["#f9a8d4","#db2777","#831843"],purple:["#d8b4fe","#9333ea","#581c87"],red:["#fda4af","#e11d48","#881337"],cyan:["#a5f3fc","#06b6d4","#164e63"],orange:["#fed7aa","#ea580c","#7c2d12"]}[c]||["#7dd3fc","#0284c7","#0c4a6e"];
+  return '<svg viewBox="0 0 100 100"><polygon points="22,18 78,18 94,42 50,90 6,42" fill="'+G[1]+'"/><polygon points="22,18 78,18 66,42 34,42" fill="'+G[0]+'"/><polygon points="6,42 34,42 50,90" fill="'+G[2]+'" opacity=".75"/><polygon points="94,42 66,42 50,90" fill="'+G[0]+'" opacity=".55"/><polygon points="34,42 66,42 50,90" fill="'+G[1]+'"/><polyline points="22,18 34,42 50,90 66,42 78,18" fill="none" stroke="#ffffffcc" stroke-width="2.5"/><line x1="6" y1="42" x2="94" y2="42" stroke="#ffffffcc" stroke-width="2.5"/></svg>';}
+ function jwrap(grid,win,mults,active,banner){var winSet={};(win||[]).forEach(function(w){w.cells.forEach(function(c){winSet[c[0]+"-"+c[1]]=1})});
+  var ms=mults&&mults.length>=3?mults:[2,10,1];
+  var h='<div class="htg-jhead"><span>خطوط الفوز: 3 صفوف + قطران</span><span class="mb">المضاعف</span></div><div class="htg-jwrap"><div class="htg-jgrid">';
+  for(var r=0;r<3;r++)for(var c=0;c<3;c++){var sym=grid?grid[r][c]:null,letter=sym&&"AKQJ".indexOf(sym)>=0;
+   h+='<div class="htg-jcell'+(winSet[r+"-"+c]?" win":"")+(grid?"":" spin")+'"><span>'+(grid?(letter?'<span class="ltr">'+sym+'</span>':gemSVG(sym)):gemSVG(["blue","green","red","purple"][(r*3+c)%4]))+'</span></div>';}
+  h+='</div><div class="htg-balls">'+ms.map(function(m){return '<div class="htg-ball b'+m+(m===active?" on":"")+'" data-m="'+m+'">'+m+'x<span class="act">الفعّال</span></div>'}).join("")+'</div></div>';
+  if(banner)h+='<div class="htg-banner">'+banner+'</div>';
   return h;}
  function playJewels(){busy=true;$("htgPlay").disabled=true;$("htgPlay").textContent="البكرات تدور…";renderBets();
   $("htgStage").innerHTML=jwrap(null);msg("");
   var fast=$("htgFast").checked,spinMs=fast?450:1400,t0=Date.now();
+  var shuf=setInterval(function(){var b=document.querySelector("#htgStage .htg-balls");if(!b)return;var kids=[].slice.call(b.children);kids.sort(function(){return Math.random()-.5});kids.forEach(function(k){b.appendChild(k)});kids.forEach(function(k){k.classList.remove("on")});kids[0].classList.add("on")},180);
   api("/casino/play",{game:"jewels",bet:bet,clientRequestId:"jew-"+Date.now()+"-"+Math.random().toString(36).slice(2)}).then(function(d){
    var wait=Math.max(0,spinMs-(Date.now()-t0));
-   timers.push(setTimeout(function(){busy=false;$("htgPlay").disabled=false;$("htgPlay").textContent=INFO.jewels.play;renderBets();
+   timers.push(setTimeout(function(){clearInterval(shuf);busy=false;$("htgPlay").disabled=false;$("htgPlay").textContent=INFO.jewels.play;renderBets();
     if(!d.ok){msg("❌ "+(d.error||"ما تمت"));return}
-    var det=d.detail||{};$("htgStage").innerHTML=jwrap(det.grid,det.winLines,det.multipliers);
-    var m=det.multTotal||det.blueMult||1;setMult(m);$("htgMult").textContent=m+"x";
+    var det=d.detail||{};var m0=det.multTotal||1;var LN=["الصف العلوي","الصف الأوسط","الصف السفلي","القطر","القطر"];var SN={blue:"ياقوت أزرق",green:"جوهرة خضراء",pink:"جوهرة وردية",purple:"جوهرة بنفسجية",red:"ياقوت أحمر",cyan:"جوهرة سماوية",orange:"جوهرة برتقالية",A:"A",K:"K",Q:"Q",J:"J"};
+    var banner=(det.winLines||[]).map(function(w){return LN[w.line]+": "+SN[w.symbol]+" ×"+(w.mult*m0)+" = "+fmt(bet*w.mult*m0)}).join(" · ");
+    $("htgStage").innerHTML=jwrap(det.grid,det.winLines,det.multipliers,m0,banner);
+    var m=det.multTotal||det.blueMult||1;setMult(m);
     $("htgWin").textContent=fmt(d.payout);adopt(d.balance);addHist("jewels",bet,d.payout);
-    msg(d.payout>0?("🎉 ربحت "+fmt(d.payout)):("بلا خط فوز · الصافي -"+fmt(bet)));
+    msg(d.payout>0?"":("لا خط فوز هذه المرة — جرّب دورة ثانية!"));
    },wait));
   }).catch(function(){busy=false;$("htgPlay").disabled=false;$("htgPlay").textContent=INFO.jewels.play;renderBets();msg("❌ الخادم مو متاح")});}
  function playRain(){busy=true;$("htgPlay").disabled=true;$("htgPlay").textContent="المطر شغال… 🌧️";renderBets();msg("");
