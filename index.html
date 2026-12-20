@@ -8469,8 +8469,13 @@
       hostPerson = { name:hostPerson.name, lvl:hostPerson.lvl || 20,
                      color:"#475569", muted:true, speaking:false };
     }
-    var html = safeSeatHTML(hostPerson, -1, true) +
-      currentRoom.seaters.map(function(p,i){ return safeSeatHTML(p, i, false); }).join("");
+    var _seenNames = {};
+    var _seatersHtml = currentRoom.seaters.map(function(p,i){
+      if(p && p.name){ if(_seenNames[p.name]) return safeSeatHTML(null, i, false); _seenNames[p.name]=true; }
+      return safeSeatHTML(p, i, false);
+    }).join("");
+    var _hostDup = !!(hostPerson && hostPerson.name && _seenNames[hostPerson.name]);
+    var html = (_hostDup ? "" : safeSeatHTML(hostPerson, -1, true)) + _seatersHtml;
     if(!html || html.indexOf("seat") === -1){
       html = fallbackSeatHTML(currentRoom.host, -1, true);
       for(var i = 0; i < 8; i++) html += fallbackSeatHTML(null, i, false);
@@ -18044,8 +18049,11 @@
   var liveJoinSentAt = 0;
   var liveWantedSeat = -1;
   window.HALA_LIVE_NAMES = function(){
-    if(!liveJoined || !currentRoom) return null;
-    return Object.keys(liveUsers).map(function(id){ return liveUsers[id].name; });
+    if(!currentRoom) return null;
+    var seen={}, out=[];
+    Object.keys(liveUsers).forEach(function(id){ var n=liveUsers[id].name; if(n && !seen[n]){seen[n]=true;out.push(n);} });
+    if(ME && !seen[ME]) out.push(ME);
+    return out;
   };
   function liveActive(){
     return !!(liveSocket && liveSocket.connected && liveJoined && currentRoom && liveRoomKey === liveKeyFor(currentRoom));
@@ -18066,9 +18074,11 @@
   });
 
   function updateLiveBar(){
-    var ids = Object.keys(liveUsers);
-    var c = $("liveCount"); if(c) c.textContent = ids.length;
-    var names = ids.map(function(id){ return liveUsers[id].name; });
+    var seen={}, names=[];
+    Object.keys(liveUsers).forEach(function(id){ var n=liveUsers[id].name; if(n && !seen[n]){seen[n]=true;names.push(n);} });
+    if(currentRoom && ME && !seen[ME]) names.push(ME);
+    var ids = names;
+    var c = $("liveCount"); if(c) c.textContent = names.length;
     var ln = $("liveNames");
     if(ln) ln.textContent = names.length ? "الموجودون هلأ: " + names.join("، ") : "";
     if(currentRoom && liveJoined){
@@ -18155,20 +18165,21 @@
     }
     liveRoomKey = key;
     liveJoinSentAt = Date.now();
+    if(liveSocket.id) liveUsers[liveSocket.id] = { name:ME, seat:(mySeat>=0?mySeat:null) };
     liveSocket.emit("join-room", { roomId: liveRoomKey, name: ME, userId: myAccountId, token: myAuthToken || undefined, meta: (window.HALA_MY_META ? window.HALA_MY_META() : null) });
   }
   function liveLeaveCleanup(){
     if(!liveSocket) return;
-    if(liveJoined || livePendingRoom){
-      liveIntentional = true;
-      try{ liveSocket.emit("leave-mic"); }catch(e){}
+    if(liveJoined || livePendingRoom || liveRoomKey){
+      /* ما منقطع الاتصال: قطعه ثم الدخول فوراً لغرفة تانية كان يقتل
+         الانضمام الجديد (سباق disconnect) فبيضل المستخدم برا الغرفة
+         وما بيبين عند حاله ولا عند غيره. منترك الغرفة بس ومنضل متصلين. */
+      try{ liveSocket.emit("leave-room"); }catch(e){}
       rtcCloseAll();
       liveMutedNames = {}; forceMutedMe = false;
       liveJoined = false; livePendingRoom = null; liveRoomKey = null; liveWantedSeat = -1;
       liveUsers = {}; liveSeatsArr = [null,null,null,null,null,null,null,null]; liveSeatOwner = [null,null,null,null,null,null,null,null];
       var lb = $("liveBar"); if(lb) lb.classList.add("hidden");
-      try{ liveSocket.disconnect(); }catch(e){}
-      setTimeout(function(){ liveIntentional = false; }, 600);
     }
   }
   $("backBtn").addEventListener("click", liveLeaveCleanup);
@@ -18409,6 +18420,13 @@
       while(liveSeatsArr.length < 8) liveSeatsArr.push(null);
       liveSeatsArr.forEach(function(sid, i){ if(sid && liveUsers[sid]) liveUsers[sid].seat = i; });
       liveSeatOwner = [null,null,null,null,null,null,null,null];
+      if(liveSocket.id && !liveUsers[liveSocket.id]){
+        liveUsers[liveSocket.id] = { name:ME, seat:(mySeat>=0?mySeat:null) };
+        if(Date.now() - liveJoinSentAt > 2000){
+          liveJoinSentAt = Date.now();
+          try{ liveSocket.emit("join-room", { roomId: liveRoomKey, name: ME, userId: myAccountId, token: myAuthToken || undefined, meta: (window.HALA_MY_META ? window.HALA_MY_META() : null) }); }catch(e){}
+        }
+      }
       liveJoined = true;
       liveMode = true;
       clearTimers();
@@ -18438,6 +18456,9 @@
     });
     liveSocket.on("user-joined", function(u){
       if(u && u.roomId && u.roomId !== liveRoomKey) return;
+      Object.keys(liveUsers).forEach(function(id){
+        if(id !== u.id && id !== liveSocket.id && liveUsers[id].name === u.name) delete liveUsers[id];
+      });
       liveUsers[u.id] = { name:u.name, seat:null };
       if(u.userId || u.accountId) registerServerUserId(u.name, u.userId || u.accountId, u.photo || u.avatar);
       if(u.meta && window.HALA_SET_USER_META) window.HALA_SET_USER_META(u.name, u.meta);
@@ -18538,14 +18559,16 @@
      الانضمام، منعيد الاتصال/الانضمام لحالنا كل كم ثانية حتى تلتقوا
      بنفس الغرفة بدون ما حدا يطلع ويرجع يدخل */
   function liveWatchdog(){
-    if(!currentRoom || document.hidden) return;
+    if(!currentRoom) return;
+    if(document.hidden && liveSocket && liveSocket.connected && liveJoined) return;
     if(typeof io === "undefined") return;
     if(!liveSocket || !liveSocket.connected){
       livePendingRoom = currentRoom;
       liveConnect();
       return;
     }
-    if(!liveJoined || liveRoomKey !== liveKeyFor(currentRoom)){
+    if(!liveJoined || liveRoomKey !== liveKeyFor(currentRoom) ||
+       (liveSocket.id && !liveUsers[liveSocket.id])){
       if(Date.now() - liveJoinSentAt > 3500) liveJoinRoom(currentRoom);
     } else if(Date.now() - liveJoinSentAt > 12000){
       liveJoinSentAt = Date.now();
