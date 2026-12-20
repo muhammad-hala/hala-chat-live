@@ -6485,7 +6485,7 @@
       <h2 id="roomTitle">—</h2>
       <div class="rh-sub">
         <span class="m"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.9 0-9 2-9 5v3h18v-3c0-3-5.1-5-9-5z"/></svg><span id="roomListeners">0</span> مستمع</span>
-        <span class="room-id-chip" id="roomIdChip">Room ID: —</span><span class="room-id-chip" id="buildStamp" title="نسخة التطبيق">نسخة ٢٠-١٢و</span>
+        <span class="room-id-chip" id="roomIdChip">Room ID: —</span><span class="room-id-chip" id="buildStamp" title="نسخة التطبيق">نسخة ٢٠-١٢ز</span>
         <span class="m"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zm7 8a7 7 0 0 1-14 0H3a9 9 0 0 0 8 8.9V22h2v-2.1A9 9 0 0 0 21 11h-2z"/></svg>غرفة صوتية</span>
       </div>
     </div>
@@ -7608,7 +7608,7 @@
 
   /* ---------- Helpers ---------- */
   var $ = function(id){ return document.getElementById(id); };
-  function fmt(n){ return n.toLocaleString("en-US"); }
+  function fmt(n){ return Number(n || 0).toLocaleString("en-US"); }
   function esc(s){ return s.replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   /* صورة غرفة جاية من الخادم/مستخدم تاني: بس data:image أو https أو أصول التطبيق،
      وبتتهرّب قبل ما تنحط بـ innerHTML حتى ما تنكسر الخاصية وتنزرع وسوم */
@@ -7629,6 +7629,7 @@
     $("sheetCoins").textContent = fmt(coins);
     if($("shopCoins")) $("shopCoins").textContent = fmt(coins);
     if($("statCoins")) $("statCoins").textContent = fmt(coins);
+    if($("lobbyCoins")) $("lobbyCoins").textContent = fmt(coins);
     scheduleAccountSave();
   }
 
@@ -7872,6 +7873,12 @@
         lastSyncedCoins !== null && lastSyncedCoins !== DEFAULT_COINS;
       if(serverReset){
         unsyncedCoinDelta = coins - serverCoins;
+      } else if(lastSyncedCoins === null && serverCoins - coins > 1000000){
+        /* أول مزامنة موثوقة بعد تغيير آيدي/توكن قديم: رصيد الخادم
+           أكبر بكتير من المعروض (شحن أدمن متراكم)، فبينزل كاملاً
+           متل ما هو باللوحة، وفرق محلي قديم ما بيخصم منه شي */
+        coins = serverCoins;
+        unsyncedCoinDelta = 0;
       } else if(carryLocalBalance && lastSyncedCoins === null){
         /* أول دمج لنسخة جهاز قديمة بلا سجل فروقات: الأكبر بيكسب،
            فشحن الخادم بينزل فوراً ورصيد جهاز أعلى ما بيضيع */
@@ -8066,6 +8073,15 @@
   window.HALA_BALANCE = {
     refresh:function(){ return loadAccountState(true); },
     adopt:adoptServerBalance
+  };
+  /* إشعار فوري من الخادم بعد شحن أدمن/وكيل/هدية: الرصيد الكامل
+     بينزل بنفس اللحظة بلا انتظار فحص الـ١٥ ثانية */
+  window.HALA_ON_BALANCE_UPDATE = function(d){
+    if(!d || !myRole) return;
+    var uid = Number(d.userId || d.id || 0);
+    if(uid && uid !== Number(serverAccountId()) && uid !== Number(myAccountId)) return;
+    if(adoptServerBalance(d.coins != null ? d.coins : d.balance)) return;
+    loadAccountState(true);
   };
   window.addEventListener("pagehide", function(){ saveAccountNow(true); });
   document.addEventListener("visibilitychange", function(){
@@ -18412,6 +18428,9 @@
       else if(currentRoom && (!liveJoined || liveRoomKey !== liveKeyFor(currentRoom)))
         liveJoinRoom(currentRoom);
     });
+    liveSocket.on("balance-update", function(d){
+      if(window.HALA_ON_BALANCE_UPDATE) window.HALA_ON_BALANCE_UPDATE(d);
+    });
     liveSocket.on("connect_error", function(){
       liveMode = false;
       liveSetStatus("off", "<b>عم يعيد الاتصال بالخادم الحي…</b> — الغرفة الحية بترجع لحالها بس يوصل الاتصال");
@@ -25381,6 +25400,29 @@
     return Promise.all(jobs).then(function(results){
       instantIdBusy = false;
       if(ME !== nameAtStart || !myRole) return false;
+      /* توكن صادر قبل تغيير الآيدي: الخادم بيرجع توكن جديد بالآيدي
+         الحالي من /auth/me — منبدّله ومننزّل الرصيد الكامل فوراً،
+         بدل ما تضل المزامنة مرفوضة والرصيد واقف على نسخة الجهاز */
+      var meData = results[0];
+      if(meData && typeof meData.token === "string" && meData.token &&
+         meData.token !== myAuthToken){
+        var meInfo = instantAccountInfo(meData.user || meData);
+        if(meInfo && (!meInfo.name ||
+           instantNormName(meInfo.name) === instantNormName(nameAtStart))){
+          myAuthToken = meData.token;
+          myTokenAccountId = meInfo.id;
+          accountAuthBlocked = false; accountAuthWarned = false;
+          authBlockedToken = undefined;
+          persistIdentity();
+          if(meInfo.id !== Number(myAccountId))
+            applyInstantServerId(meInfo.id, meInfo);
+          if(typeof adoptServerBalance === "function" &&
+             meData.coins != null && Number(meData.coins) > coins)
+            adoptServerBalance(meData.coins);
+          if(typeof loadAccountState === "function") loadAccountState(true);
+          return true;
+        }
+      }
       var candidate = null;
       /* حساب التوكن أولاً: بينقبل إذا اسمه مطابق، أو بلا اسم،
          أو آيديه هو نفسه المعروف — غير هيك ما منلمسه */
@@ -25865,6 +25907,9 @@
         reconnectionDelay:1500, reconnectionDelayMax:6000 });
     }catch(e){ presenceSocket = null; return; }
     presenceSocket.on("connect", function(){ presenceAnnounce(true); });
+    presenceSocket.on("balance-update", function(d){
+      if(window.HALA_ON_BALANCE_UPDATE) window.HALA_ON_BALANCE_UPDATE(d);
+    });
     presenceSocket.on("room-state", function(st){
       if(st && st.roomId && st.roomId !== "hala-presence") return;
       (st.users || []).forEach(processPresenceUser);
@@ -28887,7 +28932,7 @@
        the source root (data:application/javascript;base64,Lyog2K3ZhNinINi02KfYqiDigJQgc2VydmljZSB3b3JrZXIgZm9yIHRoZSBpbnN0YWxsZWQgcGhvbmUgYXBwIChQV0EpLgogICBUaGlzIGZpbGUgc2hpcHMgYXQgdGhlIHNpdGUgUk9PVCBhcyAvc3cuanMgKG5leHQgdG8gaW5kZXguaHRtbCkgYW5kIG11c3QKICAgYmUgcHVibGlzaGVkIHRoZXJlIG9uIHRoZSBsaXZlIGhvc3QgKEdpdEh1YiBQYWdlcyByZXBvIHJvb3QpLCBiZWNhdXNlIGEKICAgc2VydmljZSB3b3JrZXIgY2FuIG9ubHkgY29udHJvbCBwYWdlcyBhdCBvciBiZWxvdyBpdHMgb3duIHBhdGguCiAgIFRoZSBwYWdlIHJlZ2lzdGVycyAic3cuanMiIGZyb20gdGhlIHJvb3Qgd2hlbiBzZXJ2ZWQgZnJvbSBnaXRodWIuaW8uCiAgIGFzc2V0cy9zdy5qcyBpcyBhbiBpZGVudGljYWwgY29weSDigJQga2VlcCBib3RoIGluIHN5bmMsIGFuZCBidW1wIENBQ0hFCiAgIG9uIGV2ZXJ5IHJlbGVhc2Ugc28gbm8gcGhvbmUga2VlcHMgc2VydmluZyBhbiBvbGQgdmVyc2lvbi4gKi8KdmFyIENBQ0hFID0gImhhbGEtY2hhdC12Ni12aWRlb2dpZnRzIjsKdmFyIENPUkUgPSBbCiAgIi4vYXNzZXRzL2ljb24tMTkyLnBuZyIsCiAgIi4vYXNzZXRzL2ljb24tNTEyLnBuZyIsCiAgIi4vYXNzZXRzL2ljb24tbWFza2FibGUtNTEyLnBuZyIsCiAgIi4vYXNzZXRzL2FwcGxlLXRvdWNoLWljb24ucG5nIiwKICAiLi9hc3NldHMvbWFuaWZlc3Qud2VibWFuaWZlc3QiCl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsKICAgICAgLyogY2FjaGU6InJlbG9hZCIg4oCUIG5ldmVyIHByZWNhY2hlIGZyb20gdGhlIGJyb3dzZXIgSFRUUCBjYWNoZSAqLwogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoQ09SRS5tYXAoZnVuY3Rpb24gKHUpIHsKICAgICAgICByZXR1cm4gYy5hZGQobmV3IFJlcXVlc3QodSwgeyBjYWNoZTogInJlbG9hZCIgfSkpLmNhdGNoKGZ1bmN0aW9uICgpIHt9KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgICAgIC5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5tYXAoZnVuY3Rpb24gKGspIHsKICAgICAgICByZXR1cm4gayA9PT0gQ0FDSEUgPyBudWxsIDogY2FjaGVzLmRlbGV0ZShrKTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCBmdW5jdGlvbiAoZSkgewogIHZhciByZXEgPSBlLnJlcXVlc3Q7CiAgaWYgKHJlcS5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgdmFyIHVybCA9IG5ldyBVUkwocmVxLnVybCk7CiAgLyogTGl2ZSBzZXJ2ZXIgLyBzb2NrZXRzIC8gZm9udHM6IGFsd2F5cyBzdHJhaWdodCB0byB0aGUgbmV0d29yay4gKi8KICBpZiAodXJsLm9yaWdpbiAhPT0gc2VsZi5sb2NhdGlvbi5vcmlnaW4pIHJldHVybjsKCiAgdmFyIGlzUGFnZSA9IHJlcS5tb2RlID09PSAibmF2aWdhdGUiIHx8CiAgICB1cmwucGF0aG5hbWUgPT09ICIvIiB8fCAvXC9pbmRleFwuaHRtbCQvLnRlc3QodXJsLnBhdGhuYW1lKSB8fAogICAgL1wvJC8udGVzdCh1cmwucGF0aG5hbWUpOwoKICAvKiBQYWdlIGxvYWRzOiBuZXR3b3JrIGZpcnN0LCBieXBhc3NpbmcgdGhlIEhUVFAgY2FjaGUgdG9vLCBzbyBhIG5ldwogICAgIHJlbGVhc2UgaXMgbmV2ZXIgbWFza2VkIGJ5IGEgc2F2ZWQgb2xkIGluZGV4Lmh0bWwuIFRoZSBmcmVzaCBjb3B5IGlzCiAgICAga2VwdCBvbmx5IGFzIGFuIG9mZmxpbmUgZmFsbGJhY2suICovCiAgaWYgKGlzUGFnZSkgewogICAgZS5yZXNwb25kV2l0aCgKICAgICAgZmV0Y2gocmVxLnVybCwgeyBjYWNoZTogIm5vLXN0b3JlIiwgY3JlZGVudGlhbHM6ICJzYW1lLW9yaWdpbiIgfSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIHsKICAgICAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgeyBjLnB1dCgiLi9pbmRleC5odG1sIiwgY29weSk7IH0pOwogICAgICAgIH0KICAgICAgICByZXR1cm4gcmVzOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7CiAgICAgICAgcmV0dXJuIGNhY2hlcy5tYXRjaCgiLi9pbmRleC5odG1sIikudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgICAgICByZXR1cm4gaGl0IHx8IGNhY2hlcy5tYXRjaCgiLi8iKTsKICAgICAgICB9KTsKICAgICAgfSkKICAgICk7CiAgICByZXR1cm47CiAgfQoKICAvKiBTYW1lLW9yaWdpbiBhc3NldHMgKGljb25zLCBtYW5pZmVzdCwgaW1hZ2VzKTogY2FjaGUgZmlyc3QsIHRoZW4KICAgICBuZXR3b3JrIChhbmQgcmVtZW1iZXIgaXQpLiBUaGUgY2FjaGUgbmFtZSBpcyBidW1wZWQgZXZlcnkgcmVsZWFzZSwKICAgICBzbyBzdGFsZSBhc3NldHMgYXJlIHB1cmdlZCBvbiBhY3RpdmF0ZS4gKi8KICBlLnJlc3BvbmRXaXRoKAogICAgY2FjaGVzLm1hdGNoKHJlcSkudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgIGlmIChoaXQpIHJldHVybiBoaXQ7CiAgICAgIHJldHVybiBmZXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsgYy5wdXQocmVxLCBjb3B5KTsgfSk7CiAgICAgICAgfQogICAgICAgIHJldHVybiByZXM7CiAgICAgIH0pOwogICAgfSkKICApOwp9KTsK is an identical copy) to publish there. Only attempted on the live GitHub Pages host
        so preview iframes stay clean. */
     /* Build stamp + one forced reload when a new build replaces an old cached one */
-    window.HALA_BUILD = "20261220-profile3";
+    window.HALA_BUILD = "20261220-balance-sync";
     try{
       var prevBuild = localStorage.getItem("hala-build");
       if(prevBuild && prevBuild !== window.HALA_BUILD && !sessionStorage.getItem("hala-build-reloaded")){
@@ -31107,5 +31152,14 @@ body.hala-profile-clean #viewProfile .aa-btns button{min-height:48px;width:100%}
   window.HALA_PROFILE_CLEAN=sync;
 })();
 </script>
+<style id="hala-balance-full-css">
+/* رصيد بمليارات بينعرض كاملاً بلا قصّ: الرقم ما بينختصر ولا بينقطع */
+.coins,.lh-coins{max-width:100%;white-space:nowrap;overflow:visible}
+#coinCount,#lobbyCoins{white-space:nowrap;font-variant-numeric:tabular-nums}
+.brand-row{flex-wrap:wrap}
+.brand-row .coins{flex:0 1 auto;min-width:0}
+@media (max-width:430px){.brand-row .coins{font-size:12.5px;padding:6px 8px}.lh-coins{font-size:11.5px;padding:5px 7px}}
+#statCoins,#sheetCoins,#shopCoins{white-space:normal;overflow-wrap:anywhere}
+</style>
 </body>
 </html>
