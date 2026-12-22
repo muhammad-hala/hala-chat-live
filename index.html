@@ -33741,23 +33741,102 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
 </script>
 <script>
 /* Maintenance mode banner + client-side money block (2026-12-22).
-   Polls the server; only activates when the server says maintenance is on.
-   While on: fixed Arabic banner, and money POSTs are refused locally with
-   the same message, so nothing is debited. Reads/chat/voice untouched. */
+   Forced on until the new server explicitly reports maintenance:false.
+   While on: fixed banner, money POSTs refused locally, AND money/game
+   execution buttons are visibly disabled with a capture-phase click block,
+   so panels/games cannot even be operated from this frontend.
+   Reads/chat/voice/room entry untouched. Server-side block still requires
+   the new server publish (not done here). */
 (function(){
   var API='https://hala-chat-server-production.up.railway.app';
-  var on=true, banner=document.getElementById('halaMaintenanceBanner'); /* forced until new server explicitly reports off */
+  var on=true, banner=document.getElementById('halaMaintenanceBanner');
   var MONEY=/\/(gifts\/send|topup\/(request|approve)|agent\/charge|purchase|account\/(purchase|state|coin-log)|store\/(purchase|vip|activate)|vip\/purchase|inventory\/buy|envelope\/(create|claim)|rewards\/claim|contest\/claim|mini\/play|casino\/|ledger$|levels\/xp|auth\/register)/;
   var MSG='🛠 وضع صيانة مؤقت: الهدايا والشحن والشراء والألعاب موقوفة لحماية رصيدك، ورصيدك محفوظ متل ما هو.';
+  /* Execution controls: matched by visible Arabic text or id/class/data attrs.
+     Chat send / back / close / login are deliberately NOT matched. */
+  var TEXT_RE=/(إرسال الهدية|ارسل هدية|أرسل هدية|إهداء|هدايا|هدية|شحن|اشحن|شراء|اشتري|اشترِ|تأكيد الشراء|تأكيد الدفع|دفع|ألعاب|العاب|العب|لعب|راهن|رهان|كازينو|روليت|سلوتس|بلاك جاك|باكارات|نرد|كراش|ألغام|بلينكو|تينباتي|مطر الهدايا|جواهر|برج حلا|سباق نسور|مزاد|ذاكرة الجواهر|توقيت الملك|عجلة الحظ|مغلف أحمر|مكافأة|اشتراك VIP|تفعيل VIP|ترقية VIP|اسحب|سحب الأرباح|زايد|مزايدة|ابدأ اللعبة|جولة جديدة|متجر|إطارات|دخوليات)/i;
+  var ATTR_RE=/(gift|topup|recharge|casino|game|store|purchase|envelope|reward|wheel|vip|bet|slots|roulette|jackpot|baccarat|blackjack|dice|crash|mines|plinko|teenpatti|auction|tower|eagles|jewels)/i;
+  var SAFE_RE=/^(رجوع|إغلاق|اغلاق|إلغاء|الغاء|دخول|تسجيل الدخول|إرسال|ارسل|بحث|تحديث|×|✕)$/;
+  var toast=null, toastTimer=null;
+  function showToast(){
+    if(!toast){
+      toast=document.createElement('div');
+      toast.id='halaMaintenanceToast'; toast.setAttribute('role','alert');
+      toast.style.cssText='position:fixed;left:12px;right:12px;bottom:84px;z-index:2147483647;background:#3b0764;color:#fff;font:700 14px/1.6 system-ui,sans-serif;text-align:center;padding:12px 14px;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.5);display:none';
+      toast.textContent=MSG;
+      document.body.appendChild(toast);
+    }
+    toast.style.display='block';
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toast.style.display='none';},2600);
+  }
+  function isMoneyControl(el){
+    if(!el||el===banner||el.id==='halaMaintenanceBanner'||el.id==='halaMaintenanceToast')return false;
+    var text=(el.innerText||el.textContent||el.value||'').replace(/\s+/g,' ').trim();
+    if(SAFE_RE.test(text))return false;
+    if(TEXT_RE.test(text))return true;
+    var attrs=[el.id||'',el.className&&el.className.baseVal!==undefined?el.className.baseVal:(el.className||'')];
+    if(el.dataset)for(var k in el.dataset)attrs.push(k+'='+el.dataset[k]);
+    var href=el.getAttribute&&el.getAttribute('href');
+    if(href)attrs.push(href);
+    return ATTR_RE.test(attrs.join(' '));
+  }
+  function scan(){
+    var els=document.querySelectorAll('button,a,input[type="button"],input[type="submit"],[role="button"],[data-me-go],[data-vx-go],[onclick]');
+    for(var i=0;i<els.length;i++){
+      var el=els[i];
+      if(on&&isMoneyControl(el)){
+        if(!el.dataset.halaMaintDisabled){
+          el.dataset.halaMaintDisabled='1';
+          el.dataset.halaMaintWasDisabled=el.disabled?'1':'';
+          el.classList.add('hala-maint-disabled');
+          el.setAttribute('aria-disabled','true');
+          el.setAttribute('title',MSG);
+          if('disabled' in el)el.disabled=true;
+        }
+      }else if(!on&&el.dataset&&el.dataset.halaMaintDisabled){
+        delete el.dataset.halaMaintDisabled;
+        el.classList.remove('hala-maint-disabled');
+        el.removeAttribute('aria-disabled');
+        if('disabled' in el)el.disabled=el.dataset.halaMaintWasDisabled==='1';
+        delete el.dataset.halaMaintWasDisabled;
+      }
+    }
+  }
   function show(){
     if(!banner)banner=document.getElementById('halaMaintenanceBanner');
     if(banner){banner.style.display=on?'block':'none';banner.style.visibility=on?'visible':'hidden';}
     document.body.style.paddingTop=on?'64px':'';
+    scan();
   }
+  /* Capture-phase block: fires before any app handler, even for controls
+     added after the last scan or re-enabled by app code. */
+  function blockEvent(e){
+    if(!on)return;
+    var t=e.target;
+    var el=t&&t.closest?t.closest('button,a,input[type="button"],input[type="submit"],[role="button"],[data-me-go],[data-vx-go],[onclick]'):null;
+    if(el&&isMoneyControl(el)){
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      show(); showToast();
+      return false;
+    }
+  }
+  document.addEventListener('click',blockEvent,true);
+  document.addEventListener('touchend',blockEvent,true);
+  document.addEventListener('submit',function(e){
+    if(on&&isMoneyControl(e.target)){e.preventDefault();e.stopPropagation();showToast();}
+  },true);
+  var style=document.createElement('style');
+  style.textContent='.hala-maint-disabled{opacity:.42!important;filter:grayscale(.75)!important;cursor:not-allowed!important;box-shadow:inset 0 0 0 2px rgba(220,38,38,.85)!important;text-decoration:line-through!important}';
+  document.head.appendChild(style);
+  if(window.MutationObserver){
+    new MutationObserver(function(){if(on)scan();}).observe(document.documentElement,{childList:true,subtree:true});
+  }
+  setInterval(scan,1500);
   function check(){
     fetch(API+'/maintenance',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
       if(d&&d.ok===true&&d.maintenance===false)on=false; else if(d&&d.maintenance===true)on=true; show();
-    }).catch(function(){ /* server unreachable/old version: stay silent */ });
+    }).catch(function(){});
   }
   var origFetch=window.fetch;
   window.fetch=function(input,init){
@@ -33765,7 +33844,7 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
       var url=typeof input==='string'?input:(input&&input.url)||'';
       var method=((init&&init.method)||(input&&input.method)||'GET').toUpperCase();
       if(on&&method==='POST'&&url.indexOf(API)===0&&MONEY.test(url)){
-        show();
+        show(); showToast();
         return Promise.resolve(new Response(JSON.stringify({ok:false,error:'maintenance',message:MSG}),{status:503,headers:{'Content-Type':'application/json'}}));
       }
     }catch(e){}
