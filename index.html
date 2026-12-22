@@ -5441,7 +5441,7 @@
 </style>
 </head>
 <body style="padding-top:64px">
-<div id="halaMaintenanceBanner" role="alert" style="position:fixed;top:0;left:0;right:0;z-index:2147483647;display:block;visibility:visible;opacity:1;background:linear-gradient(90deg,#3b0764,#7c2d12);color:#fff;font:700 14px/1.5 system-ui,sans-serif;text-align:center;padding:10px 14px;box-shadow:0 2px 14px rgba(0,0,0,.5)">🛠 وضع صيانة مؤقت: الهدايا والشحن والشراء والألعاب وعجلة الحظ ومهام المكافآت موقوفة لحماية رصيدك، ورصيدك محفوظ متل ما هو.</div>
+<div id="halaMaintenanceBanner" role="alert" style="position:fixed;top:0;left:0;right:0;z-index:2147483647;display:block;visibility:visible;opacity:1;background:linear-gradient(90deg,#3b0764,#7c2d12);color:#fff;font:700 14px/1.5 system-ui,sans-serif;text-align:center;padding:10px 14px;box-shadow:0 2px 14px rgba(0,0,0,.5)">🛠 وضع صيانة مؤقت: الهدايا والشحن والشراء والألعاب وعجلة الحظ ومهام المكافآت والتسجيل اليومي ومعركة PK وأسئلة الغرفة والصندوق والمسابقة موقوفة لحماية رصيدك، ورصيدك محفوظ متل ما هو.</div>
 
 <!-- ============ LOBBY ============ -->
 <main class="lobby" id="lobby">
@@ -33751,11 +33751,11 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
   var API='https://hala-chat-server-production.up.railway.app';
   var on=true, banner=document.getElementById('halaMaintenanceBanner');
   var MONEY=/\/(gifts\/send|topup\/(request|approve)|agent\/charge|purchase|account\/(purchase|state|coin-log)|store\/(purchase|vip|activate)|vip\/purchase|inventory\/buy|envelope\/(create|claim)|rewards\/claim|contest\/claim|mini\/play|casino\/|ledger$|levels\/xp|auth\/register)/;
-  var MSG='🛠 وضع صيانة مؤقت: الهدايا والشحن والشراء والألعاب وعجلة الحظ ومهام المكافآت موقوفة لحماية رصيدك، ورصيدك محفوظ متل ما هو.';
+  var MSG='🛠 وضع صيانة مؤقت: الهدايا والشحن والشراء والألعاب وعجلة الحظ ومهام المكافآت والتسجيل اليومي ومعركة PK وأسئلة الغرفة والصندوق والمسابقة موقوفة لحماية رصيدك، ورصيدك محفوظ متل ما هو.';
   /* Execution controls: matched by visible Arabic text or id/class/data attrs.
      Chat send / back / close / login are deliberately NOT matched. */
-  var TEXT_RE=/(إرسال الهدية|ارسل هدية|أرسل هدية|إهداء|هدايا|هدية|شحن|اشحن|شراء|اشتري|اشترِ|تأكيد الشراء|تأكيد الدفع|دفع|ألعاب|العاب|العب|لعب|راهن|رهان|كازينو|روليت|سلوتس|بلاك جاك|باكارات|نرد|كراش|ألغام|بلينكو|تينباتي|مطر الهدايا|جواهر|برج حلا|سباق نسور|مزاد|ذاكرة الجواهر|توقيت الملك|عجلة الحظ|مغلف أحمر|مكافأة|اشتراك VIP|تفعيل VIP|ترقية VIP|اسحب|سحب الأرباح|زايد|مزايدة|ابدأ اللعبة|جولة جديدة|متجر|إطارات|دخوليات|لفّ العجلة|لف العجلة|المهام والحظ|المهام اليومية|مركز المهام|مهام المكافآت|اجمع \+|اجمع المكافأة|استلم|استلام|انجمعت|اقبض|افتح المغلف)/i;
-  var ATTR_RE=/(gift|topup|recharge|casino|game|store|purchase|envelope|reward|wheel|vip|bet|slots|roulette|jackpot|baccarat|blackjack|dice|crash|mines|plinko|teenpatti|auction|tower|eagles|jewels|spin|task|claim|quiz|contest)/i;
+  var TEXT_RE=/(إرسال الهدية|ارسل هدية|أرسل هدية|إهداء|هدايا|هدية|شحن|اشحن|شراء|اشتري|اشترِ|تأكيد الشراء|تأكيد الدفع|دفع|ألعاب|العاب|العب|لعب|راهن|رهان|كازينو|روليت|سلوتس|بلاك جاك|باكارات|نرد|كراش|ألغام|بلينكو|تينباتي|مطر الهدايا|جواهر|برج حلا|سباق نسور|مزاد|ذاكرة الجواهر|توقيت الملك|عجلة الحظ|مغلف أحمر|مكافأة|اشتراك VIP|تفعيل VIP|ترقية VIP|اسحب|سحب الأرباح|زايد|مزايدة|ابدأ اللعبة|جولة جديدة|متجر|إطارات|دخوليات|لفّ العجلة|لف العجلة|المهام والحظ|المهام اليومية|مركز المهام|مهام المكافآت|اجمع \+|اجمع المكافأة|استلم|استلام|انجمعت|اقبض|افتح المغلف|سجّل دخول اليوم|سجل دخول اليوم|معركة PK|تحدي أسئلة|أسئلة الغرفة|افتح الصندوق|انأخد الصندوق|صندوق فعالية حلا|مسابقة|جائزة المسابقة|انستلمت الجائزة)/i;
+  var ATTR_RE=/(gift|topup|recharge|casino|game|store|purchase|envelope|reward|wheel|vip|bet|slots|roulette|jackpot|baccarat|blackjack|dice|crash|mines|plinko|teenpatti|auction|tower|eagles|jewels|spin|task|claim|quiz|contest|pk|signin|checkin|bizsignin)/i;
   var SAFE_RE=/^(رجوع|إغلاق|اغلاق|إلغاء|الغاء|دخول|تسجيل الدخول|إرسال|ارسل|بحث|تحديث|×|✕)$/;
   var toast=null, toastTimer=null;
   function showToast(){
@@ -33772,7 +33772,9 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
   }
   function isMoneyControl(el){
     if(!el||el===banner||el.id==='halaMaintenanceBanner'||el.id==='halaMaintenanceToast')return false;
-    if(el.id==='spinBtn'||(el.closest&&el.closest('#tasksList,.task-row,.wheel-wrap,#wheel')))return true;
+    if(el.id==='pkCancel')return false;
+    if(el.id==='spinBtn'||el.id==='pkBtn'||el.id==='quizNextBtn'||(el.closest&&el.closest('#tasksList,.task-row,.wheel-wrap,#wheel,#bizSignin,#bizHost,#pkPickList,#pkOverlay,#gameQuiz,#quizOpts,#eventsList,#rechargeBoxes,.quiz-opt,.vx-box')))return true;
+    if(el.dataset&&(el.dataset.miniGame==='quiz'||el.dataset.game==='quiz'||el.dataset.ev||el.dataset.contest))return true;
     var text=(el.innerText||el.textContent||el.value||'').replace(/\s+/g,' ').trim();
     if(SAFE_RE.test(text))return false;
     if(TEXT_RE.test(text))return true;
@@ -33828,7 +33830,7 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
     if(on&&isMoneyControl(e.target)){e.preventDefault();e.stopPropagation();showToast();}
   },true);
   var style=document.createElement('style');
-  style.textContent='#wheel,.wheel-wrap .wheel{opacity:.42!important;filter:grayscale(.75)!important;pointer-events:none!important}#tasksList .task-row{opacity:.75}.hala-maint-disabled{opacity:.42!important;filter:grayscale(.75)!important;cursor:not-allowed!important;box-shadow:inset 0 0 0 2px rgba(220,38,38,.85)!important;text-decoration:line-through!important}';
+  style.textContent='#wheel,.wheel-wrap .wheel{opacity:.42!important;filter:grayscale(.75)!important;pointer-events:none!important}#tasksList .task-row,#bizSignin,#bizHost,#gameQuiz,#eventsList .event-card,#rechargeBoxes .vx-box{opacity:.75}.hala-maint-disabled{opacity:.42!important;filter:grayscale(.75)!important;cursor:not-allowed!important;box-shadow:inset 0 0 0 2px rgba(220,38,38,.85)!important;text-decoration:line-through!important}';
   document.head.appendChild(style);
   if(window.MutationObserver){
     new MutationObserver(function(){if(on)scan();}).observe(document.documentElement,{childList:true,subtree:true});
