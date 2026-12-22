@@ -5440,7 +5440,8 @@
 #viewVip .vx-body small,#viewVip .sound-hint{color:rgba(255,255,255,.75)!important}
 </style>
 </head>
-<body>
+<body style="padding-top:64px">
+<div id="halaMaintenanceBanner" role="alert" style="position:fixed;top:0;left:0;right:0;z-index:2147483647;display:block;visibility:visible;opacity:1;background:linear-gradient(90deg,#3b0764,#7c2d12);color:#fff;font:700 14px/1.5 system-ui,sans-serif;text-align:center;padding:10px 14px;box-shadow:0 2px 14px rgba(0,0,0,.5)">🛠 وضع صيانة مؤقت: الهدايا والشحن والشراء والألعاب موقوفة لحماية رصيدك، ورصيدك محفوظ متل ما هو.</div>
 
 <!-- ============ LOBBY ============ -->
 <main class="lobby" id="lobby">
@@ -33745,21 +33746,17 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
    the same message, so nothing is debited. Reads/chat/voice untouched. */
 (function(){
   var API='https://hala-chat-server-production.up.railway.app';
-  var on=true, banner=null; /* forced until server /maintenance reports off */
+  var on=true, banner=document.getElementById('halaMaintenanceBanner'); /* forced until new server explicitly reports off */
   var MONEY=/\/(gifts\/send|topup\/(request|approve)|agent\/charge|purchase|account\/(purchase|state|coin-log)|store\/(purchase|vip|activate)|vip\/purchase|inventory\/buy|envelope\/(create|claim)|rewards\/claim|contest\/claim|mini\/play|casino\/|ledger$|levels\/xp|auth\/register)/;
   var MSG='🛠 وضع صيانة مؤقت: الهدايا والشحن والشراء والألعاب موقوفة لحماية رصيدك، ورصيدك محفوظ متل ما هو.';
   function show(){
-    if(banner){banner.style.display=on?'block':'none';return;}
-    if(!on)return;
-    banner=document.createElement('div');
-    banner.id='halaMaintenanceBanner';
-    banner.textContent=MSG;
-    banner.setAttribute('style','position:fixed;top:0;left:0;right:0;z-index:99999;background:linear-gradient(90deg,#3b0764,#7c2d12);color:#fff;font:700 14px/1.5 system-ui,sans-serif;text-align:center;padding:10px 14px;box-shadow:0 2px 14px rgba(0,0,0,.5)');
-    document.body.appendChild(banner);
+    if(!banner)banner=document.getElementById('halaMaintenanceBanner');
+    if(banner){banner.style.display=on?'block':'none';banner.style.visibility=on?'visible':'hidden';}
+    document.body.style.paddingTop=on?'64px':'';
   }
   function check(){
     fetch(API+'/maintenance',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
-      on=!!(d&&d.maintenance); show();
+      if(d&&d.ok===true&&d.maintenance===false)on=false; else if(d&&d.maintenance===true)on=true; show();
     }).catch(function(){ /* server unreachable/old version: stay silent */ });
   }
   var origFetch=window.fetch;
@@ -33774,7 +33771,7 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
     }catch(e){}
     return origFetch.apply(this,arguments);
   };
-  check(); setInterval(check,60000);
+  show(); check(); setInterval(check,60000);
 })();
 </script>
 </html>
