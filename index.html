@@ -5907,7 +5907,7 @@
       <div class="bet-row" id="gameBetRow">
         <span class="tlabel">رهانك:</span>
         <button class="bet-chip" type="button" data-bet="100">100 🪙</button>
-        <button class="bet-chip on" type="button" data-bet="500">500 🪙</button>
+        <button class="bet-chip" type="button" data-bet="500">500 🪙</button>
         <button class="bet-chip" type="button" data-bet="1000">1,000 🪙</button>
         <button class="bet-chip" type="button" data-bet="2500">2,500 🪙</button>
         <button class="bet-chip" type="button" data-bet="5000">5,000 🪙</button>
@@ -32276,7 +32276,7 @@ body.hala-profile-clean #viewProfile .aa-btns button{min-height:48px;width:100%}
  var SERVER="https://hala-chat-server-production.up.railway.app";
  var BETS=[100,500,1000,2500,5000,10000,25000,50000,100000];
  var INFO={
-  "gift-rain":{icon:"🌧️",name:"مطر الهدايا",desc:"ادفع رهان الدخول، و٣٠ قطعة بتنزل خلال ٢٠ ثانية — اضغط كل قطعة قبل ما توصل للأرض واجمع قيمتها.",play:"ابدأ المطر 🌧️",bet:1000,bets:[1000,5000,10000,25000,50000,100000],grad:"linear-gradient(160deg,#831843,#db2777 55%,#f59e0b)",
+  "gift-rain":{icon:"🌧️",name:"مطر الهدايا",desc:"ادفع رهان الدخول، و٣٠ قطعة بتنزل خلال ٢٠ ثانية — اضغط كل قطعة قبل ما توصل للأرض واجمع قيمتها.",play:"ابدأ المطر 🌧️",bet:100,bets:[100,500,1000,5000,10000,25000,50000,100000],grad:"linear-gradient(160deg,#831843,#db2777 55%,#f59e0b)",
    help:"<h3>🌧️ مطر الهدايا — الشرح</h3>رهان الدخول بينخصم فوراً. لمدة ٢٠ ثانية تسقط ٣٠ قطعة، اضغط القطعة لتجمعها وكل قطعة مرة وحدة، واللي يوصل للأرض يختفي.<br>✦ عملة ذهبية صغيرة ×١٤، قيمة كل وحدة ٣٪ من رهان الدخول<br>★ عملة ذهبية كبيرة ×٩، قيمة كل وحدة ٦٪<br>🎁 هدية ×٥، قيمة كل وحدة ١٠٪<br>◆ ماسة ×١، قيمتها ٢٠٪<br>♛ تاج ×١، قيمته ٣٥٪<br>النسب هي القيم الأساسية. بجولات الفوز ترتفع قيمة القطع وتبطأ، وبجولات الخسارة تنخفض وتسرع. أقصى ما يمكن جمعه = رهان الدخول × مضاعف الفوز الأقصى (افتراضياً ×3). القيمة الظاهرة على القطعة هي اللي تنضاف فعلياً ما لم توصل سقف الربح. النتيجة والرصيد بينحسما بالخادم."},
   "jewels":{icon:"💎",name:"جواهر",desc:"دوّر بكرات الجواهر والحروف وطابِق ٣ رموز على خط من ٨ خطوط. النجمة ⭐ وايلد، والمضاعف الفعّال ×1 أو ×2 أو ×10 بيضرب مجموع ربح الخطوط.",play:"دوّر 💎",bet:100,bets:[100,500,1000,2500,5000,10000,25000,50000,100000],grad:"linear-gradient(160deg,#082f49,#0369a1 55%,#7c3aed)",
    help:"<h3>💎 جواهر — الشرح</h3>الرهان بينخصم فوراً عند «دوّر». الشبكة ٣×٣ وفيها ٨ خطوط فوز: الصفوف الثلاثة والأعمدة الثلاثة والقطرين. ثلاثة رموز متطابقة على خط تربح، ويمكن الربح من أكثر من خط وتتجمع الأرباح وخط الفوز يضاء. النجمة ⭐ وايلد تبدّل أي رمز.<br>جدول الربح لثلاثة رموز على خط: 💎 ماسة ×50 · ياقوت أحمر ×15 · زمرد أخضر ×10 · جمشت بنفسجي ×8 · ياقوت أزرق ×5 · A ×4 · K ×3 · Q ×2 · J ×1 من رهانك الكلي.<br>عمود المضاعفات على الطرف يدور مع البكرات، والمضاعف الأوسط الموسوم «الفعّال» يضرب مجموع ربح الخطوط: ×1 بنسبة ٧٥٪، ×2 بنسبة ٢٠٪، ×10 بنسبة ٥٪. سقف مضاعف الفوز افتراضياً ×100. بلا خط فوز تخسر الرهان. النتيجة والرصيد بينحسما بالخادم."},
@@ -32569,6 +32569,99 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
     var s=document.getElementById("cupPeriodSub"); if(!s)return;
     var p=b.getAttribute("data-cup-period");
     s.textContent="كأس التطبيق "+(p==="daily"?"اليوم":p==="monthly"?"هالشهر":"هالأسبوع")+" — الأشخاص اندعموا"; });
+})();
+</script>
+
+<!-- Games audit stage1+2 2026-12-30 -->
+<style id="halaGamesAudit12">
+#hogBoard{width:min(94vw,520px);box-sizing:border-box}
+.hog-ludo{width:100%;aspect-ratio:1;grid-template-rows:repeat(15,minmax(0,1fr));box-sizing:border-box}
+.hog-cell{min-width:0;min-height:0;overflow:hidden}
+.hog-piece{width:78%;height:auto;aspect-ratio:1;flex:0 0 auto}
+#hogOverlay .hog-head{position:sticky;top:0;z-index:6;background:rgba(8,6,24,.97);padding:6px 0}
+#hogActions{position:sticky;bottom:0;z-index:6;background:rgba(8,6,24,.97);padding:8px 0}
+#hogClose,#hogLeave,#hogCopy{position:relative;z-index:7;pointer-events:auto}
+/* wrap help/desc lines, one-line titles */
+.hcg-desc,.hf-desc,.ht-desc,.game-desc,.games-desc,[class*="desc"]{white-space:normal!important;overflow-wrap:anywhere}
+#hcgTitle,#hfTitle,#htTitle,.hcg-title,.hf-title,.ht-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(15px,4.6vw,20px)!important;max-width:52vw}
+.hala-paytable{margin:8px auto;max-width:560px;background:rgba(20,16,48,.75);border:1px solid rgba(255,217,122,.45);border-radius:14px;padding:9px 12px;color:#ffe9b8;font-size:13px;line-height:1.9;text-align:center;direction:rtl}
+.hala-paytable b{color:#ffd97a}
+.hala-mult{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.hala-bal-unified{font-weight:900;color:#ffd97a}
+button[data-bet="100000"],button[data-hcg-bet="100000"]{opacity:.75}
+</style>
+<script>
+(function(){
+ if(window.__halaGamesAudit12)return;window.__halaGamesAudit12=1;
+ function balText(){var els=document.querySelectorAll('.coins-val,#coinsVal,.balance-val');for(var i=0;i<els.length;i++){var t=(els[i].textContent||'').trim();if(t&&t!=='—')return t;}return '—';}
+ function fmtN(n){return Number(n).toLocaleString('en-US');}
+ function balNum(){var t=balText().replace(/[^0-9]/g,'');return t?Number(t):null;}
+ /* unified balance: mirror main balance into game balance spots + hog */
+ function syncBal(){var t=balText();
+   document.querySelectorAll('#hcgBal,#hfBal,#htBal,.hcg-bal,.hf-bal,.ht-bal').forEach(function(e){if(e.textContent.trim()!==t)e.textContent=t;});
+   var hog=document.getElementById('hogStatus');
+   /* remove duplicate trailing — balance in jewels */
+   document.querySelectorAll('#halaFour .hf-bal-dup').forEach(function(e){e.remove();});
+ }
+ setInterval(syncBal,1200);
+ /* paytables visible on game screen */
+ var PAY={
+  'مطر الهدايا':'جدول الربح: عملة صغيرة <span class="hala-mult">3%</span> · كبيرة <span class="hala-mult">6%</span> · هدية <span class="hala-mult">10%</span> · ماسة <span class="hala-mult">20%</span> · تاج <span class="hala-mult">35%</span> من الرهان · السقف <span class="hala-mult">×3</span>',
+  'جواهر':'جدول الربح: 💎 <span class="hala-mult">×50</span> · أحمر <span class="hala-mult">×15</span> · أخضر <span class="hala-mult">×10</span> · بنفسجي <span class="hala-mult">×8</span> · أزرق <span class="hala-mult">×5</span> · A <span class="hala-mult">×4</span> · K <span class="hala-mult">×3</span> · Q <span class="hala-mult">×2</span> · J <span class="hala-mult">×1</span> · المضاعف: <span class="hala-mult">×1 (75%) · ×2 (20%) · ×10 (5%)</span> · دوران سريع بيخصم رهان جديد كل مرة',
+  'سلوتس':'جدول الربح: ٣ متطابقة على الخط بتربح حسب الرمز، والأقوى 7️⃣/💎. الرهان بينخصم مرة وحدة بعد التأكيد.',
+  'الجاك بوت':'جدول الربح: ٣ تيجان <span class="hala-mult">×500</span> مضاعف ثابت، مو صندوق متراكم.',
+  'ألغام':'سلّم المضاعفات: جوهرة <span class="hala-mult">×1.18</span> · ٢ <span class="hala-mult">×1.50</span> · ٣ <span class="hala-mult">×1.91</span> · ٥ <span class="hala-mult">×3.19</span> · البدء بيخصم قبل لمس الخانات، واسحب إيمت ما بدك',
+  'فيري':'نصف القطاعات تقريباً <span class="hala-mult">×0</span> (خسارة) قبل ما تراهن · القطاعات الرابحة حتى <span class="hala-mult">×10</span>',
+  'نسور':'الربح: الفائز <span class="hala-mult">×4</span> · أول اتنين <span class="hala-mult">×2</span> · أول تلاتة <span class="hala-mult">×1.5</span> · ترتيب دقيق <span class="hala-mult">×10</span>',
+  'كراش':'الهدف الافتراضي <span class="hala-mult">×2</span> — الصاروخ ممكن ينفجر قبل ما يوصل، وساعتها بتخسر الرهان كله'
+ };
+ function paytable(){
+   [['hcgTitle','halaCoinGames'],['hfTitle','halaFour'],['htTitle','halaThree']].forEach(function(pair){
+     var title=document.getElementById(pair[0]),host=document.getElementById(pair[1]);if(!title||!host)return;
+     var name=title.textContent||'',key=null;
+     Object.keys(PAY).forEach(function(k){if(name.indexOf(k)>=0)key=k;});
+     var old=host.querySelector('.hala-paytable');
+     if(!key){if(old)old.remove();return;}
+     if(!old){old=document.createElement('div');old.className='hala-paytable';var anchor=title.closest('div');(anchor&&anchor.parentNode?anchor.parentNode:host).insertBefore(old,anchor?anchor.nextSibling:host.firstChild);}
+     if(old.dataset.k!==key){old.dataset.k=key;old.innerHTML='<b>💰 الربح والاحتمالات</b><br>'+PAY[key];}
+   });
+ }
+ setInterval(paytable,900);
+ /* bet confirmation guard for play buttons lacking it (room mini + old game + fast spin) */
+ var armed={};
+ document.addEventListener('click',function(ev){
+   var btn=ev.target.closest&&ev.target.closest('button');if(!btn||btn.disabled)return;
+   /* ludo/chess close frees table */
+   if(btn.id==='hogClose'){
+     var leave=document.getElementById('hogLeave');
+     var title=(document.getElementById('hogTitle')||{}).textContent||'';
+     if(leave&&/لودو|شطرنج/.test(title)){ev.preventDefault();ev.stopImmediatePropagation();leave.click();return;}
+   }
+   var need=null,amt=null;
+   if(btn.id==='hfFast'){need='دوران سريع جواهر';var bv=document.getElementById('hfBetVal');amt=bv?Number((bv.textContent||'').replace(/[^0-9]/g,'')):100;}
+   else if(btn.id==='diceRollBtn'||btn.id==='luckSpinBtn'||btn.id==='miniPlayBtn'){need=btn.textContent.trim();amt=btn.id==='luckSpinBtn'?400:500;}
+   else if(btn.id==='gamePlayBtn'){need='اللعبة';var on=document.querySelector('.bet-chip.on');amt=on?Number(on.dataset.bet):100;}
+   if(!need)return;
+   var key=btn.id+'|'+amt;
+   if(armed[key]&&Date.now()-armed[key]<8000){delete armed[key];return;}
+   ev.preventDefault();ev.stopImmediatePropagation();armed[key]=Date.now();
+   var bal=balNum();
+   alert('تأكيد الرهان: '+need+' بـ'+fmtN(amt)+' عملة'+(bal!==null?' · رصيدك '+fmtN(bal)+' ← بعد الرهان '+fmtN(bal-amt):'')+'.\nاضغط الزر مرة تانية للتأكيد، أو لا تضغط للإلغاء.');
+ },true);
+ /* defaults 100 + preselected warnings */
+ function defaults(){
+   var chip100=document.querySelector('.bet-chip[data-bet="100"]');
+   if(chip100&&!document.querySelector('.bet-chip.on'))chip100.classList.add('on');
+   document.querySelectorAll('button').forEach(function(b){
+     var t=b.textContent||'';
+     if(/100,?000/.test(t)&&b.closest('#halaCoinGames,#halaFour,#halaThree,#gamesPane'))b.title='رهان كبير — انتبه قبل الضغط';
+   });
+ }
+ setInterval(defaults,1500);
+ /* empty hog overlay after refresh */
+ var ov=document.getElementById('hogOverlay'),board=document.getElementById('hogBoard');
+ if(ov&&board&&!board.innerHTML.trim())ov.classList.add('hidden');
+ syncBal();paytable();defaults();
 })();
 </script>
 </body>
