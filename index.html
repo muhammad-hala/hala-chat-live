@@ -7763,6 +7763,7 @@
   }
   function persistLocalAccount(){
     if(!myRole) return;   // زائر لسا ما أنشأ حسابه: ما بينحفظ شي باسمه
+    if(!balanceKnown) return;   // قبل رد الخادم ما منكتب رصيداً محلياً فوق المحفوظ
     /* ما منكتب فوق نسخة جهاز أحدث بحالة أقدم — إلا إذا وقتها بالمستقبل
        (ساعة جهاز متقدمة)، فوقتها حالتنا المدموجة هي اللي بتنحفظ */
     if(localAccount && localAccount.updatedAt > accountUpdatedAt &&
@@ -7795,15 +7796,17 @@
        : localAccount.id === myAccountId)){
     /* نسخة الجهاز بتنقرأ بس إذا هي لحساب هالجهاز نفسه — حساب جديد ما
        بيورث رصيد محمد ولا اسمه ولا صورته أبداً */
-    coins = localAccount.coins; balanceKnown=true;
+    /* الرصيد مصدره الخادم بس: رصيد الجهاز القديم ما بينعرض أبداً
+       (كان ممكن يكون مضاعفاً من فرق قديم) — بيضل «—» حتى يرد الخادم.
+       الاسم والصورة بس بينقرأوا من الجهاز. الفرق المحلي القديم بينلغى:
+       العمليات المالية بتنحسم بالخادم، وفرق قديم فوق رصيد الخادم
+       هو اللي ضاعف الرقم بأول تحميل. */
+    coins = 0; balanceKnown = false;
     ME = localAccount.name;
     myPhoto = localAccount.photo;
     accountUpdatedAt = Math.min(localAccount.updatedAt, Date.now());
-    unsyncedCoinDelta = localAccount.pendingDelta || 0;
-    /* نسخة قديمة بلا سجل فروقات: رصيد الجهاز ممكن يحمل تغييرات لسا ما
-       وصلت للخادم، فأول دمج بياخد الأكبر بين الجهاز والخادم — الشحن
-       اللي نزل على الخادم (متل ٥٠ مليون) بيكسب دائماً إذا هو الأكبر */
-    carryLocalBalance = !localAccount.hasPendingDelta;
+    unsyncedCoinDelta = 0;
+    carryLocalBalance = false;
   } else {
     localAccount = null;
   }
@@ -7938,12 +7941,13 @@
     var serverAt = state ? parseAt(state.updatedAt) : 0;
     var gain = 0;
     if(!serverHas){
-      /* الخادم فاضي أو تصفّر بعد إعادة نشر: حالتك من الجهاز بتنزرع
-         عنده متل ما هي، وما منرجع للرصيد الابتدائي أبداً */
-      unsyncedCoinDelta = coins;
+      /* الخادم فاضي: ما منزرع رصيداً من الجهاز ولا منحوّل الرصيد كله
+         لفرق محلي (هاد اللي ضاعف الرقم لاحقاً) — بيضل «—» حتى يرد */
+      unsyncedCoinDelta = 0;
       carryLocalBalance = false;
       lastSyncedCoins = null; lastSyncedName = null; lastSyncedPhoto = null;
     } else {
+      balanceKnown = true;
       var externalDelta = lastSyncedCoins === null ? null : serverCoins - lastSyncedCoins;
       /* خادم رجّع الافتراضي كاملاً بعد ما كان عندك رصيد حقيقي مؤكد:
          هاد تصفير خادم مو شحن ولا صرف، وحالتك بتضل وبتنزرع من جديد */
@@ -7951,18 +7955,12 @@
         (!serverName || serverName === DEFAULT_NAME) && !serverPhoto &&
         coins !== DEFAULT_COINS && unsyncedCoinDelta === 0 && !carryLocalBalance &&
         lastSyncedCoins !== null && lastSyncedCoins !== DEFAULT_COINS;
-      if(serverReset){
-        unsyncedCoinDelta = coins - serverCoins;
-      } else if(lastSyncedCoins === null && serverCoins - coins > 1000000){
-        /* أول مزامنة موثوقة بعد تغيير آيدي/توكن قديم: رصيد الخادم
-           أكبر بكتير من المعروض (شحن أدمن متراكم)، فبينزل كاملاً
-           متل ما هو باللوحة، وفرق محلي قديم ما بيخصم منه شي */
+      if(lastSyncedCoins === null){
+        /* أول مزامنة: رصيد الخادم متل ما هو بالضبط، بلا أي فرق محلي
+           فوقه — مصدر واحد للرصيد بكل الشاشات من أول فتح */
         coins = serverCoins;
         unsyncedCoinDelta = 0;
-      } else if(carryLocalBalance && lastSyncedCoins === null){
-        /* أول دمج لنسخة جهاز قديمة بلا سجل فروقات: الأكبر بيكسب،
-           فشحن الخادم بينزل فوراً ورصيد جهاز أعلى ما بيضيع */
-        coins = Math.max(serverCoins, coins);
+      } else if(serverReset){
         unsyncedCoinDelta = coins - serverCoins;
       } else {
         coins = Math.max(0, serverCoins + unsyncedCoinDelta);
@@ -8028,9 +8026,11 @@
     if(accountDirty) scheduleAccountSave();
   }
   /* رصيد جاهز من الخادم (رد هدية أو اعتماد شحن): هو المرجع فوراً */
-  function adoptServerBalance(bal){ balanceKnown=true;
+  function adoptServerBalance(bal){
     var serverCoins = parseCoins(bal);
     if(serverCoins === null || !myRole) return false;
+    if(!balanceKnown){ unsyncedCoinDelta = 0; prevCoins = 0; coins = 0; }
+    balanceKnown = true;
     flushLocalCoinDelta();
     var gain = lastSyncedCoins === null
       ? Math.max(0, serverCoins - coins) : serverCoins - lastSyncedCoins;
@@ -8547,13 +8547,8 @@
     var rec;
     try{ rec = JSON.parse(e.newValue); }catch(err){ return; }
     if(!rec || !myRole || Number(rec.id) !== myAccountId || parseAt(rec.updatedAt) <= accountUpdatedAt) return;
-    var c = parseCoins(rec.coins);
-    if(c === null) return;
     var nameBefore = ME;
-    accountSyncGen++;
-    coins = c;
-    unsyncedCoinDelta = (typeof rec.pendingDelta === "number" && isFinite(rec.pendingDelta))
-      ? Math.floor(rec.pendingDelta) : 0;
+    /* الرصيد ما بيناخد من تبويب/جهاز تاني: الخادم مصدره الوحيد */
     ME = cleanName(rec.name) || ME;
     myPhoto = validPhoto(rec.photo) ? rec.photo : null;
     accountUpdatedAt = parseAt(rec.updatedAt);
@@ -8570,7 +8565,7 @@
       updateCoins();
     }finally{ adoptingAccount = false; }
     accountDirty = accountChanged();
-    scheduleAccountSave();
+    loadAccountState(true);
   });
 
   /* ---------- Sound engine ---------- */
@@ -16545,7 +16540,7 @@
     myId = id;
     myAuthToken = null; myTokenAccountId = 0;
     ME = name;
-    coins = DEFAULT_COINS;      // رصيد خاص بالحساب الجديد، منفصل عن رصيد محمد
+    coins = DEFAULT_COINS; balanceKnown = false;      // رصيد خاص بالحساب الجديد، منفصل عن رصيد محمد
     unsyncedCoinDelta = 0; carryLocalBalance = false;
     myPhoto = null;             // وصورة خاصة فيه بيختارها بنفسه
     localAccount = null;
@@ -16690,7 +16685,7 @@
         }
       });
     } else {
-      coins = DEFAULT_COINS;
+      coins = DEFAULT_COINS; balanceKnown = false;
       unsyncedCoinDelta = 0; carryLocalBalance = false;
       myPhoto = null;
       localAccount = null;
