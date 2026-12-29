@@ -7693,7 +7693,14 @@
     var t = $("toast"); t.textContent = msg; t.classList.add("show");
     clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
   }
-  function balanceDisp(){ return balanceKnown ? fmt(coins) : "—"; }
+  var displayCoins = null;   // قيمة العرض: تعيين من الخادم بس، ما بتنجمع محلياً أبداً
+  function setDisplayCoins(serverCoins){
+    var v = parseCoins(serverCoins);
+    if(v === null) return false;
+    displayCoins = v; balanceKnown = true;   // تعيين، مو إضافة
+    return true;
+  }
+  function balanceDisp(){ return (balanceKnown && displayCoins !== null) ? fmt(displayCoins) : "—"; }
   function updateCoins(){
     var disp = balanceDisp();
     ["coinCount","sheetCoins","shopCoins","statCoins","lobbyCoins","gamesCoins",
@@ -7802,7 +7809,10 @@
        الاسم والصورة بس بينقرأوا من الجهاز. الفرق المحلي القديم بينلغى:
        العمليات المالية بتنحسم بالخادم، وفرق قديم فوق رصيد الخادم
        هو اللي ضاعف الرقم بأول تحميل. */
-    coins = 0; balanceKnown = false;
+    coins = 0; balanceKnown = false; displayCoins = null;
+    try{ var _scrub = JSON.parse(localStorage.getItem(ACCOUNT_LS_KEY) || "null");
+      if(_scrub){ _scrub.coins = 0; _scrub.pendingDelta = 0;
+        localStorage.setItem(ACCOUNT_LS_KEY, JSON.stringify(_scrub)); } }catch(e){}
     ME = localAccount.name;
     myPhoto = localAccount.photo;
     accountUpdatedAt = Math.min(localAccount.updatedAt, Date.now());
@@ -7933,6 +7943,7 @@
     return accountFetchPromise;
   }
   /* دمج حالة الخادم: رصيده أساس، وفرقك المحلي بيتركّب فوقه */
+  var lastBalanceSyncKey = "";
   function mergeServerState(state, isRefresh){
     flushLocalCoinDelta();
     var coinsBefore = coins, nameBefore = ME, photoBefore = myPhoto;
@@ -7949,7 +7960,13 @@
       carryLocalBalance = false;
       lastSyncedCoins = null; lastSyncedName = null; lastSyncedPhoto = null;
     } else {
-      balanceKnown = true;
+      var syncKey = serverAccountId() + "|" + serverCoins + "|" + serverAt;
+      if(balanceKnown && displayCoins === serverCoins && lastSyncedCoins === serverCoins &&
+         unsyncedCoinDelta === 0 && syncKey === lastBalanceSyncKey){
+        return;   // مزامنة مكررة بنفس قيمة الخادم: ما في شي ينعاد أو ينجمع
+      }
+      lastBalanceSyncKey = syncKey;
+      setDisplayCoins(serverCoins);
       var externalDelta = lastSyncedCoins === null ? null : serverCoins - lastSyncedCoins;
       /* خادم رجّع الافتراضي كاملاً بعد ما كان عندك رصيد حقيقي مؤكد:
          هاد تصفير خادم مو شحن ولا صرف، وحالتك بتضل وبتنزرع من جديد */
@@ -8031,8 +8048,12 @@
   function adoptServerBalance(bal){
     var serverCoins = parseCoins(bal);
     if(serverCoins === null || !myRole) return false;
+    if(balanceKnown && displayCoins === serverCoins && lastSyncedCoins === serverCoins &&
+       unsyncedCoinDelta === 0 && coins === serverCoins){
+      return true;   // تحديث مكرر (سوكت مزدوج/مزامنة مكررة): تعيين موجود، بلا جمع
+    }
     if(!balanceKnown){ unsyncedCoinDelta = 0; prevCoins = 0; coins = 0; }
-    balanceKnown = true;
+    setDisplayCoins(serverCoins);
     flushLocalCoinDelta();
     var gain = lastSyncedCoins === null
       ? Math.max(0, serverCoins - coins) : serverCoins - lastSyncedCoins;
@@ -8482,6 +8503,7 @@
         if(gen !== accountSyncGen || Number(saveId) !== Number(serverAccountId())){ finish(500); return; }
         var st = data && data.state ? data.state : data;
         var returned = st ? parseCoins(st.coins != null ? st.coins : st.balance) : null;
+        if(returned !== null) setDisplayCoins(returned);
         if(returned !== null && returned !== coinsSent){
           /* الخادم ركّب فرقك فوق أساس أحدث (شحن وصل بنص الحفظ)
              أو صحّح الرصيد: رصيده هو المرجع، وفرقك اللي صار أثناء
@@ -8493,6 +8515,7 @@
           prevCoins = coins;
           noteBalanceGain(returned - coinsSent, returned);
         } else {
+          setDisplayCoins(coinsSent);
           lastSyncedCoins = coinsSent;
           unsyncedCoinDelta -= deltaSent;
         }
@@ -8514,8 +8537,12 @@
   };
   /* إشعار فوري من الخادم بعد شحن أدمن/وكيل/هدية: الرصيد الكامل
      بينزل بنفس اللحظة بلا انتظار فحص الـ١٥ ثانية */
+  var lastBalanceUpdateKey = "", lastBalanceUpdateAt = 0;
   window.HALA_ON_BALANCE_UPDATE = function(d){
     if(!d || !myRole) return;
+    var _bk = (d.userId || d.id || "") + "|" + (d.coins != null ? d.coins : d.balance) + "|" + (d.type || "");
+    if(_bk === lastBalanceUpdateKey && Date.now() - lastBalanceUpdateAt < 3000) return;
+    lastBalanceUpdateKey = _bk; lastBalanceUpdateAt = Date.now();
     if(d.type) window.__halaBalanceType = String(d.type);
     var uid = Number(d.userId || d.id || 0);
     if(uid && uid !== Number(serverAccountId()) && uid !== Number(myAccountId)) return;
@@ -16542,7 +16569,7 @@
     myId = id;
     myAuthToken = null; myTokenAccountId = 0;
     ME = name;
-    coins = DEFAULT_COINS; balanceKnown = false;      // رصيد خاص بالحساب الجديد، منفصل عن رصيد محمد
+    coins = DEFAULT_COINS; balanceKnown = false; displayCoins = null; lastBalanceSyncKey = "";      // رصيد خاص بالحساب الجديد، منفصل عن رصيد محمد
     unsyncedCoinDelta = 0; carryLocalBalance = false;
     myPhoto = null;             // وصورة خاصة فيه بيختارها بنفسه
     localAccount = null;
@@ -16687,7 +16714,7 @@
         }
       });
     } else {
-      coins = DEFAULT_COINS; balanceKnown = false;
+      coins = DEFAULT_COINS; balanceKnown = false; displayCoins = null; lastBalanceSyncKey = "";
       unsyncedCoinDelta = 0; carryLocalBalance = false;
       myPhoto = null;
       localAccount = null;
@@ -29837,7 +29864,7 @@
        the source root (data:application/javascript;base64,Lyog2K3ZhNinINi02KfYqiDigJQgc2VydmljZSB3b3JrZXIgZm9yIHRoZSBpbnN0YWxsZWQgcGhvbmUgYXBwIChQV0EpLgogICBUaGlzIGZpbGUgc2hpcHMgYXQgdGhlIHNpdGUgUk9PVCBhcyAvc3cuanMgKG5leHQgdG8gaW5kZXguaHRtbCkgYW5kIG11c3QKICAgYmUgcHVibGlzaGVkIHRoZXJlIG9uIHRoZSBsaXZlIGhvc3QgKEdpdEh1YiBQYWdlcyByZXBvIHJvb3QpLCBiZWNhdXNlIGEKICAgc2VydmljZSB3b3JrZXIgY2FuIG9ubHkgY29udHJvbCBwYWdlcyBhdCBvciBiZWxvdyBpdHMgb3duIHBhdGguCiAgIFRoZSBwYWdlIHJlZ2lzdGVycyAic3cuanMiIGZyb20gdGhlIHJvb3Qgd2hlbiBzZXJ2ZWQgZnJvbSBnaXRodWIuaW8uCiAgIGFzc2V0cy9zdy5qcyBpcyBhbiBpZGVudGljYWwgY29weSDigJQga2VlcCBib3RoIGluIHN5bmMsIGFuZCBidW1wIENBQ0hFCiAgIG9uIGV2ZXJ5IHJlbGVhc2Ugc28gbm8gcGhvbmUga2VlcHMgc2VydmluZyBhbiBvbGQgdmVyc2lvbi4gKi8KdmFyIENBQ0hFID0gImhhbGEtY2hhdC12Ni12aWRlb2dpZnRzIjsKdmFyIENPUkUgPSBbCiAgIi4vYXNzZXRzL2ljb24tMTkyLnBuZyIsCiAgIi4vYXNzZXRzL2ljb24tNTEyLnBuZyIsCiAgIi4vYXNzZXRzL2ljb24tbWFza2FibGUtNTEyLnBuZyIsCiAgIi4vYXNzZXRzL2FwcGxlLXRvdWNoLWljb24ucG5nIiwKICAiLi9hc3NldHMvbWFuaWZlc3Qud2VibWFuaWZlc3QiCl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsKICAgICAgLyogY2FjaGU6InJlbG9hZCIg4oCUIG5ldmVyIHByZWNhY2hlIGZyb20gdGhlIGJyb3dzZXIgSFRUUCBjYWNoZSAqLwogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoQ09SRS5tYXAoZnVuY3Rpb24gKHUpIHsKICAgICAgICByZXR1cm4gYy5hZGQobmV3IFJlcXVlc3QodSwgeyBjYWNoZTogInJlbG9hZCIgfSkpLmNhdGNoKGZ1bmN0aW9uICgpIHt9KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgICAgIC5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5tYXAoZnVuY3Rpb24gKGspIHsKICAgICAgICByZXR1cm4gayA9PT0gQ0FDSEUgPyBudWxsIDogY2FjaGVzLmRlbGV0ZShrKTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCBmdW5jdGlvbiAoZSkgewogIHZhciByZXEgPSBlLnJlcXVlc3Q7CiAgaWYgKHJlcS5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgdmFyIHVybCA9IG5ldyBVUkwocmVxLnVybCk7CiAgLyogTGl2ZSBzZXJ2ZXIgLyBzb2NrZXRzIC8gZm9udHM6IGFsd2F5cyBzdHJhaWdodCB0byB0aGUgbmV0d29yay4gKi8KICBpZiAodXJsLm9yaWdpbiAhPT0gc2VsZi5sb2NhdGlvbi5vcmlnaW4pIHJldHVybjsKCiAgdmFyIGlzUGFnZSA9IHJlcS5tb2RlID09PSAibmF2aWdhdGUiIHx8CiAgICB1cmwucGF0aG5hbWUgPT09ICIvIiB8fCAvXC9pbmRleFwuaHRtbCQvLnRlc3QodXJsLnBhdGhuYW1lKSB8fAogICAgL1wvJC8udGVzdCh1cmwucGF0aG5hbWUpOwoKICAvKiBQYWdlIGxvYWRzOiBuZXR3b3JrIGZpcnN0LCBieXBhc3NpbmcgdGhlIEhUVFAgY2FjaGUgdG9vLCBzbyBhIG5ldwogICAgIHJlbGVhc2UgaXMgbmV2ZXIgbWFza2VkIGJ5IGEgc2F2ZWQgb2xkIGluZGV4Lmh0bWwuIFRoZSBmcmVzaCBjb3B5IGlzCiAgICAga2VwdCBvbmx5IGFzIGFuIG9mZmxpbmUgZmFsbGJhY2suICovCiAgaWYgKGlzUGFnZSkgewogICAgZS5yZXNwb25kV2l0aCgKICAgICAgZmV0Y2gocmVxLnVybCwgeyBjYWNoZTogIm5vLXN0b3JlIiwgY3JlZGVudGlhbHM6ICJzYW1lLW9yaWdpbiIgfSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIHsKICAgICAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgeyBjLnB1dCgiLi9pbmRleC5odG1sIiwgY29weSk7IH0pOwogICAgICAgIH0KICAgICAgICByZXR1cm4gcmVzOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7CiAgICAgICAgcmV0dXJuIGNhY2hlcy5tYXRjaCgiLi9pbmRleC5odG1sIikudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgICAgICByZXR1cm4gaGl0IHx8IGNhY2hlcy5tYXRjaCgiLi8iKTsKICAgICAgICB9KTsKICAgICAgfSkKICAgICk7CiAgICByZXR1cm47CiAgfQoKICAvKiBTYW1lLW9yaWdpbiBhc3NldHMgKGljb25zLCBtYW5pZmVzdCwgaW1hZ2VzKTogY2FjaGUgZmlyc3QsIHRoZW4KICAgICBuZXR3b3JrIChhbmQgcmVtZW1iZXIgaXQpLiBUaGUgY2FjaGUgbmFtZSBpcyBidW1wZWQgZXZlcnkgcmVsZWFzZSwKICAgICBzbyBzdGFsZSBhc3NldHMgYXJlIHB1cmdlZCBvbiBhY3RpdmF0ZS4gKi8KICBlLnJlc3BvbmRXaXRoKAogICAgY2FjaGVzLm1hdGNoKHJlcSkudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgIGlmIChoaXQpIHJldHVybiBoaXQ7CiAgICAgIHJldHVybiBmZXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsgYy5wdXQocmVxLCBjb3B5KTsgfSk7CiAgICAgICAgfQogICAgICAgIHJldHVybiByZXM7CiAgICAgIH0pOwogICAgfSkKICApOwp9KTsK is an identical copy) to publish there. Only attempted on the live GitHub Pages host
        so preview iframes stay clean. */
     /* Build stamp + one forced reload when a new build replaces an old cached one */
-    window.HALA_BUILD = "20261229-balance-flash-fix";
+    window.HALA_BUILD = "20261230-balance-assign-only";
     try{
       var prevBuild = localStorage.getItem("hala-build");
       if(prevBuild && prevBuild !== window.HALA_BUILD && !sessionStorage.getItem("hala-build-reloaded")){
