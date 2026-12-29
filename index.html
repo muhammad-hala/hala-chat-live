@@ -5873,7 +5873,7 @@
           <button class="games-tab on" id="gamesTabGames" type="button" role="tab" aria-selected="true">لعبة</button>
           <button class="games-tab" id="gamesTabEvents" type="button" role="tab" aria-selected="false">الفعاليات</button>
         </div>
-        <div class="games-bal" title="رصيد عملاتك">🪙 <span id="gamesCoins">124,500</span><small>عملة</small></div>
+        <div class="games-bal" title="رصيد عملاتك">🪙 <span id="gamesCoins">—</span><small>عملة</small></div>
       </div>
       <p class="games-note">ألعاب حلا شات ب<b>عملات افتراضية فقط</b> من رصيدك بالتطبيق — بدون أي مال حقيقي، والمردود ما بيتحوّل لفلوس. الرهان بينخصم من رصيدك المحفوظ والمردود بينضاف إله فوراً، واحتمالات الفوز معروضة بكل لعبة قبل ما تلعب. العب على قدّك واستمتع 🎮</p>
       <div class="games-stats" aria-label="إحصائيات لعبك بهالجلسة">
@@ -5901,7 +5901,7 @@
   <div class="overlay hidden" id="gameOverlay">
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="gameTitle">
       <h3 id="gameTitle">🎮 لعبة</h3>
-      <div class="bal">رصيدك: <b id="gameCoins">124,500</b> عملة افتراضية · الرهان بينخصم والمردود بينضاف لرصيدك المحفوظ</div>
+      <div class="bal">رصيدك: <b id="gameCoins">—</b> عملة افتراضية · الرهان بينخصم والمردود بينضاف لرصيدك المحفوظ</div>
       <div class="game-stage" id="gameStage"></div>
       <div class="game-result" id="gameResult">اختر رهانك واضغط «العب» — بالتوفيق 🍀</div>
       <div class="bet-row" id="gameBetRow">
@@ -5991,7 +5991,7 @@
         <button class="wallet-card" id="meWalletBtn" type="button">
           <span class="wc-ic" aria-hidden="true">🪙</span>
           <b>محفظة</b>
-          <span class="wc-bal" id="meWalletCoins">124,500</span> <span>عملة · اضغط للشحن</span>
+          <span class="wc-bal" id="meWalletCoins">—</span> <span>عملة · اضغط للشحن</span>
         </button>
         <button class="vip-me-card" id="meVipBtn" type="button">
           <span class="wc-ic" aria-hidden="true">👑</span>
@@ -6102,7 +6102,7 @@
         <div id="myFanTopList" style="position:relative;z-index:1;margin-top:10px"></div>
       </div>
       <div class="stat-grid">
-        <div class="stat"><b id="statCoins">124,500</b><span>عملة</span></div>
+        <div class="stat"><b id="statCoins">—</b><span>عملة</span></div>
         <button class="stat" type="button" data-social-list="followers" aria-label="قائمة متابعيني"><b id="statFollowers">0</b><span>متابِع</span></button>
         <button class="stat" type="button" data-social-list="following" aria-label="قائمة من أتابعهم"><b id="statFollowing">0</b><span>أتابعهم</span></button>
         <div class="stat"><b id="statGifts">0</b><span>هدية أرسلتها</span></div>
@@ -7693,8 +7693,9 @@
     var t = $("toast"); t.textContent = msg; t.classList.add("show");
     clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
   }
+  function balanceDisp(){ return balanceKnown ? fmt(coins) : "—"; }
   function updateCoins(){
-    var disp = balanceKnown ? fmt(coins) : "—";
+    var disp = balanceDisp();
     ["coinCount","sheetCoins","shopCoins","statCoins","lobbyCoins","gamesCoins",
      "gameCoins","hsCoins","meWalletCoins","agentsCoins","topupMyCoins","envCoins",
      "pageCoins","hcgBal","hfBal","htBal"].forEach(function(id){
@@ -7843,6 +7844,7 @@
   var lastFocusSyncAt = 0;
 
   function flushLocalCoinDelta(){
+    if(!balanceKnown){ prevCoins = coins; unsyncedCoinDelta = 0; return false; }
     if(coins !== prevCoins){
       unsyncedCoinDelta += coins - prevCoins;
       prevCoins = coins;
@@ -9920,7 +9922,7 @@
       '<div class="lamp-meta"><span>🔄 الجولة ' + (st.round || 1) + '</span>' +
       '<span>⏳ التجديد بعد <b id="lampCountdown">' + lampCountdown(st) + '</b></span>' +
       '<span>⚡ مساهمتك: ' + fmt(st.contrib[ME] || 0) + '</span>' +
-      '<span>🪙 رصيدك: ' + fmt(coins) + '</span></div>' +
+      '<span>🪙 رصيدك: ' + balanceDisp() + '</span></div>' +
       levels + result +
       '<div class="lamp-sec">🏆 أفضل ٣ مساهمين في هذه الجولة</div>' + podium +
       '<div class="lamp-sec">🎁 مكافأة الفتح</div>' +
@@ -10313,7 +10315,7 @@
 
     h = document.createElement("div"); h.className = "admin-sec"; h.textContent = "🎁 إدارة الهدايا والرصيد"; body.appendChild(h);
     var coinRow = document.createElement("div"); coinRow.className = "admin-row";
-    coinRow.innerHTML = '<div class="ar-who">رصيدك: ' + fmt(coins) + ' عملة<small>هدايا أرسلتها هالجلسة: ' + giftLog.length + '</small></div>';
+    coinRow.innerHTML = '<div class="ar-who">رصيدك: ' + balanceDisp() + ' عملة<small>هدايا أرسلتها هالجلسة: ' + giftLog.length + '</small></div>';
     var addBtn = document.createElement("button");
     addBtn.className = "mini-btn good"; addBtn.textContent = "+1,000 عملة";
     addBtn.addEventListener("click", function(){ coins += 1000; updateCoins(); openAdmin(); toast("انضاف 1,000 عملة لرصيدك"); });
@@ -11954,8 +11956,8 @@
   var selPkg = {}; AGENTS.forEach(function(a){ selPkg[a.id] = 0; });
   var chargeLog = [];
   function renderAgents(){
-    var _aw=$("agentsList"); if(_aw && !AGENTS.length){ _aw.innerHTML='<p class="sound-hint">لسا ما في وكلاء شحن معتمدين ظاهرين — الشحن بيصير من الإدارة أو وكيل يعيّنه محمد.</p>'; var _ac=$("agentsCoins"); if(_ac)_ac.textContent=fmt(coins); return; }
-    var ac = $("agentsCoins"); if(ac) ac.textContent = fmt(coins);
+    var _aw=$("agentsList"); if(_aw && !AGENTS.length){ _aw.innerHTML='<p class="sound-hint">لسا ما في وكلاء شحن معتمدين ظاهرين — الشحن بيصير من الإدارة أو وكيل يعيّنه محمد.</p>'; var _ac=$("agentsCoins"); if(_ac)_ac.textContent=balanceDisp(); return; }
+    var ac = $("agentsCoins"); if(ac) ac.textContent = balanceDisp();
     var wrap = $("agentList"); if(!wrap) return;
     wrap.innerHTML = "";
     AGENTS.forEach(function(a){
@@ -12883,7 +12885,7 @@
     if(!mine.length){ box.innerHTML = '<p class="sound-hint">لسا ما بعتت مغلفات هالجلسة.</p>'; return; }
     box.innerHTML = mine.slice().reverse().map(function(e){ return '<div class="fan-top-row"><span style="font-size:20px">🧧</span><div style="flex:1;min-width:0"><b style="font-size:13.5px">' + fmt(e.total) + ' عملة · ' + e.count + ' مغلفات</b><div style="font-size:11.5px;color:var(--ink2)">' + esc(e.msg) + ' · انفتح منها ' + (e.count - e.parts.length) + '</div></div><b style="color:var(--red)">' + (e.parts.length ? "شغال" : "خلص ✓") + '</b></div>'; }).join("");
   }
-  var envBtnEl = $("envelopeBtn"); if(envBtnEl) envBtnEl.addEventListener("click", function(){ if(typeof appSettings !== "undefined" && !appSettings.envelopes){ toast("المغلفات الحمراء موقّفة من إدارة التطبيق 🛡️"); sndError(); return; } var ec = $("envCoins"); if(ec) ec.textContent = fmt(coins); renderMyEnvelopes(); $("envelopeOverlay").classList.remove("hidden"); });
+  var envBtnEl = $("envelopeBtn"); if(envBtnEl) envBtnEl.addEventListener("click", function(){ if(typeof appSettings !== "undefined" && !appSettings.envelopes){ toast("المغلفات الحمراء موقّفة من إدارة التطبيق 🛡️"); sndError(); return; } var ec = $("envCoins"); if(ec) ec.textContent = balanceDisp(); renderMyEnvelopes(); $("envelopeOverlay").classList.remove("hidden"); });
   var envCancelEl = $("envCancel"); if(envCancelEl) envCancelEl.addEventListener("click", function(){ $("envelopeOverlay").classList.add("hidden"); });
   var envOvEl = $("envelopeOverlay"); if(envOvEl) envOvEl.addEventListener("click", function(e){ if(e.target === this) this.classList.add("hidden"); });
   var envCreateEl = $("envCreate"); if(envCreateEl) envCreateEl.addEventListener("click", function(){
@@ -14054,7 +14056,7 @@
       '<p class="hint">نظرة شاملة على التطبيق هلأ — بتتحدث مع كل نشاطك وإدارتك.</p>' +
       statCards([
         [users.length, "مستخدم"], [rooms.length, "غرفة"], [fmt(listeners), "مستمع الآن"],
-        [fmt(coins), "عملاتك 🪙"], [giftsSentCount, "هدية أرسلتها 🎁"], [fmt(totalSpentCoins), "عملات صرفتها"],
+        [balanceDisp(), "عملاتك 🪙"], [giftsSentCount, "هدية أرسلتها 🎁"], [fmt(totalSpentCoins), "عملات صرفتها"],
         [AGENCIES.length, "وكالة 🏢"], [AGENTS.length, "وكيل شحن 💳"], [bannedCount, "محظور 🚫"],
         [vipCount, "VIP ممنوح 👑"], [fmt(granted), "عملات منحتها"], ["Lv." + xpLevel, "مستواك ⭐"]
       ]) + "</div>" +
@@ -14186,7 +14188,7 @@
   function adminCoinsHTML(){
     var granted = Object.keys(userAdmin).reduce(function(s, n){ return s + (userAdmin[n].coins || 0); }, 0);
     return '<div class="portal-card"><h3>🪙 إدارة العملات</h3>' +
-      '<p class="hint">رصيدك الحالي: <b>' + fmt(coins) + " عملة</b> · إجمالي العملات اللي منحتها للمستخدمين: <b>" + fmt(granted) + "</b> · عمليات الشحن هالجلسة: <b>" + chargeLog.length + "</b></p>" +
+      '<p class="hint">رصيدك الحالي: <b>' + balanceDisp() + " عملة</b> · إجمالي العملات اللي منحتها للمستخدمين: <b>" + fmt(granted) + "</b> · عمليات الشحن هالجلسة: <b>" + chargeLog.length + "</b></p>" +
       '<div class="portal-form"><input class="portal-input" id="coinsAmt" type="number" value="1000" min="1" aria-label="كمية العملات" />' +
       '<button class="mini-btn good" data-act="coins-add-me" style="min-height:2.8rem;padding:8px 18px">+ إضافة لرصيدي</button>' +
       '<button class="mini-btn warn" data-act="coins-set-me" style="min-height:2.8rem;padding:8px 18px">تعيين رصيدي بهالرقم</button>' +
@@ -14305,7 +14307,7 @@
       statCards([
         [myOps.length, "عملية شحن هالجلسة"], [fmt(chargedTotal), "عملات شحنتها 🪙"],
         [fmt(commissionTotal), "عمولتك (عملات)"], [fmt(agent.deals), "إجمالي عملياتك"],
-        [fmt(coins), "رصيد السوبر أدمن محمد"]
+        [balanceDisp(), "رصيد السوبر أدمن محمد"]
       ]) +
       '<div style="margin-top:12px"><button class="mini-btn danger" data-act="portal-logout">تسجيل خروج الوكيل</button></div></div>' +
       '<div class="portal-card"><h3>🪙 شحن عملات لمستخدم</h3>' +
@@ -15105,8 +15107,8 @@
     if($("meStatVisitors")) $("meStatVisitors").textContent = fmt(profileVisitors);
     if($("meStatSubs")) $("meStatSubs").textContent = fmt(profileSubs);
     if($("meStatFollowing")) $("meStatFollowing").textContent = fmt(Object.keys(following).length);
-    if($("meWalletCoins")) $("meWalletCoins").textContent = fmt(coins);
-    if($("hsCoins")) $("hsCoins").textContent = fmt(coins);
+    if($("meWalletCoins")) $("meWalletCoins").textContent = balanceDisp();
+    if($("hsCoins")) $("hsCoins").textContent = balanceDisp();
     var vt = vipObj();
     if($("meVipTitle")) $("meVipTitle").textContent = vt ? (vt.icon + " " + vt.name) : "VIP";
     if($("meVipSub")) $("meVipSub").textContent = vt && vt.lvl >= 5 ? "تألق وإشراقة — أعلى مستوى ملكي" : "تألق وإشراقة — عرض مزايا VIP";
@@ -15639,7 +15641,7 @@
     if(typeof ensureChessOwner === "function") ensureChessOwner();
     refreshServerOwnership().then(function(ok){ if(ok) renderStore(); });
     renderStoreTabs();
-    if($("hsCoins")) $("hsCoins").textContent = fmt(coins);
+    if($("hsCoins")) $("hsCoins").textContent = balanceDisp();
     var grid = $("hsGrid"); if(!grid) return;
     grid.innerHTML = "";
     var seenProdIds = {};
@@ -15912,7 +15914,7 @@
       ? "🎁 هدية ترحيبية مجانية · ملكية دائمة · غير قابلة للشراء"
       : prod.needVip
       ? (storeProdLocked(prod) ? "🔒 حصري VIP" + prod.needVip + "+ · " : "مجاني · حصري VIP" + prod.needVip + "+ · ") + storeDurLabel(prod)
-      : "🪙 " + fmt(prod.price) + " عملة / " + storeDurLabel(prod) + " · رصيدك: " + fmt(coins);
+      : "🪙 " + fmt(prod.price) + " عملة / " + storeDurLabel(prod) + " · رصيدك: " + balanceDisp();
     var buy = $("spBuyBtn");
     if(buy) buy.textContent = storeActive[cat] === prod.id ? "مفعّلة عندك ✓" : prod.agencyFrame ? (storeProdLocked(prod) ? "🔒 فقط لأصحاب وكالات المضيفين" : "🏢 تفعيل مجاني على حسابي") : prod.walaa ? (storeProdLocked(prod) ? "🔒 خاص بمستخدم واحد فقط" : "🦊 تفعيل مجاني على حسابي") : prod.top1 ? (storeProdLocked(prod) ? "🔒 فقط للمركز الأول في الشحن الشهري" : "🏆 تفعيل مجاني على حسابي") : prod.topGirl ? (storeProdLocked(prod) ? "🔒 فقط لأكثر بنت شحنت هذا الشهر" : "👑 تفعيل مجاني على حسابي") : storeProdLocked(prod) ? "🔒 مقفل — VIP" + prod.needVip : storeOwned[prod.id] ? "تفعيل على حسابي" : prod.welcome ? "🎁 هدية عند أول دخول — فعّلها" : prod.price === 0 ? "تفعيل مجاني" : "شراء وتفعيل";
     var play = $("spPlayBtn");
@@ -16179,7 +16181,7 @@
     var prod = luxCurrent.prod, cat = luxCurrent.cat;
     var price = $("luxPrice"), bal = $("luxBal"), buy = $("luxBuyBtn");
     if(price) price.innerHTML = "🪙 " + fmt(prod.price) + " <small>عملة / " + storeDurLabel(prod) + "</small>";
-    if(bal) bal.textContent = "رصيدك المحفوظ: " + fmt(coins) + " عملة";
+    if(bal) bal.textContent = "رصيدك المحفوظ: " + balanceDisp() + " عملة";
     if(buy){
       var active = storeActive[cat] === prod.id;
       buy.textContent = active ? "مفعّلة عندك ✓" : storeOwned[prod.id] ? "تفعيل على حسابي" : "شراء وتفعيل";
@@ -19361,8 +19363,8 @@
     return outcomes[outcomes.length - 1];
   }
   function syncGamesBalance(){
-    if($("gamesCoins")) $("gamesCoins").textContent = fmt(coins);
-    if($("gameCoins")) $("gameCoins").textContent = fmt(coins);
+    if($("gamesCoins")) $("gamesCoins").textContent = balanceDisp();
+    if($("gameCoins")) $("gameCoins").textContent = balanceDisp();
   }
   var _updateCoinsGames = updateCoins;
   updateCoins = function(){ _updateCoinsGames(); syncGamesBalance(); };
@@ -20202,7 +20204,7 @@
       '<div class="vx-anim-ava">' + vxAva(ME) + '</div>' +
       '<h3>' + t.icon + ' ' + esc(t.name) + '</h3>' +
       '<p>' + esc(t.desc) + '</p>' +
-      '<p style="margin-top:10px;font-weight:900">🪙 ' + fmt(t.price) + ' عملة / 30 يوم · رصيدك المحفوظ: ' + fmt(coins) + ' عملة' +
+      '<p style="margin-top:10px;font-weight:900">🪙 ' + fmt(t.price) + ' عملة / 30 يوم · رصيدك المحفوظ: ' + balanceDisp() + ' عملة' +
       (mine ? '<br>✅ هاد مستواك الحالي' + (days ? " · باقي " + days + " يوم" : "") : "") + '</p></section>' +
       '<div class="sec-title">✨ مزايا ' + esc(t.name) + '</div>' +
       '<ul class="vx-perks">' +
@@ -21550,7 +21552,7 @@
       body.appendChild(days);
       var price = rsBgDays * 100;
       body.appendChild(rsEl("p", "rs-note",
-        "<b style='color:#ffd97a'>100 🪙/يوم</b> · السعر: <b style='color:#ffd97a'>" + fmt(price) + " عملة</b> · رصيدك: " + fmt(coins) +
+        "<b style='color:#ffd97a'>100 🪙/يوم</b> · السعر: <b style='color:#ffd97a'>" + fmt(price) + " عملة</b> · رصيدك: " + balanceDisp() +
         " عملة. الخلفية المخصصة بتمر بمراجعة إدارة الغرفة قبل ما تظهر للكل، وبتضل محفوظة على هالجهاز لحد ما تخلص مدتها."));
       var actions = rsEl("div", "rs-actions");
       if(active){
@@ -23914,7 +23916,7 @@
     function renderTopupDynamic(){
       if(!pageBuilt) return;
       var mc = document.getElementById("topupMyCoins");
-      if(mc) mc.textContent = fmt(coins);
+      if(mc) mc.textContent = balanceDisp();
       var mi = document.getElementById("topupMyId");
       if(mi) mi.textContent = myTopupId() || "—";
       var pkgs = document.getElementById("topupPkgs");
@@ -25035,7 +25037,7 @@
     e3dFanfare();
     function refreshBar(){
       var bal = ov.querySelector("#e3dBal"), buy = ov.querySelector("#e3dBuyBtn");
-      if(bal) bal.textContent = "رصيدك المحفوظ: " + fmt(coins) + " عملة · دخولية 3D بملء الشاشة ٨ ثوانٍ عند دخول أي غرفة";
+      if(bal) bal.textContent = "رصيدك المحفوظ: " + balanceDisp() + " عملة · دخولية 3D بملء الشاشة ٨ ثوانٍ عند دخول أي غرفة";
       if(buy){
         var active = storeActive.entry === prod.id;
         buy.textContent = active ? "مفعّلة عندك ✓" : storeOwned[prod.id] ? "تفعيل على حسابي" : "شراء وتفعيل";
@@ -25134,7 +25136,7 @@
       (isPreview
         ? '<div class="chess-bar">' +
           '<span class="e3d-price">💚 هدية إدلب <small>🪙 ' + fmt(price) + ' عملة</small></span>' +
-          '<span class="e3d-bal">رصيدك: ' + fmt(coins) + ' عملة — ابعتها من أي غرفة من زر الهدية 🎁</span>' +
+          '<span class="e3d-bal">رصيدك: ' + balanceDisp() + ' عملة — ابعتها من أي غرفة من زر الهدية 🎁</span>' +
           '<button class="e3d-buy" id="idlibSendBtn" type="button">إرسال من غرفة</button></div>'
         : "");
     document.body.appendChild(ov);
@@ -25239,7 +25241,7 @@
       (isPreview
         ? '<div class="chess-bar">' +
           '<span class="e3d-price">' + esc(g.name) + ' <small>🪙 ' + fmt(g.price) + ' عملة</small></span>' +
-          '<span class="e3d-bal">رصيدك: ' + fmt(coins) + ' عملة — ابعتها من أي غرفة من زر الهدية 🎁</span>' +
+          '<span class="e3d-bal">رصيدك: ' + balanceDisp() + ' عملة — ابعتها من أي غرفة من زر الهدية 🎁</span>' +
           '<button class="e3d-buy" id="videoGiftSendBtn" type="button">إرسال من غرفة</button></div>'
         : "");
     document.body.appendChild(ov);
@@ -25893,7 +25895,7 @@
     if(isPreview){
       function refreshBar(){
         var bal = ov.querySelector("#hkBal"), buy = ov.querySelector("#hkBuyBtn");
-        if(bal) bal.textContent = "رصيدك المحفوظ: " + fmt(coins) + " عملة · فيديو بملء الشاشة ٨ ثوانٍ مع صهيل وحوافر حقيقية عند دخول أي غرفة";
+        if(bal) bal.textContent = "رصيدك المحفوظ: " + balanceDisp() + " عملة · فيديو بملء الشاشة ٨ ثوانٍ مع صهيل وحوافر حقيقية عند دخول أي غرفة";
         if(buy){
           var active = storeActive.entry === HORSE_KING_ID;
           buy.textContent = active ? "مفعّلة عندك ✓" : storeOwned[HORSE_KING_ID] ? "تفعيل على حسابي" : "شراء وتفعيل";
@@ -29835,7 +29837,7 @@
        the source root (data:application/javascript;base64,Lyog2K3ZhNinINi02KfYqiDigJQgc2VydmljZSB3b3JrZXIgZm9yIHRoZSBpbnN0YWxsZWQgcGhvbmUgYXBwIChQV0EpLgogICBUaGlzIGZpbGUgc2hpcHMgYXQgdGhlIHNpdGUgUk9PVCBhcyAvc3cuanMgKG5leHQgdG8gaW5kZXguaHRtbCkgYW5kIG11c3QKICAgYmUgcHVibGlzaGVkIHRoZXJlIG9uIHRoZSBsaXZlIGhvc3QgKEdpdEh1YiBQYWdlcyByZXBvIHJvb3QpLCBiZWNhdXNlIGEKICAgc2VydmljZSB3b3JrZXIgY2FuIG9ubHkgY29udHJvbCBwYWdlcyBhdCBvciBiZWxvdyBpdHMgb3duIHBhdGguCiAgIFRoZSBwYWdlIHJlZ2lzdGVycyAic3cuanMiIGZyb20gdGhlIHJvb3Qgd2hlbiBzZXJ2ZWQgZnJvbSBnaXRodWIuaW8uCiAgIGFzc2V0cy9zdy5qcyBpcyBhbiBpZGVudGljYWwgY29weSDigJQga2VlcCBib3RoIGluIHN5bmMsIGFuZCBidW1wIENBQ0hFCiAgIG9uIGV2ZXJ5IHJlbGVhc2Ugc28gbm8gcGhvbmUga2VlcHMgc2VydmluZyBhbiBvbGQgdmVyc2lvbi4gKi8KdmFyIENBQ0hFID0gImhhbGEtY2hhdC12Ni12aWRlb2dpZnRzIjsKdmFyIENPUkUgPSBbCiAgIi4vYXNzZXRzL2ljb24tMTkyLnBuZyIsCiAgIi4vYXNzZXRzL2ljb24tNTEyLnBuZyIsCiAgIi4vYXNzZXRzL2ljb24tbWFza2FibGUtNTEyLnBuZyIsCiAgIi4vYXNzZXRzL2FwcGxlLXRvdWNoLWljb24ucG5nIiwKICAiLi9hc3NldHMvbWFuaWZlc3Qud2VibWFuaWZlc3QiCl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsKICAgICAgLyogY2FjaGU6InJlbG9hZCIg4oCUIG5ldmVyIHByZWNhY2hlIGZyb20gdGhlIGJyb3dzZXIgSFRUUCBjYWNoZSAqLwogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoQ09SRS5tYXAoZnVuY3Rpb24gKHUpIHsKICAgICAgICByZXR1cm4gYy5hZGQobmV3IFJlcXVlc3QodSwgeyBjYWNoZTogInJlbG9hZCIgfSkpLmNhdGNoKGZ1bmN0aW9uICgpIHt9KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgICAgIC5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5tYXAoZnVuY3Rpb24gKGspIHsKICAgICAgICByZXR1cm4gayA9PT0gQ0FDSEUgPyBudWxsIDogY2FjaGVzLmRlbGV0ZShrKTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCBmdW5jdGlvbiAoZSkgewogIHZhciByZXEgPSBlLnJlcXVlc3Q7CiAgaWYgKHJlcS5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgdmFyIHVybCA9IG5ldyBVUkwocmVxLnVybCk7CiAgLyogTGl2ZSBzZXJ2ZXIgLyBzb2NrZXRzIC8gZm9udHM6IGFsd2F5cyBzdHJhaWdodCB0byB0aGUgbmV0d29yay4gKi8KICBpZiAodXJsLm9yaWdpbiAhPT0gc2VsZi5sb2NhdGlvbi5vcmlnaW4pIHJldHVybjsKCiAgdmFyIGlzUGFnZSA9IHJlcS5tb2RlID09PSAibmF2aWdhdGUiIHx8CiAgICB1cmwucGF0aG5hbWUgPT09ICIvIiB8fCAvXC9pbmRleFwuaHRtbCQvLnRlc3QodXJsLnBhdGhuYW1lKSB8fAogICAgL1wvJC8udGVzdCh1cmwucGF0aG5hbWUpOwoKICAvKiBQYWdlIGxvYWRzOiBuZXR3b3JrIGZpcnN0LCBieXBhc3NpbmcgdGhlIEhUVFAgY2FjaGUgdG9vLCBzbyBhIG5ldwogICAgIHJlbGVhc2UgaXMgbmV2ZXIgbWFza2VkIGJ5IGEgc2F2ZWQgb2xkIGluZGV4Lmh0bWwuIFRoZSBmcmVzaCBjb3B5IGlzCiAgICAga2VwdCBvbmx5IGFzIGFuIG9mZmxpbmUgZmFsbGJhY2suICovCiAgaWYgKGlzUGFnZSkgewogICAgZS5yZXNwb25kV2l0aCgKICAgICAgZmV0Y2gocmVxLnVybCwgeyBjYWNoZTogIm5vLXN0b3JlIiwgY3JlZGVudGlhbHM6ICJzYW1lLW9yaWdpbiIgfSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIHsKICAgICAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgeyBjLnB1dCgiLi9pbmRleC5odG1sIiwgY29weSk7IH0pOwogICAgICAgIH0KICAgICAgICByZXR1cm4gcmVzOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7CiAgICAgICAgcmV0dXJuIGNhY2hlcy5tYXRjaCgiLi9pbmRleC5odG1sIikudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgICAgICByZXR1cm4gaGl0IHx8IGNhY2hlcy5tYXRjaCgiLi8iKTsKICAgICAgICB9KTsKICAgICAgfSkKICAgICk7CiAgICByZXR1cm47CiAgfQoKICAvKiBTYW1lLW9yaWdpbiBhc3NldHMgKGljb25zLCBtYW5pZmVzdCwgaW1hZ2VzKTogY2FjaGUgZmlyc3QsIHRoZW4KICAgICBuZXR3b3JrIChhbmQgcmVtZW1iZXIgaXQpLiBUaGUgY2FjaGUgbmFtZSBpcyBidW1wZWQgZXZlcnkgcmVsZWFzZSwKICAgICBzbyBzdGFsZSBhc3NldHMgYXJlIHB1cmdlZCBvbiBhY3RpdmF0ZS4gKi8KICBlLnJlc3BvbmRXaXRoKAogICAgY2FjaGVzLm1hdGNoKHJlcSkudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgIGlmIChoaXQpIHJldHVybiBoaXQ7CiAgICAgIHJldHVybiBmZXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsgYy5wdXQocmVxLCBjb3B5KTsgfSk7CiAgICAgICAgfQogICAgICAgIHJldHVybiByZXM7CiAgICAgIH0pOwogICAgfSkKICApOwp9KTsK is an identical copy) to publish there. Only attempted on the live GitHub Pages host
        so preview iframes stay clean. */
     /* Build stamp + one forced reload when a new build replaces an old cached one */
-    window.HALA_BUILD = "20261220-balance-sync";
+    window.HALA_BUILD = "20261229-balance-flash-fix";
     try{
       var prevBuild = localStorage.getItem("hala-build");
       if(prevBuild && prevBuild !== window.HALA_BUILD && !sessionStorage.getItem("hala-build-reloaded")){
