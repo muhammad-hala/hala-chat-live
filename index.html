@@ -7864,6 +7864,7 @@
     }, delay);
   }
   function noteBalanceGain(gain, serverCoins){
+    if(!window.__halaBalanceSyncedOnce){window.__halaBalanceSyncedOnce=true;lastToastedServerCoins=serverCoins;return;}
     if(!(gain > 0) || lastToastedServerCoins === serverCoins) return;
     lastToastedServerCoins = serverCoins;
     var bt = window.__halaBalanceType || "";
@@ -7874,7 +7875,7 @@
       : bt === "contest-prize" ? "جائزة مسابقة انضافت لرصيدك"
       : bt === "admin-adjust" || bt === "adjust" ? "تعديل رصيد من الإدارة"
       : "زاد رصيدك";
-    toast("🪙 " + what + ": +" + fmt(gain) + " عملة — رصيدك هلأ " + fmt(coins) + " عملة 🎉");
+    toast("🪙 " + what + ": +" + fmt(gain) + " عملة — رصيدك هلأ " + fmt(serverCoins) + " عملة 🎉");
   }
   function handleAccountAuthBlocked(){
     accountAuthBlocked = true;
@@ -32547,7 +32548,12 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
     s.textContent="كأس التطبيق "+(p==="daily"?"اليوم":p==="monthly"?"هالشهر":"هالأسبوع")+" — الأشخاص اندعموا"; });
 })();
 </script>
-</body>
+<script>/* maintenance: CP off */
+(function(){var P=['شارك الآن','ارتباطي CP','أسبوع القرب'];
+function kill(){document.querySelectorAll('button,a,[role=button],section,div').forEach(function(el){var t=(el.textContent||'');if(P.some(function(p){return t.indexOf(p)>-1})&&t.length<220){el.style.setProperty('display','none','important');el.setAttribute('aria-disabled','true');}});}
+kill();new MutationObserver(kill).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener('click',function(e){var t=(e.target.textContent||'');if(P.some(function(p){return t.indexOf(p)>-1})){e.preventDefault();e.stopPropagation();}},true);})();
+</script></body>
 <!-- ===== Three games 2026-12-20: auction / memory / timing. Separate cards+pages. ===== -->
 <style>
 #halaThree{position:fixed;inset:0;z-index:141;display:none;overflow-y:auto;background:radial-gradient(120% 55% at 50% 0,#241056,#0c0722 55%,#07031a);color:#fff;font-family:inherit}
