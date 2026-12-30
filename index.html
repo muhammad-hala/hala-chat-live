@@ -34089,7 +34089,9 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
     ".hala-song-row b{flex:1;font-size:14px}.hala-song-row button{background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;border:0;border-radius:999px;padding:8px 14px;font-weight:900;cursor:pointer}" +
     "#halaSongBar{position:fixed;inset-inline:12px;bottom:86px;z-index:60;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#2c1660,#7c3aed);color:#fff;border:1px solid rgba(255,215,130,.55);border-radius:16px;padding:10px 12px;box-shadow:0 14px 34px rgba(0,0,0,.45)}" +
     "#halaSongBar[hidden]{display:none!important}#halaSongBar .t{flex:1;font-size:13.5px;font-weight:800;line-height:1.6}" +
-    "#halaSongBar button{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;width:38px;height:38px;font-size:16px;cursor:pointer;flex:0 0 auto}" +
+    "#halaSongBar{flex-wrap:wrap}#halaSongBar button{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;width:38px;height:38px;font-size:16px;cursor:pointer;flex:0 0 auto}" +
+    "#halaSongVolRow{flex:1 1 100%;display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:800}" +
+    "#halaSongVol{flex:1;accent-color:#ffd782;height:28px;cursor:pointer}" +
     ".hala-song-url{display:flex;gap:8px;margin:8px 0}.hala-song-url input{flex:1;min-width:0;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;padding:10px}" +
     ".hala-song-url button{background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer}";
   document.head.appendChild(style);
@@ -34217,13 +34219,37 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
   /* ---------- أغاني الغرفة: واحد بيشغّل والكل بيسمع ---------- */
   var songItems = [], songSocket = null, songRoomKey = null, songState = null;
   var roomAudio = new Audio(); roomAudio.preload = "auto";
+  /* HALA_SONG_VOLUME_V1 */
   var localMuted = false, needTap = false;
+  /* HALA_SONG_AUTOPLAY_V1 */
+  var songAutoplay = true, myStartedSong = null;
+  try{ songAutoplay = localStorage.getItem("hala-song-autoplay") !== "0"; }catch(e){}
+  var songVolume = 0.8;
+  try{ var _sv = parseFloat(localStorage.getItem("hala-song-volume"));
+    if(isFinite(_sv)) songVolume = Math.min(1, Math.max(0, _sv)); }catch(e){}
+  roomAudio.volume = songVolume;
   var bar = el("div"); bar.id = "halaSongBar"; bar.hidden = true;
   var barTxt = el("div", "t", "");
   var tapBtn = el("button", null, "▶️"); tapBtn.type = "button"; tapBtn.title = "اسمع أغنية الغرفة";
   var muteBtn = el("button", null, "🔊"); muteBtn.type = "button"; muteBtn.title = "كتم عندي بس";
   var stopBtn = el("button", null, "⏹️"); stopBtn.type = "button"; stopBtn.title = "إيقاف بالغرفة";
+  var volRow = el("div"); volRow.id = "halaSongVolRow";
+  var volLbl = el("span", null, "🔈 صوت الأغنية");
+  var volSlider = el("input"); volSlider.id = "halaSongVol"; volSlider.type = "range";
+  volSlider.min = "0"; volSlider.max = "100"; volSlider.step = "1";
+  volSlider.value = String(Math.round(songVolume * 100));
+  volSlider.setAttribute("aria-label", "مستوى صوت الأغنية");
+  var volPct = el("span", null, Math.round(songVolume * 100) + "%");
+  volRow.appendChild(volLbl); volRow.appendChild(volSlider); volRow.appendChild(volPct);
   bar.appendChild(barTxt); bar.appendChild(tapBtn); bar.appendChild(muteBtn); bar.appendChild(stopBtn);
+  var autoBtn = el("button", null,
+    songAutoplay ? "🔁 تلقائي: شغّال" : "🔁 تلقائي: مطفي");
+  autoBtn.type = "button"; autoBtn.id = "halaAutoplayBtn";
+  autoBtn.title = "تشغيل الأغنية اللي بعدها تلقائياً لما تخلص";
+  autoBtn.style.cssText = "width:auto;padding:0 12px;font-size:12.5px;font-weight:800;opacity:" +
+    (songAutoplay ? "1" : ".55");
+  bar.appendChild(autoBtn);
+  bar.appendChild(volRow);
   document.body.appendChild(bar);
 
   function halaToast(msg){
@@ -34257,6 +34283,8 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
       (needTap ? " · اضغط ▶️ لتسمع" : "");
     tapBtn.style.display = needTap ? "" : "none";
     muteBtn.textContent = localMuted ? "🔇" : "🔊";
+    autoBtn.textContent = songAutoplay ? "🔁 تلقائي: شغّال" : "🔁 تلقائي: مطفي";
+    autoBtn.style.opacity = songAutoplay ? "1" : ".55";
   }
   function applySongState(st){
     songState = (st && st.url) ? st : null;
@@ -34264,7 +34292,7 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
     var pos = Number(st.position) || 0;
     if(st.playing && st.serverNow) pos += Math.max(0, (Date.now() - st.serverNow) / 1000);
     if(roomAudio.src !== st.url) roomAudio.src = st.url;
-    roomAudio.muted = localMuted;
+    roomAudio.volume = songVolume; roomAudio.muted = localMuted;
     var seek = function(){ try{ if(Math.abs(roomAudio.currentTime - pos) > 2) roomAudio.currentTime = pos; }catch(e){} };
     if(roomAudio.readyState >= 1) seek();
     else roomAudio.addEventListener("loadedmetadata", seek, { once:true });
@@ -34278,8 +34306,66 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
   tapBtn.onclick = function(){ needTap = false;
     var pr = roomAudio.play(); if(pr && pr.catch) pr.catch(function(){});
     renderBar(); };
-  muteBtn.onclick = function(){ localMuted = !localMuted; roomAudio.muted = localMuted; renderBar(); };
+  volSlider.oninput = function(){
+    songVolume = Math.min(1, Math.max(0, (parseFloat(volSlider.value) || 0) / 100));
+    roomAudio.volume = songVolume;
+    if(songVolume > 0){ localMuted = false; roomAudio.muted = false; }
+    volPct.textContent = Math.round(songVolume * 100) + "%";
+    try{ localStorage.setItem("hala-song-volume", String(songVolume)); }catch(e){}
+    renderBar(); };
+  muteBtn.onclick = function(){ localMuted = !localMuted;
+    if(!localMuted && songVolume === 0){ songVolume = 0.5; roomAudio.volume = 0.5;
+      volSlider.value = "50"; volPct.textContent = "50%";
+      try{ localStorage.setItem("hala-song-volume", "0.5"); }catch(e){} }
+    roomAudio.muted = localMuted; renderBar(); };
   stopBtn.onclick = function(){ songEmit("stop"); };
+  function setAutoplay(on){
+    songAutoplay = !!on;
+    try{ localStorage.setItem("hala-song-autoplay", songAutoplay ? "1" : "0"); }catch(e){}
+    autoBtn.textContent = songAutoplay ? "🔁 تلقائي: شغّال" : "🔁 تلقائي: مطفي";
+    autoBtn.style.opacity = songAutoplay ? "1" : ".55";
+    var lb = document.getElementById("halaAutoplayListBtn");
+    if(lb){ lb.textContent = songAutoplay ? "🔁 التشغيل التلقائي: شغّال" : "🔁 التشغيل التلقائي: مطفي";
+      lb.style.opacity = songAutoplay ? "1" : ".6"; }
+    renderBar();
+  }
+  autoBtn.onclick = function(){ setAutoplay(!songAutoplay); };
+  function iAmSongController(){
+    if(!songState) return false;
+    var idn = identity(), myId = idn.tokenId || idn.id;
+    if(songState.byId && myId) return String(songState.byId) === String(myId);
+    if(!songState.byId && myStartedSong){
+      if(myStartedSong.songId && songState.songId)
+        return String(myStartedSong.songId) === String(songState.songId);
+      if(myStartedSong.url && songState.url) return myStartedSong.url === songState.url;
+    }
+    return false;
+  }
+  function nextSongItem(){
+    var items = (songItems || []).filter(function(it){ return it && it.id && it.enabled !== false; });
+    if(!items.length) return null;
+    var idx = -1, i;
+    for(i = 0; i < items.length; i++)
+      if(songState && songState.songId && String(items[i].id) === String(songState.songId)){ idx = i; break; }
+    if(idx < 0 && songState && songState.url)
+      for(i = 0; i < items.length; i++)
+        if(String(items[i].value || items[i].url || "").trim() === songState.url){ idx = i; break; }
+    return items[(idx + 1) % items.length];
+  }
+  roomAudio.addEventListener("ended", function(){
+    if(!songAutoplay || !songState || !songState.playing || !iAmSongController()) return;
+    var endedUrl = songState.url, endedAt = songState.updatedAt;
+    setTimeout(function(){
+      if(!songAutoplay || !songState || !songState.playing) return;
+      if(songState.url !== endedUrl || songState.updatedAt !== endedAt) return;
+      fetchSec("songs").then(function(items){
+        if(items && items.length) songItems = items;
+        if(!songAutoplay || !songState || songState.url !== endedUrl || songState.updatedAt !== endedAt) return;
+        var nxt = nextSongItem();
+        if(nxt) playToRoom({ songId: nxt.id }, nxt.title);
+      });
+    }, 600);
+  });
 
   function ensureSongSocket(){
     if(songSocket || typeof io === "undefined") return;
@@ -34315,6 +34401,8 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
     if(!currentRoomKey()){ halaToast("ادخل غرفة أولاً، بعدين شغّل الأغنية وكل اللي بالغرفة بيسمعها 🎵"); return; }
     if(!songSocket || !songSocket.connected){
       halaToast("لسا عم يتصل بالخادم — استنى ثواني وجرّب مرة تانية"); return; }
+    myStartedSong = { songId: (extra && extra.songId) || null,
+      url: (extra && extra.url) || null, at: Date.now() };
     songEmit("play", extra);
   }
   function renderSongs(items){
@@ -34322,6 +34410,14 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
     var box = document.getElementById("halaAdminSongs"); if(!box) return;
     box.textContent = "";
     box.appendChild(el("div", "music-sec", "🎵 أغاني حلا شات — بتشتغل عند كل اللي بالغرفة"));
+    var autoRow = el("div", "hala-song-row");
+    autoRow.appendChild(el("b", null, "🔁 تشغيل تلقائي للي بعدها"));
+    var autoListBtn = el("button", null,
+      songAutoplay ? "🔁 التشغيل التلقائي: شغّال" : "🔁 التشغيل التلقائي: مطفي");
+    autoListBtn.type = "button"; autoListBtn.id = "halaAutoplayListBtn";
+    autoListBtn.style.opacity = songAutoplay ? "1" : ".6";
+    autoListBtn.onclick = function(){ setAutoplay(!songAutoplay); };
+    autoRow.appendChild(autoListBtn); box.appendChild(autoRow);
     if(!items.length)
       box.appendChild(el("p", null, "لسا ما في أغاني من الإدارة.")).style.cssText =
         "font-size:13px;color:rgba(255,255,255,.75);line-height:1.8";
