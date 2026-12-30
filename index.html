@@ -32748,6 +32748,85 @@ button[data-bet="100000"],button[data-hcg-bet="100000"]{opacity:.75}
  syncBal();paytable();defaults();
 })();
 </script>
+
+<script>
+/* HALA_DEVICE_NETWORK_V1: اسم/موديل الهاتف ونوع الشبكة للوحة التحكم بس.
+   المتصفح بيقرر شو بيكشف: كروم أندرويد غالباً بيعطي الموديل ونوع الشبكة،
+   آيفون/سفاري غالباً بيخفيهن. بينبعت بتوكن المستخدم نفسه وما بينحط ببيانات الغرفة. */
+(function(){
+  var SERVER="https://hala-chat-server-production.up.railway.app";
+  function findToken(){
+    var keys=["hala-chat-account-v1","hala-chat-identity-v2"];
+    for(var i=0;i<keys.length;i++){
+      try{
+        var raw=localStorage.getItem(keys[i]); if(!raw) continue;
+        var obj=JSON.parse(raw), stack=[obj], seen=0;
+        while(stack.length&&seen++<200){
+          var cur=stack.pop();
+          if(!cur||typeof cur!=="object") continue;
+          if(typeof cur.token==="string"&&cur.token.split(".").length>=2) return cur.token;
+          for(var k in cur) if(cur[k]&&typeof cur[k]==="object") stack.push(cur[k]);
+        }
+      }catch(e){}
+    }
+    return "";
+  }
+  function collect(){
+    var info={};
+    var ua=navigator.userAgent||"";
+    var m=ua.match(/Android[^;)]*;\s*([^;)]+?)(?:\s+Build\/|\))/i);
+    if(m&&!/^(wv|mobile)$/i.test(m[1].trim())) info.model=m[1].trim();
+    else if(/iPhone/i.test(ua)) info.model="iPhone";
+    else if(/iPad/i.test(ua)) info.model="iPad";
+    if(/Android/i.test(ua)) info.platform="Android";
+    else if(/iPhone|iPad|iPod/i.test(ua)) info.platform="iOS";
+    var c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+    if(c){
+      if(c.type) info.networkType=c.type;
+      if(c.effectiveType) info.effectiveType=c.effectiveType;
+      if(typeof c.downlink==="number") info.downlink=c.downlink;
+      if(typeof c.rtt==="number") info.rtt=c.rtt;
+      if(typeof c.saveData==="boolean") info.saveData=c.saveData;
+    }
+    var uad=navigator.userAgentData;
+    if(uad){
+      if(uad.platform) info.platform=uad.platform;
+      if(typeof uad.mobile==="boolean") info.mobile=uad.mobile;
+      if(uad.brands&&uad.brands.length){
+        var b=uad.brands.filter(function(x){return !/Not.A.Brand/i.test(x.brand)}).pop();
+        if(b){info.browser=b.brand;info.browserVersion=b.version}
+      }
+      if(uad.getHighEntropyValues){
+        return uad.getHighEntropyValues(["model","platform","platformVersion","architecture","bitness","uaFullVersion"])
+          .then(function(h){
+            if(h.model) info.model=h.model;
+            if(h.platform) info.platform=h.platform;
+            if(h.platformVersion) info.platformVersion=h.platformVersion;
+            if(h.architecture) info.architecture=h.architecture;
+            if(h.bitness) info.bitness=h.bitness;
+            if(h.uaFullVersion) info.browserVersion=h.uaFullVersion;
+            return info;
+          }).catch(function(){return info});
+      }
+    }
+    return Promise.resolve(info);
+  }
+  var lastSent=0;
+  function send(){
+    var token=findToken(); if(!token) return;
+    if(Date.now()-lastSent<60000) return;
+    lastSent=Date.now();
+    collect().then(function(info){
+      fetch(SERVER+"/auth/device-info",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({deviceInfo:info})}).catch(function(){});
+    });
+  }
+  send();
+  setInterval(function(){if(!document.hidden)send()},5*60*1000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)send()});
+  var c=navigator.connection;
+  if(c&&c.addEventListener) c.addEventListener("change",function(){lastSent=0;send()});
+})();
+</script>
 </body>
 <!-- ===== Three games 2026-12-20: auction / memory / timing. Separate cards+pages. ===== -->
 <style>
