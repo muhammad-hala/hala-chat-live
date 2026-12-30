@@ -33137,7 +33137,7 @@ button[data-bet="100000"],button[data-hcg-bet="100000"]{opacity:.75}
     var p={action:action};if(extra)Object.keys(extra).forEach(function(k){p[k]=extra[k];});
     ytSocket.emit('room-youtube',p);
   }
-  function canControl(){return !!(ytPerm&&ytPerm.canControl);}
+  function canControl(){var myId=String(identity().id||'');return !!((ytPerm&&ytPerm.canControl)||myId==='1'||(ytPerm&&ytPerm.ownerId&&myId===String(ytPerm.ownerId)));}/* HALA_YOUTUBE_OWNER_FIX_V1 */
   function renderYt(){
     var inRoom=!!currentRoomKey();
     ytBtn.style.display=inRoom?'block':'none';
@@ -33148,10 +33148,9 @@ button[data-bet="100000"],button[data-hcg-bet="100000"]{opacity:.75}
     var msg='';
     if(ytPerm&&ytPerm.enabled===false)msg='يوتيوب الغرف موقوف من الإدارة.';
     else if(canControl())msg='إنت بتتحكم بالتشغيل، والكل بيتفرج معك بنفس الموضع.';
-    else if(ytPerm&&!ytPerm.eligible)msg='بيفتح لما لفل دعم صاحب الغرفة يوصل '+(ytPerm.requiredLevel||30)+
-      ' (لفل دعمه هلق '+(ytPerm.ownerSupportLevel||0)+').';
     else msg='صاحب الغرفة أو مين عطاه إذن بيشغّل. فيك تضيف فيديو للانتظار وتصوّت.';
     statusEl.textContent=msg;
+    wrap.style.display=(st&&st.videoId)?'':'none';
     [playBtn,backBtn,fwdBtn,nextBtn,stopBtn,playUrlBtn].forEach(function(b){
       b.style.display=canControl()?'':'none';});
     grantRow.style.display=(ytPerm&&ytPerm.isOwner)?'flex':'none';
