@@ -34455,4 +34455,115 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
   setInterval(function(){ if(!document.hidden) loadAll(); }, 5 * 60 * 1000);
 })();
 </script>
+
+<script>
+/* HALA_FIND_SONGS_PEOPLE_V1: الأغاني وبحث الناس ظاهرين دائماً.
+   زر أغاني واضح باللوبي + زر أغاني ظاهر برأس الغرفة عالتلفون +
+   قائمة أغاني الإدارة بأعلى قائمة الموسيقى + صندوق بحث الناس
+   ظاهر بأعلى اللوبي. نقل عناصر موجودة بس، بلا تغيير منطق البحث
+   أو التشغيل، وبلا لمس الألعاب. */
+(function(){
+  var SERVER = "https://hala-chat-server-production.up.railway.app";
+  var style = document.createElement("style");
+  style.textContent =
+    ".hala-find-row{display:flex;gap:10px;margin:12px 12px 0}" +
+    ".hala-find-btn{flex:1;border:1px solid rgba(255,215,130,.55);border-radius:16px;" +
+    "padding:14px 10px;font-size:16px;font-weight:900;color:#fff;cursor:pointer;" +
+    "background:linear-gradient(135deg,#7c3aed,#ec4899);box-shadow:0 10px 24px rgba(0,0,0,.35)}" +
+    ".hala-find-btn.people{background:linear-gradient(135deg,#0ea5e9,#7c3aed)}" +
+    ".hala-find-btn small{display:block;font-size:12px;font-weight:700;opacity:.9;margin-top:3px}" +
+    "#viewRooms .hala-people-head{margin:14px 12px 0;color:#fff;font-size:16px;font-weight:900}" +
+    "#viewRooms .hala-people-hint{margin:4px 12px 0;color:rgba(255,255,255,.75);font-size:12.5px;line-height:1.8}" +
+    "#viewRooms .search-box{display:flex!important;margin:10px 12px 0}" +
+    "#viewRooms #searchResults{margin:10px 12px 0}" +
+    "#viewRooms #inviteMeBtn{display:block!important;width:calc(100% - 24px);margin:10px 12px 0}" +
+    "@media (max-width:520px){" +
+    "#roomView #musicBtn{display:inline-flex!important;align-items:center;width:auto!important;" +
+    "height:34px;padding:0 12px!important;border-radius:999px;font-size:13px!important;font-weight:900}" +
+    "#roomView #musicBtn::before{content:''!important}" +
+    "}";
+  document.head.appendChild(style);
+
+  function el(tag, cls, text){ var e = document.createElement(tag);
+    if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+
+  var rooms = document.getElementById("viewRooms");
+  var hero = rooms && rooms.querySelector(".lobby-hero");
+  var searchBox = rooms && rooms.querySelector(".search-box");
+  var results = document.getElementById("searchResults");
+  var invite = document.getElementById("inviteMeBtn");
+  var input = document.getElementById("searchIdInput");
+  if(input) input.placeholder = "🔍 اكتب الاسم أو الآيدي (رقم أو حرف، متل M)…";
+
+  /* 1) صف دخول واضح تحت هيرو اللوبي + نقل البحث لفوق ظاهر دائماً */
+  if(rooms && hero && !document.getElementById("halaFindRow")){
+    var row = el("div", "hala-find-row"); row.id = "halaFindRow";
+    var peopleBtn = el("button", "hala-find-btn people", "🔍 بحث عن الناس");
+    peopleBtn.type = "button";
+    peopleBtn.appendChild(el("small", null, "بالاسم أو الآيدي"));
+    var songsBtn = el("button", "hala-find-btn", "🎵 الأغاني");
+    songsBtn.type = "button"; songsBtn.id = "halaLobbySongsBtn";
+    var songsSub = el("small", null, "شغّلها وكل الغرفة بتسمع");
+    songsBtn.appendChild(songsSub);
+    row.appendChild(peopleBtn); row.appendChild(songsBtn);
+    hero.insertAdjacentElement("afterend", row);
+
+    var head = el("div", "hala-people-head", "🔍 بحث عن الناس");
+    var hint = el("div", "hala-people-hint",
+      "اكتب اسم الشخص أو آيديه — رقم (متل 2) أو حرف (متل M) — وبيطلع فوراً.");
+    var anchor = row;
+    [head, hint, searchBox, results, invite].forEach(function(node){
+      if(!node) return;
+      anchor.insertAdjacentElement("afterend", node);
+      anchor = node;
+    });
+
+    peopleBtn.onclick = function(){
+      if(input){ input.scrollIntoView({behavior:"smooth", block:"center"});
+        setTimeout(function(){ input.focus(); }, 250); }
+    };
+    songsBtn.onclick = function(){
+      var mb = document.getElementById("musicBtn");
+      if(mb) mb.click();
+    };
+    /* عدّاد الأغاني الحقيقي من الخادم على الزر نفسه */
+    fetch(SERVER + "/content/songs", {cache:"no-store"})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){
+        var n = (j && j.ok && Array.isArray(j.items))
+          ? j.items.filter(function(x){ return x && x.title && x.enabled !== false; }).length : 0;
+        if(n) songsSub.textContent = n + " أغنية — شغّلها وكل الغرفة بتسمع";
+      }).catch(function(){});
+  }
+
+  /* 2) زر الأغاني برأس الغرفة: اسم واضح بدل أيقونة مخفية */
+  var musicBtn = document.getElementById("musicBtn");
+  if(musicBtn){
+    musicBtn.textContent = "🎵 أغاني";
+    musicBtn.setAttribute("aria-label", "الأغاني وموسيقى الغرفة");
+    musicBtn.title = "الأغاني — شغّل أغنية وكل اللي بالغرفة بيسمعها";
+  }
+
+  /* 3) أغاني الإدارة بأعلى قائمة الموسيقى، قبل أغانيّ MP3 */
+  function liftAdminSongs(){
+    var box = document.getElementById("halaAdminSongs");
+    var overlay = document.getElementById("musicOverlay");
+    if(!box || !overlay) return;
+    var sheet = overlay.querySelector(".sheet");
+    if(!sheet || box.parentNode === sheet && sheet.firstElementChild !== box
+       && box.previousElementSibling
+       && box.previousElementSibling.tagName === "H3") return;
+    var title = sheet.querySelector("h3");
+    if(title) title.insertAdjacentElement("afterend", box);
+    else sheet.insertBefore(box, sheet.firstChild);
+  }
+  liftAdminSongs();
+  /* القائمة بتنرسم من سكربت المحتوى بعد جلب الخادم؛ راقب وارفعها */
+  var overlay2 = document.getElementById("musicOverlay");
+  if(overlay2 && window.MutationObserver){
+    new window.MutationObserver(function(){ liftAdminSongs(); })
+      .observe(overlay2, {childList:true, subtree:true});
+  }
+})();
+</script>
 </html>
