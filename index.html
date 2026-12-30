@@ -6887,10 +6887,10 @@
       <button class="gtab" data-game="lucknum">🍀 الرقم المحظوظ</button>
     </div>
     <div id="gameDice">
-      <p class="sound-hint">راهن ٥٠٠ عملة وارمِ نردين: إذا المجموع ٩ أو أكتر بتربح ١٥٠٠ عملة، وإذا طلع ٧ بالضبط بتربح ١٠٠٠، وغير هيك بتخسر الرهان وبتاخد XP تعزية.</p>
+      <p class="sound-hint">اختر رهانك (الافتراضي ١٠٠) وارمِ نردين: إذا المجموع ٩ أو أكتر بتربح ×٣ رهانك، وإذا طلع ٧ بالضبط بتربح ×٢، وغير هيك بتخسر الرهان وبتاخد XP تعزية.</p>
       <div class="dice-row"><div class="die" id="die1">🎲</div><div class="die" id="die2">🎲</div></div>
       <div style="text-align:center;font-weight:900;font-size:15px;min-height:24px" id="diceResult">جاهز؟ ارمِ النرد!</div>
-      <button class="btn-primary" id="diceRollBtn" style="width:100%;margin-top:10px">🎲 ارمِ النرد (٥٠٠ عملة)</button>
+      <button class="btn-primary" id="diceRollBtn" style="width:100%;margin-top:10px">🎲 ارمِ النرد (١٠٠ عملة)</button>
     </div>
     <div id="gameQuiz" class="hidden">
       <p class="sound-hint">سؤال سريع للغرفة كلها — جاوب صح واكسب ١٢٠٠ عملة + 30 XP.</p>
@@ -6900,13 +6900,13 @@
       <button class="btn-ghost" id="quizNextBtn" style="width:100%;margin-top:8px">❓ سؤال جديد</button>
     </div>
     <div id="gameLuck" class="hidden">
-      <p class="sound-hint">اختر رقم من ١ لـ ٦ ودوّر: إذا طلع رقمك بتربح ٢٠٠٠ عملة، وإذا طلع الرقم اللي جنبه بتربح ٦٠٠.</p>
+      <p class="sound-hint">اختر رقم من ١ لـ ٦ ودوّر: إذا طلع رقمك بتربح ×٥ رهانك، وإذا طلع الرقم اللي جنبه بتربح ×١٫٥. ما في رقم مختار مسبقاً — اختر رقمك.</p>
       <div class="qty-row" id="luckPickRow" style="justify-content:center">
-        <button class="qchip on" data-luck="1">1</button><button class="qchip" data-luck="2">2</button><button class="qchip" data-luck="3">3</button><button class="qchip" data-luck="4">4</button><button class="qchip" data-luck="5">5</button><button class="qchip" data-luck="6">6</button>
+        <button class="qchip" data-luck="1">1</button><button class="qchip" data-luck="2">2</button><button class="qchip" data-luck="3">3</button><button class="qchip" data-luck="4">4</button><button class="qchip" data-luck="5">5</button><button class="qchip" data-luck="6">6</button>
       </div>
       <div style="text-align:center;font-size:44px;margin:12px 0" id="luckDisplay">🍀</div>
-      <div style="text-align:center;font-weight:900;min-height:24px" id="luckResult">اختر رقمك ودوّر!</div>
-      <button class="btn-primary" id="luckSpinBtn" style="width:100%;margin-top:10px">🍀 دوّر (٤٠٠ عملة)</button>
+      <div style="text-align:center;font-weight:900;min-height:24px" id="luckResult">اختر رقمك أولاً، بعدين دوّر!</div>
+      <button class="btn-primary" id="luckSpinBtn" style="width:100%;margin-top:10px">🍀 دوّر (١٠٠ عملة)</button>
     </div>
     <div class="sheet-actions">
       <button class="btn-ghost" id="gamesClose" style="flex:1">إغلاق الألعاب</button>
@@ -8339,7 +8339,7 @@
   var serverGamesStats = null, serverGamesStatsAt = 0, serverGamesStatsLoading = false;
   function refreshServerGamesStats(){
     if(!myAuthToken || serverGamesStatsLoading) return;
-    if(Date.now() - serverGamesStatsAt < 10000) return;
+    if(Date.now() - serverGamesStatsAt < 1200) return;
     serverGamesStatsLoading = true;
     fetch(HALA_SERVER + "/games/stats", { headers:authHeaders({}) })
       .then(function(r){ return r.ok ? r.json() : null; })
@@ -12955,10 +12955,11 @@
   });
   var DICE_FACES = ["⚀","⚁","⚂","⚃","⚄","⚅"];
   var diceBtn = $("diceRollBtn"); if(diceBtn) diceBtn.addEventListener("click", function(){
-    if(coins < 500){ toast("بدك ٥٠٠ عملة لترمي النرد — اشحن عند وكيل"); sndError(); return; }
+    var diceBet=(window.__halaMiniBet&&window.__halaMiniBet.dice)||100;
+    if(coins < diceBet){ toast("رصيدك ما بيكفي للرهان"); sndError(); return; }
     if(myAuthToken && typeof serverMoney === "function"){
       diceBtn.disabled = true; $("diceResult").textContent = "عم يتدحرج النرد…";
-      serverMoney("/mini/play", { game:"dice" }, "mini-dice:" + serverAccountId() + ":" + Date.now(), "mini")
+      serverMoney("/mini/play", { game:"dice", bet:diceBet }, "mini-dice:" + serverAccountId() + ":" + Date.now(), "mini")
       .then(function(res){ diceBtn.disabled = false;
         if(!res || !res.data || !res.data.ok){ toast(moneyErrorText(res, "ما انخصم شي — جرّب مرة تانية")); sndError(); return; }
         var d = res.data, a = d.detail.a, b2 = d.detail.b, sum = d.detail.sum;
@@ -12971,7 +12972,7 @@
       }).catch(function(){ diceBtn.disabled = false; toast("الخادم ما رد — ما انخصم شي"); sndError(); });
       return;
     }
-    coins -= 500; updateCoins();
+    coins -= diceBet; updateCoins();
     var d1 = $("die1"), d2 = $("die2");
     d1.classList.add("rolling"); d2.classList.add("rolling");
     $("diceResult").textContent = "عم يتدحرج النرد…";
@@ -12980,8 +12981,8 @@
       var a = 1 + Math.floor(Math.random() * 6), b2 = 1 + Math.floor(Math.random() * 6);
       d1.textContent = DICE_FACES[a - 1]; d2.textContent = DICE_FACES[b2 - 1];
       var sum = a + b2, win = 0;
-      if(sum >= 9) win = 1500; else if(sum === 7) win = 1000;
-      if(win){ coins += win; updateCoins(); addXP(30, "فوز بلعبة نرد الحظ"); $("diceResult").textContent = "🎉 المجموع " + sum + " — ربحت " + win + " عملة (الصافي +" + (win - 500) + ")!"; if(currentRoom) addMsg('<span class="who">' + esc(ME) + '</span> لعب 🎲 نرد الحظ وطلعله ' + a + ' + ' + b2 + ' = ' + sum + ' وربح <b>' + win + ' عملة</b>!', "giftmsg"); }
+      if(sum >= 9) win = diceBet*3; else if(sum === 7) win = diceBet*2;
+      if(win){ coins += win; updateCoins(); addXP(30, "فوز بلعبة نرد الحظ"); $("diceResult").textContent = "🎉 المجموع " + sum + " — ربحت " + win + " عملة (الصافي +" + (win - diceBet) + ")!"; if(currentRoom) addMsg('<span class="who">' + esc(ME) + '</span> لعب 🎲 نرد الحظ وطلعله ' + a + ' + ' + b2 + ' = ' + sum + ' وربح <b>' + win + ' عملة</b>!', "giftmsg"); }
       else { addXP(8, "لعب نرد الحظ"); $("diceResult").textContent = "المجموع " + sum + " — ما ربحت هالمرة، +8 XP تعزية. جرّب مرة تانية!"; if(currentRoom) sysMsg("🎲 " + ME + " رمى النرد وطلعله " + sum + " — حظ أوفر المرة الجاية"); }
       sndGift();
     }, 650);
@@ -13021,13 +13022,15 @@
     });
   }
   var quizNext = $("quizNextBtn"); if(quizNext) quizNext.addEventListener("click", nextQuiz);
-  var luckPick = 1;
+  var luckPick = 0; /* no preselected number */
   var luckRow = $("luckPickRow"); if(luckRow) luckRow.addEventListener("click", function(e){ var b = e.target.closest(".qchip"); if(!b) return; luckRow.querySelectorAll(".qchip").forEach(function(x){ x.classList.remove("on"); }); b.classList.add("on"); luckPick = parseInt(b.dataset.luck, 10); });
   var luckBtn = $("luckSpinBtn"); if(luckBtn) luckBtn.addEventListener("click", function(){
-    if(coins < 400){ toast("بدك ٤٠٠ عملة لتدوّر الرقم المحظوظ"); sndError(); return; }
+    if(!luckPick){ toast("اختر رقمك أولاً من ١ لـ ٦ 🍀"); sndError(); return; }
+    var luckBet=(window.__halaMiniBet&&window.__halaMiniBet.luck)||100;
+    if(coins < luckBet){ toast("رصيدك ما بيكفي للرهان"); sndError(); return; }
     if(myAuthToken && typeof serverMoney === "function"){
       luckBtn.disabled = true; $("luckDisplay").textContent = "🌀"; $("luckResult").textContent = "عم يدوّر…";
-      serverMoney("/mini/play", { game:"lucky", pick:luckPick }, "mini-lucky:" + serverAccountId() + ":" + Date.now(), "mini")
+      serverMoney("/mini/play", { game:"lucky", pick:luckPick, bet:luckBet }, "mini-lucky:" + serverAccountId() + ":" + Date.now(), "mini")
       .then(function(res){ luckBtn.disabled = false;
         if(!res || !res.data || !res.data.ok){ toast(moneyErrorText(res, "ما انخصم شي — جرّب مرة تانية")); sndError(); return; }
         var d = res.data, n = d.detail.n;
@@ -13039,13 +13042,13 @@
       }).catch(function(){ luckBtn.disabled = false; toast("الخادم ما رد — ما انخصم شي"); sndError(); });
       return;
     }
-    coins -= 400; updateCoins();
+    coins -= luckBet; updateCoins();
     $("luckDisplay").textContent = "🌀"; $("luckResult").textContent = "عم يدوّر…";
     setTimeout(function(){
       var n = 1 + Math.floor(Math.random() * 6);
       $("luckDisplay").textContent = ["1️⃣","2️⃣","3️⃣","4️⃣","5️⃣","6️⃣"][n - 1];
-      if(n === luckPick){ coins += 2000; updateCoins(); addXP(35, "فوز بالرقم المحظوظ"); $("luckResult").textContent = "🍀 طلع رقمك " + n + "! ربحت 2,000 عملة"; if(currentRoom) addMsg('<span class="who">' + esc(ME) + '</span> ربح بلعبة الرقم المحظوظ 🍀 طلع رقمه ' + n + ' وربح <b>2,000 عملة</b>', "giftmsg"); }
-      else if(Math.abs(n - luckPick) === 1){ coins += 600; updateCoins(); addXP(15, "قريب من الرقم المحظوظ"); $("luckResult").textContent = "قريب! طلع " + n + " جنب رقمك — ربحت 600 عملة"; }
+      if(n === luckPick){ coins += luckBet*5; updateCoins(); addXP(35, "فوز بالرقم المحظوظ"); $("luckResult").textContent = "🍀 طلع رقمك " + n + "! ربحت " + fmt(luckBet*5) + " عملة"; if(currentRoom) addMsg('<span class="who">' + esc(ME) + '</span> ربح بلعبة الرقم المحظوظ 🍀 طلع رقمه ' + n + ' وربح <b>2,000 عملة</b>', "giftmsg"); }
+      else if(Math.abs(n - luckPick) === 1){ coins += Math.floor(luckBet*1.5); updateCoins(); addXP(15, "قريب من الرقم المحظوظ"); $("luckResult").textContent = "قريب! طلع " + n + " جنب رقمك — ربحت " + fmt(Math.floor(luckBet*1.5)) + " عملة"; }
       else { addXP(6, "لعب الرقم المحظوظ"); $("luckResult").textContent = "طلع " + n + " ورقمك " + luckPick + " — ما ربحت، +6 XP"; }
       sndGift();
     }, 700);
@@ -29864,7 +29867,7 @@
        the source root (data:application/javascript;base64,Lyog2K3ZhNinINi02KfYqiDigJQgc2VydmljZSB3b3JrZXIgZm9yIHRoZSBpbnN0YWxsZWQgcGhvbmUgYXBwIChQV0EpLgogICBUaGlzIGZpbGUgc2hpcHMgYXQgdGhlIHNpdGUgUk9PVCBhcyAvc3cuanMgKG5leHQgdG8gaW5kZXguaHRtbCkgYW5kIG11c3QKICAgYmUgcHVibGlzaGVkIHRoZXJlIG9uIHRoZSBsaXZlIGhvc3QgKEdpdEh1YiBQYWdlcyByZXBvIHJvb3QpLCBiZWNhdXNlIGEKICAgc2VydmljZSB3b3JrZXIgY2FuIG9ubHkgY29udHJvbCBwYWdlcyBhdCBvciBiZWxvdyBpdHMgb3duIHBhdGguCiAgIFRoZSBwYWdlIHJlZ2lzdGVycyAic3cuanMiIGZyb20gdGhlIHJvb3Qgd2hlbiBzZXJ2ZWQgZnJvbSBnaXRodWIuaW8uCiAgIGFzc2V0cy9zdy5qcyBpcyBhbiBpZGVudGljYWwgY29weSDigJQga2VlcCBib3RoIGluIHN5bmMsIGFuZCBidW1wIENBQ0hFCiAgIG9uIGV2ZXJ5IHJlbGVhc2Ugc28gbm8gcGhvbmUga2VlcHMgc2VydmluZyBhbiBvbGQgdmVyc2lvbi4gKi8KdmFyIENBQ0hFID0gImhhbGEtY2hhdC12Ni12aWRlb2dpZnRzIjsKdmFyIENPUkUgPSBbCiAgIi4vYXNzZXRzL2ljb24tMTkyLnBuZyIsCiAgIi4vYXNzZXRzL2ljb24tNTEyLnBuZyIsCiAgIi4vYXNzZXRzL2ljb24tbWFza2FibGUtNTEyLnBuZyIsCiAgIi4vYXNzZXRzL2FwcGxlLXRvdWNoLWljb24ucG5nIiwKICAiLi9hc3NldHMvbWFuaWZlc3Qud2VibWFuaWZlc3QiCl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbiAoZSkgewogIGUud2FpdFVudGlsKAogICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsKICAgICAgLyogY2FjaGU6InJlbG9hZCIg4oCUIG5ldmVyIHByZWNhY2hlIGZyb20gdGhlIGJyb3dzZXIgSFRUUCBjYWNoZSAqLwogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoQ09SRS5tYXAoZnVuY3Rpb24gKHUpIHsKICAgICAgICByZXR1cm4gYy5hZGQobmV3IFJlcXVlc3QodSwgeyBjYWNoZTogInJlbG9hZCIgfSkpLmNhdGNoKGZ1bmN0aW9uICgpIHt9KTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgICAgIC5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLnNraXBXYWl0aW5nKCk7IH0pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5tYXAoZnVuY3Rpb24gKGspIHsKICAgICAgICByZXR1cm4gayA9PT0gQ0FDSEUgPyBudWxsIDogY2FjaGVzLmRlbGV0ZShrKTsKICAgICAgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiZmV0Y2giLCBmdW5jdGlvbiAoZSkgewogIHZhciByZXEgPSBlLnJlcXVlc3Q7CiAgaWYgKHJlcS5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgdmFyIHVybCA9IG5ldyBVUkwocmVxLnVybCk7CiAgLyogTGl2ZSBzZXJ2ZXIgLyBzb2NrZXRzIC8gZm9udHM6IGFsd2F5cyBzdHJhaWdodCB0byB0aGUgbmV0d29yay4gKi8KICBpZiAodXJsLm9yaWdpbiAhPT0gc2VsZi5sb2NhdGlvbi5vcmlnaW4pIHJldHVybjsKCiAgdmFyIGlzUGFnZSA9IHJlcS5tb2RlID09PSAibmF2aWdhdGUiIHx8CiAgICB1cmwucGF0aG5hbWUgPT09ICIvIiB8fCAvXC9pbmRleFwuaHRtbCQvLnRlc3QodXJsLnBhdGhuYW1lKSB8fAogICAgL1wvJC8udGVzdCh1cmwucGF0aG5hbWUpOwoKICAvKiBQYWdlIGxvYWRzOiBuZXR3b3JrIGZpcnN0LCBieXBhc3NpbmcgdGhlIEhUVFAgY2FjaGUgdG9vLCBzbyBhIG5ldwogICAgIHJlbGVhc2UgaXMgbmV2ZXIgbWFza2VkIGJ5IGEgc2F2ZWQgb2xkIGluZGV4Lmh0bWwuIFRoZSBmcmVzaCBjb3B5IGlzCiAgICAga2VwdCBvbmx5IGFzIGFuIG9mZmxpbmUgZmFsbGJhY2suICovCiAgaWYgKGlzUGFnZSkgewogICAgZS5yZXNwb25kV2l0aCgKICAgICAgZmV0Y2gocmVxLnVybCwgeyBjYWNoZTogIm5vLXN0b3JlIiwgY3JlZGVudGlhbHM6ICJzYW1lLW9yaWdpbiIgfSkudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgaWYgKHJlcyAmJiByZXMub2spIHsKICAgICAgICAgIHZhciBjb3B5ID0gcmVzLmNsb25lKCk7CiAgICAgICAgICBjYWNoZXMub3BlbihDQUNIRSkudGhlbihmdW5jdGlvbiAoYykgeyBjLnB1dCgiLi9pbmRleC5odG1sIiwgY29weSk7IH0pOwogICAgICAgIH0KICAgICAgICByZXR1cm4gcmVzOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7CiAgICAgICAgcmV0dXJuIGNhY2hlcy5tYXRjaCgiLi9pbmRleC5odG1sIikudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgICAgICByZXR1cm4gaGl0IHx8IGNhY2hlcy5tYXRjaCgiLi8iKTsKICAgICAgICB9KTsKICAgICAgfSkKICAgICk7CiAgICByZXR1cm47CiAgfQoKICAvKiBTYW1lLW9yaWdpbiBhc3NldHMgKGljb25zLCBtYW5pZmVzdCwgaW1hZ2VzKTogY2FjaGUgZmlyc3QsIHRoZW4KICAgICBuZXR3b3JrIChhbmQgcmVtZW1iZXIgaXQpLiBUaGUgY2FjaGUgbmFtZSBpcyBidW1wZWQgZXZlcnkgcmVsZWFzZSwKICAgICBzbyBzdGFsZSBhc3NldHMgYXJlIHB1cmdlZCBvbiBhY3RpdmF0ZS4gKi8KICBlLnJlc3BvbmRXaXRoKAogICAgY2FjaGVzLm1hdGNoKHJlcSkudGhlbihmdW5jdGlvbiAoaGl0KSB7CiAgICAgIGlmIChoaXQpIHJldHVybiBoaXQ7CiAgICAgIHJldHVybiBmZXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgIGlmIChyZXMgJiYgcmVzLm9rKSB7CiAgICAgICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgICAgY2FjaGVzLm9wZW4oQ0FDSEUpLnRoZW4oZnVuY3Rpb24gKGMpIHsgYy5wdXQocmVxLCBjb3B5KTsgfSk7CiAgICAgICAgfQogICAgICAgIHJldHVybiByZXM7CiAgICAgIH0pOwogICAgfSkKICApOwp9KTsK is an identical copy) to publish there. Only attempted on the live GitHub Pages host
        so preview iframes stay clean. */
     /* Build stamp + one forced reload when a new build replaces an old cached one */
-    window.HALA_BUILD = "20261230-balance-assign-only";
+    window.HALA_BUILD = "20261230-games-stage2";
     try{
       var prevBuild = localStorage.getItem("hala-build");
       if(prevBuild && prevBuild !== window.HALA_BUILD && !sessionStorage.getItem("hala-build-reloaded")){
@@ -30453,11 +30456,11 @@
       '<button type="button" class="ghost" id="hogRefresh">↻ الطاولات</button></div>'+
       '<div id="hogTables"><small>اضغط «الطاولات» لعرض الطاولات المفتوحة…</small></div>';
     pane.appendChild(box); /* 12 classic games stay at top */
-    document.getElementById("hogCreateChess").onclick=function(){ensureSocket(function(){socket.emit("game:create",Object.assign({game:"chess"},identity()));openOverlay();});};
-    document.getElementById("hogCreateLudo").onclick=function(){ensureSocket(function(){socket.emit("game:create",Object.assign({game:"ludo",maxPlayers:Number(document.getElementById("hogLudoN").value)},identity()));openOverlay();});};
-    document.getElementById("hogCreateCarrom").onclick=function(){ensureSocket(function(){socket.emit("game:create",Object.assign({game:"carrom"},identity()));openOverlay();});};
+    document.getElementById("hogCreateChess").onclick=function(){if(current&&mySeat()>=0&&current.status!=="finished"){alert("أنت قاعد على طاولة "+current.id+" — اخرج منها أولاً ♟️");openOverlay();return;}ensureSocket(function(){socket.emit("game:create",Object.assign({game:"chess"},identity()));});};
+    document.getElementById("hogCreateLudo").onclick=function(){if(current&&mySeat()>=0&&current.status!=="finished"){alert("أنت قاعد على طاولة "+current.id+" — اخرج منها أولاً قبل فتح طاولة جديدة 🎲");openOverlay();return;}ensureSocket(function(){socket.emit("game:create",Object.assign({game:"ludo",maxPlayers:Number(document.getElementById("hogLudoN").value)},identity()));});};
+    document.getElementById("hogCreateCarrom").onclick=function(){if(current&&mySeat()>=0&&current.status!=="finished"){alert("أنت قاعد على طاولة "+current.id+" — اخرج منها أولاً 🎯");openOverlay();return;}ensureSocket(function(){socket.emit("game:create",Object.assign({game:"carrom"},identity()));});};
     document.getElementById("hogJoinCode").onclick=function(){var code=document.getElementById("hogCode").value.trim();if(!code)return;
-      ensureSocket(function(){socket.emit("game:join",Object.assign({tableId:code},identity()));openOverlay();});};
+      ensureSocket(function(){socket.emit("game:join",Object.assign({tableId:code},identity()));});};
     document.getElementById("hogRefresh").onclick=function(){ensureSocket(function(){socket.emit("game:list");});};
     if("IntersectionObserver" in window){
       var io2=new IntersectionObserver(function(en){ if(en[0].isIntersecting){ ensureSocket(); io2.disconnect(); } });
@@ -30632,7 +30635,8 @@
     return '<div class="hog-carrom-bottom">'+card(leftSeat)+
       '<div><div class="hog-striker-tray"><input type="range" id="hogStrikerSlider" min="22.5" max="77.5" step="0.5" value="'+carromAim.x+'" '+(sliderOn?"":"disabled")+' aria-label="تحريك المضرب"></div>'+
       '<div style="font-size:12px;font-weight:900;color:#ffe2a8;margin-top:5px">طاولة '+esc(current.id)+
-      (current.status==="waiting"?" · بانتظار لاعب":current.status==="finished"?" · انتهت":" · الدور: "+esc((carromPlayer(current.turnSeat)||{}).name||""))+'</div></div>'+
+      (current.status==="waiting"?" · بانتظار لاعب":current.status==="finished"?" · انتهت":" · الدور: "+esc((carromPlayer(current.turnSeat)||{}).name||""))+
+      ' <button type="button" id="hogCarromCopy" style="border:1.5px solid #f6c453;background:#24105e;color:#ffe9a8;border-radius:999px;padding:4px 12px;font-weight:900;cursor:pointer">📋 انسخ رقم الطاولة</button></div></div>'+
       card(rightSeat)+'</div>';
   }
   function bindCarromChrome(seat){
@@ -30660,6 +30664,7 @@
       else alert(text);
     };});
     bind("hogCarromStart",function(){socket.emit("game:start",Object.assign({tableId:t.id},identity()));});
+    bind("hogCarromCopy",function(){if(navigator.clipboard)navigator.clipboard.writeText(String(t.id));alert("رقم الطاولة: "+t.id);});
     bind("hogCarromRoomReturn",function(){ minimizeCarrom(); });
     var slider=document.getElementById("hogStrikerSlider");
     if(slider){ slider.oninput=function(){ carromAim.x=Number(slider.value);
@@ -30712,7 +30717,11 @@
         x.beginPath();x.arc(150,150,24,0,7);x.stroke();
         [[26,26],[274,26],[26,274],[274,274]].forEach(function(c){x.fillStyle="#1a0e42";x.beginPath();x.arc(c[0],c[1],15,0,7);x.fill();});
         x.fillStyle="#dc2626";x.beginPath();x.arc(150,150,9,0,7);x.fill();
-        x.fillStyle="#fff";x.beginPath();x.arc(150,232,10,0,7);x.fill();})();
+        for(var ring=0;ring<2;ring++){var n=ring?12:6,rr=ring?34:18;
+          for(var i=0;i<n;i++){var a=i/n*Math.PI*2+(ring?.26:0);
+            x.fillStyle=(i%2?"#1f2937":"#f8fafc");x.strokeStyle="#7c3f1d";x.lineWidth=1.5;
+            x.beginPath();x.arc(150+Math.cos(a)*rr,150+Math.sin(a)*rr,8,0,7);x.fill();x.stroke();}}
+        x.fillStyle="#fff";x.strokeStyle="#b91c1c";x.lineWidth=3;x.beginPath();x.arc(150,232,11,0,7);x.fill();x.stroke();})();
       return;
     }
     var myTurn=t.status==="playing"&&seat>=0&&t.turnSeat===seat&&!carromAnimating;
@@ -32340,7 +32349,7 @@ body.hala-profile-clean #viewProfile .aa-btns button{min-height:48px;width:100%}
    ind([["الوقت المتبقي","20.0","hfIndTime"],["جمعت حتى الآن","0","hfIndGot"],["قطع جمعتها","0","hfIndCount"]]);
   }else if(cur==="jewels"){
    jewelsStage(["diamond","A","blue","K","wild","green","Q","purple","J"],[],1);
-   ind([["الرصيد","—","hfIndBal"],["الرهان الكلي",fmt(bet),"hfIndBet"],["آخر ربح",fmt(lastWin),"hfIndWin"]]);
+   ind([["الرصيد",(window.__halaBalanceDisp||"—"),"hfIndBal"],["الرهان الكلي",fmt(bet),"hfIndBet"],["آخر ربح",fmt(lastWin),"hfIndWin"]]);
   }else if(cur==="royal-tower"){
    towerStage(null);
    ind([["الطابق الحالي","المدخل","hfIndFloor"],["المضاعف الحالي","×1","hfIndMult"],["المضاعف التالي","×1.2","hfIndNext"],["الخروج بالكنز الآن","—","hfIndCash"]]);
@@ -32638,9 +32647,7 @@ button[data-bet="100000"],button[data-hcg-bet="100000"]{opacity:.75}
      if(leave&&/لودو|شطرنج/.test(title)){ev.preventDefault();ev.stopImmediatePropagation();leave.click();return;}
    }
    var need=null,amt=null;
-   if(btn.id==='hfFast'){need='دوران سريع جواهر';var bv=document.getElementById('hfBetVal');amt=bv?Number((bv.textContent||'').replace(/[^0-9]/g,'')):100;}
-   else if(btn.id==='diceRollBtn'||btn.id==='luckSpinBtn'||btn.id==='miniPlayBtn'){need=btn.textContent.trim();amt=btn.id==='luckSpinBtn'?400:500;}
-   else if(btn.id==='gamePlayBtn'){need='اللعبة';var on=document.querySelector('.bet-chip.on');amt=on?Number(on.dataset.bet):100;}
+   if(btn.id==='gamePlayBtn'){need='اللعبة';var on=document.querySelector('.bet-chip.on');amt=on?Number(on.dataset.bet):100;}
    if(!need)return;
    var key=btn.id+'|'+amt;
    if(armed[key]&&Date.now()-armed[key]<8000){delete armed[key];return;}
@@ -33854,6 +33861,168 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
       if(window.refreshOperationsLog)setTimeout(window.refreshOperationsLog,300);
     }
   },true);
+})();
+</script>
+
+<!-- Games audit stage2 2026-12-30 -->
+<style id="halaGamesAudit2">
+.hog-cell{display:grid!important;place-items:center}
+.hog-piece{width:78%!important;height:78%!important;aspect-ratio:1!important;border-radius:50%!important;flex:none!important;align-self:center;justify-self:center;padding:0!important;line-height:1}
+#halaBetConfirm{position:fixed;inset:0;z-index:400;display:none;align-items:center;justify-content:center;background:rgba(4,2,18,.72);padding:18px}
+#halaBetConfirm.open{display:flex}
+#halaBetConfirm .box{background:linear-gradient(180deg,#1b123d,#120a2e);border:2px solid #f6c453;border-radius:20px;max-width:400px;width:100%;padding:20px;color:#fff;text-align:center;box-shadow:0 18px 50px #000c}
+#halaBetConfirm h3{margin:0 0 12px;color:#ffd97a}
+#halaBetConfirm .row{display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid #3b2a72;font-weight:900}
+#halaBetConfirm .warn{color:#fda4af;font-weight:900;margin-top:10px;line-height:1.7}
+#halaBetConfirm .acts{display:flex;gap:10px;margin-top:16px}
+#halaBetConfirm button{flex:1;border-radius:14px;padding:14px;font-size:17px;font-weight:900;cursor:pointer}
+#halaBetConfirm .ok{border:0;background:linear-gradient(180deg,#ffe9a8,#f6c453);color:#451a03}
+#halaBetConfirm .no{border:1.5px solid #f43f5e;background:transparent;color:#fda4af}
+.hala-preselect-warn{background:rgba(244,63,94,.14);border:1px solid #f43f5e;color:#fecdd3;border-radius:12px;padding:8px 12px;margin:8px auto;max-width:560px;font-weight:900;text-align:center;line-height:1.7}
+.mini-bet-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.mini-bet-row button{border:1.5px solid #4c2a96;background:#150338;color:#e9e2ff;border-radius:999px;padding:8px 14px;font-weight:900;cursor:pointer}
+.mini-bet-row button.sel{background:linear-gradient(180deg,#ffe08a,#f2b544);color:#451a03;border-color:#ffe08a}
+.rain-progress{opacity:.35}
+.hala-paytable2{margin:8px auto;max-width:560px;background:rgba(20,16,48,.75);border:1px solid rgba(255,217,122,.45);border-radius:14px;padding:9px 12px;color:#ffe9b8;font-size:13px;line-height:1.9;text-align:center;direction:rtl}
+</style>
+<script>
+(function(){
+ if(window.__halaGamesAudit2)return;window.__halaGamesAudit2=1;
+ function num(t){t=String(t||"").replace(/[٠-٩]/g,function(c){return "٠١٢٣٤٥٦٧٨٩".indexOf(c);}).replace(/[^0-9]/g,"");return t?Number(t):null;}
+ function fmtN(n){return Number(n).toLocaleString("en-US");}
+ function balNum(){var d=window.__halaBalanceDisp;var n=num(d);if(n!==null)return n;
+   var e=document.getElementById("coinCount");return e?num(e.textContent):null;}
+ /* unified balance into every game screen incl jewels inner + rain */
+ function syncBal2(){var d=window.__halaBalanceDisp;if(!d||d==="—")return;
+   ["hcgBal","hfBal","htBal","hfIndBal","gamesCoins","gameCoins"].forEach(function(id){
+     var e=document.getElementById(id);if(e&&e.textContent.trim()!==d)e.textContent=d;});
+   /* remove empty — bars */
+   document.querySelectorAll(".hala-paytable,.hf-msg,.ht-msg").forEach(function(e){
+     if(e.textContent.trim()==="—")e.style.display="none";});
+ }
+ setInterval(syncBal2,800);syncBal2();
+ /* ---- complete paytables on game screen ---- */
+ var M='<span class="hala-mult">',E='</span>';
+ var PAY2={
+  "سلوتس 777":"ثلاثة متطابقة: 7️⃣ "+M+"×777"+E+" · 💎 "+M+"×100"+E+" · ⭐ "+M+"×30"+E+" · 🔔 "+M+"×15"+E+" · 🍒 "+M+"×8"+E+" · أي زوج "+M+"×1.5"+E,
+  "فواكه":"ثلاثة متطابقة: 🍒 "+M+"×5"+E+" · 🍋 "+M+"×8"+E+" · 🍇 "+M+"×15"+E+" · 🍉 "+M+"×30"+E+" · 7️⃣ "+M+"×100"+E+" · أي زوج "+M+"×1.5"+E,
+  "الجاك بوت":"ثلاثة متطابقة: 👑 "+M+"×500"+E+" (مضاعف ثابت، مو صندوق متراكم) · 💎 "+M+"×80"+E+" · ⭐ "+M+"×25"+E+" · 🪙 "+M+"×10"+E+" · 🍒 "+M+"×5"+E+" · أي زوج "+M+"×1.5"+E,
+  "بلاك جاك":"بلاك جاك (٢١ من أول ورقتين) مردوده رهانك + "+M+"×1.5"+E+" · فوز عادي أو تجاوز الديار ٢١: رهانك + "+M+"×1"+E+" · تعادل: بيرجع رهانك كامل · خسارة أو تجاوزك ٢١: بتخسر الرهان · المضاعفة بتخصم رهان إضافي مساوٍ",
+  "كازينو":"ورقة وحدة ضد ورقة الديار: ورقتك أعلى "+M+"×2"+E+" · ورقتك آس وفزت "+M+"×3"+E+" · تعادل بيرجع رهانك · ورقتك أقل بتخسر الرهان",
+  "تينباتي":"ثلاث ورقات ضد الديار: ورقة عالية "+M+"×2"+E+" · زوج "+M+"×3"+E+" · فلاش "+M+"×4"+E+" · ستريت "+M+"×6"+E+" · ستريت فلاش "+M+"×8"+E+" · ثلاثية "+M+"×10"+E+" · تعادل بيرجع رهانك",
+  "مزاد":"رهانك بينحجز بالبداية وما بينخصم نهائياً إلا إذا رسي المزاد عليك، وساعتها بتدفع سعر الفوز وبتاخد قيمة الصندوق (سقف الربح "+M+"×5"+E+" رهانك). إذا ما زايدت أو خسرت المزاد بيرجعلك كل شي كامل. المزايدة +500/+1,000/+2,500 وكل وحدة بدها تأكيد",
+  "ذاكرة":"تسلسل جواهر بيكبر من ٣ لـ ١٢: ٣ "+M+"×1.2"+E+" · ٤ "+M+"×1.8"+E+" · ٥ "+M+"×2.6"+E+" · ٦ "+M+"×3.8"+E+" · ٧ "+M+"×5.5"+E+" · ٨ "+M+"×8"+E+" · ٩ "+M+"×12"+E+" · ١٠ "+M+"×18"+E+" · ١١ "+M+"×28"+E+" · ١٢ "+M+"×50"+E+" · غلطة وحدة بتنهي الجولة"
+ };
+ function pay2(){
+   [["hcgTitle","halaCoinGames"],["hfTitle","halaFour"],["htTitle","halaThree"]].forEach(function(pair){
+     var title=document.getElementById(pair[0]),host=document.getElementById(pair[1]);if(!title||!host)return;
+     var name=title.textContent||"",key=null;
+     Object.keys(PAY2).forEach(function(k){if(name.indexOf(k)>=0)key=k;});
+     if(!key)return;
+     var old=host.querySelector(".hala-paytable2");
+     if(!old){old=document.createElement("div");old.className="hala-paytable2";
+       var anchor=title.closest("div");(anchor&&anchor.parentNode?anchor.parentNode:host).insertBefore(old,anchor?anchor.nextSibling:host.firstChild);}
+     var dup=host.querySelector(".hala-paytable:not(.hala-paytable2)");if(dup)dup.remove();
+     if(old.dataset.k!==key){old.dataset.k=key;old.innerHTML="<b>💰 جدول الربح</b><br>"+PAY2[key];}
+     old.style.display="";
+   });
+ }
+ setInterval(pay2,900);pay2();
+ /* ---- preselected choice warnings ---- */
+ var WARN={"روليت":"⚠️ تنبيه: «أحمر» مختار مسبقاً — غيّره إذا بدك لون/رقم تاني قبل التأكيد",
+  "باكارات":"⚠️ تنبيه: «اللاعب» مختار مسبقاً — غيّره إذا بدك البنكر أو التعادل",
+  "كراش":"⚠️ تنبيه: هدف السحب ×2 مختار مسبقاً، والصاروخ ممكن ينفجر قبله",
+  "نسور":"⚠️ تنبيه: النسر الذهبي و«الفائز ×4» مختارين مسبقاً — غيّرهم إذا بدك غيرهم"};
+ function warn(){
+   [["hcgTitle","halaCoinGames"],["hfTitle","halaFour"]].forEach(function(pair){
+     var title=document.getElementById(pair[0]),host=document.getElementById(pair[1]);if(!title||!host)return;
+     var name=title.textContent||"",key=null;
+     Object.keys(WARN).forEach(function(k){if(name.indexOf(k)>=0)key=k;});
+     var old=host.querySelector(".hala-preselect-warn");
+     if(!key){if(old)old.remove();return;}
+     if(!old){old=document.createElement("div");old.className="hala-preselect-warn";
+       var anchor=title.closest("div");(anchor&&anchor.parentNode?anchor.parentNode:host).insertBefore(old,anchor?anchor.nextSibling:host.firstChild);}
+     if(old.textContent!==WARN[key])old.textContent=WARN[key];
+   });
+ }
+ setInterval(warn,900);warn();
+ /* ---- room mini games selectable bet, default 100 ---- */
+ window.__halaMiniBet={dice:100,luck:100};
+ function miniRow(anchorId,key,btnId,label){
+   var btn=document.getElementById(btnId);if(!btn||document.getElementById(anchorId))return;
+   var row=document.createElement("div");row.className="mini-bet-row";row.id=anchorId;
+   row.innerHTML='<span style="font-weight:900">رهانك:</span>'+[100,500,1000,5000].map(function(v){
+     return '<button type="button" data-mini-bet="'+v+'" class="'+(v===100?"sel":"")+'">'+fmtN(v)+'</button>';}).join("")+
+     '<span style="font-weight:900">رصيدك: <b class="mini-bal">—</b></span>';
+   btn.parentNode.insertBefore(row,btn);
+   row.querySelectorAll("[data-mini-bet]").forEach(function(b){b.onclick=function(){
+     window.__halaMiniBet[key]=Number(b.getAttribute("data-mini-bet"));
+     row.querySelectorAll("[data-mini-bet]").forEach(function(x){x.classList.toggle("sel",x===b);});
+     btn.textContent=label+" ("+fmtN(window.__halaMiniBet[key])+" عملة)";};});
+ }
+ function miniInit(){miniRow("miniDiceBets","dice","diceRollBtn","🎲 ارمِ النرد");
+   miniRow("miniLuckBets","luck","luckSpinBtn","🍀 دوّر");
+   var d=window.__halaBalanceDisp;
+   document.querySelectorAll(".mini-bal").forEach(function(e){if(d)e.textContent=d;});}
+ setInterval(miniInit,1000);miniInit();
+ /* ---- universal bet confirmation modal: bet / current / after / cancel ---- */
+ var modal=document.createElement("div");modal.id="halaBetConfirm";
+ modal.innerHTML='<div class="box" role="dialog" aria-modal="true" aria-label="تأكيد الرهان">'+
+  '<h3>🎲 تأكيد الرهان</h3><div id="hbcWhat" style="font-weight:900"></div>'+
+  '<div class="row"><span>مبلغ الرهان</span><b id="hbcBet"></b></div>'+
+  '<div class="row"><span>رصيدك الحالي</span><b id="hbcCur"></b></div>'+
+  '<div class="row"><span>رصيدك بعد الخصم</span><b id="hbcAfter"></b></div>'+
+  '<div class="warn" id="hbcWarn"></div>'+
+  '<div class="acts"><button type="button" class="no" id="hbcCancel">✕ إلغاء</button>'+
+  '<button type="button" class="ok" id="hbcOk">✓ تأكيد الخصم</button></div></div>';
+ document.body.appendChild(modal);
+ var pending=null,bypassUntil=0;
+ document.getElementById("hbcCancel").onclick=function(){pending=null;modal.classList.remove("open");};
+ document.getElementById("hbcOk").onclick=function(){
+   var p=pending;pending=null;modal.classList.remove("open");if(!p)return;
+   bypassUntil=Date.now()+3000;
+   /* two-tap games: first click arms their own confirm, second executes.
+      single-tap games execute on first click only. */
+   p.btn.click();
+   if(p.twoTap)setTimeout(function(){bypassUntil=Date.now()+3000;p.btn.click();},60);
+ };
+ function betOf(btn){
+   if(btn.id==="hcgPlay"){var i=document.getElementById("hcgBet");return i?Number(i.value):100;}
+   if(btn.id==="hfPlay"){var v=document.getElementById("hfBetVal");return v?num(v.textContent):100;}
+   if(btn.id==="htPlay"){var sel=document.querySelector("[data-ht-bet].sel");return sel?Number(sel.getAttribute("data-ht-bet")):100;}
+   if(btn.id==="diceRollBtn")return window.__halaMiniBet.dice;
+   if(btn.id==="luckSpinBtn")return window.__halaMiniBet.luck;
+   if(btn.hasAttribute("data-ht-inc"))return Number(btn.getAttribute("data-ht-inc"));
+   if(btn.getAttribute("data-hcg-act")==="double"){var i2=document.getElementById("hcgBet");return i2?Number(i2.value):100;}
+   return null;
+ }
+ document.addEventListener("click",function(ev){
+   if(Date.now()<bypassUntil)return;
+   var btn=ev.target.closest&&ev.target.closest("button");if(!btn||btn.disabled)return;
+   var twoTap=(btn.id==="hcgPlay"||btn.id==="hfPlay"||btn.id==="htPlay");
+   var single=(btn.id==="diceRollBtn"||btn.id==="luckSpinBtn"||btn.hasAttribute("data-ht-inc")||
+               btn.getAttribute("data-hcg-act")==="double");
+   if(!twoTap&&!single)return;
+   var amt=betOf(btn);if(!amt||amt<=0)return;
+   ev.preventDefault();ev.stopImmediatePropagation();ev.stopPropagation();
+   var bal=balNum();
+   pending={btn:btn,twoTap:twoTap};
+   document.getElementById("hbcWhat").textContent=btn.textContent.trim();
+   document.getElementById("hbcBet").textContent=fmtN(amt)+" عملة";
+   document.getElementById("hbcCur").textContent=bal!==null?fmtN(bal)+" عملة":"—";
+   document.getElementById("hbcAfter").textContent=bal!==null?fmtN(Math.max(0,bal-amt))+" عملة":"—";
+   document.getElementById("hbcWarn").textContent=
+     (btn.id==="luckSpinBtn"&&!document.querySelector("#luckPickRow .qchip.on"))?"⚠️ ما اخترت رقم بعد — ألغي واختر رقمك من ١ لـ ٦ أولاً":
+     (bal!==null&&bal<amt)?"⚠️ رصيدك ما بيكفي — العجز "+fmtN(amt-bal)+" عملة، وما رح ينخصم شي":
+     "ما بينخصم شي إلا بعد ضغط «تأكيد الخصم»";
+   modal.classList.add("open");
+ },true);
+ /* stats/log refresh from server when games centre opens / after play */
+ document.addEventListener("click",function(ev){
+   var b=ev.target.closest&&ev.target.closest("button");if(!b)return;
+   if(/لعبة|الألعاب/.test(b.textContent||"")&&window.refreshOperationsLog)
+     setTimeout(window.refreshOperationsLog,400);
+ },true);
 })();
 </script>
 </html>
