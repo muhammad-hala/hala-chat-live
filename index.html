@@ -32827,6 +32827,53 @@ button[data-bet="100000"],button[data-hcg-bet="100000"]{opacity:.75}
   if(c&&c.addEventListener) c.addEventListener("change",function(){lastSent=0;send()});
 })();
 </script>
+
+<script>
+/* HALA_DEVICE_NETWORK_V2: منطقة زمنية ولغة (+ اسم الشبكة من التطبيق إذا موجود)
+   للوحة التحكم بس. البلد وشركة الإنترنت بينعرفوا بالخادم من الآيبي. */
+(function(){
+  var SERVER="https://hala-chat-server-production.up.railway.app";
+  function findToken(){
+    var keys=["hala-chat-account-v1","hala-chat-identity-v2"];
+    for(var i=0;i<keys.length;i++){
+      try{
+        var raw=localStorage.getItem(keys[i]); if(!raw) continue;
+        var obj=JSON.parse(raw), stack=[obj], seen=0;
+        while(stack.length&&seen++<200){
+          var cur=stack.pop();
+          if(!cur||typeof cur!=="object") continue;
+          if(typeof cur.token==="string"&&cur.token.split(".").length>=2) return cur.token;
+          for(var k in cur) if(cur[k]&&typeof cur[k]==="object") stack.push(cur[k]);
+        }
+      }catch(e){}
+    }
+    return "";
+  }
+  function send(){
+    var token=findToken(); if(!token) return;
+    var info={};
+    try{ info.timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||""; }catch(e){}
+    try{ info.language=navigator.language||""; }catch(e){}
+    try{
+      if(window.HalaAndroid&&window.HalaAndroid.getDeviceInfo){
+        var a=JSON.parse(window.HalaAndroid.getDeviceInfo()||"{}");
+        if(a.carrier) info.carrier=a.carrier;
+        if(a.model) info.model=a.model;
+        if(a.networkType) info.networkType=a.networkType;
+        if(a.country) info.country=a.country;
+        if(a.flag) info.flag=a.flag;
+      }
+    }catch(e){}
+    if(!info.timezone&&!info.carrier&&!info.model) return;
+    fetch(SERVER+"/auth/device-info",{method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+      body:JSON.stringify({deviceInfo:info})}).catch(function(){});
+  }
+  setTimeout(send,4000);
+  setInterval(send,5*60*1000);
+})();
+</script>
+
 </body>
 <!-- ===== Three games 2026-12-20: auction / memory / timing. Separate cards+pages. ===== -->
 <style>
