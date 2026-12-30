@@ -5560,7 +5560,7 @@
     <button class="nav-tab" data-view="notifications">🔔 الإشعارات <span class="nav-dot hidden" id="notifNavDot"></span></button>
   </nav>
 
-  <div id="viewRooms">
+  <div id="viewRooms"><div id="halaAdminBanner" hidden style="margin:10px;padding:12px;border-radius:14px;background:#241a45;border:1px solid rgba(255,215,130,.45);color:#fff;text-align:center"></div><div id="halaAdminAds" hidden style="margin:10px;gap:8px"></div>
   <section class="lobby-hero" aria-label="أبطال حلا شات">
     <div class="lh-top">
       <div>
@@ -33856,4 +33856,4 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
   },true);
 })();
 </script>
-</html>
+<script>(function(){var b=(typeof HALA_SERVER!=="undefined"&&HALA_SERVER)?HALA_SERVER:"";function r(id,sec){var box=document.getElementById(id);if(!box)return;fetch(b+"/content/"+sec).then(function(x){return x.json();}).then(function(d){var it=(d&&Array.isArray(d.items))?d.items:[];it=it.filter(function(x){return x&&(x.title||x.value);});if(!it.length){box.hidden=true;return;}box.textContent="";it.forEach(function(x){var c=document.createElement("div");c.style.cssText="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,215,130,.35);color:#fff;text-align:center";if(x.title){var t=document.createElement("div");t.style.cssText="font-weight:800";t.textContent=x.title;c.appendChild(t);}if(x.value){var v=document.createElement("div");v.textContent=x.value;c.appendChild(v);}if(Number(x.price)>0){var q=document.createElement("div");q.textContent=x.price;c.appendChild(q);}box.appendChild(c);});box.hidden=false;if(id==="halaAdminAds")box.style.display="grid";}).catch(function(){});}r("halaAdminBanner","banner");r("halaAdminAds","ads");})();</script></html>
