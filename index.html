@@ -19285,12 +19285,13 @@
          الغرفة من جديد بإيدك. */
       if(rp && rp.roomId && rp.roomId !== liveRoomKey) return;
       if(!liveReplaced && currentRoom){
-        sysMsg("📱 حسابك دخل هالغرفة من جهاز تاني — الحضور صار هنيك. ارجع لهالتلفون أو اطلع وادخل الغرفة من جديد حتى يرجع هون.");
-        toast("📱 الحساب مفتوح بالغرفة من جهاز تاني");
+        
+        
       }
-      liveReplaced = true;
+      liveReplaced = false; /* HALA_PRESENCE_MULTIDEVICE_V2: نفس الحساب من تلفونين سوا */
       liveJoined = false;
       liveJoinSentAt = 0;
+      if(currentRoom) setTimeout(function(){ if(currentRoom) liveJoinRoom(currentRoom, true); }, 400);
     });
     liveSocket.on("user-joined", function(u){
       if(u && u.roomId && u.roomId !== liveRoomKey) return;
