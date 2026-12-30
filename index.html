@@ -5560,7 +5560,7 @@
     <button class="nav-tab" data-view="notifications">🔔 الإشعارات <span class="nav-dot hidden" id="notifNavDot"></span></button>
   </nav>
 
-  <div id="viewRooms"><div id="halaAdminBanner" hidden style="margin:10px;padding:12px;border-radius:14px;background:#241a45;border:1px solid rgba(255,215,130,.45);color:#fff;text-align:center"></div><div id="halaAdminAds" hidden style="margin:10px;gap:8px"></div>
+  <div id="viewRooms"><div id="halaAdminBanner" hidden style="margin:10px;padding:12px;border-radius:14px;background:#241a45;border:1px solid rgba(255,215,130,.45);color:#fff;text-align:center"></div><div id="halaAdminAds" hidden style="margin:10px;gap:8px"></div><div id="halaAdminThemes" hidden></div><div id="halaAdminPosts" hidden></div><div id="halaAdminVideo" hidden></div>
   <section class="lobby-hero" aria-label="أبطال حلا شات">
     <div class="lh-top">
       <div>
@@ -5835,7 +5835,7 @@
       <div class="hs-bal">رصيدك <span class="hs-coins" id="hsCoins">—</span> عملة
         <button type="button" id="hsChargeBtn">اشحن</button>
       </div>
-      <div class="hs-tabs" id="hsTabs" role="tablist" aria-label="أقسام المتجر"></div>
+      <div id="halaAdminStore" hidden></div><div class="hs-tabs" id="hsTabs" role="tablist" aria-label="أقسام المتجر"></div>
       <div class="hs-grid" id="hsGrid"></div>
       <div class="hs-bag hidden" id="hsBagBox">
         <h3>🎒 حقيبتي — مشترياتي المفعّلة</h3>
@@ -7068,7 +7068,7 @@
       </div>
       <div class="mp3-vol"><span>🔊</span><input type="range" class="mp3-range" id="songVol" min="0" max="100" value="90" aria-label="مستوى الصوت" /></div>
     </div>
-    <div class="music-sec">🎼 موسيقى جاهزة من حلا شات</div>
+    <div id="halaAdminSongs"></div><div class="music-sec">🎼 موسيقى جاهزة من حلا شات</div>
     <div class="synth-row" id="synthChips">
       <button class="synth-chip" data-style="tarab" type="button">🎵 طرب</button>
       <button class="synth-chip" data-style="calm" type="button">🌿 روقان</button>
@@ -33940,4 +33940,297 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
   },true);
 })();
 </script>
-<script>/*HALA_BANNER_FIX_V2*/(function(){var SERVER="https://hala-chat-server-production.up.railway.app";function render(id,path){var box=document.getElementById(id);if(!box)return;fetch(SERVER+path).then(function(r){return r.json();}).then(function(d){var items=Array.isArray(d)?d:(d.items||[]);items=items.filter(function(x){return x&&x.enabled!==false;});box.innerHTML="";items.forEach(function(x){var c=document.createElement("div");c.style.cssText="background:rgba(255,255,255,.06);border:1px solid rgba(255,215,130,.45);border-radius:12px;padding:10px;text-align:center";var v=x.value||"";if(/^https:\/\//.test(v)){var img=document.createElement("img");img.src=v;img.alt=x.title||"";img.loading="lazy";img.style.cssText="width:100%;max-height:220px;object-fit:cover;border-radius:10px;display:block";c.appendChild(img);}if(x.title){var t=document.createElement("div");t.textContent=x.title;t.style.cssText="margin-top:8px;font-weight:800;color:#fff";c.appendChild(t);}box.appendChild(c);});box.hidden=!items.length;if(id==="halaAdminAds")box.style.display=items.length?"grid":"none";}).catch(function(){box.hidden=true;});}render("halaAdminBanner","/content/banner");render("halaAdminAds","/content/ads");})();</script></html>
+<script>/*HALA_BANNER_FIX_V2*/(function(){var SERVER="https://hala-chat-server-production.up.railway.app";function render(id,path){var box=document.getElementById(id);if(!box)return;fetch(SERVER+path).then(function(r){return r.json();}).then(function(d){var items=Array.isArray(d)?d:(d.items||[]);items=items.filter(function(x){return x&&x.enabled!==false;});box.innerHTML="";items.forEach(function(x){var c=document.createElement("div");c.style.cssText="background:rgba(255,255,255,.06);border:1px solid rgba(255,215,130,.45);border-radius:12px;padding:10px;text-align:center";var v=x.value||"";if(/^https:\/\//.test(v)){var img=document.createElement("img");img.src=v;img.alt=x.title||"";img.loading="lazy";img.style.cssText="width:100%;max-height:220px;object-fit:cover;border-radius:10px;display:block";c.appendChild(img);}if(x.title){var t=document.createElement("div");t.textContent=x.title;t.style.cssText="margin-top:8px;font-weight:800;color:#fff";c.appendChild(t);}box.appendChild(c);});box.hidden=!items.length;if(id==="halaAdminAds")box.style.display=items.length?"grid":"none";}).catch(function(){box.hidden=true;});}render("halaAdminBanner","/content/banner");render("halaAdminAds","/content/ads");})();</script>
+<script>
+/* HALA_CONTENT_SECTIONS_V1: ثيمات/منشورات/فيديو/متجر/أغاني من لوحة
+   التحكم (/content/...) + أغنية الغرفة: واحد بيشغّل والكل بيسمع.
+   العرض بنص آمن (textContent) وروابط https بس. فاضي = مخفي. */
+(function(){
+  var SERVER = "https://hala-chat-server-production.up.railway.app";
+  var style = document.createElement("style");
+  style.textContent =
+    ".hala-sec{margin:12px 12px 0}.hala-sec h3{margin:0 0 8px;font-size:16px;color:#fff}" +
+    ".hala-sec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}" +
+    ".hala-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,215,130,.35);border-radius:16px;padding:12px;color:#fff;overflow:hidden}" +
+    ".hala-card img{width:100%;max-height:180px;object-fit:cover;border-radius:12px;display:block;margin-bottom:8px}" +
+    ".hala-card video{width:100%;max-height:240px;border-radius:12px;display:block;background:#000;margin-bottom:8px}" +
+    ".hala-card b{display:block;font-size:15px}.hala-card span{display:block;font-size:13px;opacity:.9;line-height:1.7;margin-top:4px;white-space:pre-wrap}" +
+    ".hala-card .hala-price{color:#ffd782;font-weight:900;margin-top:6px}" +
+    ".hala-theme-prev{height:56px;border-radius:12px;margin-bottom:8px;border:1px solid rgba(255,255,255,.25)}" +
+    ".hala-btn{background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer;margin-top:8px;width:100%}" +
+    ".hala-btn.ghost{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25)}" +
+    ".hala-song-row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:10px 12px;margin-bottom:8px;color:#fff}" +
+    ".hala-song-row b{flex:1;font-size:14px}.hala-song-row button{background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;border:0;border-radius:999px;padding:8px 14px;font-weight:900;cursor:pointer}" +
+    "#halaSongBar{position:fixed;inset-inline:12px;bottom:86px;z-index:60;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#2c1660,#7c3aed);color:#fff;border:1px solid rgba(255,215,130,.55);border-radius:16px;padding:10px 12px;box-shadow:0 14px 34px rgba(0,0,0,.45)}" +
+    "#halaSongBar[hidden]{display:none!important}#halaSongBar .t{flex:1;font-size:13.5px;font-weight:800;line-height:1.6}" +
+    "#halaSongBar button{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;width:38px;height:38px;font-size:16px;cursor:pointer;flex:0 0 auto}" +
+    ".hala-song-url{display:flex;gap:8px;margin:8px 0}.hala-song-url input{flex:1;min-width:0;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;padding:10px}" +
+    ".hala-song-url button{background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:900;cursor:pointer}";
+  document.head.appendChild(style);
+
+  function httpsUrl(v){ v = String(v || "").trim();
+    return /^https:\/\/[^\s"'<>]+$/i.test(v) ? v : ""; }
+  function isImg(u){ return /\.(png|jpe?g|webp|gif|avif)(\?|$)/i.test(u || ""); }
+  function el(tag, cls, text){ var e = document.createElement(tag);
+    if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+  function fetchSec(sec){ return fetch(SERVER + "/content/" + sec, {cache:"no-store"})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){ return (j && j.ok && Array.isArray(j.items))
+      ? j.items.filter(function(x){ return x && x.title && x.enabled !== false; }) : []; })
+    .catch(function(){ return []; }); }
+
+  /* ---------- الثيمات ---------- */
+  var PRESETS = {
+    "default":"linear-gradient(160deg,#241a45,#17102e)",
+    "night":"linear-gradient(160deg,#0f172a,#312e81)",
+    "sunset":"linear-gradient(160deg,#7c2d12,#db2777 55%,#f59e0b)",
+    "ocean":"linear-gradient(160deg,#0c4a6e,#0891b2 60%,#22d3ee)",
+    "forest":"linear-gradient(160deg,#052e16,#15803d 60%,#65a30d)",
+    "royal":"linear-gradient(160deg,#422006,#92400e 45%,#f59e0b)",
+    "rose":"linear-gradient(160deg,#500724,#be185d 55%,#f472b6)"
+  };
+  function themeCss(value){
+    var v = String(value || "").trim();
+    if(PRESETS[v.toLowerCase()]) return {bg:PRESETS[v.toLowerCase()], preset:v.toLowerCase()};
+    if(httpsUrl(v) && isImg(v)) return {img:v};
+    if(/^(linear|radial)-gradient\([#a-zA-Z0-9 ,.%()\-]+\)$/.test(v)) return {bg:v};
+    if(/^#[0-9a-fA-F]{3,8}$/.test(v)) return {bg:v};
+    return null;
+  }
+  function applyTheme(item, save){
+    var t = themeCss(item && item.value);
+    var stage = document.getElementById("stage");
+    if(stage){ Object.keys(PRESETS).forEach(function(k){ stage.classList.remove("theme-" + k); }); }
+    document.body.style.backgroundImage = ""; document.body.style.background = "";
+    if(t && t.img){ document.body.style.backgroundImage = "url(\"" + t.img + "\")";
+      document.body.style.backgroundSize = "cover"; document.body.style.backgroundAttachment = "fixed"; }
+    else if(t && t.bg){ document.body.style.background = t.bg; document.body.style.backgroundAttachment = "fixed"; }
+    if(t && t.preset && stage) stage.classList.add("theme-" + t.preset);
+    if(save){ try{ if(item) localStorage.setItem("hala-admin-theme", JSON.stringify(item));
+      else localStorage.removeItem("hala-admin-theme"); }catch(e){} }
+  }
+  try{ var savedTheme = JSON.parse(localStorage.getItem("hala-admin-theme") || "null");
+    if(savedTheme) applyTheme(savedTheme, false); }catch(e){}
+
+  function renderThemes(items){
+    var box = document.getElementById("halaAdminThemes"); if(!box) return;
+    box.textContent = ""; box.hidden = !items.length; if(!items.length) return;
+    box.className = "hala-sec"; box.appendChild(el("h3", null, "🎨 الثيمات"));
+    var grid = el("div", "hala-sec-grid");
+    items.slice(0, 20).forEach(function(it){
+      var card = el("div", "hala-card"); var t = themeCss(it.value);
+      var prev = el("div", "hala-theme-prev");
+      if(t && t.img){ prev.style.backgroundImage = "url(\"" + t.img + "\")"; prev.style.backgroundSize = "cover"; }
+      else if(t && t.bg) prev.style.background = t.bg;
+      card.appendChild(prev); card.appendChild(el("b", null, it.title));
+      if(it.price) card.appendChild(el("span", "hala-price", it.price + " عملة"));
+      var b = el("button", "hala-btn", "فعّل الثيم"); b.type = "button";
+      b.onclick = function(){ applyTheme(it, true); b.textContent = "✅ مفعّل"; };
+      card.appendChild(b); grid.appendChild(card);
+    });
+    var reset = el("button", "hala-btn ghost", "رجوع للثيم الافتراضي"); reset.type = "button";
+    reset.onclick = function(){ applyTheme(null, true); };
+    box.appendChild(grid); box.appendChild(reset);
+  }
+
+  /* ---------- المنشورات والفيديو والمتجر ---------- */
+  function renderPosts(items){
+    var box = document.getElementById("halaAdminPosts"); if(!box) return;
+    box.textContent = ""; box.hidden = !items.length; if(!items.length) return;
+    box.className = "hala-sec"; box.appendChild(el("h3", null, "📝 المنشورات"));
+    items.slice(0, 20).forEach(function(it){
+      var card = el("div", "hala-card"); card.style.marginBottom = "10px";
+      var v = String(it.value || "").trim();
+      if(httpsUrl(v) && isImg(v)){ var img = el("img"); img.src = v; img.alt = ""; img.loading = "lazy";
+        img.onerror = function(){ img.remove(); }; card.appendChild(img); }
+      card.appendChild(el("b", null, it.title));
+      if(v && !isImg(v)) card.appendChild(el("span", null, v));
+      box.appendChild(card);
+    });
+  }
+  function renderVideo(items){
+    var box = document.getElementById("halaAdminVideo"); if(!box) return;
+    box.textContent = ""; box.hidden = !items.length; if(!items.length) return;
+    box.className = "hala-sec"; box.appendChild(el("h3", null, "🎬 الفيديو"));
+    items.slice(0, 20).forEach(function(it){
+      var card = el("div", "hala-card"); card.style.marginBottom = "10px";
+      var v = httpsUrl(it.value) || httpsUrl(it.url);
+      if(v && /\.(mp4|webm|mov)(\?|$)/i.test(v)){
+        var vid = el("video"); vid.src = v; vid.controls = true;
+        vid.preload = "none"; vid.playsInline = true; card.appendChild(vid);
+      }
+      card.appendChild(el("b", null, it.title));
+      if(v && !/\.(mp4|webm|mov)(\?|$)/i.test(v)){
+        var a = el("a", "hala-btn", "▶️ افتح الفيديو"); a.href = v;
+        a.target = "_blank"; a.rel = "noopener"; a.style.display = "block";
+        a.style.textAlign = "center"; a.style.textDecoration = "none";
+        card.appendChild(a);
+      }
+      box.appendChild(card);
+    });
+  }
+  function renderStore(items){
+    var box = document.getElementById("halaAdminStore"); if(!box) return;
+    box.textContent = ""; box.hidden = !items.length; if(!items.length) return;
+    box.className = "hala-sec"; box.style.margin = "12px";
+    box.appendChild(el("h3", null, "🛍️ من متجر حلا شات"));
+    var grid = el("div", "hala-sec-grid");
+    items.slice(0, 40).forEach(function(it){
+      var card = el("div", "hala-card");
+      var v = String(it.value || "").trim();
+      if(httpsUrl(v) && isImg(v)){ var img = el("img"); img.src = v; img.alt = ""; img.loading = "lazy";
+        img.onerror = function(){ img.remove(); }; card.appendChild(img); }
+      card.appendChild(el("b", null, it.title));
+      if(v && !isImg(v)) card.appendChild(el("span", null, v));
+      if(it.price) card.appendChild(el("span", "hala-price", it.price + " عملة"));
+      grid.appendChild(card);
+    });
+    box.appendChild(grid);
+  }
+
+  /* ---------- أغاني الغرفة: واحد بيشغّل والكل بيسمع ---------- */
+  var songItems = [], songSocket = null, songRoomKey = null, songState = null;
+  var roomAudio = new Audio(); roomAudio.preload = "auto";
+  var localMuted = false, needTap = false;
+  var bar = el("div"); bar.id = "halaSongBar"; bar.hidden = true;
+  var barTxt = el("div", "t", "");
+  var tapBtn = el("button", null, "▶️"); tapBtn.type = "button"; tapBtn.title = "اسمع أغنية الغرفة";
+  var muteBtn = el("button", null, "🔊"); muteBtn.type = "button"; muteBtn.title = "كتم عندي بس";
+  var stopBtn = el("button", null, "⏹️"); stopBtn.type = "button"; stopBtn.title = "إيقاف بالغرفة";
+  bar.appendChild(barTxt); bar.appendChild(tapBtn); bar.appendChild(muteBtn); bar.appendChild(stopBtn);
+  document.body.appendChild(bar);
+
+  function halaToast(msg){
+    var t = document.getElementById("halaSecToast");
+    if(!t){ t = el("div"); t.id = "halaSecToast";
+      t.style.cssText = "position:fixed;inset-inline:16px;bottom:150px;z-index:70;background:#241a45;color:#fff;border:1px solid rgba(255,215,130,.6);border-radius:14px;padding:12px;text-align:center;font-weight:800";
+      document.body.appendChild(t); }
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(t._h); t._h = setTimeout(function(){ t.hidden = true; }, 3500);
+  }
+  function identity(){ try{ return JSON.parse(localStorage.getItem("hala-chat-identity-v2") || "null") || {}; }
+    catch(e){ return {}; } }
+  function currentRoomKey(){
+    var rv = document.getElementById("roomView");
+    if(!rv || rv.classList.contains("hidden")) return null;
+    var chip = document.getElementById("roomIdChip");
+    var m = chip && String(chip.textContent || "").match(/(\d{1,10})/);
+    return m ? "hala-room-" + m[1] : null;
+  }
+  function songEmit(action, extra){
+    if(!songSocket || !songSocket.connected) return false;
+    var payload = { action: action };
+    if(extra) Object.keys(extra).forEach(function(k){ payload[k] = extra[k]; });
+    songSocket.emit("room-song", payload); return true;
+  }
+  function renderBar(){
+    if(!songState || !songState.url || !songRoomKey){ bar.hidden = true; return; }
+    bar.hidden = false;
+    barTxt.textContent = (songState.playing ? "🎵 " : "⏸️ ") + songState.title +
+      (songState.by ? " — شغّلها " + songState.by : "") +
+      (needTap ? " · اضغط ▶️ لتسمع" : "");
+    tapBtn.style.display = needTap ? "" : "none";
+    muteBtn.textContent = localMuted ? "🔇" : "🔊";
+  }
+  function applySongState(st){
+    songState = (st && st.url) ? st : null;
+    if(!songState){ roomAudio.pause(); roomAudio.removeAttribute("src"); needTap = false; renderBar(); return; }
+    var pos = Number(st.position) || 0;
+    if(st.playing && st.serverNow) pos += Math.max(0, (Date.now() - st.serverNow) / 1000);
+    if(roomAudio.src !== st.url) roomAudio.src = st.url;
+    roomAudio.muted = localMuted;
+    var seek = function(){ try{ if(Math.abs(roomAudio.currentTime - pos) > 2) roomAudio.currentTime = pos; }catch(e){} };
+    if(roomAudio.readyState >= 1) seek();
+    else roomAudio.addEventListener("loadedmetadata", seek, { once:true });
+    if(st.playing){
+      var pr = roomAudio.play();
+      if(pr && pr.catch) pr.catch(function(){ needTap = true; renderBar(); });
+      else needTap = false;
+    } else roomAudio.pause();
+    renderBar();
+  }
+  tapBtn.onclick = function(){ needTap = false;
+    var pr = roomAudio.play(); if(pr && pr.catch) pr.catch(function(){});
+    renderBar(); };
+  muteBtn.onclick = function(){ localMuted = !localMuted; roomAudio.muted = localMuted; renderBar(); };
+  stopBtn.onclick = function(){ songEmit("stop"); };
+
+  function ensureSongSocket(){
+    if(songSocket || typeof io === "undefined") return;
+    try{ songSocket = io(SERVER, { forceNew:true, transports:["polling","websocket"],
+      timeout:10000, reconnection:true, reconnectionAttempts:Infinity,
+      reconnectionDelay:1000, reconnectionDelayMax:5000 }); }
+    catch(e){ songSocket = null; return; }
+    songSocket.on("connect", function(){ songRoomKey = null; syncSongRoom(); });
+    songSocket.on("room-song", function(st){
+      if(st && st.roomId && songRoomKey && st.roomId !== songRoomKey) return;
+      applySongState(st);
+    });
+    songSocket.on("content-update", function(){ loadAll(); });
+  }
+  function syncSongRoom(){
+    var key = currentRoomKey();
+    if(key === songRoomKey) return;
+    if(!key){
+      if(songSocket && songSocket.connected) songSocket.emit("song-leave");
+      songRoomKey = null; applySongState(null); return;
+    }
+    ensureSongSocket();
+    if(!songSocket || !songSocket.connected) return;
+    songRoomKey = key;
+    var idn = identity();
+    songSocket.emit("song-join", { roomId:key, token:idn.token || undefined, name:idn.name || undefined });
+  }
+  setInterval(syncSongRoom, 1500);
+  document.addEventListener("visibilitychange", function(){ setTimeout(syncSongRoom, 300); });
+
+  function playToRoom(extra, title){
+    syncSongRoom();
+    if(!currentRoomKey()){ halaToast("ادخل غرفة أولاً، بعدين شغّل الأغنية وكل اللي بالغرفة بيسمعها 🎵"); return; }
+    if(!songSocket || !songSocket.connected){
+      halaToast("لسا عم يتصل بالخادم — استنى ثواني وجرّب مرة تانية"); return; }
+    songEmit("play", extra);
+  }
+  function renderSongs(items){
+    songItems = items;
+    var box = document.getElementById("halaAdminSongs"); if(!box) return;
+    box.textContent = "";
+    box.appendChild(el("div", "music-sec", "🎵 أغاني حلا شات — بتشتغل عند كل اللي بالغرفة"));
+    if(!items.length)
+      box.appendChild(el("p", null, "لسا ما في أغاني من الإدارة.")).style.cssText =
+        "font-size:13px;color:rgba(255,255,255,.75);line-height:1.8";
+    items.slice(0, 40).forEach(function(it){
+      var row = el("div", "hala-song-row");
+      row.appendChild(el("b", null, "🎵 " + it.title));
+      var b = el("button", null, "▶️ شغّل بالغرفة"); b.type = "button";
+      b.onclick = function(){ playToRoom({ songId: it.id }, it.title); };
+      row.appendChild(b); box.appendChild(row);
+    });
+    var urlRow = el("div", "hala-song-url");
+    var inp = el("input"); inp.placeholder = "أو الصق رابط أغنية https مباشر (mp3)";
+    inp.setAttribute("aria-label", "رابط أغنية");
+    var ub = el("button", null, "شغّل الرابط"); ub.type = "button";
+    ub.onclick = function(){
+      var u = httpsUrl(inp.value);
+      if(!u){ halaToast("الصق رابط https مباشر للأغنية"); return; }
+      playToRoom({ url:u, title:"أغنية من رابط" });
+    };
+    urlRow.appendChild(inp); urlRow.appendChild(ub); box.appendChild(urlRow);
+    var note = el("p", null, "ملف MP3 من جهازك بيشتغل عندك بس، لأن رابطه موجود على تلفونك لحاله. حتى الكل يسمع، شغّل أغنية من القائمة أو الصق رابطها.");
+    note.style.cssText = "font-size:12.5px;color:rgba(255,255,255,.7);line-height:1.8";
+    box.appendChild(note);
+  }
+
+  function loadAll(){
+    fetchSec("themes").then(renderThemes);
+    fetchSec("posts").then(renderPosts);
+    fetchSec("video").then(renderVideo);
+    fetchSec("store").then(renderStore);
+    fetchSec("songs").then(renderSongs);
+  }
+  loadAll();
+  ensureSongSocket();
+  setInterval(function(){ if(!document.hidden) loadAll(); }, 5 * 60 * 1000);
+})();
+</script>
+</html>
