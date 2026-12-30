@@ -33137,7 +33137,7 @@ button[data-bet="100000"],button[data-hcg-bet="100000"]{opacity:.75}
     var p={action:action};if(extra)Object.keys(extra).forEach(function(k){p[k]=extra[k];});
     ytSocket.emit('room-youtube',p);
   }
-  function canControl(){var myId=String(identity().id||'');return !!((ytPerm&&ytPerm.canControl)||myId==='1'||(ytPerm&&ytPerm.ownerId&&myId===String(ytPerm.ownerId)));}/* HALA_YOUTUBE_OWNER_FIX_V1 */
+  function canControl(){return !(ytPerm&&ytPerm.enabled===false);}/* HALA_YOUTUBE_ANYONE_PLAY_V1 */
   function renderYt(){
     var inRoom=!!currentRoomKey();
     ytBtn.style.display=inRoom?'block':'none';
@@ -33147,8 +33147,8 @@ button[data-bet="100000"],button[data-hcg-bet="100000"]{opacity:.75}
     titleEl.textContent=st&&st.videoId?('▶️ '+(st.title||'يوتيوب')+(st.by?' — شغّله '+st.by:'')):'▶️ يوتيوب الغرفة';
     var msg='';
     if(ytPerm&&ytPerm.enabled===false)msg='يوتيوب الغرف موقوف من الإدارة.';
-    else if(canControl())msg='إنت بتتحكم بالتشغيل، والكل بيتفرج معك بنفس الموضع.';
-    else msg='صاحب الغرفة أو مين عطاه إذن بيشغّل. فيك تضيف فيديو للانتظار وتصوّت.';
+    else if(canControl())msg='الصق رابط يوتيوب وكبس «شغّل بالغرفة» — الكل بيشوف وبيسمع بنفس الموضع.';
+    else msg='أي حدا بالغرفة بيقدر يشغّل يوتيوب للكل.';
     statusEl.textContent=msg;
     wrap.style.display=(st&&st.videoId)?'':'none';
     [playBtn,backBtn,fwdBtn,nextBtn,stopBtn,playUrlBtn].forEach(function(b){
@@ -33385,6 +33385,12 @@ button[data-bet="100000"],button[data-hcg-bet="100000"]{opacity:.75}
 #halaFollowCard{background:linear-gradient(160deg,rgba(255,45,149,.16),rgba(124,58,237,.14))!important;
   border:1.5px solid rgba(255,200,80,.6)!important;border-radius:20px!important;
   box-shadow:0 0 24px rgba(255,45,149,.25)}
+</style>
+<style>
+/* HALA_YOUTUBE_ANYONE_PLAY_V1: زر التشغيل ظاهر وكبير عالتلفون */
+#halaYtAddRow{flex-wrap:wrap}
+#halaYtAddRow input{flex:1 1 100%}
+#halaYtAddRow button{flex:1;padding:12px 11px;font-size:15px}
 </style>
 </body>
 <!-- ===== Three games 2026-12-20: auction / memory / timing. Separate cards+pages. ===== -->
