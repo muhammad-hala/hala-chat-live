@@ -8995,7 +8995,7 @@
     while(c.children.length > 60) c.removeChild(c.firstChild);
     c.scrollTop = c.scrollHeight;
   }
-  function chatMsg(p, text){ addMsg('<span class="lvl">Lv.'+(p.lvl||10)+'</span> <span class="who">'+esc(p.name)+'</span>' + royalBadgeForName(p.name) + ': ' + esc(text), ""); }
+  function chatMsg(p, text){ addMsg('<span class="lvl">Lv.'+(p.lvl||10)+'</span> <span class="who">'+esc(p.name)+'</span> ' + idChipHTML(p.name, getUserId(p.name)) + royalBadgeForName(p.name) + ': ' + esc(text), ""); }
   /* صورتك بإطارك المتحرك (VIP5 أو الأسد الترحيبي أو الملكة) جنب رسائلك بالشات */
   function myChatAvaHTML(){
     if(typeof selectedFrame === "undefined" ||
@@ -9208,7 +9208,7 @@
       toast("عم يتصل بالغرفة الحية… رسالتك محفوظة، ابعتها بس يتصل 🟢");
       return;
     }
-    addMsg(myChatAvaHTML() + '<span class="who">' + esc(ME) + '</span>' + adminBadgeHTML() + vipBadgeHTML() + cpBadgeHTML() + myBadgesIconsHTML() + ' ' + esc(v), "me");
+    addMsg(myChatAvaHTML() + '<span class="who">' + esc(ME) + '</span> ' + idChipHTML(ME, myId) + adminBadgeHTML() + vipBadgeHTML() + cpBadgeHTML() + myBadgesIconsHTML() + ' ' + esc(v), "me");
     inp.value = "";
   }
   $("sendChat").addEventListener("click", sendChat);
@@ -10426,9 +10426,82 @@
     var t = vipObj(); if(!t) return "";
     return ' <span class="vip-badge ' + t.cls + '">' + t.icon + ' VIP' + t.lvl + '</span>';
   }
+  /* HALA_DISPLAY_ID_V1 — الآيدي الظاهر: الرقم بيضل الهوية الداخلية،
+     والأحرف بتظهر بدل الرقم بس إذا المالك اختار هيك من اللوحة.
+     بينجاب من /auth/lookup بالرقم وبيتأكد برقم الحساب بالرد (مو
+     بالاسم، الأسماء بتتكرر)، وبيتحدث فوراً بحدث profile-update. */
+  var displayIdCache = {};    // numericId -> {v: shownId, at: ms}
+  var displayIdPending = {};  // numericId -> true while fetching
+  function validDisplayId(v, numericId){
+    v = String(v == null ? "" : v).trim();
+    if(v === String(numericId)) return v;
+    return /^[A-Za-z][A-Za-z0-9_.]{0,11}$/.test(v) ? v : "";
+  }
+  function rememberDisplayId(numericId, shown){
+    numericId = Number(numericId);
+    if(!numericId || numericId < 1) return;
+    var v = validDisplayId(shown, numericId);
+    if(!v) return;
+    var prev = displayIdCache[numericId];
+    displayIdCache[numericId] = { v: v, at: Date.now() };
+    if(prev && prev.v === v) return;
+    if(typeof currentRoom !== "undefined" && currentRoom &&
+       typeof renderSeats === "function") renderSeats();
+    if(typeof myId !== "undefined" && numericId === Number(myId))
+      refreshMyDisplayId();
+  }
+  function fetchDisplayId(numericId){
+    numericId = Number(numericId);
+    if(!numericId || displayIdPending[numericId]) return;
+    if(typeof HALA_SERVER === "undefined" || !HALA_SERVER) return;
+    displayIdPending[numericId] = true;
+    var done = function(){ delete displayIdPending[numericId]; };
+    fetch(HALA_SERVER + "/auth/lookup?id=" + encodeURIComponent(numericId),
+          { cache: "no-store" })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){
+        done();
+        var u = j && j.user;
+        if(u && Number(u.id) === numericId)
+          rememberDisplayId(numericId,
+            u.displayIdMode === "special" ? u.displayId : String(numericId));
+      })
+      .catch(done);
+  }
+  /* الآيدي الظاهر لشخص: من الكاش، وإذا حساب حقيقي معروف من الخادم
+     (أو حسابي) بينجاب مرة وحدة وبيتحدث. التجريبي ما بينجاب أبداً. */
+  function displayIdFor(name, id){
+    id = Number(id);
+    if(!id || id < 1) return String(id || "");
+    var c = displayIdCache[id];
+    var real = (name === ME && typeof myId !== "undefined" && id === Number(myId)) ||
+      (typeof serverUserIds !== "undefined" && Number(serverUserIds[name]) === id);
+    if(real && (!c || Date.now() - c.at > 30000)) fetchDisplayId(id);
+    return c ? c.v : String(id);
+  }
+  function myDisplayId(){
+    return (typeof myId !== "undefined" && myId >= 1)
+      ? displayIdFor(ME, myId) : String(myId || "");
+  }
+  function refreshMyDisplayId(){
+    var d = myDisplayId();
+    document.querySelectorAll(".js-me-id").forEach(function(el){
+      el.textContent = d;
+    });
+    var tc = $("topIdChip");
+    if(tc) tc.innerHTML = "ID: " + esc(d) + (isOwner()
+      ? (myId === 1 && d === "1" ? " 👑 الآيدي الذهبي الأول" : " 👑 سوبر أدمن")
+      : " · حسابي الخاص");
+    var pc = $("profileIdChip"); if(pc) pc.textContent = "ID: " + d;
+    var mh = $("meHeroId"); if(mh) mh.textContent = "ID: " + d;
+    var bid = $("idBoxId"); if(bid) bid.textContent = d;
+    var inv = $("inviteMeId"); if(inv) inv.textContent = d;
+  }
   function idChipHTML(name, id){
-    var special = (id === 1 || /^(\d)\1+$/.test(String(id)) || [100,1000,111,777,999].indexOf(id) !== -1);
-    return '<span class="id-chip ' + (id === 1 ? 'goldid' : special ? 'royalid' : '') + '">ID: ' + id + '</span>';
+    var disp = displayIdFor(name, id);
+    var letter = disp !== String(id);
+    var special = letter || (id === 1 || /^(\d)\1+$/.test(String(id)) || [100,1000,111,777,999].indexOf(id) !== -1);
+    return '<span class="id-chip ' + (id === 1 && !letter ? 'goldid' : special ? 'royalid' : '') + '">ID: ' + esc(disp) + '</span>';
   }
   /* IDs: كل آيدي لحساب واحد بس وما بيتكرر أبداً بين شخصين أو حسابين.
      محمد السوبر أدمن = 1 دائماً (محجوز إله بس)، وكل حساب/شخص معروف إله
@@ -10529,11 +10602,12 @@
   }
   /* حساب حقيقي من الخادم (بحث/غرفة حية/سجل غرف): آيديه هو الحقيقة،
      وأي شخص محلي كان آخد نفس الآيدي بينشال وبيتخصصله بديل فريد */
-  function registerServerUserId(name, id, photo){
+  function registerServerUserId(name, id, photo, displayId){
     id = Number(id);
     name = (typeof name === "string") ? name.trim().slice(0, 24) : "";
     if(!name || !id || id < 1) return false;
     if(photo && validCoverUrl(photo)) knownUserPhotos[name] = photo;
+    if(displayId) rememberDisplayId(id, displayId);
     if(name === ME){ serverUserIds[name] = id; return myId === id; }
     if(id === OWNER_ID && name !== OWNER_NAME) return false;
     serverUserIds[name] = id;
@@ -11299,8 +11373,7 @@
     $("topVip").innerHTML = royalBadgeHTML() + vipBadgeHTML() + cpBadgeHTML();
     var ava = $("profileAva");
     ava.style.borderColor = vipTier === "royal" ? "#db2777" : vipTier === "gold" ? "#f59e0b" : "";
-    var tc = $("topIdChip"); if(tc) tc.innerHTML = "ID: " + myId + (isOwner() ? (myId === 1 ? " 👑 الآيدي الذهبي الأول" : " 👑 سوبر أدمن") : " · حسابي الخاص");
-    var pc = $("profileIdChip"); if(pc) pc.textContent = "ID: " + myId;
+    refreshMyDisplayId();
     var inp = $("myIdInput"); if(inp && document.activeElement !== inp) inp.value = myId;
     applyFrames();
     renderIdAdmin();
@@ -11899,7 +11972,7 @@
         ? '<button class="stat" type="button" data-social-list="visitors" aria-label="قائمة زوار بروفايلي"><b>' + fmt(visitorsCount) + '</b><span>زوار بروفايلي</span></button>'
         : '<div class="stat"><b>' + fmt(giftsGot) + '</b><span>هدية استلمها</span></div>') +
       '<div class="stat"><b data-main-lvl="'+getUserId(name)+'">Lv.' + lvl + '</b><span>المستوى</span></div>' +
-      '<div class="stat"><b>' + getUserId(name) + '</b><span>الآيدي</span></div>' +
+      '<div class="stat"><b>' + esc(displayIdFor(name, getUserId(name))) + '</b><span>الآيدي</span></div>' +
       '<div class="stat"><b>' + fmt(giftsGot) + '</b><span>هدية استلمها</span></div></div></div>';
     var acts = document.createElement("div"); acts.className = "sheet-actions";
     if(!isMe){
@@ -12332,7 +12405,7 @@
     d.innerHTML = '<div class="conv-ava" style="background:' + p.color + '">' +
       (img ? '<img src="' + esc(safeImgSrc(img)) + '" alt="صورة ' + esc(name) + '" />' : esc(name.charAt(0))) + '</div>' +
       '<div class="ci-body"><div class="ci-name">' + esc(name) + (isMe ? " (أنت)" : "") + royalBadgeForName(name) + ' ' + idChipHTML(name, id) + '</div>' +
-      '<div class="ci-last" style="color:#c9bdf5;white-space:normal">حساب · ID: ' + id + ' · <span class="lvl" data-main-lvl="' + id + '">Lv.1</span></div></div>';
+      '<div class="ci-last" style="color:#c9bdf5;white-space:normal">حساب · ID: ' + esc(displayIdFor(name, id)) + ' · <span class="lvl" data-main-lvl="' + id + '">Lv.1</span></div></div>';
     var acts = document.createElement("div");
     acts.style.cssText = "flex:1 1 100%;display:flex;gap:6px;flex-wrap:wrap";
     function actBtn(label, cls, fn){
@@ -12505,7 +12578,8 @@
           if(!aid || aid < 1 || !aname) return;
           if(!isNaN(idQuery) && aid !== idQuery) return;
           var photo = a.photo || a.avatar || a.avatarUrl || a.image || null;
-          registerServerUserId(aname, aid, photo);
+          registerServerUserId(aname, aid, photo,
+            a.displayIdMode === "special" ? a.displayId : String(aid));
           addPerson(aname, aid, photo, true);
         });
         notFound();
@@ -13323,7 +13397,7 @@
     if($("fanClubName")) $("fanClubName").textContent = ME;
     if($("idBoxName")) $("idBoxName").textContent = ME;
     document.querySelectorAll(".js-me-name").forEach(function(el){ el.textContent = ME; });
-    document.querySelectorAll(".js-me-id").forEach(function(el){ el.textContent = myId; });
+    refreshMyDisplayId();
     var nameInp = $("myNameInput");
     if(nameInp && document.activeElement !== nameInp) nameInp.value = ME;
     var rm = $("removePhotoBtn"); if(rm) rm.classList.toggle("hidden", !myPhoto);
@@ -13585,7 +13659,7 @@
     if(announce && currentRoom){
       var txt = "🎵 شغّلت أغنية «" + songs[i].name + "» بالغرفة";
       if(liveActive()) liveSendChat(txt);
-      else addMsg('<span class="who">' + esc(ME) + '</span>' + adminBadgeHTML() + vipBadgeHTML() + " " + esc(txt), "me");
+      else addMsg('<span class="who">' + esc(ME) + '</span> ' + idChipHTML(ME, myId) + adminBadgeHTML() + vipBadgeHTML() + " " + esc(txt), "me");
     }
   }
   function toggleSong(){
@@ -15128,7 +15202,7 @@
     if($("meHeroName")) $("meHeroName").textContent = ME;
     if($("meHeroVip")) $("meHeroVip").innerHTML = vipBadgeHTML() + storeChipHTML("medal") + storeChipHTML("title");
     if($("meHeroFlag")) $("meHeroFlag").textContent = myProfileData.flag + " " + myProfileData.country;
-    if($("meHeroId")) $("meHeroId").textContent = "ID: " + myId;
+    if($("meHeroId")) $("meHeroId").textContent = "ID: " + myDisplayId();
     if($("meHeroAdmin")) $("meHeroAdmin").innerHTML = adminBadgeHTML();
     if($("meStatFriends")) $("meStatFriends").textContent = fmt(FRIENDS.length);
     if($("meStatVisitors")) $("meStatVisitors").textContent = fmt(profileVisitors);
@@ -16525,7 +16599,7 @@
         var el = $(id); if(el && el.parentNode) el.parentNode.removeChild(el);
       });
     }
-    var bid = $("idBoxId"); if(bid) bid.textContent = myId;
+    var bid = $("idBoxId"); if(bid) bid.textContent = myDisplayId();
     var rt = $("profileRoleTxt");
     if(rt) rt.textContent = owner
       ? (myId === 1 ? "سوبر أدمن حلا شات · الآيدي الأول بالموقع" : "سوبر أدمن حلا شات · آيديك ثابت على جهازك")
@@ -16533,7 +16607,7 @@
     ["profileIdChip", "topIdChip"].forEach(function(id){
       var el = $(id); if(el) el.classList.toggle("goldid", owner);
     });
-    var inv = $("inviteMeId"); if(inv) inv.textContent = myId;
+    var inv = $("inviteMeId"); if(inv) inv.textContent = myDisplayId();
     var so = $("signupOverlay");
     if(so && myRole) so.classList.add("hidden");
     if(typeof renderAuthCard === "function") renderAuthCard();
@@ -17405,7 +17479,7 @@
       if($("acctPhoneEnd")) $("acctPhoneEnd").innerHTML = endHTML(!!ph, "غير مرتبط");
       if($("acctPhoneSub")) $("acctPhoneSub").textContent = ph ? maskPhone(ph.phone) : "";
       view.querySelectorAll(".js-me-name").forEach(function(el){ el.textContent = ME; });
-      view.querySelectorAll(".js-me-id").forEach(function(el){ el.textContent = myId; });
+      view.querySelectorAll(".js-me-id").forEach(function(el){ el.textContent = myDisplayId(); });
     }
     $("acctGoogleRow").addEventListener("click", function(){
       var g = providerRec("google");
@@ -19158,7 +19232,7 @@
       var wasJoined = liveJoined;
       liveLastStateAt = Date.now();
       liveUsers = {};
-      (st.users || []).forEach(function(u){ liveUsers[u.id] = { name:u.name, seat:(u.seat === undefined ? null : u.seat) }; if(u.userId || u.accountId) registerServerUserId(u.name, u.userId || u.accountId, u.photo || u.avatar); if(u.meta && window.HALA_SET_USER_META) window.HALA_SET_USER_META(u.name, u.meta); });
+      (st.users || []).forEach(function(u){ liveUsers[u.id] = { name:u.name, seat:(u.seat === undefined ? null : u.seat) }; if(u.userId || u.accountId) registerServerUserId(u.name, u.userId || u.accountId, u.photo || u.avatar, u.displayIdMode === "special" ? u.displayId : (u.displayId ? String(u.userId || u.accountId) : null)); if(u.meta && window.HALA_SET_USER_META) window.HALA_SET_USER_META(u.name, u.meta); });
       liveSeatsArr = (st.seats || []).slice();
       while(liveSeatsArr.length < 8) liveSeatsArr.push(null);
       liveSeatsArr.forEach(function(sid, i){ if(sid && liveUsers[sid]) liveUsers[sid].seat = i; });
@@ -19216,7 +19290,7 @@
         if(id !== u.id && id !== liveSocket.id && liveUsers[id].name === u.name) delete liveUsers[id];
       });
       liveUsers[u.id] = { name:u.name, seat:null };
-      if(u.userId || u.accountId) registerServerUserId(u.name, u.userId || u.accountId, u.photo || u.avatar);
+      if(u.userId || u.accountId) registerServerUserId(u.name, u.userId || u.accountId, u.photo || u.avatar, u.displayIdMode === "special" ? u.displayId : (u.displayId ? String(u.userId || u.accountId) : null));
       if(u.meta && window.HALA_SET_USER_META) window.HALA_SET_USER_META(u.name, u.meta);
       if(currentRoom && liveJoined){
         sysMsg("انضم " + esc(u.name) + " إلى الغرفة 🟢");
@@ -19276,7 +19350,7 @@
         return;
       }
       if(m.id === liveSocket.id){
-        addMsg(myChatAvaHTML() + '<span class="who">' + esc(ME) + '</span>' + adminBadgeHTML() + vipBadgeHTML() + cpBadgeHTML() + myBadgesIconsHTML() + ' ' + esc(m.text), "me");
+        addMsg(myChatAvaHTML() + '<span class="who">' + esc(ME) + '</span> ' + idChipHTML(ME, myId) + adminBadgeHTML() + vipBadgeHTML() + cpBadgeHTML() + myBadgesIconsHTML() + ' ' + esc(m.text), "me");
       } else {
         chatMsg(person(m.name || "ضيف", 10), m.text);
       }
@@ -26155,8 +26229,8 @@
       instantSafe(function(){ applyMyIdentity(); });
       instantSafe(function(){ renderProfileBadges(); });
       instantSafe(function(){ renderMeProfile(); });
-      var bid0 = $("idBoxId"); if(bid0) bid0.textContent = myId;
-      var inv0 = $("inviteMeId"); if(inv0) inv0.textContent = myId;
+      var bid0 = $("idBoxId"); if(bid0) bid0.textContent = myDisplayId();
+      var inv0 = $("inviteMeId"); if(inv0) inv0.textContent = myDisplayId();
       if(newId === WALAA_ACCOUNT_ID) instantSafe(function(){ checkWalaaFrame(); });
       return false;
     }
@@ -26235,8 +26309,8 @@
     instantSafe(function(){ applyMyIdentity(); });
     instantSafe(function(){ renderProfileBadges(); });
     instantSafe(function(){ renderMeProfile(); });
-    var bid = $("idBoxId"); if(bid) bid.textContent = myId;
-    var inv = $("inviteMeId"); if(inv) inv.textContent = myId;
+    var bid = $("idBoxId"); if(bid) bid.textContent = myDisplayId();
+    var inv = $("inviteMeId"); if(inv) inv.textContent = myDisplayId();
     instantSafe(function(){ renderAuthCard(); });
     instantSafe(function(){ if(typeof renderEditProfile === "function") renderEditProfile(); });
     instantSafe(function(){ if(typeof renderPodium === "function") renderPodium(); });
@@ -26802,6 +26876,16 @@
     presenceSocket.on("connect", function(){ presenceAnnounce(true); });
     presenceSocket.on("balance-update", function(d){
       if(window.HALA_ON_BALANCE_UPDATE) window.HALA_ON_BALANCE_UPDATE(d);
+    });
+    /* منح/تعديل/سحب الآيدي بالأحرف من اللوحة بيظهر فوراً بلا تحديث */
+    presenceSocket.on("profile-update", function(d){
+      if(!d) return;
+      var tid = Number(d.targetId || d.id);
+      if(!tid || tid < 1) return;
+      if(d.displayIdMode === "special" && d.displayId)
+        rememberDisplayId(tid, d.displayId);
+      else if(d.displayIdMode === "numeric" || d.displayId)
+        rememberDisplayId(tid, String(tid));
     });
     presenceSocket.on("room-state", function(st){
       if(st && st.roomId && st.roomId !== "hala-presence") return;
