@@ -8950,7 +8950,7 @@
     var _normName = function(n){ return String(n || "").replace(/[💫✨👑\s]+/g, "").trim(); };
     var _seenNames = {};
     var _seatersHtml = currentRoom.seaters.map(function(p,i){
-      if(p && p.name){ var nk = _normName(p.name); if(_seenNames[nk]) return safeSeatHTML(null, i, false); _seenNames[nk]=true; }
+      if(p && p.name){ var nk = p.uid ? ("id"+p.uid) : _normName(p.name); if(_seenNames[nk]) return safeSeatHTML(null, i, false); _seenNames[nk]=true; }
       return safeSeatHTML(p, i, false);
     }).join("");
     var _hostDup = !!(hostPerson && hostPerson.name && _seenNames[_normName(hostPerson.name)]);
@@ -18544,6 +18544,7 @@
   var liveMode = false;           // socket connected at least once & live available
   var liveConnectedOnce = false;
   var liveJoined = false;         // joined a live room (room-state received)
+  var liveReplaced = false;       /* HALA_PRESENCE_REPLACED_V1: نفس الحساب دخل من جهاز تاني — ما منرجع لحالنا حتى ما نطرد بعض للأبد وواحد يشوف الغرفة فاضية */
   var livePendingRoom = null;     // room waiting for connection
   var liveRoomKey = null;
   var liveUsers = {};             // socketId -> {name, seat}
@@ -18827,7 +18828,7 @@
   window.HALA_LIVE_NAMES = function(){
     if(!currentRoom) return null;
     var seen={}, out=[];
-    Object.keys(liveUsers).forEach(function(id){ var n=liveUsers[id].name; if(n && !seen[n]){seen[n]=true;out.push(n);} });
+    Object.keys(liveUsers).forEach(function(id){ var u=liveUsers[id], n=u.name, k=u.userId?("id"+u.userId):("n"+n); if(n && !seen[k]){seen[k]=true;out.push(n);} });
     if(ME && !seen[ME]) out.push(ME);
     return out;
   };
@@ -18851,7 +18852,7 @@
 
   function updateLiveBar(){
     var seen={}, names=[];
-    Object.keys(liveUsers).forEach(function(id){ var n=liveUsers[id].name; if(n && !seen[n]){seen[n]=true;names.push(n);} });
+    Object.keys(liveUsers).forEach(function(id){ var u=liveUsers[id], n=u.name, k=u.userId?("id"+u.userId):("n"+n); if(n && !seen[k]){seen[k]=true;names.push(n);} });
     if(currentRoom && ME && !seen[ME]) names.push(ME);
     var ids = names;
     var c = $("liveCount"); if(c) c.textContent = names.length;
@@ -18885,7 +18886,7 @@
         if(sid === myId){
           currentRoom.seaters[i] = { name:ME, lvl:(typeof xpLevel!=="undefined"?xpLevel:1), color:"#7c3aed", muted:myMuted, speaking:false };
         } else if(sid){
-          currentRoom.seaters[i] = person(liveUsers[sid] ? liveUsers[sid].name : "ضيف", (liveUsers[sid]&&liveUsers[sid].level)||1);
+          currentRoom.seaters[i] = person(liveUsers[sid] ? liveUsers[sid].name : "ضيف", (liveUsers[sid]&&liveUsers[sid].level)||1); currentRoom.seaters[i].uid = liveUsers[sid] ? liveUsers[sid].userId : null;
           currentRoom.seaters[i].muted = !!liveMutedNames[currentRoom.seaters[i].name];
         } else {
           currentRoom.seaters[i] = null;
@@ -18909,7 +18910,7 @@
     try{ if(typeof renderRoomBanner === "function") renderRoomBanner(); }catch(e){}
   }
 
-  function liveJoinRoom(room){
+  function liveJoinRoom(room, reclaim){
     if(!room) return;
     /* آيدي الغرفة بينكتب بصيغته الموحدة قبل الانضمام، فبينعرض
        Room ID: 1 عند صاحب الغرفة وعند الزائر بنفس اللحظة */
@@ -18953,7 +18954,8 @@
     (function sendJoin(){
       if(!currentRoom || liveRoomKey !== joinKey || !liveSocket || !liveSocket.connected) return;
       liveJoinSentAt = Date.now();
-      liveSocket.emit("join-room", { roomId: joinKey, name: ME, userId: myAccountId, token: myAuthToken || undefined, meta: joinMeta }, function(st){
+      liveSocket.emit("join-room", { roomId: joinKey, name: ME, userId: myAccountId, token: myAuthToken || undefined, meta: joinMeta, reclaim: !!reclaim }, function(st){
+        if(st && st.replaced){ liveReplaced = true; liveJoined = false; return; }
         if(st && st.roomId === joinKey && (st.users || []).some(function(u){ return u.id === liveSocket.id; })){
           liveJoined = true; liveLastStateAt = Date.now();
         }
@@ -18961,7 +18963,7 @@
       /* إذا ما وصل تأكيد إننا جوّا الغرفة، منعيد الانضمام كل ثانية ونص
          حتى يثبت الحضور — ما منضل شايفين عدد ١ وناس مكررة */
       setTimeout(function(){
-        if(currentRoom && liveRoomKey === joinKey && liveSocket && liveSocket.connected &&
+        if(currentRoom && liveRoomKey === joinKey && liveSocket && liveSocket.connected && !liveReplaced &&
            (!liveJoined || (liveSocket.id && !liveUsers[liveSocket.id])) && joinTry++ < 20) sendJoin();
       }, 1500);
     })();
@@ -19232,7 +19234,7 @@
       var wasJoined = liveJoined;
       liveLastStateAt = Date.now();
       liveUsers = {};
-      (st.users || []).forEach(function(u){ liveUsers[u.id] = { name:u.name, seat:(u.seat === undefined ? null : u.seat) }; if(u.userId || u.accountId) registerServerUserId(u.name, u.userId || u.accountId, u.photo || u.avatar, u.displayIdMode === "special" ? u.displayId : (u.displayId ? String(u.userId || u.accountId) : null)); if(u.meta && window.HALA_SET_USER_META) window.HALA_SET_USER_META(u.name, u.meta); });
+      (st.users || []).forEach(function(u){ liveUsers[u.id] = { name:u.name, userId:u.userId || u.accountId || null, seat:(u.seat === undefined ? null : u.seat) }; if(u.userId || u.accountId) registerServerUserId(u.name, u.userId || u.accountId, u.photo || u.avatar, u.displayIdMode === "special" ? u.displayId : (u.displayId ? String(u.userId || u.accountId) : null)); if(u.meta && window.HALA_SET_USER_META) window.HALA_SET_USER_META(u.name, u.meta); });
       liveSeatsArr = (st.seats || []).slice();
       while(liveSeatsArr.length < 8) liveSeatsArr.push(null);
       liveSeatsArr.forEach(function(sid, i){ if(sid && liveUsers[sid]) liveUsers[sid].seat = i; });
@@ -19277,19 +19279,26 @@
       Object.keys(liveUsers).forEach(function(id){ if(id !== liveSocket.id) rtcEnsurePeer(id); });
     });
     liveSocket.on("room-replaced", function(rp){
-      /* نسخة تانية من التطبيق بنفس الحساب دخلت نفس الغرفة وطردتنا:
-         إذا هالنسخة هي الظاهرة قدام المستخدم، الحارس بيرجعنا فوراً */
+      /* نفس الحساب دخل الغرفة من جهاز/نسخة تانية: هالنسخة بتوقف
+         وما بترجع لحالها (الرجوع التلقائي كان يطرد التانية وترجع
+         تطردنا للأبد). بترجع بس إذا رجع التطبيق للواجهة أو دخلت
+         الغرفة من جديد بإيدك. */
       if(rp && rp.roomId && rp.roomId !== liveRoomKey) return;
+      if(!liveReplaced && currentRoom){
+        sysMsg("📱 حسابك دخل هالغرفة من جهاز تاني — الحضور صار هنيك. ارجع لهالتلفون أو اطلع وادخل الغرفة من جديد حتى يرجع هون.");
+        toast("📱 الحساب مفتوح بالغرفة من جهاز تاني");
+      }
+      liveReplaced = true;
       liveJoined = false;
       liveJoinSentAt = 0;
-      if(currentRoom && !document.hidden) setTimeout(liveWatchdog, 400);
     });
     liveSocket.on("user-joined", function(u){
       if(u && u.roomId && u.roomId !== liveRoomKey) return;
       Object.keys(liveUsers).forEach(function(id){
-        if(id !== u.id && id !== liveSocket.id && liveUsers[id].name === u.name) delete liveUsers[id];
+        if(id !== u.id && id !== liveSocket.id && u.userId && liveUsers[id].userId &&
+           String(liveUsers[id].userId) === String(u.userId)) delete liveUsers[id];
       });
-      liveUsers[u.id] = { name:u.name, seat:null };
+      liveUsers[u.id] = { name:u.name, userId:u.userId || u.accountId || null, seat:null };
       if(u.userId || u.accountId) registerServerUserId(u.name, u.userId || u.accountId, u.photo || u.avatar, u.displayIdMode === "special" ? u.displayId : (u.displayId ? String(u.userId || u.accountId) : null));
       if(u.meta && window.HALA_SET_USER_META) window.HALA_SET_USER_META(u.name, u.meta);
       if(currentRoom && liveJoined){
@@ -19384,13 +19393,13 @@
   var _enterRoomLive = enterRoom;
   enterRoom = function(room, asHost){
     _enterRoomLive(room, asHost);
-    if(currentRoom === room) liveJoinRoom(room);
+    if(currentRoom === room){ liveReplaced = false; liveJoinRoom(room, true); }
   };
   /* حارس الحضور: وانت بالغرفة، إذا انقطع الاتصال أو ما وصل تأكيد
      الانضمام، منعيد الاتصال/الانضمام لحالنا كل كم ثانية حتى تلتقوا
      بنفس الغرفة بدون ما حدا يطلع ويرجع يدخل */
   function liveWatchdog(){
-    if(!currentRoom) return;
+    if(!currentRoom || liveReplaced) return;
     if(document.hidden && liveSocket && liveSocket.connected && liveJoined) return;
     if(typeof io === "undefined") return;
     if(!liveSocket || !liveSocket.connected){
@@ -19415,7 +19424,10 @@
   }
   setInterval(liveWatchdog, 2000);
   document.addEventListener("visibilitychange", function(){
-    if(document.visibilityState === "visible") setTimeout(liveWatchdog, 300);
+    if(document.visibilityState === "visible") setTimeout(function(){
+      if(liveReplaced && currentRoom){ liveReplaced = false; liveJoinRoom(currentRoom, true); }
+      else liveWatchdog();
+    }, 300);
   });
   window.addEventListener("online", function(){ setTimeout(liveWatchdog, 300); });
   window.addEventListener("focus", function(){ setTimeout(liveWatchdog, 300); });
