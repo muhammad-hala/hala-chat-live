@@ -31,7 +31,7 @@
 <h3>طلبات المتابعة</h3><div id="socClaims" class="muted">—</div>
 <h3>▶️ يوتيوب داخل الغرف</h3>
 <label><input type="checkbox" id="ytEnabled" style="width:auto"> يوتيوب الغرف مفعّل</label>
-<label>لفل دعم صاحب الغرفة المطلوب</label><input id="ytRequiredLevel" inputmode="numeric" value="30">
+
 <button style="width:100%" onclick="saveYoutubeConfig()">💾 حفظ إعداد يوتيوب الغرف</button>
 <p id="ytMsg" class="muted"></p>
 <h3>سجل تشغيل يوتيوب بالغرف</h3><div id="ytLog" class="muted">—</div></div>
@@ -333,7 +333,6 @@ async function loadSocialYoutube(){
     :'ما في طلبات متابعة بعد.';
   const y=await api('/admin/youtube');
   $('ytEnabled').checked=(y.config||{}).enabled!==false;
-  $('ytRequiredLevel').value=(y.config||{}).requiredLevel||30;
   $('ytLog').innerHTML=(y.log&&y.log.length)?y.log.map(x=>
     `<div class="row"><span>غرفة ${esc(x.roomId)} · ${esc(x.title||x.videoId)}<br><span class="muted">شغّله ${esc(x.by||'')} ID ${esc(x.byId||'—')} · ${x.at?new Date(x.at).toLocaleString('ar'):''}</span></span></div>`).join('')
     :'لسا ما حدا شغّل يوتيوب بغرفة.';
@@ -362,8 +361,7 @@ async function reviewSocial(userId,task,decision){
 async function saveYoutubeConfig(){
   try{
     await api('/admin/youtube/config',{method:'POST',body:JSON.stringify({
-      enabled:$('ytEnabled').checked,
-      requiredLevel:Number(norm($('ytRequiredLevel').value))||30})});
+      enabled:$('ytEnabled').checked})});
     $('ytMsg').textContent='✅ انحفظ إعداد يوتيوب الغرف';
     await loadSocialYoutube();
   }catch(e){$('ytMsg').textContent='❌ ما انحفظ: '+e.message}
