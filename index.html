@@ -33325,6 +33325,68 @@ button[data-bet="100000"],button[data-hcg-bet="100000"]{opacity:.75}
   setInterval(function(){if(!document.getElementById('halaFollowCard'))renderFollow();},3000);
 })();
 </script>
+
+<style>
+/* HALA_ROOM_DESIGN_PREVIEW_V1 — تصميم الغرفة متل صورة المعاينة (CSS بس) */
+#roomView{background:
+  radial-gradient(420px 260px at 85% -60px,rgba(255,45,149,.35),transparent 65%),
+  radial-gradient(460px 340px at 0% 30%,rgba(124,58,237,.45),transparent 68%),
+  linear-gradient(180deg,#1c0b38 0%,#14082c 55%,#0c051e 100%)!important;color:#fff}
+#roomView .room-head{align-items:center;padding:12px 12px 4px;gap:8px}
+#roomView .room-head .rh-info{display:block!important;flex:1;min-width:0}
+#roomView #roomTitle{color:#ff5da2;font-size:19px;font-weight:900;text-shadow:0 2px 14px rgba(255,45,149,.45)}
+#roomView .rh-sub{color:#cfc4ee;font-size:11.5px}
+#roomView .rh-sub .m{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);
+  border-radius:999px;padding:2px 9px}
+#roomView #backBtn{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.1)!important;
+  border:1px solid rgba(255,255,255,.2)!important;color:#fff!important;box-shadow:none!important}
+#roomView #roomInviteBtn{display:inline-flex!important;align-items:center;
+  background:linear-gradient(90deg,#ff2d95,#ff7a45)!important;color:#fff!important;border:0!important;
+  border-radius:999px;font-weight:900;box-shadow:0 6px 18px rgba(255,45,149,.45)}
+#roomView .stage{background:transparent!important;border:0!important;box-shadow:none!important}
+#roomView .seats{gap:16px 4px}
+#roomView .seat .ring{width:66px;height:66px;padding:3px;border-radius:50%;
+  background:conic-gradient(from 210deg,#ff2d95,#7c3aed,#38bdf8,#ff2d95);
+  box-shadow:0 0 16px rgba(255,45,149,.35)}
+#roomView .seat:nth-child(even) .ring{background:conic-gradient(from 210deg,#38bdf8,#7c3aed,#ff2d95,#38bdf8)}
+#roomView .seat .ava{border:2px solid #160a30!important}
+#roomView .seat.empty .ring{background:rgba(255,255,255,.08);box-shadow:none;
+  border:1.5px dashed rgba(255,255,255,.28)}
+#roomView .seat.empty .ava{background:rgba(255,255,255,.05)!important;opacity:.75}
+#roomView .host-seat .ring{width:88px;height:88px;padding:3.5px;position:relative;
+  background:conic-gradient(from 200deg,#ffd700,#ff2d95,#7c3aed,#ffd700);
+  box-shadow:0 0 26px rgba(255,45,149,.55)}
+#roomView .host-seat .ring::after{content:"👑";position:absolute;top:-16px;inset-inline-start:50%;
+  transform:translateX(50%);font-size:20px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+#roomView .sname{color:#fff;font-weight:800;font-size:13px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#roomView .smeta{color:#b9aede}
+#halaYtPanel{background:rgba(18,8,38,.97)!important;border:1.5px solid rgba(255,200,80,.65)!important;
+  border-radius:22px!important;box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 24px rgba(255,45,149,.25)!important}
+#halaYtPlayerWrap{border-radius:16px!important;border:1px solid rgba(255,215,130,.5)}
+#halaYtTitle{color:#fff}
+.hala-yt-row button{background:rgba(255,255,255,.1)!important;border-radius:999px!important}
+.hala-yt-row button.primary{background:linear-gradient(90deg,#e11d48,#ff2d95)!important}
+#halaYtBtn{background:linear-gradient(90deg,#e11d48,#ff2d95)!important;
+  box-shadow:0 8px 22px rgba(225,29,72,.5)!important}
+#roomView #chatTabs button{color:#b9aede}
+#roomView #chatTabs button.on{color:#fff;border-bottom:2.5px solid #ff2d95}
+#roomView .msg{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.1)!important;
+  border-radius:18px!important;color:#f3efff}
+#roomView .msg .who{background:linear-gradient(90deg,#ff2d95,#a855f7);color:#fff!important;
+  border-radius:999px;padding:1px 10px;font-size:12px}
+#roomView .chat-ava{box-shadow:0 0 0 2px #ff2d95}
+#roomView .quick-reacts .qr-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+#roomView .room-bar{background:rgba(16,7,36,.85)!important;border-top:1px solid rgba(255,255,255,.12)!important;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#roomView .chat-input{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16);
+  border-radius:999px!important}
+#roomView .chat-input input{color:#fff}
+#roomView #micBtn{background:linear-gradient(135deg,#ff2d95,#ff7a45)!important;color:#fff!important;
+  border:0!important;box-shadow:0 8px 22px rgba(255,45,149,.5)}
+#halaFollowCard{background:linear-gradient(160deg,rgba(255,45,149,.16),rgba(124,58,237,.14))!important;
+  border:1.5px solid rgba(255,200,80,.6)!important;border-radius:20px!important;
+  box-shadow:0 0 24px rgba(255,45,149,.25)}
+</style>
 </body>
 <!-- ===== Three games 2026-12-20: auction / memory / timing. Separate cards+pages. ===== -->
 <style>
