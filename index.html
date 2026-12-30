@@ -33137,7 +33137,7 @@ button[data-bet="100000"],button[data-hcg-bet="100000"]{opacity:.75}
     var p={action:action};if(extra)Object.keys(extra).forEach(function(k){p[k]=extra[k];});
     ytSocket.emit('room-youtube',p);
   }
-  function canControl(){return !(ytPerm&&ytPerm.enabled===false);}/* HALA_YOUTUBE_ANYONE_PLAY_V1 */
+  function canControl(){return !(ytPerm&&ytPerm.enabled===false);}/* HALA_YOUTUBE_NO_LEVEL_GATE_V2 */
   function renderYt(){
     var inRoom=!!currentRoomKey();
     ytBtn.style.display=inRoom?'block':'none';
