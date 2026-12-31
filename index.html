@@ -33670,6 +33670,240 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
 .plinko-board{height:min(36dvh,310px)}
 #halaFour .hf-msg,#halaThree .ht-msg{box-sizing:border-box;max-width:640px;margin-inline:auto;padding:8px 12px;border-radius:14px;background:rgba(10,6,32,.55);white-space:normal;overflow-wrap:anywhere}
 </style>
+
+<style id="hala-invite-style">
+/* HALA_INVITE_FRIEND_V1 */
+#halaInviteCard{margin:14px 0;padding:16px;border-radius:18px;cursor:pointer;
+  background:linear-gradient(135deg,rgba(255,46,154,.22),rgba(124,58,237,.22));
+  border:1.5px solid rgba(253,230,138,.45);color:#fff}
+#halaInviteCard b{font-size:19px}
+#halaInviteCard p{margin:6px 0 0;opacity:.9;line-height:1.6}
+#halaInvitePage{position:fixed;inset:0;z-index:120;overflow:auto;padding:16px 16px 40px;
+  background:linear-gradient(180deg,#12082e,#1b0f3d);color:#fff}
+#halaInvitePage .hi-back{border:none;border-radius:12px;padding:10px 18px;font-family:inherit;
+  font-weight:900;cursor:pointer;background:rgba(255,255,255,.12);color:#fff;min-height:44px}
+#halaInvitePage h2{margin:16px 0 6px;font-size:26px}
+#halaInvitePage .hi-sub{opacity:.9;line-height:1.7;margin:0 0 14px}
+#halaInvitePage .hi-box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+  border-radius:16px;padding:14px;margin:12px 0}
+#halaInvitePage .hi-link{direction:ltr;text-align:left;word-break:break-all;font-size:14px;
+  background:rgba(0,0,0,.35);border-radius:12px;padding:12px;margin:8px 0}
+#halaInvitePage .hi-btn{width:100%;border:none;border-radius:14px;padding:15px;margin:6px 0;
+  font-family:inherit;font-weight:900;font-size:17px;cursor:pointer;color:#fff;min-height:52px;
+  background:linear-gradient(90deg,#ff2e9a,#7c3aed)}
+#halaInvitePage .hi-btn.alt{background:rgba(255,255,255,.14)}
+#halaInvitePage .hi-stats{display:flex;gap:10px;text-align:center}
+#halaInvitePage .hi-stats div{flex:1;background:rgba(255,255,255,.07);border-radius:14px;padding:12px 4px}
+#halaInvitePage .hi-stats b{display:block;font-size:24px}
+#halaInvitePage .hi-text{white-space:pre-wrap;line-height:1.8;background:rgba(0,0,0,.3);
+  border-radius:12px;padding:12px;font-size:15px}
+#halaInviteBanner{position:fixed;top:10px;inset-inline:10px;z-index:130;padding:14px 16px;
+  border-radius:16px;color:#fff;line-height:1.7;font-weight:700;
+  background:linear-gradient(135deg,#be185d,#7c3aed);border:1.5px solid rgba(253,230,138,.6);
+  box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#halaInviteBanner button{float:left;border:none;border-radius:10px;padding:6px 12px;
+  font-family:inherit;font-weight:900;cursor:pointer;background:rgba(255,255,255,.2);color:#fff}
+</style>
+<script id="hala-invite-friend">
+/* HALA_INVITE_FRIEND_V1: دعوة صديق وربح كوينز */
+(function(){
+  "use strict";
+  var SERVER = "https://hala-chat-server-production.up.railway.app";
+  var LIVE = "https://muhammad-hala.github.io/hala-chat-live/";
+  function $(id){ return document.getElementById(id); }
+  function identity(){
+    try{ return JSON.parse(localStorage.getItem("hala-chat-identity-v2") || "{}") || {}; }
+    catch(e){ return {}; }
+  }
+  function token(){ return identity().token || null; }
+  function myId(){ var i = identity(); return String(i.tokenId || i.id || ""); }
+  function toast(msg){
+    var t = $("toast");
+    if(t){ t.textContent = msg; t.classList.add("show");
+      setTimeout(function(){ t.classList.remove("show"); }, 3200); }
+    else alert(msg);
+  }
+  function deviceFingerprint(){
+    var id = null;
+    try{
+      id = localStorage.getItem("hala-device-id-v1");
+      if(!id){ id = "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 14);
+        localStorage.setItem("hala-device-id-v1", id); }
+    }catch(e){ id = "d-unknown"; }
+    return [id, navigator.userAgent || "", screen.width + "x" + screen.height,
+      (Intl.DateTimeFormat().resolvedOptions().timeZone || ""),
+      navigator.language || ""].join("|").slice(0, 300);
+  }
+  /* ---- رابط الدعوة الواصل: ?ref= ---- */
+  var ref = null;
+  try{
+    ref = new URLSearchParams(location.search).get("ref");
+    if(ref) localStorage.setItem("hala-invite-ref", String(ref).slice(0, 40));
+    else ref = localStorage.getItem("hala-invite-ref");
+  }catch(e){}
+  if(ref && !token()){
+    fetch(SERVER + "/invite/info?ref=" + encodeURIComponent(ref))
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(!j || !j.ok || !j.inviter) return;
+        var b = document.createElement("div");
+        b.id = "halaInviteBanner";
+        b.innerHTML = "<button type=\"button\">✕</button>🎁 <b></b> دعاك على حلا شات!<br>" +
+          "اعمل حسابك الجديد وادخل أول غرفة، وبتاخد <b>" +
+          Number(j.inviteeCoins || 0).toLocaleString("ar") + " كوينز</b> هدية.";
+        b.querySelector("b").textContent = j.inviter.name || "صديقك";
+        b.querySelector("button").addEventListener("click", function(){ b.remove(); });
+        document.body.appendChild(b);
+        setTimeout(function(){ if(b.parentNode) b.remove(); }, 20000);
+      }).catch(function(){});
+  }
+  /* ---- حقن ref بس بإنشاء حساب جديد، مو بتسجيل الدخول ---- */
+  if(window.fetch && !window.__halaInviteFetch){
+    window.__halaInviteFetch = true;
+    var origFetch = window.fetch;
+    window.fetch = function(url, opts){
+      try{
+        var u = String(url && url.url ? url.url : url || "");
+        if(ref && /\/(auth\/register|auth\/google|auth\/phone\/verify)(\?|$)/.test(u) &&
+           opts && typeof opts.body === "string"){
+          var body = JSON.parse(opts.body);
+          if(body && typeof body === "object" && !body.ref){
+            body.ref = ref;
+            body.deviceFingerprint = deviceFingerprint();
+            opts = Object.assign({}, opts, { body: JSON.stringify(body) });
+          }
+        }
+      }catch(e){}
+      return origFetch.call(this, url, opts);
+    };
+  }
+  function api(path, method, body){
+    var h = { "Content-Type": "application/json" };
+    if(token()) h["Authorization"] = "Bearer " + token();
+    return fetch(SERVER + path, { method: method || "GET", headers: h,
+      body: body ? JSON.stringify(body) : undefined })
+      .then(function(r){ return r.json().catch(function(){ return {}; })
+        .then(function(j){ if(!r.ok || j.ok === false) throw new Error(j.error || r.status); return j; }); });
+  }
+  var me = null;
+  function myLink(){
+    if(me && me.link) return me.link;
+    return LIVE + "?ref=" + encodeURIComponent(myId() || "");
+  }
+  function inviteText(){
+    var gift = me ? Number(me.inviteeCoins || 0).toLocaleString("ar") : "";
+    return "🎙️ تعال على حلا شات!\n" +
+      "غرف صوتية ودردشة وألعاب وهدايا.\n" +
+      "سجّل من رابطي وادخل أول غرفة واربح " + gift + " كوينز هدية 🎁\n" +
+      myLink() + "\n" +
+      "كل واحد بيعمل حسابه الخاص بآيدي خاص فيه.";
+  }
+  function copyText(text, okMsg){
+    function done(){ toast(okMsg); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); done(); }
+      catch(e){ toast("انسخ الرابط يدوياً من الصفحة 🔗"); }
+      ta.remove();
+    }
+  }
+  function renderPage(){
+    var p = $("halaInvitePage");
+    if(!p) return;
+    var gift = me ? Number(me.inviteeCoins || 0).toLocaleString("ar") : "…";
+    var mine = me ? Number(me.inviterCoins || 0).toLocaleString("ar") : "…";
+    p.innerHTML =
+      '<button type="button" class="hi-back" id="hiBack">‹ رجوع</button>' +
+      '<h2>🎁 دعوة صديق واربح كوينز</h2>' +
+      '<p class="hi-sub">ابعت رابطك لصديقك. إذا عمل حساب جديد من رابطك ودخل أول غرفة، ' +
+      'إنت بتاخد <b>' + mine + ' كوينز</b> وهو بياخد <b>' + gift + ' كوينز</b> هدية. ' +
+      'المكافأة مرة وحدة بس لكل صديق.</p>' +
+      (me && me.enabled === false
+        ? '<div class="hi-box">ميزة الدعوة موقوفة حالياً من الإدارة.</div>' : '') +
+      '<div class="hi-box"><b>رابط دعوتك الخاص 🔗</b>' +
+      '<div class="hi-link" id="hiLink"></div>' +
+      '<button type="button" class="hi-btn" id="hiCopyLink">نسخ الرابط 📋</button>' +
+      '<button type="button" class="hi-btn" id="hiShare">مشاركة الدعوة 📤</button>' +
+      '<button type="button" class="hi-btn alt" id="hiCopyText">نسخ نص الدعوة جاهز للإرسال ✉️</button></div>' +
+      '<div class="hi-box"><div class="hi-stats">' +
+      '<div><b>' + (me ? me.invited : "…") + '</b>صديق سجّل</div>' +
+      '<div><b>' + (me ? me.credited : "…") + '</b>نزلت مكافأته</div>' +
+      '<div><b>' + (me ? Number(me.earned || 0).toLocaleString("ar") : "…") + '</b>كوينز ربحتها</div>' +
+      '</div>' +
+      (me && me.pending ? '<p class="hi-sub" style="margin-top:10px">⏳ ' + me.pending +
+        ' صديق سجّل ولسا ما دخل أول غرفة — المكافأة بتنزل أول ما يدخل.</p>' : '') +
+      '</div>' +
+      '<div class="hi-box"><b>نص الدعوة الجاهز</b><div class="hi-text" id="hiText"></div></div>';
+    $("hiLink").textContent = myLink();
+    $("hiText").textContent = inviteText();
+    $("hiBack").addEventListener("click", function(){ p.remove(); });
+    $("hiCopyLink").addEventListener("click", function(){ copyText(myLink(), "اننسخ رابط دعوتك 🔗"); });
+    $("hiCopyText").addEventListener("click", function(){ copyText(inviteText(), "اننسخ نص الدعوة ✉️ ابعته لصديقك"); });
+    $("hiShare").addEventListener("click", function(){
+      if(navigator.share){
+        navigator.share({ title: "حلا شات", text: inviteText() }).catch(function(){});
+      } else copyText(inviteText(), "اننسخ نص الدعوة ✉️ ابعته لصديقك");
+    });
+  }
+  function openInvitePage(){
+    if(!token()){ toast("سجّل دخولك أولاً حتى يطلع رابط دعوتك 🎁"); return; }
+    var p = document.createElement("div");
+    p.id = "halaInvitePage";
+    document.body.appendChild(p);
+    renderPage();
+    refreshMe();
+  }
+  function refreshMe(){
+    if(!token()) return;
+    api("/invite/me").then(function(j){ me = j; renderPage(); updateCard(); })
+      .catch(function(){});
+  }
+  function updateCard(){
+    var c = $("halaInviteCardSub");
+    if(c && me) c.textContent = "ادعُ صديقك واربح " +
+      Number(me.inviterCoins || 0).toLocaleString("ar") + " كوينز عن كل صديق يدخل أول غرفة 🎁" +
+      (me.credited ? " · ربحت لهلّق " + Number(me.earned || 0).toLocaleString("ar") + " كوينز" : "");
+  }
+  function ensureCard(){
+    var tasks = $("viewTasks");
+    if(tasks && !$("halaInviteCard")){
+      var card = document.createElement("div");
+      card.id = "halaInviteCard";
+      card.innerHTML = "<b>🎁 دعوة صديق واربح كوينز</b>" +
+        '<p id="halaInviteCardSub">ادعُ صديقك برابطك الخاص واربح كوينز عن كل صديق جديد 🎁</p>';
+      card.addEventListener("click", openInvitePage);
+      tasks.insertBefore(card, tasks.firstChild);
+    }
+    var profile = $("viewProfile");
+    if(profile && !$("halaInviteRow")){
+      var row = document.createElement("div");
+      row.id = "halaInviteRow";
+      row.className = "me-row";
+      row.style.cssText = "cursor:pointer;padding:16px;margin:12px 0;border-radius:16px;" +
+        "background:linear-gradient(135deg,rgba(255,46,154,.2),rgba(124,58,237,.2));font-weight:900";
+      row.textContent = "🎁 دعوة صديق واربح كوينز ‹";
+      row.addEventListener("click", openInvitePage);
+      profile.insertBefore(row, profile.firstChild);
+    }
+  }
+  function boot(){
+    ensureCard();
+    if(token()){
+      api("/invite/device", "POST", { deviceFingerprint: deviceFingerprint() }).catch(function(){});
+      refreshMe();
+    }
+    setInterval(function(){ ensureCard(); }, 4000);
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+</script>
+
 </body>
 <!-- ===== Three games 2026-12-20: auction / memory / timing. Separate cards+pages. ===== -->
 <style>
