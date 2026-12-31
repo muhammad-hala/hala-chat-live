@@ -5567,7 +5567,7 @@
         <div class="lh-brand">حلا شات</div>
         <button class="lh-live" id="lobbyLive" type="button" title="حالة الاتصال بالخادم"><i></i><span id="lobbyLiveTxt">غرف مباشرة الآن</span></button>
       </div>
-      <span class="lh-coins" title="رصيد عملاتك">🪙 <span id="lobbyCoins">—</span></span>
+      <span class="lh-coins" title="رصيد عملاتك">🪙 <span id="lobbyCoins">—</span></span><span class="lh-coins" title="رصيد الماس">💎 <span id="lobbyDiamonds">0</span></span>
       <button class="lh-icon" id="lobbySearchBtn" type="button" aria-label="بحث بالآيدي" title="بحث">🔍</button>
       <button class="lh-icon" type="button" data-go-view="browse" aria-label="تصفح كل أقسام التطبيق" title="تصفح التطبيق">🧭</button>
       <button class="lh-icon" type="button" data-go-view="notifications" aria-label="الإشعارات" title="الإشعارات">🔔<span class="lh-badge hidden" id="lobbyNotifBadge">0</span></button>
@@ -5991,7 +5991,7 @@
         <button class="wallet-card" id="meWalletBtn" type="button">
           <span class="wc-ic" aria-hidden="true">🪙</span>
           <b>محفظة</b>
-          <span class="wc-bal" id="meWalletCoins">—</span> <span>عملة · اضغط للشحن</span>
+          <span class="wc-bal" id="meWalletCoins">—</span> <span>عملة · 💎 <span id="meWalletDiamonds">0</span> ماس (محفظة الألماس: 60% من قيمة الهدايا اللي بتوصلك) · اضغط للشحن</span> <!-- HALA_DIAMONDS_GIFT_V1 -->
         </button>
         <button class="vip-me-card" id="meVipBtn" type="button">
           <span class="wc-ic" aria-hidden="true">👑</span>
@@ -7705,6 +7705,8 @@
     return true;
   }
   function balanceDisp(){ return (balanceKnown && displayCoins !== null) ? fmt(displayCoins) : "—"; }
+  window.HALA_DIAMONDS_V1=1; window.HALA_DIAMONDS_GIFT_V1=1; var displayDiamonds=0;
+  window.HALA_SET_DIAMONDS=function(v){ var n=Math.max(0,Math.floor(Number(v)||0)); displayDiamonds=n; ["lobbyDiamonds","meWalletDiamonds"].forEach(function(id){var el=$(id); if(el) el.textContent=fmt(n);}); };
   function updateCoins(){
     var disp = balanceDisp();
     ["coinCount","sheetCoins","shopCoins","statCoins","lobbyCoins","gamesCoins",
@@ -7951,7 +7953,7 @@
   function mergeServerState(state, isRefresh){
     flushLocalCoinDelta();
     var coinsBefore = coins, nameBefore = ME, photoBefore = myPhoto;
-    var serverCoins = state ? parseCoins(state.coins != null ? state.coins : state.balance) : null;
+    var serverCoins = state ? parseCoins(state.coins != null ? state.coins : state.balance) : null; if(state&&state.diamonds!=null&&window.HALA_SET_DIAMONDS) window.HALA_SET_DIAMONDS(state.diamonds);
     var serverHas = serverCoins !== null;
     var serverName = state ? cleanName(state.name) : null;
     var serverPhoto = (state && validPhoto(state.photo)) ? state.photo : null;
@@ -8644,7 +8646,7 @@
     var _bk = (d.userId || d.id || "") + "|" + (d.coins != null ? d.coins : d.balance) + "|" + (d.type || "");
     if(_bk === lastBalanceUpdateKey && Date.now() - lastBalanceUpdateAt < 3000) return;
     lastBalanceUpdateKey = _bk; lastBalanceUpdateAt = Date.now();
-    if(d.type) window.__halaBalanceType = String(d.type);
+    if(d.type) window.__halaBalanceType = String(d.type); if(d.diamonds!=null&&window.HALA_SET_DIAMONDS) window.HALA_SET_DIAMONDS(d.diamonds);
     var uid = Number(d.userId || d.id || 0);
     if(uid && uid !== Number(serverAccountId()) && uid !== Number(myAccountId)) return;
     if(adoptServerBalance(d.coins != null ? d.coins : d.balance)) return;
