@@ -33656,6 +33656,20 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
 })();
 </script>
 <!-- HALA_GAMES_RESTORE_OPEN_20261229: zoom-fit kept -->
+
+<style id="hala-roulette-result-fit">
+/* HALA_ROULETTE_RESULT_FIT_V1: result text below visual, no overlap.
+   Layout only — no logic/bets/payouts/design change. */
+#halaCoinGames .hcg-stage{flex:0 1 auto;min-height:0;height:auto;overflow:visible;justify-content:flex-start;gap:8px;padding-bottom:10px}
+#halaCoinGames #hcgVisual{flex:none;max-height:none;width:100%}
+#halaCoinGames #hcgResult{display:block;flex:none;width:100%;max-width:640px;box-sizing:border-box;margin:2px auto 0;padding:9px 12px;border-radius:14px;background:rgba(10,6,32,.72);border:1px solid rgba(253,230,138,.35);color:#fde68a;text-align:center;white-space:normal;overflow-wrap:anywhere;line-height:1.65;position:relative;z-index:2}
+.rl-wrap{--rl-size:min(78vw,32dvh,300px)}
+.fw-wrap{--fw-size:min(84vw,40dvh,430px)}
+.hcg-wheel{width:min(58vw,30dvh,250px);height:min(58vw,30dvh,250px)}
+.crash-scene{height:min(34dvh,290px)}
+.plinko-board{height:min(36dvh,310px)}
+#halaFour .hf-msg,#halaThree .ht-msg{box-sizing:border-box;max-width:640px;margin-inline:auto;padding:8px 12px;border-radius:14px;background:rgba(10,6,32,.55);white-space:normal;overflow-wrap:anywhere}
+</style>
 </body>
 <!-- ===== Three games 2026-12-20: auction / memory / timing. Separate cards+pages. ===== -->
 <style>
