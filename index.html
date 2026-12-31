@@ -32,7 +32,7 @@ function lazy(root){try{(root||document).querySelectorAll('img:not([loading])').
 document.addEventListener('DOMContentLoaded',function(){lazy();});
 window.HALA_SPEED_V1=1;})();
 </script>
-<style>img{content-visibility:auto}.room-card,.me-row,.conv-row{content-visibility:auto;contain-intrinsic-size:auto 72px}</style>
+<style>/* freeze fix: no content-visibility */</style>
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11143,7 +11143,7 @@ window.HALA_SPEED_V1=1;})();
     }
   }
   if(typeof MutationObserver !== "undefined"){
-    new MutationObserver(function(){ stampTopGirlLabels(); })
+    var _stampT=null;new MutationObserver(function(){ if(_stampT)return;_stampT=setTimeout(function(){_stampT=null;stampTopGirlLabels();},500); })
       .observe(document.body, { childList:true, subtree:true });
   }
 
@@ -34861,8 +34861,8 @@ body:has(#viewMessages:not(.hidden)) #bottomNav{display:none!important}
 </style>
 <script>/* HALA_DM_CLEAN_V1 */window.HALA_DM_CLEAN_V1=1;window.HALA_AUDIT_FIX_V1=1;/* HALA_AUDIT_FIX_V1 */
 (function(){function clean(){var v=document.getElementById('viewMessages');if(!v)return;
- v.querySelectorAll('div').forEach(function(d){if(/ترجمة الرسائل/.test(d.textContent||'')&&d.querySelector('select'))d.style.display='none';});}
- var _v=document.getElementById('viewMessages');if(_v)new MutationObserver(clean).observe(_v,{childList:true,subtree:true});clean();})();
+ v.querySelectorAll('div').forEach(function(d){if(/ترجمة الرسائل/.test(d.textContent||'')&&d.querySelector('select'))if(d.style.display!=='none')d.style.display='none';});}
+ var _v=document.getElementById('viewMessages');var _ct=null;if(_v)new MutationObserver(function(){if(_ct)return;_ct=setTimeout(function(){_ct=null;clean();},600);}).observe(_v,{childList:true,subtree:true});clean();})();
 </script>
 <!-- ===== Three games 2026-12-20: auction / memory / timing. Separate cards+pages. ===== -->
 <style>
@@ -36578,7 +36578,7 @@ v.insertBefore(btn,v.firstChild);}
 #threadView .room-bar{position:fixed!important;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:60;margin:0!important;background:rgba(18,10,48,.97)!important;box-shadow:0 -6px 24px rgba(0,0,0,.45)}
 body:has(#threadView:not(.hidden)) #dmPlusPanel{position:fixed!important;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:61;margin:0!important}
 </style>
-<script>/* HALA_DM_BOTTOM_V1 */window.HALA_DM_BOTTOM_V1=1;(function(){function cap(){var e=document.getElementById('threadSub');if(!e)return;e.textContent=(e.textContent||'').replace(/مستوى\s*(\d+)/,function(m,n){return 'مستوى '+Math.min(100,Math.max(1,parseInt(n,10)||1));});}var e=document.getElementById('threadSub');if(e)new MutationObserver(cap).observe(e,{childList:true,characterData:true,subtree:true});cap();})();</script>
+<script>/* HALA_DM_BOTTOM_V1 */window.HALA_DM_BOTTOM_V1=1;(function(){function cap(){var e=document.getElementById('threadSub');if(!e)return;var cur=e.textContent||'';var nxt=cur.replace(/مستوى\s*(\d+)/,function(m,n){return 'مستوى '+Math.min(100,Math.max(1,parseInt(n,10)||1));});if(nxt!==cur)e.textContent=nxt;}var e=document.getElementById('threadSub');if(e)new MutationObserver(cap).observe(e,{childList:true,characterData:true,subtree:true});cap();})();</script>
 <script>/*HALA_ROLLBACK_YESTERDAY_V1*/window.HALA_ROLLBACK_YESTERDAY_V1=1;</script>
 <script>/* HALA_DATA_SAVER_V1 */
 (function(){
@@ -36590,13 +36590,13 @@ var origFetch=window.fetch.bind(window),cache={},inflight={};
 function ttl(u){if(/\/gifts\/catalog|\/content\//.test(u))return slow?300000:60000;if(/\/rankings/.test(u))return 15000;if(/\/rooms(\?|$)/.test(u))return slow?5000:2500;if(/\/games\/stats|\/contests/.test(u))return 10000;return 0}
 window.fetch=function(input,opts){try{var u=typeof input==="string"?input:(input&&input.url)||"";var m=((opts&&opts.method)||(input&&input.method)||"GET").toUpperCase();var t=m==="GET"?ttl(u):0;if(!t)return origFetch(input,opts);var now=Date.now(),c=cache[u];if(c&&now-c.at<t)return Promise.resolve(c.res.clone());if(inflight[u])return inflight[u].then(function(r){return r.clone()});var pr=origFetch(input,opts).then(function(r){if(r&&r.ok)cache[u]={at:Date.now(),res:r.clone()};delete inflight[u];return r},function(e){delete inflight[u];throw e});inflight[u]=pr;return pr.then(function(r){return r.clone()})}catch(e){return origFetch(input,opts)}};
 /* Media only when near screen / opened: lazy images, no video preload, pause offscreen+hidden. */
-function tune(root){try{(root.querySelectorAll?root.querySelectorAll("img,video"):[]).forEach(function(el){if(el.tagName==="IMG"){el.loading="lazy";el.decoding="async";if(!el.fetchPriority)el.fetchPriority="low"}else{if(el.paused&&!el.autoplay)el.preload="none";if(slow){el.autoplay=false;if(el.paused)el.preload="none"}}})}catch(e){}}
-function start(){tune(document);var pending=false;new MutationObserver(function(){if(pending)return;pending=true;setTimeout(function(){pending=false;tune(document)},800)}).observe(document.body,{childList:true,subtree:true});
+function tune(root){try{var list=[];if(root.tagName==="IMG"||root.tagName==="VIDEO")list.push(root);if(root.querySelectorAll)root.querySelectorAll("img,video").forEach(function(x){list.push(x)});list.forEach(function(el){if(el.tagName==="IMG"){if(el.loading!=="lazy")el.loading="lazy";if(el.decoding!=="async")el.decoding="async"}else{if(el.paused&&!el.autoplay)el.preload="none";if(slow){el.autoplay=false;if(el.paused)el.preload="none"}}})}catch(e){}}
+function start(){tune(document);new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes&&m.addedNodes.forEach(function(n){if(n.nodeType===1)tune(n)})})}).observe(document.body,{childList:true,subtree:true});
 if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(v.tagName==="VIDEO"&&!e.isIntersecting&&!v.paused&&!v.dataset.keepPlaying)v.pause()})},{rootMargin:"200px"});setInterval(function(){document.querySelectorAll("video:not([data-io])").forEach(function(v){v.dataset.io=1;io.observe(v)})},4000)}
 document.addEventListener("visibilitychange",function(){if(document.hidden)document.querySelectorAll("video").forEach(function(v){if(!v.paused&&!v.dataset.keepPlaying)v.pause()})});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
 </script>
 <style>.hala-data-saver video{max-width:100%}img{max-width:100%}</style>
-</body>
+<script>/* HALA_FREEZE_FIX_V1 */window.HALA_FREEZE_FIX_V1=1;</script></body>
 </html>
