@@ -33737,6 +33737,25 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
 #dmPhotoFull{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.92);
   display:flex;align-items:center;justify-content:center}
 #dmPhotoFull img{max-width:100vw;max-height:100dvh;object-fit:contain}
+/* HALA_DM_GIFT_V1 */
+.dm-gift-box{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(255,46,154,.25),rgba(124,58,237,.25));border:1.5px solid rgba(253,230,138,.55);text-align:center}
+.dm-gift-icon{font-size:40px;line-height:1.1}
+.dm-gift-box span{opacity:.9;font-size:13px}
+#dmGiftSheet{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center}
+#dmGiftSheet .dgs-card{background:linear-gradient(180deg,#24104d,#160a33);color:#fff;width:100%;max-width:560px;max-height:82dvh;overflow:auto;border-radius:22px 22px 0 0;padding:16px;box-sizing:border-box}
+#dmGiftSheet h3{margin:0 0 4px}
+#dmGiftSheet .dgs-sub{opacity:.85;margin:0 0 12px;line-height:1.6}
+#dmGiftSheet .dgs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#dmGiftSheet .dgs-item{border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;border-radius:16px;padding:12px 6px;font-family:inherit;cursor:pointer;min-height:92px}
+#dmGiftSheet .dgs-item.sel{border-color:#fde68a;background:rgba(253,230,138,.16)}
+#dmGiftSheet .dgs-item .ic{font-size:30px;display:block}
+#dmGiftSheet .dgs-item b{display:block;margin:4px 0 2px;font-size:14px}
+#dmGiftSheet .dgs-item span{opacity:.85;font-size:12px}
+#dmGiftSheet .dgs-actions{display:flex;gap:10px;margin-top:14px;position:sticky;bottom:0;background:#160a33;padding:10px 0 2px}
+#dmGiftSheet .dgs-actions button{flex:1;border:none;border-radius:14px;padding:14px;font-family:inherit;font-weight:900;cursor:pointer;min-height:50px}
+#dmGiftSend{background:linear-gradient(90deg,#ff2e9a,#7c3aed);color:#fff}
+#dmGiftSend:disabled{opacity:.45;cursor:not-allowed}
+#dmGiftCancel{background:rgba(255,255,255,.14);color:#fff}
 </style>
 <script id="hala-dm-real">
 /* HALA_DM_REAL_V1: رسائل خاصة حقيقية من الخادم — قائمة، تاريخ،
@@ -33890,6 +33909,12 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
     list.forEach(function(m){
       var d = document.createElement("div");
       d.className = "dm " + (String(m.fromId) === myId() ? "me" : "them");
+      if(m.gift){ var gb=document.createElement("div"); gb.className="dm-gift-box";
+        gb.innerHTML='<div class="dm-gift-icon"></div><b></b><span></span>';
+        gb.querySelector(".dm-gift-icon").textContent=m.gift.icon||"🎁";
+        gb.querySelector("b").textContent="هدية: "+(m.gift.name||"هدية")+(m.gift.qty>1?" ×"+m.gift.qty:"");
+        gb.querySelector("span").textContent=(m.gift.value||0).toLocaleString("ar")+" كوينز · +"+(m.gift.diamondsEarned||0).toLocaleString("ar")+" ألماسة 💎";
+        d.appendChild(gb); } /* HALA_DM_GIFT_V1 */
       if(m.media && m.media.id) renderMedia(m, d); /* HALA_DM_MEDIA_V1 */
       if(m.text){
         var txt = document.createElement("span"); txt.textContent = m.text;
@@ -34176,6 +34201,11 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
       var file = document.createElement("input");
       file.type = "file"; file.id = "dmPhotoFile"; file.accept = "image/*";
       file.style.display = "none";
+      var giftBtn = document.createElement("button");
+      giftBtn.type = "button"; giftBtn.id = "dmGiftBtn";
+      giftBtn.className = "dm-media-btn"; giftBtn.textContent = "🎁";
+      giftBtn.setAttribute("aria-label", "إرسال هدية بالخاص");
+      row.insertBefore(giftBtn, inp); /* HALA_DM_GIFT_V1 */
       row.insertBefore(photoBtn, inp);
       row.insertBefore(micBtn, sendBtn);
       row.appendChild(file);
@@ -34203,14 +34233,90 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
         });
       });
       micBtn.addEventListener("click", toggleRecording);
+      giftBtn.addEventListener("click", openDmGiftSheet); /* HALA_DM_GIFT_V1 */
     }
     var off = !!openGroup;
-    ["dmPhotoBtn", "dmMicBtn"].forEach(function(id){
+    ["dmPhotoBtn", "dmMicBtn", "dmGiftBtn"].forEach(function(id){ /* HALA_DM_GIFT_V1 */
       var b = $(id);
       if(b){
         b.classList.toggle("off", off);
         b.title = off ? "بالرسائل الخاصة بس" : "";
       }
+    });
+  }
+
+  /* HALA_DM_GIFT_V1: هدية بالخاص — بلا اختيار مسبق، إرسال معطّل حتى الاختيار */
+  var dmGiftCatalog = null, dmGiftSel = null, dmGiftBusy = false;
+  function dmGiftIcon(name){
+    if(/ورد|باقة/.test(name)) return "🌹"; if(/قلب|حب|CP/.test(name)) return "💞";
+    if(/تاج/.test(name)) return "👑"; if(/صاروخ/.test(name)) return "🚀";
+    if(/سيارة/.test(name)) return "🚗"; if(/قلعة|قصر/.test(name)) return "🏰";
+    if(/مايك|ميكرفون/.test(name)) return "🎤"; if(/نجمة/.test(name)) return "⭐";
+    if(/علم/.test(name)) return "🏳️"; if(/ألماس/.test(name)) return "💎";
+    if(/حظ|برسيم/.test(name)) return "🍀"; if(/كونان/.test(name)) return "🕵️";
+    return "🎁";
+  }
+  function closeDmGiftSheet(){ var sh=$("dmGiftSheet"); if(sh) sh.remove(); dmGiftSel=null; }
+  function openDmGiftSheet(){
+    if(openGroup){ toast("الهدايا بالرسائل الخاصة بس، مو بالمجموعات 🔒"); return; }
+    if(!openPeer){ toast("افتح محادثة خاصة أولاً 💬"); return; }
+    if(!token()){ toast("سجّل دخولك أولاً 💬"); return; }
+    closeDmGiftSheet(); dmGiftSel = null;
+    var sh = document.createElement("div"); sh.id = "dmGiftSheet";
+    sh.innerHTML = '<div class="dgs-card"><h3>🎁 ابعت هدية لـ <span id="dgsTo"></span></h3>' +
+      '<p class="dgs-sub">اختار هدية أولاً — ما في شي مختار جاهز. المستلم بياخد 60% كوينز و60% من قيمتها ألماس 💎</p>' +
+      '<div class="dgs-grid" id="dgsGrid"><p>جارٍ تحميل الهدايا…</p></div>' +
+      '<div class="dgs-actions"><button type="button" id="dmGiftCancel">إلغاء</button>' +
+      '<button type="button" id="dmGiftSend" disabled>اختار هدية أولاً</button></div></div>';
+    document.body.appendChild(sh);
+    sh.querySelector("#dgsTo").textContent = openPeer.name || "";
+    sh.addEventListener("click", function(e){ if(e.target === sh) closeDmGiftSheet(); });
+    $("dmGiftCancel").addEventListener("click", closeDmGiftSheet);
+    $("dmGiftSend").addEventListener("click", sendDmGift);
+    function render(list){
+      var grid = $("dgsGrid"); if(!grid) return; grid.innerHTML = "";
+      list.forEach(function(g){
+        var b = document.createElement("button"); b.type="button"; b.className="dgs-item";
+        b.innerHTML = '<span class="ic"></span><b></b><span></span>';
+        b.querySelector(".ic").textContent = dmGiftIcon(g.name);
+        b.querySelector("b").textContent = g.name;
+        b.querySelectorAll("span")[1].textContent = Number(g.price).toLocaleString("ar") + " كوينز";
+        b.addEventListener("click", function(){
+          dmGiftSel = g;
+          grid.querySelectorAll(".dgs-item").forEach(function(x){ x.classList.remove("sel"); });
+          b.classList.add("sel");
+          var sendBtn = $("dmGiftSend");
+          sendBtn.disabled = false;
+          sendBtn.textContent = "إرسال " + g.name + " · " + Number(g.price).toLocaleString("ar") + " كوينز 🎁";
+        });
+        grid.appendChild(b);
+      });
+    }
+    if(dmGiftCatalog) render(dmGiftCatalog);
+    else api("/account/inventory").then(function(j){
+      dmGiftCatalog = (j.catalog || []).filter(function(g){ return g.price > 0; })
+        .sort(function(a,b){ return a.price - b.price; });
+      render(dmGiftCatalog);
+    }).catch(function(){ var grid=$("dgsGrid"); if(grid) grid.innerHTML="<p>ما قدرنا نحمّل الهدايا، جرّب مرة تانية</p>"; });
+  }
+  function sendDmGift(){
+    if(!dmGiftSel || dmGiftBusy || !openPeer) return;
+    dmGiftBusy = true;
+    var sendBtn = $("dmGiftSend");
+    if(sendBtn){ sendBtn.disabled = true; sendBtn.textContent = "جارٍ الإرسال…"; }
+    var g = dmGiftSel;
+    var opId = "dm-gift-" + Date.now() + "-" + Math.random().toString(36).slice(2,10);
+    api("/gifts/send", "POST", { toId:openPeer.id, giftId:g.id, giftName:g.name,
+      giftIcon:dmGiftIcon(g.name), qty:1, dm:true, operationId:opId }).then(function(j){
+      dmGiftBusy = false; closeDmGiftSheet();
+      toast("انبعتت " + g.name + " 🎁 والمستلم أخد +" + (j.diamondsEarned || 0) + " ألماسة 💎");
+      lastSig = ""; loadThread();
+    }).catch(function(e){
+      dmGiftBusy = false;
+      if(sendBtn){ sendBtn.disabled = false; sendBtn.textContent = "إرسال " + g.name + " 🎁"; }
+      toast(e && e.message === "blocked" ? "ما بتقدر تهدي هالحساب (حظر) 🔒"
+        : e && /insufficient/.test(e.message || "") ? "رصيدك ما بيكفي لهالهدية 💰"
+        : "ما انبعتت الهدية، تأكد من النت وجرّب مرة تانية");
     });
   }
   function send(){
@@ -34263,7 +34369,7 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
     var view = $("viewMessages");
     if(view && !view.classList.contains("hidden") && (openPeer || openGroup)) loadThread();
   }, 3000);
-  window.HALA_DM_OPEN = startWith;
+  window.HALA_DM_OPEN = startWith; window.HALA_DM_GIFT_V1 = 1; /* HALA_DM_GIFT_V1 */
 })();
 </script>
 <!-- HALA_GAMES_RESTORE_OPEN_20261229: zoom-fit kept -->
