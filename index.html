@@ -8898,7 +8898,7 @@
     _list.sort(function(a,b){
       var ra = _roomRank(a), rb = _roomRank(b);
       if(ra !== rb) return ra - rb;
-      if(ra === 0) return Number(a.roomId || a.id) - Number(b.roomId || b.id);
+      if(ra === 0) return ((b.listeners||0)>0)-((a.listeners||0)>0) || (b.listeners||0)-(a.listeners||0) || Number(a.roomId || a.id) - Number(b.roomId || b.id); /* HALA_KAITO_ACTIVE_ROOMS_V1 */
       if(ra === 1) return (b.createdAt||b.id) - (a.createdAt||a.id);
       return (b.listeners || 0) - (a.listeners || 0);
     });
@@ -15785,6 +15785,7 @@
       sp("st_luck_king","بطاقة الملك",500000,"👑","#7b2ff7","#f59e0b","بطاقة الملك — إطار فخم لبطاقة حظك وملفك.")
     ],
     profilebg: [
+      sp("st_bg_default","الخلفية الافتراضية",0,"🌌","#312e81","#7b2ff7","خلفية حلا شات الافتراضية — مجانية ودائمة، فيك ترجعلها أي وقت.",0),
       sp("st_bg_night","خلفية ليل الشام",70000,"🌙","#312e81","#7b2ff7","خلفية ليلية بنفسجية لصفحة بروفايلك."),
       sp("st_bg_sunset","خلفية غروب وردي",140000,"🌇","#db2777","#f59e0b","غروب وردي دافي خلف صورتك واسمك."),
       sp("st_bg_sea","خلفية بحر الياقوت",280000,"🌊","#0c4a6e","#22d3ee","بحر ياقوتي عميق لبروفايلك."),
@@ -16078,7 +16079,7 @@
       addDynRule(".profile-card{ box-shadow:0 0 0 3px " + prod.c1 + ",0 18px 42px " + prod.c2 + " !important; }");
     } else if(cat === "profilebg"){
       var hero = document.querySelector(".me-hero");
-      if(hero) hero.style.background = "radial-gradient(420px 240px at 85% -30px, rgba(255,255,255,.28), transparent 65%),linear-gradient(160deg," + prod.c1 + "," + prod.c2 + ")";
+      if(hero) hero.style.setProperty("background", "radial-gradient(420px 240px at 85% -30px, rgba(255,255,255,.28), transparent 65%),linear-gradient(160deg," + prod.c1 + "," + prod.c2 + ")","important");
     } else if(cat === "wave"){
       addDynRule(".seat.speaking .ring::before{ border-color:" + prod.c1 + " !important; box-shadow:0 0 0 4px " + prod.c2 + ",0 0 26px " + prod.c1 + " !important; }");
     }
@@ -19011,7 +19012,7 @@
     if(!currentRoom) return null;
     var seen={}, out=[];
     Object.keys(liveUsers).forEach(function(id){ var u=liveUsers[id], n=u.name, k=u.userId?("id"+u.userId):("n"+n); if(n && !seen[k]){seen[k]=true;out.push(n);} });
-    if(ME && !seen[ME]) out.push(ME);
+    if(ME && out.indexOf(ME)===-1) out.push(ME); /* HALA_KAITO_PRESENCE_V1 */
     return out;
   };
   function liveActive(){
@@ -19035,7 +19036,7 @@
   function updateLiveBar(){
     var seen={}, names=[];
     Object.keys(liveUsers).forEach(function(id){ var u=liveUsers[id], n=u.name, k=u.userId?("id"+u.userId):("n"+n); if(n && !seen[k]){seen[k]=true;names.push(n);} });
-    if(currentRoom && ME && !seen[ME]) names.push(ME);
+    if(currentRoom && ME && names.indexOf(ME)===-1) names.push(ME); /* HALA_KAITO_PRESENCE_V1 */
     var ids = names;
     var c = $("liveCount"); if(c) c.textContent = names.length;
     var ln = $("liveNames");
@@ -32687,7 +32688,7 @@ body.hala-profile-clean #viewProfile .aa-btns button{min-height:48px;width:100%}
  var BET_TYPES=[["winner","الفائز",4,"نسرك ينهي السباق في المركز الأول"],["top2","ضمن أول اثنين",2,"نسرك ينهي أولاً أو ثانياً"],["top3","ضمن أول ثلاثة",1.5,"نسرك ينهي أولاً أو ثانياً أو ثالثاً"],["exact","الترتيب الدقيق",10,"نسرك أول ونسر تختاره ثانياً بالترتيب"]];
  var FLOORS=[["مدخل القصر","🚪",1.2],["بهو الورد","🌹",1.5],["درج المرايا","🪞",1.9],["شرفة الياسمين","🌼",2.4],["قاعة الشموع","🕯️",3],["ممر النجوم","⭐",3.8],["حديقة معلقة","🌿",4.8],["برج الحمام","🕊️",6],["قاعة العرش","👑",7.5],["شرفة القمر","🌙",9.5],["خزنة الجواهر","💎",12],["مرصد السماء","🔭",15],["جناح الملكة","👸",19],["قاعة التيجان","👑",24],["سلم الغيوم","☁️",30],["برج الريح","🌬️",38],["قبة النور","✨",48],["عرش النجوم","🌟",60],["تاج السماء","👑",75],["قمة حلا","🏆",95]];
  var DOORS=[["باب الورد","🌹"],["باب البنفسج","🪻"],["باب الذهب","⭐"]];
- var cur=null,bet=100,busy=false,fast=false,pick=0,secondPick=1,betType="winner",lastWin=0,timers=[],rainSess=null,towerSess=null;
+ var cur=null,bet=0,busy=false /* HALA_KAITO_NO_PRESELECT_BET_V1 */,fast=false,pick=0,secondPick=1,betType="winner",lastWin=0,timers=[],rainSess=null,towerSess=null;
  function $(id){return document.getElementById(id);}
  function fmt(n){return Number(n||0).toLocaleString("en-US");}
  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
@@ -34650,6 +34651,11 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
 })();
 </script>
 
+<style id="hala-kaito-v1">/* HALA_KAITO_BANNER_V1 */
+.entry-banner{bottom:8px!important;max-height:64px!important;pointer-events:none!important}
+.design-gamepad{display:none!important}
+</style>
+<script>window.HALA_KAITO_SUGGESTIONS_V1=1;</script>
 </body>
 <!-- ===== Three games 2026-12-20: auction / memory / timing. Separate cards+pages. ===== -->
 <style>
@@ -34794,7 +34800,7 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
    :"ما في نتائج بعد — العب أول جولة واصنع أول رقم!";}
   modal("<h3>🏆 أبطال "+INFO[cur].name+"</h3><b>اليوم</b>"+rows(d.daily)+"<br><b>آخر أسبوع</b>"+rows(d.weekly));
  }).catch(function(){modal("لوحة الصدارة مو متاحة هلأ");});};
- function open(id){cur=id;sess=null;busy=false;clearTimers();
+ function open(id){cur=id;sess=null;busy=false;bet=0;window.__htArm=null;clearTimers(); /* HALA_KAITO_NO_PRESELECT_BET_V1 */
   $("htTitle").textContent=INFO[id].icon+" "+INFO[id].name;$("htDesc").textContent=INFO[id].desc;
   $("htMute").textContent=muted?"🔇":"🔊";msg("");renderBets();
   $("halaThree").classList.add("open");$("halaThree").setAttribute("aria-hidden","false");
@@ -34916,7 +34922,7 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
    snd("win");msg("منطقة "+d.hit+"! مضاعفك صار ×"+sess.accumulated+" — السرعة زادت ⚡");timStage();});}
  function stage(){if(cur==="treasure-auction")aucStage();
   else if(cur==="gem-memory")memStage();else timStage();}
- function start(){if(busy)return;
+ function start(){if(busy)return; if(!bet){msg("اختار مبلغ الرهان أول 👇 ما انخصم شي");return;} /* HALA_KAITO_NO_PRESELECT_BET_V1 */
   var bal=(typeof coins==="number")?coins:null;
   if(bal!==null&&bal<bet){msg("رصيدك ما بيكفي: الرهان "+fmt(bet)+" عملة ورصيدك "+fmt(bal)+" — العجز "+fmt(bet-bal)+" عملة. ما انخصم شي 💳");return;}
   var armKey3=cur+"|"+bet;
@@ -35815,7 +35821,7 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
         if(typeof rooms!=="undefined")rooms.forEach(function(r){
           if(String(r.roomId||r.id)===String(d.roomId))r.listeners=Math.max(0,Number(d.listeners)||0);
         });
-        if(typeof renderRooms==="function")renderRooms();
+        if(typeof renderRooms==="function")renderRooms(typeof currentCat==="function"?currentCat():"all");
       }catch(e){}
     });
   }
