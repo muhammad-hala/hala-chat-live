@@ -15,23 +15,6 @@
 <link rel="apple-touch-icon" sizes="180x180" href="assets/a69c3b3210374.png" />
 <title>حلا شات</title>
 <link rel="preconnect" href="https://hala-chat-server-production.up.railway.app" crossorigin>
-<script>/* HALA_SPEED_V1 */
-(function(){var _si=window.setInterval;
-window.setInterval=function(fn,ms){try{
- if(typeof fn==='function'&&ms>=1500){
-  var n=(fn.name||'')+' '+String(fn).slice(0,180);
-  var critical=/sync|poll|watchdog|tick|refresh|load|bindPresence|heartbeat|music|rec|timer/i.test(n);
-  var house=/ensure|organize|build|tidy|clean|addCards|decorate|stamp|fixPush|translateStatic/i.test(n);
-  if(house&&!critical) ms=Math.max(ms,8000);
-  var orig=fn;
-  fn=function(){ if(document.hidden&&ms>=1500) return; return orig.apply(this,arguments); };
- }
-}catch(e){}
- return _si.apply(window,[fn,ms].concat([].slice.call(arguments,2)));};
-function lazy(root){try{(root||document).querySelectorAll('img:not([loading])').forEach(function(i){i.loading='lazy';i.decoding='async';});}catch(e){}}
-document.addEventListener('DOMContentLoaded',function(){lazy();});
-window.HALA_SPEED_V1=1;})();
-</script>
 <style>/* freeze fix: no content-visibility */</style>
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -11142,10 +11125,7 @@ window.HALA_SPEED_V1=1;})();
         els[i].setAttribute("data-frame-label", label);
     }
   }
-  if(typeof MutationObserver !== "undefined"){
-    var _stampT=null;new MutationObserver(function(){ if(_stampT)return;_stampT=setTimeout(function(){_stampT=null;stampTopGirlLabels();},500); })
-      .observe(document.body, { childList:true, subtree:true });
-  }
+  setInterval(stampTopGirlLabels,10000); /* freeze-fix2: no body observer */
 
   /* الدخوليات — ملك الشطرنج والحصان الملكي، والدخوليات الـ٨ الفخمة
      3D والقديمة بينضافوا تحت بقسم نماذج 3D واسترجاع المحذوف */
@@ -23630,7 +23610,7 @@ window.HALA_SPEED_V1=1;})();
       });
       navOverlayGuard = false;
     });
-    navObs.observe(document.body, { attributes:true, attributeFilter:["class"], subtree:true });
+    document.querySelectorAll(".overlay,.modal-wrap").forEach(function(el){navObs.observe(el,{attributes:true,attributeFilter:["class"]});}); /* freeze-fix2 */
   }
 
   /* ستايل أساسي لصفحة سياسة الخصوصية (pol-hero/pol-chips/pol-sec/pol-note) */
@@ -30128,11 +30108,7 @@ window.HALA_SPEED_V1=1;})();
         S.adIdx++; save(); renderLobbyAd(true);
       }, 9000);
     }
-    var lobbyHost = document.querySelector("#viewRooms .cp-wide-banner");
-    if(lobbyHost && lobbyHost.parentNode && window.MutationObserver){
-      new MutationObserver(function(){ ensureLobbyOrder(); })
-        .observe(lobbyHost.parentNode, { childList:true });
-    }
+    ensureLobbyOrder(); /* freeze-fix2: no lobby MutationObserver (self-triggering) */
     renderLobbySocial();
     renderLobbyAd(true);
     renderRoomSuggested();
@@ -30487,7 +30463,7 @@ window.HALA_SPEED_V1=1;})();
       if(lt && llt && lt.textContent) llt.textContent = lt.textContent;
     }
     syncHero();
-    setInterval(syncHero, 1500);
+    setInterval(syncHero, 4000);
   })();
 </script>
 <script>
@@ -32282,7 +32258,7 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
  document.addEventListener("click",function(e){
    var t=e.target; if(t&&t.closest&&t.closest('[data-nav="me"],[data-nav="profile"],[data-me-go]')) setTimeout(ensure,60);
  },true);
- setTimeout(ensure,300); setTimeout(ensure,1500); setInterval(ensureRows,4000);
+ setTimeout(ensure,300); setTimeout(ensure,1500); setInterval(ensureRows,10000);
 })();
 </script>
 
@@ -32357,7 +32333,7 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
    var t=e.target;
    if(t&&t.closest&&t.closest('[data-nav="me"],[data-nav="profile"]')){ setTimeout(organize,80); setTimeout(organize,600); }
  },true);
- setTimeout(organize,400); setTimeout(organize,1600); setInterval(organize,3000);
+ setTimeout(organize,400); setTimeout(organize,1600); setInterval(organize,10000);
 })();
 </script>
 
@@ -32467,7 +32443,7 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
   }
   run(); badge();
   setTimeout(run,400); setTimeout(run,1500);
-  setInterval(run,3000); setInterval(badge,15000);
+  setInterval(run,10000); setInterval(badge,15000);
   document.addEventListener("click",function(e){
     var t=e.target;
     if(t&&t.closest&&t.closest('[data-view="profile"],[data-subpage]')){
@@ -32908,7 +32884,7 @@ body.hala-profile-clean #viewProfile .aa-btns button{min-height:48px;width:100%}
     var b=grid.querySelector('[data-hf-game="'+id+'"]');
     if(b&&j.games&&j.games["coin-"+id]===false)b.style.display="none";});}).catch(function(){});
  }
- addCards();setTimeout(addCards,1200);setInterval(addCards,4000);
+ addCards();setTimeout(addCards,1200);setInterval(addCards,10000);
  var h=(location.hash||"").replace("#",""),q=new URLSearchParams(location.search).get("game");
  if(INFO[h])open(h);else if(INFO[q])open(q);
  window.halaOpenFourGame=open;
@@ -33168,7 +33144,7 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',auto);
   else auto();
-  setInterval(build,3000);
+  setInterval(build,10000);
 })();
 </script>
 <style>
@@ -35160,7 +35136,7 @@ body:has(#viewMessages:not(.hidden)) #bottomNav{display:none!important}
    Object.keys(INFO).forEach(function(id){
     var b=grid.querySelector('[data-ht-game="'+id+'"]');
     if(b&&j.games&&j.games["coin-"+id]===false)b.style.display="none";});}).catch(function(){});}
- addCards();setTimeout(addCards,1300);setInterval(addCards,4000);
+ addCards();setTimeout(addCards,1300);setInterval(addCards,10000);
  var hashMap={auction:"treasure-auction",memory:"gem-memory",timing:"king-timing"};
  var h=(location.hash||"").replace("#",""),q=new URLSearchParams(location.search).get("game");
  if(INFO[h])open(h);else if(hashMap[h])open(hashMap[h]);
@@ -35370,7 +35346,7 @@ body:has(#viewMessages:not(.hidden)) #bottomNav{display:none!important}
  }
  function ensureAll(){ensureButtons();watch("hcgResult");watch("hfMsg");watch("htMsg");}
  ensureAll();
- setInterval(ensureAll,1500);
+ setInterval(ensureAll,10000);
  window.HALA_SFX={play:play,setMuted:setMuted,isMuted:function(){return muted;}};
 })();
 </script>
@@ -35550,7 +35526,7 @@ body:has(#viewMessages:not(.hidden)) #bottomNav{display:none!important}
   }, true);
   clean();
   setTimeout(clean, 600); setTimeout(clean, 1800);
-  setInterval(clean, 2500);
+  setInterval(clean, 10000);
   window.HALA_CLEANUP = clean;
 })();
 </script>
@@ -35749,7 +35725,7 @@ function levels(){
 function run(){lobby();games();gamepad();levels()}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
 setTimeout(run,800);setTimeout(run,2200);
-var grid=$("gamesGrid");if(grid)new MutationObserver(function(){games()}).observe(grid,{childList:true});
+/* freeze-fix2: no gamesGrid observer (self-triggering); run() timers cover it */
 window.HALA_DESIGN={refresh:run};
 })();
 </script>
@@ -35965,7 +35941,7 @@ function load(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",load);else load();
 setInterval(load,20000);
-var moT=null;new MutationObserver(function(){clearTimeout(moT);moT=setTimeout(function(){ensure();decorate(false);},700);}).observe(document.body,{childList:true,subtree:true});
+setInterval(function(){if(!document.hidden)decorate(false);},10000); /* freeze-fix2: no body observer */
 window.HALA_L100={refresh:load,badge:badgeHTML};
 })();
 </script>
@@ -36032,7 +36008,7 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
       }catch(e){}
     });
   }
-  setInterval(bindPresence,1500);bindPresence();
+  setInterval(bindPresence,5000);bindPresence();
   /* CP banner dedupe + games count 20 (centre) */
   function tidy(){
     var seen=false;
@@ -36044,7 +36020,7 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
     if(head&&head.textContent.indexOf("٢٠ لعبة")===-1&&head.textContent.indexOf("20")===-1)
       head.innerHTML='🎮 كل ألعاب حلا شات (٢٠ لعبة)';
   }
-  setInterval(tidy,2500);setTimeout(tidy,600);
+  setInterval(tidy,10000);setTimeout(tidy,600);
   /* balance refresh when gift panel / wallet opens */
   document.addEventListener("click",function(e){
     var t=e.target;
@@ -36549,11 +36525,7 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
   }
   liftAdminSongs();
   /* القائمة بتنرسم من سكربت المحتوى بعد جلب الخادم؛ راقب وارفعها */
-  var overlay2 = document.getElementById("musicOverlay");
-  if(overlay2 && window.MutationObserver){
-    new window.MutationObserver(function(){ liftAdminSongs(); })
-      .observe(overlay2, {childList:true, subtree:true});
-  }
+  setInterval(liftAdminSongs,10000); /* freeze-fix2: no musicOverlay observer */
 })();
 </script>
 
@@ -36580,23 +36552,6 @@ body:has(#threadView:not(.hidden)) #dmPlusPanel{position:fixed!important;left:10
 </style>
 <script>/* HALA_DM_BOTTOM_V1 */window.HALA_DM_BOTTOM_V1=1;(function(){function cap(){var e=document.getElementById('threadSub');if(!e)return;var cur=e.textContent||'';var nxt=cur.replace(/مستوى\s*(\d+)/,function(m,n){return 'مستوى '+Math.min(100,Math.max(1,parseInt(n,10)||1));});if(nxt!==cur)e.textContent=nxt;}var e=document.getElementById('threadSub');if(e)new MutationObserver(cap).observe(e,{childList:true,characterData:true,subtree:true});cap();})();</script>
 <script>/*HALA_ROLLBACK_YESTERDAY_V1*/window.HALA_ROLLBACK_YESTERDAY_V1=1;</script>
-<script>/* HALA_DATA_SAVER_V1 */
-(function(){
-"use strict";window.HALA_DATA_SAVER_V1=1;
-var conn=navigator.connection||{},slow=!!conn.saveData||/2g/.test(conn.effectiveType||"");
-if(slow)document.documentElement.classList.add("hala-data-saver");
-/* Dedupe + short-cache repeated GET polling (rooms/rankings/catalog/content). Mutations never cached. */
-var origFetch=window.fetch.bind(window),cache={},inflight={};
-function ttl(u){if(/\/gifts\/catalog|\/content\//.test(u))return slow?300000:60000;if(/\/rankings/.test(u))return 15000;if(/\/rooms(\?|$)/.test(u))return slow?5000:2500;if(/\/games\/stats|\/contests/.test(u))return 10000;return 0}
-window.fetch=function(input,opts){try{var u=typeof input==="string"?input:(input&&input.url)||"";var m=((opts&&opts.method)||(input&&input.method)||"GET").toUpperCase();var t=m==="GET"?ttl(u):0;if(!t)return origFetch(input,opts);var now=Date.now(),c=cache[u];if(c&&now-c.at<t)return Promise.resolve(c.res.clone());if(inflight[u])return inflight[u].then(function(r){return r.clone()});var pr=origFetch(input,opts).then(function(r){if(r&&r.ok)cache[u]={at:Date.now(),res:r.clone()};delete inflight[u];return r},function(e){delete inflight[u];throw e});inflight[u]=pr;return pr.then(function(r){return r.clone()})}catch(e){return origFetch(input,opts)}};
-/* Media only when near screen / opened: lazy images, no video preload, pause offscreen+hidden. */
-function tune(root){try{var list=[];if(root.tagName==="IMG"||root.tagName==="VIDEO")list.push(root);if(root.querySelectorAll)root.querySelectorAll("img,video").forEach(function(x){list.push(x)});list.forEach(function(el){if(el.tagName==="IMG"){if(el.loading!=="lazy")el.loading="lazy";if(el.decoding!=="async")el.decoding="async"}else{if(el.paused&&!el.autoplay)el.preload="none";if(slow){el.autoplay=false;if(el.paused)el.preload="none"}}})}catch(e){}}
-function start(){tune(document);new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes&&m.addedNodes.forEach(function(n){if(n.nodeType===1)tune(n)})})}).observe(document.body,{childList:true,subtree:true});
-if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(v.tagName==="VIDEO"&&!e.isIntersecting&&!v.paused&&!v.dataset.keepPlaying)v.pause()})},{rootMargin:"200px"});setInterval(function(){document.querySelectorAll("video:not([data-io])").forEach(function(v){v.dataset.io=1;io.observe(v)})},4000)}
-document.addEventListener("visibilitychange",function(){if(document.hidden)document.querySelectorAll("video").forEach(function(v){if(!v.paused&&!v.dataset.keepPlaying)v.pause()})});}
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
-})();
-</script>
 <style>.hala-data-saver video{max-width:100%}img{max-width:100%}</style>
-<script>/* HALA_FREEZE_FIX_V1 */window.HALA_FREEZE_FIX_V1=1;</script></body>
+<script>/* HALA_FREEZE_FIX_V2 */window.HALA_FREEZE_FIX_V2=1;window.HALA_FREEZE_FIX_V1=1;</script></body>
 </html>
