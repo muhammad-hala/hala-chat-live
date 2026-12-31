@@ -33437,6 +33437,62 @@ button[data-bet="100000"],button[data-hcg-bet="100000"]{opacity:.75}
 #halaFour .hf-stage{min-height:min(300px,46dvh)}
 #halaThree .ht-stage{min-height:min(320px,48dvh)}
 </style>
+
+<script>
+/* HALA_IPHONE_PWA_V1: نسخة الآيفون — تثبيت من سفاري على الشاشة الرئيسية */
+(function(){
+  var ua = navigator.userAgent || "";
+  var isIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if(!isIos) return;
+  var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  var isSafari = /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS/i.test(ua);
+
+  function fixInstallCard(){
+    if(standalone) return;
+    var title = document.getElementById("installTitle");
+    var sub = document.getElementById("installSub");
+    var btn = document.getElementById("installBtn");
+    var how = document.getElementById("installHowBtn");
+    if(title) title.textContent = "🍎 نزّل حلا شات على الآيفون";
+    if(sub) sub.textContent = isSafari
+      ? "من سفاري: كبس زر المشاركة ⬆️ تحت، بعدين «إضافة إلى الشاشة الرئيسية»، ورح تصير عندك أيقونة حلا شات متل أي تطبيق."
+      : "افتح رابط حلا شات بمتصفح سفاري أولاً، بعدين زر المشاركة ⬆️ ← «إضافة إلى الشاشة الرئيسية».";
+    if(btn){
+      btn.textContent = "طريقة التثبيت على الآيفون";
+      btn.addEventListener("click", function(){
+        var tab = document.getElementById("installTabIos");
+        if(tab) tab.click();
+      }, true);
+    }
+    if(how) how.textContent = "الخطوات بالصور؟ كبس هون";
+  }
+
+  function fixPushStatus(){
+    var card = document.getElementById("halaPushCard");
+    if(!card) return;
+    var p = card.querySelector("p");
+    if(!p) return;
+    var unsupported = !("PushManager" in window) || !("Notification" in window);
+    if(!standalone && unsupported){
+      p.textContent = "الإشعارات على الآيفون بتشتغل بعد التثبيت: من سفاري كبس المشاركة ⬆️ ← «إضافة إلى الشاشة الرئيسية»، بعدين افتح حلا شات من أيقونته وفعّل الإشعارات من هون. بدها iOS 16.4 أو أحدث.";
+      var b = card.querySelector("button");
+      if(b) b.disabled = true;
+    } else if(standalone && unsupported){
+      p.textContent = "إشعارات الآيفون بدها iOS 16.4 أو أحدث. حدّث نظام الآيفون من الإعدادات، بعدين ارجع فعّلها من هون.";
+      var b2 = card.querySelector("button");
+      if(b2) b2.disabled = true;
+    }
+  }
+
+  function run(){ fixInstallCard(); fixPushStatus(); }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
+  else run();
+  /* Push card is built lazily when the notifications view opens. */
+  var n = 0;
+  var iv = setInterval(function(){ fixPushStatus(); if(++n > 40) clearInterval(iv); }, 1500);
+  document.addEventListener("click", function(){ setTimeout(fixPushStatus, 300); }, true);
+})();
+</script>
 </body>
 <!-- ===== Three games 2026-12-20: auction / memory / timing. Separate cards+pages. ===== -->
 <style>

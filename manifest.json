@@ -28,6 +28,21 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "assets/a69c3b3210374.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
     }
+  ],
+  "id": "./",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "categories": [
+    "social",
+    "entertainment"
   ]
 }
