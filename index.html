@@ -27834,7 +27834,7 @@
       return slides;
     }
     var bannerTimer = null;
-    function renderBanner(){
+    function renderBanner(){ var _old=$("stage2Banner"); if(_old)_old.remove(); return; /* HALA_AUDIT_FIX_V1 deleted banner */
       /* البانر بعد بانر CP الظاهر باللوبي مباشرة — حاوية lobbyTopExtras
          مخفية بتصميم اللوبي الحالي فما بينحط فيها */
       var cpBanner = document.querySelector("#viewRooms .cp-wide-banner");
@@ -27871,7 +27871,7 @@
       $("s2BannerNext").addEventListener("click", function(){ S.banner.idx++; vxSave(); renderBanner(); });
       $("s2BannerHide").addEventListener("click", function(){
         S.banner.hidden = true; vxSave(); renderBanner();
-        toast("انخفى البانر — بترجّعه من صفحة «البانر والثيمات والبث» ببروفايلك 🖼️");
+        toast("انخفى البانر 🖼️");
       });
       d.querySelectorAll("[data-s2-dot]").forEach(function(b){
         b.addEventListener("click", function(){
@@ -27962,7 +27962,7 @@
         if(currentRoom && currentRoom.theme && S.theme !== currentRoom.theme){
           S.theme = currentRoom.theme; vxSave(); applyAppTheme(); applyRoomTheme();
           if(S.theme === "custom" && !safeImgSrc(S.themeImg))
-            toast("ارفع صورة ثيمك من صفحة «البانر والثيمات والبث» ببروفايلك 🖼️");
+            toast("الثيمات انحذفت من التطبيق");
         }
       }, 60);
     });
@@ -28021,7 +28021,7 @@
     openGame = function(id){
       if(S.gamesOff[id]){
         var g = HALA_GAMES.filter(function(x){ return x.id === id; })[0];
-        toast("لعبة «" + (g ? g.name : id) + "» موقوفة عندك — شغّلها من صفحة «البانر والثيمات والبث» 🎮");
+        toast("لعبة «" + (g ? g.name : id) + "» موقوفة عندك 🎮");
         sndError(); return;
       }
       _openGameS2(id);
@@ -28434,9 +28434,8 @@
       return '<div class="s2-wrap">' +
         '<div class="s2-row" style="margin:0 0 12px">' +
         '<button type="button" class="mini-btn" data-s2-act="close" style="min-height:2.8rem;padding:8px 18px">› رجوع</button>' +
-        '<h2 style="margin:0;font-size:21px;font-weight:900">🖼️ البانر والثيمات والبث</h2></div>' +
-        bannerSectionHTML() + themesSectionHTML() + songsSectionHTML() +
-        gamesSectionHTML() + broadcastSectionHTML() +
+         '<h2 style="margin:0;font-size:21px;font-weight:900">🎵 الأغاني وسجل الألعاب</h2></div>' +
+        songsSectionHTML() + gamesSectionHTML() +
         '</div>';
     }
     function closeStage2(){
@@ -34837,12 +34836,11 @@ body:has(#viewMessages:not(.hidden)) #bottomNav{display:none!important}
 #threadView .dm-media-btn,#threadView .send-btn{width:40px!important;height:40px!important;flex:none}
 #dmPlusPanel{border-radius:18px!important;padding:14px!important}
 </style>
-<script>/* HALA_DM_CLEAN_V1 */window.HALA_DM_CLEAN_V1=1;
+<script>/* HALA_DM_CLEAN_V1 */window.HALA_DM_CLEAN_V1=1;window.HALA_AUDIT_FIX_V1=1;/* HALA_AUDIT_FIX_V1 */
 (function(){function clean(){var v=document.getElementById('viewMessages');if(!v)return;
  v.querySelectorAll('div').forEach(function(d){if(/ترجمة الرسائل/.test(d.textContent||'')&&d.querySelector('select'))d.style.display='none';});}
- new MutationObserver(clean).observe(document.body,{childList:true,subtree:true});clean();})();
+ var _v=document.getElementById('viewMessages');if(_v)new MutationObserver(clean).observe(_v,{childList:true,subtree:true});clean();})();
 </script>
-</body>
 <!-- ===== Three games 2026-12-20: auction / memory / timing. Separate cards+pages. ===== -->
 <style>
 #halaThree{position:fixed;inset:0;z-index:141;display:none;overflow-y:auto;background:radial-gradient(120% 55% at 50% 0,#241056,#0c0722 55%,#07031a);color:#fff;font-family:inherit}
@@ -36534,4 +36532,5 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
   }
 })();
 </script>
+</body>
 </html>
