@@ -7164,28 +7164,8 @@
   function person(name, lvl){ return { name:name, lvl:lvl, color:avaColor(name), muted:false, speaking:false }; }
 
   var CATS = { chat:"دردشة", music:"موسيقى وغناء", games:"ألعاب وتحديات", learn:"ثقافة وتعلم" };
-  var rooms = [
-    { id:1, name:"سهرة الشام 🌙 أغاني ودردشة", cat:"music", hot:true, listeners:0,
-      host:person("أم فادي",42),
-      seaters:[person("أبو فهد",35), person("سارة",28), person("يوسف",19), person("ليان",31), person("عمر",15), null, person("نور الهدى",22), null] },
-    { id:2, name:"قهوة الصباح ☕ سوالف وضحك", cat:"chat", hot:false, listeners:0,
-      host:person("خالد",27),
-      seaters:[person("رنا",24), person("زياد",12), null, person("مريم",33), person("طارق",9), null, person("هيا",18), null] },
-    { id:3, name:"تحدي المعلومات 🏆 مين الأذكى؟", cat:"games", hot:true, listeners:0,
-      host:person("كابتن سمير",51),
-      seaters:[person("ليث",21), person("داني",17), person("فرح",26), null, person("وسيم",14), person("جنى",29), null, person("باسل",11)] },
-    { id:4, name:"طرب أصيل 🎵 عود وقانون", cat:"music", hot:false, listeners:0,
-      host:person("أستاذ وائل",47),
-      seaters:[person("سامر",20), null, person("ريم",25), person("جاد",16), null, person("لينا",30), null, null] },
-    { id:5, name:"نقاشات ثقافية 📚 كتب وأفكار", cat:"learn", hot:false, listeners:0,
-      host:person("د. هبة",38),
-      seaters:[person("أنس",23), person("سلمى",27), null, person("فارس",13), person("آية",19), null, null, null] },
-    { id:6, name:"لمة الأصدقاء ❤️ تعارف وسوالف", cat:"chat", hot:false, listeners:0,
-      host:person("نور",34),
-      seaters:[person("كريم",18), person("دعاء",21), person("حسن",10), null, person("شام",26), person("رامي",15), null, person("تالا",20)] }
-  ];
-
-  var CHAT_POOL = [
+  var rooms = []; /* HALA_ROLLBACK_YESTERDAY_V1: بلا غرف/حسابات وهمية — الغرف الحقيقية من الخادم بس */
+  var CHAT_POOL = []; var _CHAT_POOL_OFF = [
     "أهلاً بالكل 👋 نورتوا الغرفة", "الصوت واضح؟ سامعينني منيح؟",
     "هههههه ضحكتني 😂", "أغنية رائعة، مين بيغني؟",
     "مساء الخير على الجميع 🌹", "يلا مين بيطلع مايك؟",
@@ -7195,7 +7175,7 @@
     "مين من وين عم يسمعنا؟ أنا من حلب", "أنا من الأردن 🇯🇴 أهلاً فيكم",
     "هدية للمضيف على هالسهرة الحلوة 🎁"
   ];
-  var NAMES_POOL = ["أبو فهد","سارة","يوسف","ليان","عمر","رنا","زياد","مريم","هيا","ليث","فرح","وسيم","جنى","أنس","سلمى","فارس","آية","كريم","شام","تالا","سامر","ريم","جاد","نور"];
+  var NAMES_POOL = []; var _NAMES_POOL_OFF = ["أبو فهد","سارة","يوسف","ليان","عمر","رنا","زياد","مريم","هيا","ليث","فرح","وسيم","جنى","أنس","سلمى","فارس","آية","كريم","شام","تالا","سامر","ريم","جاد","نور"];
 
   /* ---------- State ---------- */
   var DEFAULT_COINS = 0; /* لا رصيد افتراضي وهمي: الرصيد من الخادم/الحساب المحفوظ بس */ var balanceKnown=false;   // الرصيد الابتدائي أول مرة بس — ما بيرجعله التطبيق إذا في رصيد محفوظ
@@ -10617,7 +10597,7 @@
      آيدي فريد خاص فيه، وآيديات الغرف ما بتتصادم مع آيديات الحسابات حتى
      البحث بالآيدي يلاقي صاحباً واحداً بس. */
   var myId = myAccountId || 0;
-  var userIds = { "محمد":1, "أم فادي":2, "خالد":3, "سارة":4, "كابتن سمير":5, "نور":6, "د. هبة":7, "يوسف":8, "ليان":9, "عمر":10, "رنا":11, "زياد":12, "مريم":13, "هيا":14, "ليث":15, "فرح":16 };
+  var userIds = {};
   var knownUserPhotos = {};   // صور حسابات حقيقية وصلت من بحث الخادم/الغرف الحية
   var USER_IDS_LS_KEY = "hala-chat-user-ids-v1";
   function normalizeIdDigits(value){
@@ -11173,14 +11153,7 @@
   var giftsSentCount = 0;
 
   /* ---------- Friends & following ---------- */
-  var FRIENDS = [
-    { name:"أم فادي", lvl:42, bio:"مضيفة سهرة الشام 🌙 أغاني ودردشة كل ليلة" },
-    { name:"خالد", lvl:27, bio:"قهوة الصباح وسوالف خفيفة ☕" },
-    { name:"سارة", lvl:28, bio:"بحب الطرب الأصيل والعود 🎵" },
-    { name:"كابتن سمير", lvl:51, bio:"تحديات معلومات وجوائز 🏆" },
-    { name:"نور", lvl:34, bio:"لمة الأصدقاء دايماً مفتوحة ❤️" },
-    { name:"د. هبة", lvl:38, bio:"نقاشات كتب وأفكار 📚" }
-  ];
+  var FRIENDS = [];
   var following = {}; // name -> true
   function renderFriends(){
     var wrap = $("friendsList"); wrap.innerHTML = "";
@@ -11206,19 +11179,7 @@
 
   /* ---------- Private messages ---------- */
   var DM_REPLIES = ["أهلاً فيك! كيفك؟ 🌹","تمام، وأنت؟ نورت","ههههه 😂","إن شاء الله، بنحكي بالغرفة الليلة","أوكي، اتفقنا 👍","شكراً إلك يا غالي"];
-  var conversations = [
-    { name:"أم فادي", lvl:42, unread:2, msgs:[
-      { from:"them", text:"محمد أهلاً فيك! الليلة في سهرة خاصة، لا تتأخر 🌙" },
-      { from:"them", text:"وجهز حالك، بدنا نغني سوا" } ] },
-    { name:"سارة", lvl:28, unread:1, msgs:[
-      { from:"me", text:"سارة، سمعتِ أغنية مبارح بالغرفة؟" },
-      { from:"them", text:"إيه! كانت بتجنن 🎵" } ] },
-    { name:"خالد", lvl:27, unread:0, msgs:[
-      { from:"them", text:"بكرا قهوة الصباح على الموعد ☕" } ] },
-    { name:"نور", lvl:34, unread:0, msgs:[
-      { from:"me", text:"نور، شكراً على الاستضافة الحلوة" },
-      { from:"them", text:"أي وقت يا غالي، الغرفة غرفتك ❤️" } ] }
-  ];
+  var conversations = []; /* بلا محادثات وهمية */
   if(!isOwner()) conversations = [];   // حساب جديد: ما بيورث رسائل محمد
   var openConv = null;
   function totalUnread(){ return conversations.reduce(function(s,c){ return s + c.unread; }, 0); }
@@ -12202,11 +12163,7 @@
     box.innerHTML = '<div class="gift-log" style="max-height:none">' + chargeLog.slice().reverse().map(function(e){ return "• " + esc(e); }).join("<br>") + "</div>";
   }
   /* ---------- Agencies system ---------- */
-  var AGENCIES = [
-    { id:"agc1", name:"وكالة نجوم الشام", owner:"أم فادي", members:["أم فادي","سارة","يوسف","ليان"], points:18450 },
-    { id:"agc2", name:"وكالة الأساطير", owner:"كابتن سمير", members:["كابتن سمير","ليث","فرح","وسيم"], points:15230 },
-    { id:"agc3", name:"وكالة القهوة والطرب", owner:"خالد", members:["خالد","رنا","مريم"], points:9870 }
-  ];
+  var AGENCIES = [];
   var myAgencyId = null;
   function agencyOf(name){
     var ag = AGENCIES.filter(function(x){ return x.members.indexOf(name) !== -1; })[0];
@@ -36602,5 +36559,5 @@ v.insertBefore(btn,v.firstChild);}
 body:has(#threadView:not(.hidden)) #dmPlusPanel{position:fixed!important;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:61;margin:0!important}
 </style>
 <script>/* HALA_DM_BOTTOM_V1 */window.HALA_DM_BOTTOM_V1=1;(function(){function cap(){var e=document.getElementById('threadSub');if(!e)return;e.textContent=(e.textContent||'').replace(/مستوى\s*(\d+)/,function(m,n){return 'مستوى '+Math.min(100,Math.max(1,parseInt(n,10)||1));});}var e=document.getElementById('threadSub');if(e)new MutationObserver(cap).observe(e,{childList:true,characterData:true,subtree:true});cap();})();</script>
-</body>
+<script>/*HALA_ROLLBACK_YESTERDAY_V1*/window.HALA_ROLLBACK_YESTERDAY_V1=1;</script></body>
 </html>
