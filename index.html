@@ -5561,7 +5561,7 @@
     <button class="nav-tab" data-view="notifications">🔔 الإشعارات <span class="nav-dot hidden" id="notifNavDot"></span></button>
   </nav>
 
-  <div id="viewRooms"><div id="halaAdminPosts" hidden></div><div id="halaAdminVideo" hidden></div>
+  <div id="viewRooms"><div id="halaAdminBanner" hidden style="margin:10px;padding:12px;border-radius:14px;background:#241a45;border:1px solid rgba(255,215,130,.45);color:#fff;text-align:center"></div><div id="halaAdminAds" hidden style="margin:10px;gap:8px"></div><div id="halaAdminThemes" hidden></div><div id="halaAdminPosts" hidden></div><div id="halaAdminVideo" hidden></div>
   <section class="lobby-hero" aria-label="أبطال حلا شات">
     <div class="lh-top">
       <div>
@@ -5816,7 +5816,7 @@
       <div class="room-bar" style="border:1px solid var(--line);border-radius:18px;margin-top:10px">
         <div class="chat-input">
           <input type="text" id="dmText" placeholder="اكتب رسالة خاصة…" maxlength="300" />
-          <button class="send-btn" id="dmSend" aria-label="إرسال">
+          <button type="button" class="send-btn" id="dmSend" aria-label="إرسال" style="position:relative;z-index:5;pointer-events:auto">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.8-7.5c.8-.35.8-1.45 0-1.8L3.4 3.6c-.66-.29-1.39.2-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .72.73 1.2 1.39.91z"/></svg>
           </button>
         </div>
@@ -27834,7 +27834,7 @@
       return slides;
     }
     var bannerTimer = null;
-    function renderBanner(){ var _old=$("stage2Banner"); if(_old)_old.remove(); return; /* HALA_AUDIT_FIX_V1 deleted banner */
+    function renderBanner(){
       /* البانر بعد بانر CP الظاهر باللوبي مباشرة — حاوية lobbyTopExtras
          مخفية بتصميم اللوبي الحالي فما بينحط فيها */
       var cpBanner = document.querySelector("#viewRooms .cp-wide-banner");
@@ -27871,7 +27871,7 @@
       $("s2BannerNext").addEventListener("click", function(){ S.banner.idx++; vxSave(); renderBanner(); });
       $("s2BannerHide").addEventListener("click", function(){
         S.banner.hidden = true; vxSave(); renderBanner();
-        toast("انخفى البانر 🖼️");
+        toast("انخفى البانر — بترجّعه من صفحة «البانر والثيمات والبث» ببروفايلك 🖼️");
       });
       d.querySelectorAll("[data-s2-dot]").forEach(function(b){
         b.addEventListener("click", function(){
@@ -27962,7 +27962,7 @@
         if(currentRoom && currentRoom.theme && S.theme !== currentRoom.theme){
           S.theme = currentRoom.theme; vxSave(); applyAppTheme(); applyRoomTheme();
           if(S.theme === "custom" && !safeImgSrc(S.themeImg))
-            toast("الثيمات انحذفت من التطبيق");
+            toast("ارفع صورة ثيمك من صفحة «البانر والثيمات والبث» ببروفايلك 🖼️");
         }
       }, 60);
     });
@@ -28021,7 +28021,7 @@
     openGame = function(id){
       if(S.gamesOff[id]){
         var g = HALA_GAMES.filter(function(x){ return x.id === id; })[0];
-        toast("لعبة «" + (g ? g.name : id) + "» موقوفة عندك 🎮");
+        toast("لعبة «" + (g ? g.name : id) + "» موقوفة عندك — شغّلها من صفحة «البانر والثيمات والبث» 🎮");
         sndError(); return;
       }
       _openGameS2(id);
@@ -28434,8 +28434,9 @@
       return '<div class="s2-wrap">' +
         '<div class="s2-row" style="margin:0 0 12px">' +
         '<button type="button" class="mini-btn" data-s2-act="close" style="min-height:2.8rem;padding:8px 18px">› رجوع</button>' +
-         '<h2 style="margin:0;font-size:21px;font-weight:900">🎵 الأغاني وسجل الألعاب</h2></div>' +
-        songsSectionHTML() + gamesSectionHTML() +
+        '<h2 style="margin:0;font-size:21px;font-weight:900">🖼️ البانر والثيمات والبث</h2></div>' +
+        bannerSectionHTML() + themesSectionHTML() + songsSectionHTML() +
+        gamesSectionHTML() + broadcastSectionHTML() +
         '</div>';
     }
     function closeStage2(){
@@ -28548,6 +28549,28 @@
     window.halaOpenStage2 = openStage2;
 
     /* --- صف بروفايل جديد بآخر القائمة، بعد صف المرحلة 1 — ترتيب الموجود ما بيتغير --- */
+    var meList2 = document.querySelector(".me-list");
+    if(meList2 && !meList2.querySelector("[data-stage2]")){
+      var row2 = document.createElement("button");
+      row2.className = "me-row"; row2.type = "button"; row2.setAttribute("data-stage2", "1");
+      row2.innerHTML = '<span class="mr-ic" style="background:linear-gradient(135deg,#312e81,#db2777)">📡</span>' +
+        '<span>البانر والثيمات والبث 🆕<span class="mr-sub">بانر اللوبي · ثيمات وأغاني · سجل الألعاب · بث مباشر</span></span><span class="mr-end">‹</span>';
+      row2.addEventListener("click", function(){ openStage2(); });
+      var s1Row = meList2.querySelector("[data-stage1-host]");
+      if(s1Row && s1Row.nextSibling) meList2.insertBefore(row2, s1Row.nextSibling);
+      else if(s1Row) meList2.appendChild(row2);
+      else meList2.insertBefore(row2, meList2.firstChild);
+    }
+    /* --- زر بث بآخر أدوات الغرفة — ترتيب الأدوات الموجودة ما بيتغير --- */
+    var roomTools = $("roomTools");
+    if(roomTools && !$("stage2BcBtn")){
+      var bcBtn = document.createElement("button");
+      bcBtn.className = "tool-btn"; bcBtn.id = "stage2BcBtn"; bcBtn.type = "button";
+      bcBtn.innerHTML = '<span class="tb-ic">📡</span>البث المباشر';
+      bcBtn.addEventListener("click", function(){ openStage2("s2SecBroadcast"); });
+      roomTools.appendChild(bcBtn);
+    }
+
     applyAppTheme();
     renderBanner();
     renderGamesPage();
@@ -32272,6 +32295,7 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
   var list=document.querySelector(".me-list"); if(!list) return;
   var rows=[
    row("data-stage1-host","🎙️","أرباح المضيف والاسترداد 🆕","راتبك ووكالتك ونقاط استردادك وسجل VIP",function(){ if(typeof showView==="function") showView("business"); }),
+   row("data-stage2","📡","البانر والثيمات والبث 🆕","بانر اللوبي · ثيمات وأغاني · سجل الألعاب · بث مباشر",function(){ if(window.halaOpenStage2) window.halaOpenStage2(); }),
    row("data-stage3","📝","المنشورات والفيديو واللغات 🆕","منشورات · فيديو · هاشتاغ · تفاعلات · إعلانات · لغات",function(){ if(window.halaOpenStage3) window.halaOpenStage3(); })
   ];
   if(owner()) rows.unshift(row("data-owner-admin","🛡️","لوحة التحكم الخاصة فيني","تحكم بالألعاب والمستخدمين والشحن",function(){ location.href="admin.html"; }));
@@ -32290,7 +32314,7 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
    صفوف المالك والتحديثات فوق، وحسابي/الخروج بآخر الصفحة ===== */
 (function(){
  var GROUPS=[
-  ["👑 المالك والتحديثات",["[data-owner-admin]","[data-stage1-host]","[data-stage3]"]],
+  ["👑 المالك والتحديثات",["[data-owner-admin]","[data-stage1-host]","[data-stage2]","[data-stage3]"]],
   ["💰 المحفظة والشغل",["#meTopupRow",'[data-vx-go="wealth"]','[data-vx-go="business"]',"[data-restore-policy]","[data-restore-salary]"]],
   ["⭐ مستواي ومزاياي",['[data-vx-go="level"]','[data-vx-go="badges"]','[data-vx-go="vip"]','[data-vx-go="recharge"]','[data-me-go="tasks"]','[data-me-go="store"]',"#me3dRow"]],
   ["👥 اجتماعي وغرفي",['[data-me-go="favorites"]','[data-subpage="friends"]','[data-subpage="fanclub"]','[data-subpage="trophies"]','[data-subpage="cpCard"]']],
@@ -34367,18 +34391,40 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
         : "ما انبعتت الهدية، تأكد من النت وجرّب مرة تانية");
     });
   }
-  function send(){
+  function send(){ /* HALA_DM_SEND_FIX_V1 */
     var inp = $("dmText"); if(!inp) return;
     var v = inp.value.trim();
-    if(!v || (!openPeer && !openGroup)) return;
+    if(!v){ toast("اكتب رسالة أولاً 💬"); inp.focus(); return; }
     if(!token()){ toast("سجّل دخولك أولاً 💬"); return; }
+    if(!openPeer && !openGroup){
+      /* فتح الخاص من طريق قديم (بروفايل/أصدقاء) كان يترك openPeer فاضي
+         والإرسال يوقف بصمت. منستخرج الآيدي من رأس المحادثة ومنربطها. */
+      var sub = ($("threadSub") && $("threadSub").textContent) || "";
+      var m = sub.match(/ID:\s*([A-Za-z][A-Za-z0-9_.]*|[0-9]+)/);
+      var q = m ? m[1] : (($("threadName") && $("threadName").textContent.trim()) || "");
+      if(!q || q === "—"){ toast("افتح محادثة مع شخص أولاً 💬"); return; }
+      fetch(SERVER + "/auth/lookup?id=" + encodeURIComponent(q))
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          if(!j || !j.user){ toast("ما لقيت هالحساب، افتح المحادثة من قائمة الرسائل 💬"); return; }
+          if(String(j.user.id) === myId()){ toast("هاد حسابك أنت، ما بتقدر تراسل حالك 😄"); return; }
+          openPeer = j.user; openGroup = null; lastSig = "";
+          ensureMediaBar(); loadThread(); send();
+        })
+        .catch(function(){ toast("ما قدرنا نوصل للخادم، جرّب مرة تانية"); });
+      return;
+    }
+    if(openPeer && String(openPeer.id) === myId()){
+      toast("هاد حسابك أنت، ما بتقدر تراسل حالك 😄"); return;
+    }
     inp.value = "";
     var body = openGroup ? { groupId:openGroup.id, text:v } : { toId:openPeer.id, text:v };
     api("/messages", "POST", body).then(function(){
-      lastSig = ""; loadThread();
+      lastSig = ""; loadThread(); refreshConvs();
     }).catch(function(e){
       inp.value = v;
       toast(e && e.message === "blocked" ? "ما بتقدر تراسل هالحساب (حظر) 🔒"
+        : e && /yourself/.test(e.message || "") ? "هاد حسابك أنت، ما بتقدر تراسل حالك 😄"
         : "ما انبعتت الرسالة، تأكد من النت وجرّب مرة تانية");
     });
   }
@@ -34417,7 +34463,7 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
     var view = $("viewMessages");
     if(view && !view.classList.contains("hidden") && (openPeer || openGroup)) loadThread();
   }, 3000);
-  window.HALA_DM_OPEN = startWith; window.HALA_DM_GIFT_V1 = 1; window.HALA_DM_PANEL_EMOJI_V1=1; window.HALA_MESSAGES_LIST_V1=1; window.HALA_DELETE_BANNER_THEMES_BROADCAST_V1=1; /* HALA_DM_GIFT_V1 */
+  window.HALA_DM_OPEN = startWith; window.HALA_DM_GIFT_V1 = 1; window.HALA_DM_PANEL_EMOJI_V1=1; window.HALA_MESSAGES_LIST_V1=1; window.HALA_RESTORE_ALL_V1=1; window.HALA_DM_SEND_FIX_V1=1; /* HALA_DM_GIFT_V1 */
 })();
 </script>
 <!-- HALA_GAMES_RESTORE_OPEN_20261229: zoom-fit kept -->
@@ -36033,6 +36079,7 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
 })();
 </script>
 
+<script>/*HALA_BANNER_FIX_V2*/(function(){var SERVER="https://hala-chat-server-production.up.railway.app";function render(id,path){var box=document.getElementById(id);if(!box)return;fetch(SERVER+path).then(function(r){return r.json();}).then(function(d){var items=Array.isArray(d)?d:(d.items||[]);items=items.filter(function(x){return x&&x.enabled!==false;});box.innerHTML="";items.forEach(function(x){var c=document.createElement("div");c.style.cssText="background:rgba(255,255,255,.06);border:1px solid rgba(255,215,130,.45);border-radius:12px;padding:10px;text-align:center";var v=x.value||"";if(/^https:\/\//.test(v)){var img=document.createElement("img");img.src=v;img.alt=x.title||"";img.loading="lazy";img.style.cssText="width:100%;max-height:220px;object-fit:cover;border-radius:10px;display:block";c.appendChild(img);}if(x.title){var t=document.createElement("div");t.textContent=x.title;t.style.cssText="margin-top:8px;font-weight:800;color:#fff";c.appendChild(t);}box.appendChild(c);});box.hidden=!items.length;if(id==="halaAdminAds")box.style.display=items.length?"grid":"none";}).catch(function(){box.hidden=true;});}render("halaAdminBanner","/content/banner");render("halaAdminAds","/content/ads");})();</script>
 <script>
 /* HALA_CONTENT_SECTIONS_V1: ثيمات/منشورات/فيديو/متجر/أغاني من لوحة
    التحكم (/content/...) + أغنية الغرفة: واحد بيشغّل والكل بيسمع.
