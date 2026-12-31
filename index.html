@@ -27411,7 +27411,7 @@
     var meList=document.querySelector(".me-list");
     if(meList&&!meList.querySelector("[data-restore-policy]")){
       [["data-restore-policy","📜","سياسة المضيفين والوكالات","توزيع الأرباح 60/20/20 وحاسبة وسجل أرباحي",openPolicy],
-       ["data-restore-salary","💵","رواتب ومستويات المضيفين","جدول الـ19 مستوى وحاسبة الهدف والراتب",openSalary]
+       ["data-restore-salary","💵","جدول التارجت والرواتب","جدول الـ19 مستوى وحاسبة الهدف والراتب",openSalary]
       ].forEach(function(r){
         var b=document.createElement("button"); b.className="me-row"; b.type="button"; b.setAttribute(r[0],"1");
         b.innerHTML='<span class="mr-ic" style="background:linear-gradient(135deg,#b45309,#f59e0b)">'+r[1]+
@@ -36548,5 +36548,5 @@ btn.onclick=function(){var r=document.querySelector('#bottomNav .bnav-btn[data-v
 v.insertBefore(btn,v.firstChild);}
 })();
 </script>
-</body>
+<script>/* HALA_TARGET_TABLE_V1 */ window.HALA_TARGET_TABLE_V1=1; setInterval(function(){var l=document.querySelector('.me-list'); if(l&&!l.querySelector('[data-restore-salary]')&&window.halaOpenSalary){var b=document.createElement('button');b.className='me-row';b.type='button';b.setAttribute('data-restore-salary','1');b.innerHTML='<span class="mr-ic">💵</span><span>جدول التارجت والرواتب<span class="mr-sub">جدول الـ19 مستوى وحاسبة الهدف والراتب</span></span><span class="mr-end">‹</span>';b.addEventListener('click',window.halaOpenSalary);l.appendChild(b);}},2000);</script></body>
 </html>
