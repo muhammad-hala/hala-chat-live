@@ -33714,6 +33714,19 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
 #dmPhotoFull{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.92);
   display:flex;align-items:center;justify-content:center}
 #dmPhotoFull img{max-width:100vw;max-height:100dvh;object-fit:contain}
+/* HALA_MESSAGES_LIST_V1: قائمة رسائل مرتبة بهوية حلا — نظام فوق، صورة واسم وآخر رسالة ووقت، شارة حمرا برقم أبيض */
+#viewMessages .sec-title{font-size:24px}
+#convList .conv-item{position:relative;gap:13px;padding:13px 14px;border-radius:20px;align-items:center}
+#convList .conv-ava{position:relative;width:58px;height:58px;font-size:24px;background:linear-gradient(135deg,#7c3aed,#ff2e9a);overflow:visible}
+#convList .conv-ava img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+#convList .ci-name{font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#convList .ci-last{font-size:14px;margin-top:4px}
+#convList .ci-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+#convList .ci-time{font-size:11.5px;opacity:.72;white-space:nowrap;direction:ltr}
+#convList .unread-pill{position:absolute;top:-5px;inset-inline-end:-5px;z-index:2;background:#e11d2e;color:#fff;font-size:12.5px;font-weight:900;min-width:23px;height:23px;padding:0 6px;border:2px solid var(--card);box-shadow:0 3px 10px rgba(225,29,46,.55)}
+#convList .sys-ava{background:radial-gradient(circle at 35% 30%,#fde68a,#b45309);font-size:27px}
+#bottomNav .bnav-dot,#mainNav .nav-dot{width:auto;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#e11d2e;color:#fff;font-size:12.5px;font-weight:900;line-height:22px;text-align:center;border:2px solid var(--card);box-shadow:0 3px 10px rgba(225,29,46,.55)}
+#bottomNav .bnav-dot{top:-7px;inset-inline-start:calc(50% + 2px)}
 /* HALA_DM_GIFT_V1 */
 .dm-gift-box{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 20px;border-radius:10px;background:#1597e5;border:2px solid #7dd3fc;color:#fff;text-align:center;min-width:min(62vw,260px)} .dm-gift-box b{font-size:18px} .dm-gift-box span{font-size:20px;font-weight:900;opacity:1}
 .dm-gift-icon{font-size:40px;line-height:1.1}
@@ -33769,13 +33782,26 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
   var convs = [], totalUnread = 0;
   var openPeer = null, openGroup = null, lastSig = "";
 
+  function systemNotifs(){
+    try{ var v = JSON.parse(localStorage.getItem("hala-notifs-v1") || "null");
+      return (v && Array.isArray(v.list)) ? v.list : []; }catch(e){ return []; }
+  }
+  function systemUnread(){ return systemNotifs().filter(function(n){ return n && n.unread; }).length; }
   function badge(){
+    var total = totalUnread + systemUnread(); /* HALA_MESSAGES_LIST_V1 */
     [["unreadDot"],["bnavMsgDot"],["roomMsgBadge"]].forEach(function(x){
       var el = $(x[0]); if(!el) return;
-      el.textContent = totalUnread > 99 ? "99+" : String(totalUnread);
-      el.classList.toggle("hidden", totalUnread === 0);
+      el.textContent = total > 99 ? "99+" : String(total);
+      el.classList.toggle("hidden", total === 0);
       el.classList.remove("hala-hidden-clean");
     });
+  }
+  function listTime(ts){
+    if(!ts) return "";
+    try{ var d = new Date(ts);
+      return d.toLocaleTimeString("ar",{hour:"2-digit",minute:"2-digit"}) + " " +
+             d.getDate() + "/" + (d.getMonth()+1);
+    }catch(e){ return ""; }
   }
   function timeAr(ts){
     try{ return new Date(ts).toLocaleTimeString("ar", { hour:"2-digit", minute:"2-digit" }); }
@@ -33829,12 +33855,36 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
     ensureBar();
     var wrap = $("convList"); if(!wrap) return;
     wrap.innerHTML = "";
+    /* HALA_MESSAGES_LIST_V1: إشعار النظام أول صف دائماً */
+    var sys = systemNotifs(), sysUnread = systemUnread();
+    var sysItem = document.createElement("button");
+    sysItem.className = "conv-item"; sysItem.type = "button";
+    var sysAva = document.createElement("div"); sysAva.className = "conv-ava sys-ava"; sysAva.textContent = "🔔";
+    if(sysUnread){ var sp = document.createElement("span"); sp.className = "unread-pill";
+      sp.textContent = sysUnread > 99 ? "99+" : sysUnread; sysAva.appendChild(sp); }
+    var sysBody = document.createElement("div"); sysBody.className = "ci-body";
+    var sysName = document.createElement("div"); sysName.className = "ci-name"; sysName.textContent = "إشعار النظام";
+    var sysLast = document.createElement("div"); sysLast.className = "ci-last";
+    sysLast.textContent = sys.length ? ((sys[0].title || "") + (sys[0].txt ? " · " + sys[0].txt : "")) : "إشعارات حلا شات";
+    sysBody.appendChild(sysName); sysBody.appendChild(sysLast);
+    var sysSide = document.createElement("div"); sysSide.className = "ci-side";
+    var sysTime = document.createElement("span"); sysTime.className = "ci-time";
+    sysTime.textContent = sys.length ? listTime(sys[0].at) : "";
+    sysSide.appendChild(sysTime);
+    sysItem.appendChild(sysAva); sysItem.appendChild(sysBody); sysItem.appendChild(sysSide);
+    sysItem.addEventListener("click", function(){
+      var b = document.querySelector('[data-view="notifications"]');
+      if(b) b.click();
+    });
+    wrap.appendChild(sysItem);
     if(!token()){
-      wrap.innerHTML = '<p class="sound-hint">سجّل دخولك بحسابك لتوصلك رسائلك الخاصة 💬</p>';
+      var h = document.createElement("p"); h.className = "sound-hint";
+      h.textContent = "سجّل دخولك بحسابك لتوصلك رسائلك الخاصة 💬"; wrap.appendChild(h);
       return;
     }
     if(!convs.length){
-      wrap.innerHTML = '<p class="sound-hint">لسا ما عندك محادثات. ابحث فوق بالآيدي أو الاسم وبلّش أول محادثة 💬</p>';
+      var h2 = document.createElement("p"); h2.className = "sound-hint";
+      h2.textContent = "لسا ما عندك محادثات. ابحث فوق بالآيدي أو الاسم وبلّش أول محادثة 💬"; wrap.appendChild(h2);
       return;
     }
     convs.forEach(function(c){
@@ -33843,19 +33893,29 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
       var item = document.createElement("button");
       item.className = "conv-item"; item.type = "button";
       var ava = document.createElement("div");
-      ava.className = "conv-ava"; ava.textContent = isGroup ? "👥" : (name.charAt(0) || "؟");
+      ava.className = "conv-ava";
+      var photo = (!isGroup && c.peer && typeof c.peer.photo === "string" &&
+        (c.peer.photo.indexOf("data:image/") === 0 || c.peer.photo.indexOf("https://") === 0)) ? c.peer.photo : null;
+      if(photo){
+        var img = document.createElement("img"); img.src = photo; img.alt = name;
+        img.addEventListener("error", function(){ ava.textContent = name.charAt(0) || "؟"; });
+        ava.appendChild(img);
+      } else ava.textContent = isGroup ? "👥" : (name.charAt(0) || "؟");
+      if(c.unread){
+        var pill = document.createElement("span");
+        pill.className = "unread-pill"; pill.textContent = c.unread > 99 ? "99+" : c.unread;
+        ava.appendChild(pill);
+      }
       var body = document.createElement("div"); body.className = "ci-body";
       var nm = document.createElement("div"); nm.className = "ci-name";
       nm.textContent = name + (isGroup ? "" : " · ID: " + (c.peer.displayId || c.peer.id));
       var last = document.createElement("div"); last.className = "ci-last";
       last.textContent = c.lastText ? ((c.lastFromMe ? "أنت: " : "") + c.lastText) : "ابدأ المحادثة";
       body.appendChild(nm); body.appendChild(last);
-      item.appendChild(ava); item.appendChild(body);
-      if(c.unread){
-        var pill = document.createElement("span");
-        pill.className = "unread-pill"; pill.textContent = c.unread;
-        item.appendChild(pill);
-      }
+      var side = document.createElement("div"); side.className = "ci-side";
+      var tm = document.createElement("span"); tm.className = "ci-time"; tm.textContent = listTime(c.lastAt);
+      side.appendChild(tm);
+      item.appendChild(ava); item.appendChild(body); item.appendChild(side);
       item.addEventListener("click", function(){
         if(isGroup) openThread(null, c.group); else openThread(c.peer, null);
       });
@@ -34357,7 +34417,7 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
     var view = $("viewMessages");
     if(view && !view.classList.contains("hidden") && (openPeer || openGroup)) loadThread();
   }, 3000);
-  window.HALA_DM_OPEN = startWith; window.HALA_DM_GIFT_V1 = 1; window.HALA_DM_PANEL_EMOJI_V1=1; window.HALA_DELETE_BANNER_THEMES_BROADCAST_V1=1; /* HALA_DM_GIFT_V1 */
+  window.HALA_DM_OPEN = startWith; window.HALA_DM_GIFT_V1 = 1; window.HALA_DM_PANEL_EMOJI_V1=1; window.HALA_MESSAGES_LIST_V1=1; window.HALA_DELETE_BANNER_THEMES_BROADCAST_V1=1; /* HALA_DM_GIFT_V1 */
 })();
 </script>
 <!-- HALA_GAMES_RESTORE_OPEN_20261229: zoom-fit kept -->
