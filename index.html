@@ -7340,7 +7340,7 @@
                  country:r.country || "سوريا", flag:r.flag || "🇸🇾",
                  ownerId:r.ownerId || 0, ownerName:(r.host && r.host.name) || ME, createdAt:r.createdAt || r.id,
                  seatCount:r.seatCount || 9, entrance:r.entrance || "none",
-                 serverRoom:!!r.serverRoom, hasPasscode:!!(r.passcode || r.hasPasscode) };
+                 serverRoom:!!r.serverRoom, hasPasscode:!!(r.passcode || r.hasPasscode), vipMinLevel:r.vipMinLevel || 0 };
       });
       lsWriteJSON(MY_ROOMS_LS_KEY, list);
     }catch(e){}
@@ -7361,7 +7361,7 @@
         giftsEnabled:rec.giftsEnabled !== false,
         country:(typeof rec.country === "string" ? rec.country.slice(0, 30) : "سوريا"),
         flag:(typeof rec.flag === "string" ? rec.flag.slice(0, 8) : "🇸🇾"),
-        serverRoom:!!rec.serverRoom, hasPasscode:!!(rec.passcode || rec.hasPasscode),
+        serverRoom:!!rec.serverRoom, hasPasscode:!!(rec.passcode || rec.hasPasscode), vipMinLevel:rec.vipMinLevel || 0,
         seatCount:([8,12,20,5,9,10,15,24,30].indexOf(rec.seatCount) !== -1 ? rec.seatCount : 9),
         entrance:rec.entrance || "none",
         seaters:[], locked:[],
@@ -7395,6 +7395,8 @@
       mood: room.mood || "fun",
       cover: (withCover && validCoverUrl(room.cover)) ? room.cover : null,
       hasPasscode: !!(room.passcode || room.hasPasscode),
+      password: (room.__passDirty && room.passcode) ? room.passcode : undefined,
+      clearPassword: room.__clearPasscode ? true : undefined,
       country: room.country || "سوريا", flag: room.flag || "🇸🇾",
       hot: !!room.hot, closed: !!room.closed,
       giftsEnabled: room.giftsEnabled !== false,
@@ -7428,7 +7430,7 @@
           return;
         }
         if(!r.ok) throw new Error("room register failed");
-        room.serverRoom = true;
+        room.serverRoom = true; room.__passDirty = false; room.__clearPasscode = false;
         room.ownerId = room.ownerId || serverAccountId();
         saveMyRooms();
       });
@@ -7511,7 +7513,9 @@
         if(!existing.mood || ["night","fun","tarab","calm","hype"].indexOf(existing.mood) === -1) existing.mood = "fun";
         if(validCoverUrl(rec.cover)) existing.cover = rec.cover;
         if(typeof rec.passcode === "string" && rec.passcode) existing.passcode = rec.passcode;
-        existing.hasPasscode = !!(rec.hasPasscode || rec.hasPassword || existing.passcode);
+        existing.hasPasscode = !!rec.hasPassword;
+        if(!rec.hasPassword && !existing.__passDirty) existing.passcode = "";
+        if(typeof rec.vipMinLevel === "number") existing.vipMinLevel = rec.vipMinLevel;
         if(typeof rec.country === "string" && rec.country) existing.country = rec.country.slice(0, 30);
         if(typeof rec.flag === "string" && rec.flag) existing.flag = rec.flag.slice(0, 8);
         if(typeof rec.cupPoints === "number") existing.cupPoints = Math.max(0, Math.floor(rec.cupPoints));
@@ -7536,7 +7540,7 @@
         createdAt:rec.createdAt || rid,
         host:person(String(ownerName).slice(0, 24), (typeof rec.ownerLevel === "number" ? rec.ownerLevel : 1)),
         cover:validCoverUrl(rec.cover) ? rec.cover : null,
-        passcode:(typeof rec.passcode === "string") ? rec.passcode : "",
+        passcode:"", vipMinLevel:(typeof rec.vipMinLevel === "number" ? rec.vipMinLevel : 0),
         hasPasscode:!!(rec.hasPasscode || rec.hasPassword || rec.passcode),
         cupPoints:rec.cupPoints || 0, closed:!!rec.closed, entrance:rec.entrance || "none",
         giftsEnabled:rec.giftsEnabled !== false,
@@ -8283,9 +8287,104 @@
       { toId:String(toId || ""), toName:toName || "", amount:amount, giftName:giftName, giftId:giftId, qty:qty, fromInventory:!!fromInventory, roomId:(typeof currentRoom!=="undefined"&&currentRoom)?String(currentRoom.roomId||currentRoom.id||""):"" },
       key, "gift");
   }
-  function claimServerContest(contestId){
-    return serverMoney("/contest/claim", { contestId:contestId },
-      "contest:" + serverAccountId() + ":" + contestId, "contest");
+
+  /* ===== HALA_TRANSPARENT_GIFTS_V1: هدايا شفافة متحركة (من لوحة التحكم) =====
+     الكتالوج بينجلب كسلاناً أول مرة بينفتح صندوق الهدايا (مو مع تحميل
+     الصفحة)، والوسائط نفسها ما بتتحمّل إلا لحظة الإرسال/الوصول.
+     بس المفعّلة وبسعر حدّده محمد بتظهر. الإرسال عبر serverGiftSend
+     الحالي (/gifts/send) والخادم بيخصم مرة وحدة وبيبثّ الأنيميشن
+     للغرفة؛ المرسل بيشوفه محلياً بعد نجاح الدفع. */
+  var tgLoaded = false, tgLoading = null, tgQueue = [], tgPlaying = false;
+  function tgValidMedia(u){
+    u = String(u || "");
+    return /^https:\/\/[^\s"'<>]+\.(webm|gif|mp4)(\?[^\s"'<>]*)?$/i.test(u) ? u : "";
+  }
+  function tgMerge(list){
+    for(var i = GIFTS.length - 1; i >= 0; i--)
+      if(GIFTS[i].type === "transparent") GIFTS.splice(i, 1);
+    (list || []).forEach(function(g){
+      if(!g || !g.transparent || g.enabled !== true) return;
+      var price = Math.floor(Number(g.price) || 0), media = tgValidMedia(g.mediaUrl);
+      if(!(price > 0) || !media || !g.id || !g.name) return;
+      GIFTS.push({ id:String(g.id), name:String(g.name).slice(0, 60), price:price,
+        type:"transparent", cat:"special", mediaUrl:media,
+        emoji:String(g.icon || "🎁").slice(0, 10), tag:"✨ شفافة" });
+    });
+  }
+  function tgEnsureCatalog(){
+    if(tgLoaded || tgLoading) return tgLoading;
+    tgLoading = fetch(HALA_SERVER + "/gifts/catalog", { cache:"no-store" })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        tgLoaded = true; tgLoading = null;
+        if(d && d.ok){ tgMerge(d.gifts);
+          var ov = $("giftOverlay");
+          if(ov && !ov.classList.contains("hidden")) tgOrigRenderGiftGrid(); }
+      }).catch(function(){ tgLoading = null; });
+    return tgLoading;
+  }
+  var tgOrigRenderGiftGrid = renderGiftGrid;
+  renderGiftGrid = function(){ tgEnsureCatalog(); return tgOrigRenderGiftGrid(); };
+  function tgOverlayEl(){
+    var el = document.getElementById("halaTgOverlay");
+    if(el) return el;
+    var st = document.createElement("style");
+    st.textContent = "#halaTgOverlay{position:fixed;inset:0;z-index:9998;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center}"
+      + "#halaTgOverlay .tg-media{max-width:min(92vw,560px);max-height:72vh;object-fit:contain;background:transparent}"
+      + "#halaTgOverlay .tg-cap{margin-top:10px;background:rgba(20,10,40,.72);color:#fff;font-weight:800;padding:8px 16px;border-radius:999px;font-size:15px;text-align:center;max-width:92vw}";
+    document.head.appendChild(st);
+    el = document.createElement("div"); el.id = "halaTgOverlay"; el.style.display = "none";
+    el.setAttribute("aria-live", "polite");
+    document.body.appendChild(el);
+    return el;
+  }
+  function tgPlayNext(){
+    var job = tgQueue.shift();
+    if(!job){ tgPlaying = false; return; }
+    tgPlaying = true;
+    var el = tgOverlayEl(); el.innerHTML = ""; el.style.display = "flex";
+    var media = tgValidMedia(job.g.mediaUrl), done = false;
+    function finish(){ if(done) return; done = true; el.style.display = "none"; el.innerHTML = ""; tgPlayNext(); }
+    if(!media){ finish(); return; }
+    var node;
+    if(/\.gif(\?|$)/i.test(media)){
+      node = document.createElement("img"); node.alt = job.g.name;
+      node.addEventListener("load", function(){ setTimeout(finish, 4500); });
+      node.addEventListener("error", finish);
+    } else {
+      node = document.createElement("video");
+      node.muted = true; node.autoplay = true; node.playsInline = true;
+      node.setAttribute("playsinline", ""); node.preload = "auto";
+      node.addEventListener("ended", finish);
+      node.addEventListener("error", finish);
+      node.addEventListener("canplay", function(){ node.play().catch(function(){}); });
+    }
+    node.className = "tg-media"; node.src = media; /* التحميل بيبلّش هون بس */
+    var cap = document.createElement("div"); cap.className = "tg-cap";
+    cap.textContent = (job.fromName || "") + " أهدى «" + job.g.name + "» إلى " + (job.toName || "")
+      + (job.combo > 1 ? " ×" + job.combo : "");
+    el.appendChild(node); el.appendChild(cap);
+    setTimeout(finish, 9000); /* سقف أمان: ما بيعلّق فوق الغرفة */
+  }
+  function tgPlay(g, toName, combo, fromName){
+    if(!g || g.type !== "transparent" || !tgValidMedia(g.mediaUrl)) return;
+    if(typeof rsGiftAnimOn === "function" && !rsGiftAnimOn()) return;
+    tgQueue.push({ g:g, toName:toName, combo:combo || 1, fromName:fromName });
+    if(!tgPlaying) tgPlayNext();
+  }
+  var tgOrigShowGiftPop = showGiftPop;
+  showGiftPop = function(g, toName, combo, fromName){
+    var r = tgOrigShowGiftPop(g, toName, combo, fromName);
+    if(g && g.type === "transparent") tgPlay(g, toName, combo, fromName);
+    return r;
+  };
+  window.HALA_TG_REFRESH = function(){ tgLoaded = false; return tgEnsureCatalog(); };
+
+  /* HALA_RANKED_CONTESTS_V1 */
+  function claimServerContest(contestId, periodKey){
+    return serverMoney("/contest/claim",
+      periodKey ? { contestId:contestId, periodKey:periodKey } : { contestId:contestId },
+      "contest:" + serverAccountId() + ":" + contestId + (periodKey ? ":" + periodKey : ""), "contest");
   }
 
   /* ----- ترتيب الخادم اليومي/الأسبوعي/الشهري (بلا أرصدة) ----- */
@@ -8362,6 +8461,7 @@
 
   /* ----- مسابقات/فعاليات الخادم ----- */
   var serverContests = null, serverContestsAt = 0, serverContestsLoading = false;
+  var serverRankedContests = null; /* HALA_RANKED_CONTESTS_V1 */
   function refreshServerContests(){
     if(serverContestsLoading) return;
     if(Date.now() - serverContestsAt < 15000) return;
@@ -8373,6 +8473,7 @@
         serverContestsAt = Date.now();
         if(d && d.ok && Array.isArray(d.contests)){
           serverContests = d.contests;
+          serverRankedContests = Array.isArray(d.ranked) ? d.ranked : []; /* HALA_RANKED_CONTESTS_V1 */
           var ep = $("eventsPane");
           if(ep && !ep.classList.contains("hidden") &&
              typeof renderEvents === "function") renderEvents();
@@ -9216,6 +9317,7 @@
 
   /* ---------- Gifts ---------- */
   function giftThumbHTML(g, big){
+    if(g.type === "transparent") return '<span class="' + (big ? "emoji-gift" : "emoji-thumb") + '" aria-hidden="true">' + esc(g.emoji || "🎁") + '</span>';
     if(g.emoji) return '<span class="' + (big ? "emoji-gift" : "emoji-thumb") + '">' + g.emoji + '</span>';
     if(g.type === "conan") return '<img loading="lazy" decoding="async" class="' + (big ? "conan-img" : "conan-thumb") + '" src="assets/a423c9a141f12.webp" alt="كونان المتحرك بعلم الثورة السورية كعباءة" onerror="this.remove()" />';
     if(g.type === "prince_cp") return '<span class="prince-stage"><img loading="lazy" decoding="async" class="' + (big ? "prince-big" : "prince-thumb") + '" src="assets/ad8999fbcf8ed.webp" alt="هدية CP příŋcě🍻 — جرس نجمة وفقاعة نجمة وكرة زرقاء مدموجة" onerror="this.remove()" />' +
@@ -9248,7 +9350,7 @@
     var lastCat = "";
     GIFTS.forEach(function(g){
       if(g.disabled) return;
-      var cat = g.cat === "cp" ? "💞 هدايا CP — لشريك الارتباط" : g.cat === "flags" ? "🚩 أعلام عربية" : g.cat === "custom" ? "✨ هدايا مخصصة — اكتب إهداءك" : g.type === "lucky" ? "🍀 هدايا الحظ — مردود عملات بيرجع للمرسل" : g.type === "voice" ? "🎙️ هدايا صوتية" : g.type === "conan" ? "🔍 هدية خاصة متحركة مع صوت" : g.type === "idlib" ? "💚 هدية إدلب — أغنية لأهل إدلب بملء الشاشة مع الصوت" : "🎁 هدايا";
+      var cat = g.type === "transparent" ? "✨ هدايا شفافة متحركة" : g.cat === "cp" ? "💞 هدايا CP — لشريك الارتباط" : g.cat === "flags" ? "🚩 أعلام عربية" : g.cat === "custom" ? "✨ هدايا مخصصة — اكتب إهداءك" : g.type === "lucky" ? "🍀 هدايا الحظ — مردود عملات بيرجع للمرسل" : g.type === "voice" ? "🎙️ هدايا صوتية" : g.type === "conan" ? "🔍 هدية خاصة متحركة مع صوت" : g.type === "idlib" ? "💚 هدية إدلب — أغنية لأهل إدلب بملء الشاشة مع الصوت" : "🎁 هدايا";
       if(cat !== lastCat){
         lastCat = cat;
         var lab = document.createElement("div"); lab.className = "gift-cat-label"; lab.textContent = cat;
@@ -9542,6 +9644,10 @@
         toast("الخادم ما رد — ما انخصم شي، جرّب مرة تانية"); sndError();
       });
       return;
+    }
+    if(selGift.type === "transparent"){
+      toast("الهدية الشفافة بدها حساب حقيقي ومستلم معروف عند الخادم — ما انخصم شي");
+      sndError(); return;
     }
     if(!useInventory && !freeGifts) coins -= totalPrice;
     proceedGift();
@@ -10378,7 +10484,7 @@
       seaters: [], locked: [],
       banned: [], closed: false, giftsEnabled: true,
       roomId: newRoomId,
-      passcode: ($("newRoomPass") ? $("newRoomPass").value.trim() : ""),
+      passcode: ($("newRoomPass") ? $("newRoomPass").value.trim() : ""), __passDirty: true, vipMinLevel: 0,
       cupPoints: 0,
       entrance: ($("newRoomEntrance") ? $("newRoomEntrance").value : "none"),
       supporters: [{ name:ME, value:0 }]
@@ -11817,6 +11923,8 @@
       var v = pinp.value.trim();
       currentRoom.passcode = v;
       currentRoom.hasPasscode = !!v;
+      currentRoom.__passDirty = !!v; currentRoom.__clearPasscode = !v;
+      if(window.HALA_ROOM_ACCESS) window.HALA_ROOM_ACCESS(currentRoom, v ? { password: v } : { clearPassword: true });
       saveMyRooms();
       registerRoomOnServer(currentRoom);
       sysMsg(v ? "انقفلت الغرفة بكلمة سر 🔑" : "انشالت كلمة سر الغرفة — صارت مفتوحة");
@@ -12158,6 +12266,49 @@
   var unlockedRoomIds = {};
   var visitedRooms = {};
   var passTargetRoom = null;
+  /* HALA_LOCKED_VIP_ROOMS_V1: القفل/VIP بينفرضوا بالخادم. هون بس:
+     فحص مسبق قبل الدخول، وكلمة السر المدخلة بالذاكرة لهالجلسة بس. */
+  var roomEnteredPass = {};
+  function roomKeyId(room){
+    if(typeof room === "string") return room.replace(/^hala-room-/, "");
+    return String((room && (room.roomId || room.id)) || "");
+  }
+  function isRoomManagerClient(room){
+    return !!(room && (room.mine || (typeof isOwner === "function" && isOwner()) ||
+      (room.ownerId && Number(room.ownerId) === Number(serverAccountId()))));
+  }
+  window.HALA_ROOM_PASS = function(room){
+    if(!room) return undefined;
+    return roomEnteredPass[roomKeyId(room)] ||
+      (typeof room === "object" ? room.passcode : undefined) || undefined;
+  };
+  window.HALA_ROOM_ACCESS = function(room, fields){
+    if(!room || !myAuthToken) return Promise.resolve(null);
+    return fetch(HALA_SERVER + "/rooms/" + encodeURIComponent(roomKeyId(room)) + "/access", {
+      method: "POST", headers: authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify(fields || {})
+    }).then(function(r){ return r.json().catch(function(){ return {}; }); })
+      .then(function(d){
+        if(d && d.ok && d.room){
+          room.hasPasscode = !!d.room.hasPassword;
+          room.vipMinLevel = d.room.vipMinLevel || 0;
+        } else if(d && d.error){ toast("ما انحفظ قفل الغرفة: " + d.error); }
+        return d;
+      }).catch(function(){ return null; });
+  };
+  function roomNeedsServerCheck(room){
+    return !!(room && (room.serverRoom || room.mine) &&
+      (room.hasPasscode || (room.vipMinLevel || 0) > 0) && !isRoomManagerClient(room));
+  }
+  function joinCheckRoom(room, password){
+    return fetch(HALA_SERVER + "/rooms/" + encodeURIComponent(roomKeyId(room)) + "/join-check", {
+      method: "POST", headers: authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ password: password || "" })
+    }).then(function(r){
+      return r.json().catch(function(){ return {}; })
+        .then(function(d){ return { status: r.status, data: d }; });
+    });
+  }
   function openPassModal(room){
     passTargetRoom = room;
     $("passModalTxt").textContent = "غرفة «" + room.name + "» (Room ID: " + (room.roomId || room.id) + ") محمية بكلمة سر. حط كلمة السر لتدخل.";
@@ -12168,9 +12319,24 @@
   var _enterRoomOrig = enterRoom;
   enterRoom = function(room, asHost){
     visitedRooms[room.id] = true;
-    if(room.passcode && !asHost && !unlockedRoomIds[room.id] && !(room.host && room.host.name === ME)){
-      openPassModal(room);
-      return;
+    if(!asHost && !isRoomManagerClient(room)){
+      if(roomNeedsServerCheck(room)){
+        var entered = roomEnteredPass[roomKeyId(room)];
+        if(room.hasPasscode && !entered){ openPassModal(room); return; }
+        joinCheckRoom(room, entered || "").then(function(res){
+          if(res.data && res.data.ok){ _enterRoomOrig(room, asHost); }
+          else if(res.data && (res.data.code === "password-required" || res.data.code === "wrong-password")){
+            delete roomEnteredPass[roomKeyId(room)]; openPassModal(room);
+          } else {
+            toast((res.data && res.data.error) || "ما بتقدر تدخل هالغرفة"); sndError();
+          }
+        }).catch(function(){ toast("الخادم ما رد — جرّب بعد شوي"); sndError(); });
+        return;
+      }
+      if(room.passcode && !unlockedRoomIds[room.id] && !(room.host && room.host.name === ME)){
+        openPassModal(room);
+        return;
+      }
     }
     _enterRoomOrig(room, asHost);
   };
@@ -12179,9 +12345,25 @@
   function tryPass(){
     if(!passTargetRoom) return;
     var v = $("passInput").value.trim();
-    if(v === passTargetRoom.passcode){
-      unlockedRoomIds[passTargetRoom.id] = true;
-      var r = passTargetRoom; passTargetRoom = null;
+    var r = passTargetRoom;
+    if(r.serverRoom || r.mine){
+      joinCheckRoom(r, v).then(function(res){
+        if(res.data && res.data.ok){
+          roomEnteredPass[roomKeyId(r)] = v;
+          unlockedRoomIds[r.id] = true;
+          passTargetRoom = null;
+          $("passModal").classList.add("hidden");
+          toast("كلمة السر صحيحة — أهلاً فيك 🔓");
+          enterRoom(r, false);
+        } else {
+          toast((res.data && res.data.error) || "كلمة السر غلط — جرّب من جديد"); sndError();
+        }
+      }).catch(function(){ toast("الخادم ما رد — جرّب بعد شوي"); sndError(); });
+      return;
+    }
+    if(v === r.passcode){
+      unlockedRoomIds[r.id] = true;
+      passTargetRoom = null;
       $("passModal").classList.add("hidden");
       toast("كلمة السر صحيحة — أهلاً فيك 🔓");
       enterRoom(r, false);
@@ -13441,7 +13623,7 @@
     if(typeof liveSocket !== "undefined" && liveSocket && liveSocket.connected &&
        typeof liveJoined !== "undefined" && liveJoined && typeof liveRoomKey !== "undefined" && liveRoomKey){
       if(liveUsers && liveUsers[liveSocket.id]) liveUsers[liveSocket.id].name = ME;
-      try{ liveSocket.emit("join-room", { roomId: liveRoomKey, name: ME, userId: myAccountId, token: myAuthToken || undefined, meta: (window.HALA_MY_META ? window.HALA_MY_META() : null) }); }catch(e){}
+      try{ liveSocket.emit("join-room", { roomId: liveRoomKey, name: ME, userId: myAccountId, token: myAuthToken || undefined, meta: (window.HALA_MY_META ? window.HALA_MY_META() : null), password: (window.HALA_ROOM_PASS ? window.HALA_ROOM_PASS(currentRoom) : undefined) }); }catch(e){}
       if(typeof updateLiveBar === "function") updateLiveBar();
     }
     persistIdentity();
@@ -18822,7 +19004,7 @@
     return Number(room.id) || 0;
   }
   function liveKeyFor(room){ return "hala-room-" + liveRoomNumericId(room); }
-  var liveJoinSentAt = 0;
+  var liveJoinSentAt = 0; var liveDeniedKey = null;
   var liveLastStateAt = 0;
   var liveWantedSeat = -1;
   window.HALA_LIVE_NAMES = function(){
@@ -18912,6 +19094,7 @@
 
   function liveJoinRoom(room, reclaim){
     if(!room) return;
+    liveDeniedKey = null;
     /* آيدي الغرفة بينكتب بصيغته الموحدة قبل الانضمام، فبينعرض
        Room ID: 1 عند صاحب الغرفة وعند الزائر بنفس اللحظة */
     var numericId = liveRoomNumericId(room);
@@ -18954,7 +19137,8 @@
     (function sendJoin(){
       if(!currentRoom || liveRoomKey !== joinKey || !liveSocket || !liveSocket.connected) return;
       liveJoinSentAt = Date.now();
-      liveSocket.emit("join-room", { roomId: joinKey, name: ME, userId: myAccountId, token: myAuthToken || undefined, meta: joinMeta, reclaim: !!reclaim }, function(st){
+      liveSocket.emit("join-room", { roomId: joinKey, name: ME, userId: myAccountId, token: myAuthToken || undefined, meta: joinMeta, reclaim: !!reclaim, password: (window.HALA_ROOM_PASS ? window.HALA_ROOM_PASS(room) : undefined) }, function(st){
+        if(st && st.denied){ liveJoined = false; liveDeniedKey = joinKey; toast(st.error || "ما بتقدر تدخل هالغرفة"); sndError(); if(currentRoom === room && typeof leaveRoom === "function") leaveRoom(); return; }
         if(st && st.replaced){ liveReplaced = true; liveJoined = false; return; }
         if(st && st.roomId === joinKey && (st.users || []).some(function(u){ return u.id === liveSocket.id; })){
           liveJoined = true; liveLastStateAt = Date.now();
@@ -18964,7 +19148,7 @@
          حتى يثبت الحضور — ما منضل شايفين عدد ١ وناس مكررة */
       setTimeout(function(){
         if(currentRoom && liveRoomKey === joinKey && liveSocket && liveSocket.connected && !liveReplaced &&
-           (!liveJoined || (liveSocket.id && !liveUsers[liveSocket.id])) && joinTry++ < 20) sendJoin();
+           (!liveJoined || (liveSocket.id && !liveUsers[liveSocket.id])) && liveDeniedKey !== joinKey && joinTry++ < 20) sendJoin();
       }, 1500);
     })();
   }
@@ -18989,6 +19173,7 @@
     if(liveSocket) liveSocket.emit("chat", { text: text });
   }
   function liveEmitGift(g, toName, price){
+    if(g && g.type === "transparent") return; /* الخادم بيبثّها بعد الخصم */
     if(liveSocket) liveSocket.emit("gift", { to: toName, gift: g.id, price: price });
   }
 
@@ -19243,7 +19428,7 @@
         liveUsers[liveSocket.id] = { name:ME, seat:(mySeat>=0?mySeat:null) };
         if(Date.now() - liveJoinSentAt > 800){
           liveJoinSentAt = Date.now();
-          try{ liveSocket.emit("join-room", { roomId: liveRoomKey, name: ME, userId: myAccountId, token: myAuthToken || undefined, meta: (window.HALA_MY_META ? window.HALA_MY_META() : null) }); }catch(e){}
+          try{ liveSocket.emit("join-room", { roomId: liveRoomKey, name: ME, userId: myAccountId, token: myAuthToken || undefined, meta: (window.HALA_MY_META ? window.HALA_MY_META() : null), password: (window.HALA_ROOM_PASS ? window.HALA_ROOM_PASS(currentRoom) : undefined) }); }catch(e){}
         }
       }
       if(st && st.authStale && !window.__halaAuthStaleWarned){
@@ -19371,6 +19556,12 @@
       var fromName = gv.fromName || "ضيف";
       var toName = gv.to || (currentRoom.host ? currentRoom.host.name : "المضيف");
       var g = GIFTS.filter(function(x){ return x.id === gv.gift; })[0];
+      if(!g && gv.transparentGift && gv.transparentGift.mediaUrl){
+        g = { id:String(gv.transparentGift.id || gv.gift), name:String(gv.transparentGift.name || "هدية"),
+          price:Math.floor(Number(gv.transparentGift.price) || 0), type:"transparent", cat:"special",
+          mediaUrl:String(gv.transparentGift.mediaUrl), emoji:String(gv.transparentGift.icon || "🎁") };
+        GIFTS.push(g);
+      }
       if(g){
         showGiftPop(g, toName, 1, fromName);
         sndGift();
@@ -19420,7 +19611,7 @@
       liveJoinSentAt = Date.now();
       var syncMeta = null;
       try{ syncMeta = window.HALA_MY_META ? window.HALA_MY_META() : null; }catch(e){}
-      try{ liveSocket.emit("room-sync", { roomId: liveRoomKey, name: ME, token: myAuthToken || undefined, meta: syncMeta }); }catch(e){}
+      try{ liveSocket.emit("room-sync", { roomId: liveRoomKey, name: ME, token: myAuthToken || undefined, meta: syncMeta, password: (window.HALA_ROOM_PASS ? window.HALA_ROOM_PASS(currentRoom) : undefined) }); }catch(e){}
     }
   }
   setInterval(liveWatchdog, 2000);
@@ -19558,14 +19749,59 @@
         btn:c.claimed ? "انستلمت الجائزة ✓" : "استلم " + fmt(c.prizeCoins) + " 🪙",
         dis:!!c.claimed });
     });
+    /* HALA_RANKED_CONTESTS_V1: مسابقات ترتيب يومية/أسبوعية (صفحة لعبة ← الفعاليات) */
+    (serverRankedContests || []).forEach(function(c){
+      var metricAr = { "gifts-sent":"قيمة الهدايا المرسلة", "gifts-received":"قيمة الهدايا الواصلة",
+        "topup":"الشحن المؤكد", "games":"مجموع رهانات الألعاب" }[c.metric] || c.metric;
+      var periodAr = c.periodType === "weekly" ? "أسبوعية (من الاثنين)" : "يومية";
+      var endsTxt = "";
+      try { endsTxt = new Date(c.period.endsAt).toLocaleString("ar",
+        { timeZone:"Europe/Berlin", day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" }) + " بتوقيت برلين"; }
+      catch(e) { endsTxt = new Date(c.period.endsAt).toLocaleString("ar"); }
+      var prizesTxt = (c.prizes || []).length
+        ? (c.prizes || []).map(function(p){ return "مركز " + p.rank + ": " + fmt(p.prizeCoins) + " عملة"; }).join(" · ")
+        : "الجوائز لسا ما تحددت";
+      var rowsHtml = (c.leaderboard || []).slice(0, 5).map(function(r){
+        return '<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0">' +
+          '<span>' + r.rank + '. ' + esc(r.name) + ' <small>ID ' + esc(r.id) + '</small></span>' +
+          '<b>' + esc(r.score === null || r.score === undefined ? (r.scoreLabel || "") : fmt(r.score)) +
+          (r.prizeCoins ? ' · 🏆 ' + fmt(r.prizeCoins) : '') + '</b></div>';
+      }).join("") || '<div>ما في ترتيب لسا بهالفترة — بلّش وكون الأول.</div>';
+      var myTxt = c.my && c.my.rank
+        ? "مركزك هلق: " + c.my.rank + " · نتيجتك: " + fmt(c.my.score)
+        : "لسا ما إلك مركز بهالفترة.";
+      var btn, dis = true, claimPeriod = c.previous && c.previous.period ? c.previous.period.key : "";
+      if(c.claimable && !c.claimable.claimed){
+        btn = "استلم جائزة الفترة اللي خلصت (مركز " + c.claimable.rank + ") +" + fmt(c.claimable.prizeCoins) + " 🪙";
+        dis = false; claimPeriod = c.claimable.periodKey;
+      } else if(c.claimable && c.claimable.claimed){
+        btn = "انستلمت جائزة الفترة اللي خلصت ✓";
+      } else if(c.previous && c.previous.myRank){
+        btn = "مركزك بالفترة اللي خلصت: " + c.previous.myRank + " — ما إله جائزة";
+      } else if(!myAuthToken){
+        btn = "سجّل دخولك لتشارك";
+      } else {
+        btn = "الجائزة بتنستلم بعد ما تخلص الفترة";
+      }
+      evs.push({ id:"ranked-" + c.id, rankedId:c.id, periodKey:claimPeriod, ic:"🏅",
+        bg:"linear-gradient(140deg,#713f12,#b45309 55%,#7c3aed)",
+        title:"🏅 " + c.title,
+        txt:"مسابقة " + periodAr + " · الترتيب على " + metricAr + " من سجل العمليات الحقيقي. " +
+            "الفترة الحالية بتنتهي " + endsTxt + ". الجوائز: " + prizesTxt + ". " + myTxt,
+        html:'<div style="background:rgba(0,0,0,.22);border-radius:12px;padding:8px 10px;margin:8px 0;text-align:right">' +
+             rowsHtml + '</div>',
+        btn:btn, dis:dis });
+    });
     list.innerHTML = "";
     evs.forEach(function(ev){
       var d = document.createElement("div");
       d.className = "event-card"; d.style.background = ev.bg; d.setAttribute("data-ic", ev.ic);
-      d.innerHTML = "<h3>" + ev.title + "</h3><p>" + ev.txt + "</p>" +
+      d.innerHTML = "<h3>" + esc(ev.title) + "</h3><p>" + esc(ev.txt) + "</p>" +
+        (ev.html || "") +
         (typeof ev.prog === "number" ? '<div class="ev-prog"><i style="width:' + ev.prog + '%"></i></div>' : "") +
         '<button class="ev-btn" type="button" data-ev="' + ev.id + '"' +
         (ev.contestId ? ' data-contest="' + esc(ev.contestId) + '"' : "") +
+        (ev.rankedId ? ' data-ranked="' + esc(ev.rankedId) + '" data-period="' + esc(ev.periodKey || "") + '"' : "") +
         (ev.dis ? " disabled" : "") + ">" + ev.btn + "</button>";
       list.appendChild(d);
     });
@@ -19574,6 +19810,28 @@
   if(eventsListEl) eventsListEl.addEventListener("click", function(e){
     var b = e.target.closest("[data-ev]"); if(!b || b.disabled) return;
     var id = b.getAttribute("data-ev");
+    var rankedId = b.getAttribute("data-ranked"); /* HALA_RANKED_CONTESTS_V1 */
+    if(rankedId && myAuthToken){
+      b.disabled = true;
+      claimServerContest(rankedId, b.getAttribute("data-period") || "").then(function(res){
+        if(!res || !res.data || !res.data.ok){
+          b.disabled = false;
+          toast(moneyErrorText(res, "ما انستلمت الجائزة — جرّب مرة تانية"));
+          sndError(); return;
+        }
+        serverContestsAt = 0;
+        renderGamesPage(); sndGift();
+        toast(res.data.alreadyClaimed
+          ? "🏅 جائزة هالفترة انستلمت قبل على حسابك"
+          : "🎉 انضافت " + fmt(res.data.prizeCoins) + " عملة لرصيدك — مركزك " + res.data.rank +
+            " بفترة " + res.data.periodKey + " — رصيدك " + fmt(coins));
+        addXP(10, "جائزة مسابقة ترتيب");
+      }).catch(function(){
+        b.disabled = false;
+        toast("الخادم ما رد — ما انضاف شي، جرّب مرة تانية"); sndError();
+      });
+      return;
+    }
     var contestId = b.getAttribute("data-contest") ||
       (["box", "challenge", "bigwin"].indexOf(id) !== -1 ? id : null);
     if(contestId && myAuthToken){
@@ -21340,10 +21598,35 @@
         inp.placeholder = "كلمة سر الغرفة";
         inp.setAttribute("aria-label", "كلمة سر الغرفة");
         box.appendChild(inp);
+        /* HALA_LOCKED_VIP_ROOMS_V1: مستوى VIP للدخول (0 = مفتوحة للكل) */
+        var vipSel = rsEl("select", "rs-select");
+        vipSel.setAttribute("aria-label", "مستوى VIP للدخول");
+        vipSel.style.marginTop = "8px";
+        ["بدون شرط VIP — مفتوحة للكل","VIP 1 وفوق 👑","VIP 2 وفوق 👑","VIP 3 وفوق 👑","VIP 4 وفوق 👑","VIP 5 بس 👑"]
+          .forEach(function(lbl, i){
+            var o = document.createElement("option");
+            o.value = String(i); o.textContent = lbl; vipSel.appendChild(o);
+          });
+        vipSel.value = String(room.vipMinLevel || 0);
+        box.appendChild(vipSel);
+        var vipBtn = rsEl("button", "rs-btn ghost", "حفظ شرط VIP 👑");
+        vipBtn.type = "button"; vipBtn.style.width = "100%"; vipBtn.style.marginTop = "8px";
+        vipBtn.addEventListener("click", function(){
+          var lvl = parseInt(vipSel.value, 10) || 0;
+          room.vipMinLevel = lvl;
+          var done = function(){
+            toast(lvl ? ("صارت الغرفة VIP " + lvl + " وفوق 👑") : "انشال شرط VIP — صارت مفتوحة للكل");
+            sndGift(); rsRefresh();
+          };
+          if(window.HALA_ROOM_ACCESS) window.HALA_ROOM_ACCESS(room, { vipMinLevel: lvl }).then(done);
+          else done();
+        });
+        box.appendChild(vipBtn);
         saveBtnRow(box, "حفظ كلمة السر 🔑", function(){
           var v = inp.value.trim();
           if(!v){ toast("اكتب كلمة سر أولاً"); sndError(); return; }
-          room.passcode = v; room.hasPasscode = true;
+          room.passcode = v; room.hasPasscode = true; room.__passDirty = true; room.__clearPasscode = false;
+          if(window.HALA_ROOM_ACCESS) window.HALA_ROOM_ACCESS(room, { password: v });
           rsSyncRoomToServer(); renderRooms(currentCat());
           sysMsg("🔑 انقفلت الغرفة بكلمة سر");
           rsEditField = null;
@@ -21353,7 +21636,8 @@
           var off = rsEl("button", "rs-btn ghost", "إزالة كلمة السر — فتح الغرفة");
           off.type = "button"; off.style.width = "100%"; off.style.marginTop = "8px";
           off.addEventListener("click", function(){
-            room.passcode = ""; room.hasPasscode = false;
+            room.passcode = ""; room.hasPasscode = false; room.__passDirty = false; room.__clearPasscode = true;
+            if(window.HALA_ROOM_ACCESS) window.HALA_ROOM_ACCESS(room, { clearPassword: true });
             rsSyncRoomToServer(); renderRooms(currentCat());
             sysMsg("🔓 صارت الغرفة مفتوحة بدون كلمة سر");
             rsEditField = null;
@@ -21893,15 +22177,16 @@
   /* ---------- مشرفو الغرفة ---------- */
   function rsRoomPeople(){
     var seen = {}, list = [];
-    function add(name, lvl){
+    function add(name, lvl, userId){
       if(!name || seen[name]) return;
       seen[name] = true;
-      list.push({ name:name, lvl:lvl || 10 });
+      list.push({ name:name, lvl:lvl || 10, userId:userId || null });
     }
     if(currentRoom){
       if(currentRoom.host) add(currentRoom.host.name, currentRoom.host.lvl);
       currentRoom.seaters.forEach(function(p){ if(p) add(p.name, p.lvl); });
     }
+    try{ Object.keys(liveUsers || {}).forEach(function(k){ var u = liveUsers[k]; if(u && u.userId) add(u.name, u.level, u.userId); }); }catch(e){}
     add(ME, typeof xpLevel !== "undefined" ? xpLevel : 8);
     return list;
   }
@@ -21920,6 +22205,11 @@
         var rm = rsEl("button", "rs-remove", "إزالة"); rm.type = "button";
         rm.addEventListener("click", function(){
           s.admins = s.admins.filter(function(x){ return x !== name; });
+          if(s.adminIdByName && s.adminIdByName[name]){
+            var rid2 = s.adminIdByName[name]; delete s.adminIdByName[name];
+            s.adminIds = (s.adminIds || []).filter(function(x){ return x !== rid2; });
+            if(window.HALA_ROOM_ACCESS) window.HALA_ROOM_ACCESS(room, { adminIds: s.adminIds });
+          }
           rsSave(); toast("انشال " + name + " من الإداريين"); rsRefresh();
         });
         row.appendChild(rm);
@@ -21944,7 +22234,18 @@
       addBtn.addEventListener("click", function(){
         var name = sel.value;
         if(!name || s.admins.length >= 30) return;
-        s.admins.push(name); rsSave();
+        s.admins.push(name);
+        /* HALA_LOCKED_VIP_ROOMS_V1: المشرف بآيدي حقيقي بياخد تجاوز الخادم */
+        var cand = candidates.filter(function(p){ return p.name === name; })[0];
+        if(cand && cand.userId){
+          s.adminIds = s.adminIds || []; s.adminIdByName = s.adminIdByName || {};
+          if(s.adminIds.indexOf(String(cand.userId)) === -1) s.adminIds.push(String(cand.userId));
+          s.adminIdByName[name] = String(cand.userId);
+          if(window.HALA_ROOM_ACCESS) window.HALA_ROOM_ACCESS(room, { adminIds: s.adminIds });
+        } else {
+          toast("انحفظ محلياً بس — لازم يكون داخل الغرفة بحسابه الحقيقي لياخد صلاحية الخادم");
+        }
+        rsSave();
         sysMsg("🛡️ صار " + name + " إدارياً بالغرفة");
         toast("صار " + name + " إداري غرفة 🛡️"); sndGift(); rsRefresh();
       });
@@ -33215,7 +33516,7 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
     if(!ytSocket||!ytSocket.connected){renderYt();return;}
     ytRoomKey=key;
     var idn=identity();
-    ytSocket.emit('yt-join',{roomId:key,token:tok()||undefined,name:idn.name||undefined});
+    ytSocket.emit('yt-join',{roomId:key,token:tok()||undefined,name:idn.name||undefined,password:(window.HALA_ROOM_PASS?window.HALA_ROOM_PASS(key):undefined)});
     renderYt();
   }
   setInterval(syncYtRoom,1500);
@@ -33413,6 +33714,26 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
 #dmRealBar summary{cursor:pointer;font-weight:900;padding:8px 2px}
 #dmRealBar .dmr-col{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .dm .dm-meta{display:block;font-size:11px;opacity:.75;margin-top:3px}
+/* HALA_DM_MEDIA_V1 */
+.dm-media-btn{flex:none;width:44px;height:44px;border:none;border-radius:50%;cursor:pointer;
+  background:rgba(255,255,255,.12);font-size:20px;line-height:1}
+.dm-media-btn.off{opacity:.4}
+.dm-media-btn.rec{background:#dc2626;color:#fff;animation:dmRecPulse 1s infinite}
+@keyframes dmRecPulse{50%{opacity:.55}}
+#dmRecBar{display:none;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;
+  border:1px solid var(--line);border-radius:14px;background:var(--card2)}
+#dmRecBar.show{display:flex}
+#dmRecBar audio{flex:1;min-width:0;height:36px}
+#dmRecBar button{border:none;border-radius:10px;padding:9px 14px;font-family:inherit;
+  font-weight:900;cursor:pointer;background:linear-gradient(90deg,#ff2e9a,#7c3aed);color:#fff}
+#dmRecBar button.alt{background:rgba(255,255,255,.14);color:inherit}
+#dmRecTime{font-weight:900;min-width:44px;text-align:center}
+.dm img.dm-photo{display:block;max-width:min(72vw,300px);max-height:340px;border-radius:14px;cursor:pointer}
+.dm audio.dm-voice{display:block;width:min(72vw,280px);height:40px}
+.dm .dm-media-note{display:block;opacity:.8;font-size:13px;padding:4px 2px}
+#dmPhotoFull{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.92);
+  display:flex;align-items:center;justify-content:center}
+#dmPhotoFull img{max-width:100vw;max-height:100dvh;object-fit:contain}
 </style>
 <script id="hala-dm-real">
 /* HALA_DM_REAL_V1: رسائل خاصة حقيقية من الخادم — قائمة، تاريخ،
@@ -33557,6 +33878,7 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
     var sig = list.length + ":" + (list.length ? list[list.length - 1].id : "");
     if(sig === lastSig) return;
     lastSig = sig;
+    revokeMediaUrls(); /* HALA_DM_MEDIA_V1 */
     wrap.innerHTML = "";
     if(!list.length){
       wrap.innerHTML = '<p class="sound-hint">لسا ما في رسائل هون. اكتب أول رسالة تحت 👇</p>';
@@ -33565,10 +33887,14 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
     list.forEach(function(m){
       var d = document.createElement("div");
       d.className = "dm " + (String(m.fromId) === myId() ? "me" : "them");
-      var txt = document.createElement("span"); txt.textContent = m.text;
+      if(m.media && m.media.id) renderMedia(m, d); /* HALA_DM_MEDIA_V1 */
+      if(m.text){
+        var txt = document.createElement("span"); txt.textContent = m.text;
+        d.appendChild(txt);
+      }
       var meta = document.createElement("span"); meta.className = "dm-meta";
       meta.textContent = (openGroup && String(m.fromId) !== myId() ? (m.fromName || "") + " · " : "") + timeAr(m.at);
-      d.appendChild(txt); d.appendChild(meta);
+      d.appendChild(meta);
       wrap.appendChild(d);
     });
     wrap.scrollTop = wrap.scrollHeight;
@@ -33593,14 +33919,296 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
     if($("convList")) $("convList").classList.add("hidden");
     if($("dmRealBar")) $("dmRealBar").classList.add("hidden");
     if($("threadView")) $("threadView").classList.remove("hidden");
+    ensureMediaBar(); /* HALA_DM_MEDIA_V1 */
     loadThread();
   }
   function closeThread(){
+    cancelRecording(); /* HALA_DM_MEDIA_V1 */
     openPeer = null; openGroup = null; lastSig = "";
     if($("threadView")) $("threadView").classList.add("hidden");
     if($("convList")) $("convList").classList.remove("hidden");
     if($("dmRealBar")) $("dmRealBar").classList.remove("hidden");
     refreshConvs().then(renderConvs);
+  }
+  /* HALA_DM_MEDIA_V1: صورة مضغوطة + رسالة صوتية بالخاص بس */
+  var mediaUrls = [];
+  function revokeMediaUrls(){
+    mediaUrls.forEach(function(u){ try{ URL.revokeObjectURL(u); }catch(e){} });
+    mediaUrls = [];
+  }
+  function fetchMediaUrl(id){
+    var h = {};
+    if(token()) h["Authorization"] = "Bearer " + token();
+    return fetch(SERVER + "/messages/media/" + encodeURIComponent(id), { headers:h })
+      .then(function(r){
+        if(!r.ok) throw new Error(r.status === 410 ? "expired" : "http " + r.status);
+        return r.blob();
+      })
+      .then(function(b){
+        var u = URL.createObjectURL(b);
+        mediaUrls.push(u);
+        return u;
+      });
+  }
+  function renderMedia(m, d){
+    var note = document.createElement("span");
+    note.className = "dm-media-note";
+    note.textContent = m.media.kind === "voice" ? "🎤 جارٍ تحميل الصوت…" : "📷 جارٍ تحميل الصورة…";
+    d.appendChild(note);
+    fetchMediaUrl(m.media.id).then(function(u){
+      if(!note.parentNode) return;
+      if(m.media.kind === "voice"){
+        var au = document.createElement("audio");
+        au.className = "dm-voice"; au.controls = true; au.preload = "metadata"; au.src = u;
+        note.replaceWith(au);
+        if(m.media.duration){
+          var dur = document.createElement("span");
+          dur.className = "dm-meta";
+          dur.textContent = "🎤 " + m.media.duration + " ثانية";
+          au.after(dur);
+        }
+      }else{
+        var img = document.createElement("img");
+        img.className = "dm-photo"; img.alt = "صورة خاصة"; img.src = u;
+        img.addEventListener("click", function(){
+          var full = document.createElement("div");
+          full.id = "dmPhotoFull";
+          var big = document.createElement("img"); big.src = u; big.alt = "صورة خاصة";
+          full.appendChild(big);
+          full.addEventListener("click", function(){ full.remove(); });
+          document.body.appendChild(full);
+        });
+        note.replaceWith(img);
+      }
+    }).catch(function(e){
+      note.textContent = e && e.message === "expired"
+        ? "انتهت صلاحية هالوسائط (بتضل 30 يوم) 🕐"
+        : "ما قدرنا نحمّل الوسائط، تأكد من النت";
+    });
+  }
+  function blobToBase64(blob){
+    return blob.arrayBuffer().then(function(buf){
+      var bytes = new Uint8Array(buf), bin = "", CH = 32768;
+      for(var i = 0; i < bytes.length; i += CH)
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+      return btoa(bin);
+    });
+  }
+  function sendMedia(kind, blob, extra){
+    if(openGroup){ toast("الصورة والصوت بالرسائل الخاصة بس، مو بالمجموعات 🔒"); return Promise.resolve(false); }
+    if(!openPeer){ toast("افتح محادثة خاصة أولاً 💬"); return Promise.resolve(false); }
+    if(!token()){ toast("سجّل دخولك أولاً 💬"); return Promise.resolve(false); }
+    var inp = $("dmText");
+    var caption = inp ? inp.value.trim().slice(0, 1000) : "";
+    toast(kind === "voice" ? "جارٍ إرسال الصوت 🎤…" : "جارٍ إرسال الصورة 📷…");
+    return blobToBase64(blob).then(function(data){
+      var media = { kind:kind, mime:(blob.type || "").split(";")[0], data:data };
+      if(extra) Object.keys(extra).forEach(function(k){ media[k] = extra[k]; });
+      return api("/messages", "POST", { toId:openPeer.id, text:caption, media:media });
+    }).then(function(){
+      if(inp && caption) inp.value = "";
+      lastSig = ""; loadThread();
+      return true;
+    }).catch(function(e){
+      toast(e && e.message === "blocked" ? "ما بتقدر تراسل هالحساب (حظر) 🔒"
+        : e && e.message === "media too large" ? "الملف كبير كتير، جرّب أصغر 📦"
+        : "ما انبعتت الوسائط، تأكد من النت وجرّب مرة تانية");
+      return false;
+    });
+  }
+  function compressImage(file){
+    if(file.size > 15 * 1024 * 1024) return Promise.reject(new Error("too big"));
+    function decode(){
+      if(window.createImageBitmap) return createImageBitmap(file);
+      return new Promise(function(resolve, reject){
+        var u = URL.createObjectURL(file), img = new Image();
+        img.onload = function(){ URL.revokeObjectURL(u); resolve(img); };
+        img.onerror = function(){ URL.revokeObjectURL(u); reject(new Error("decode")); };
+        img.src = u;
+      });
+    }
+    return decode().then(function(src){
+      var w = src.width, h = src.height;
+      if(!w || !h) throw new Error("decode");
+      var steps = [1280, 1024, 800, 640], qualities = [0.82, 0.7, 0.58, 0.45];
+      function attempt(si, qi){
+        var scale = Math.min(1, steps[si] / Math.max(w, h));
+        var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+        var canvas = document.createElement("canvas");
+        canvas.width = cw; canvas.height = ch;
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cw, ch);
+        ctx.drawImage(src, 0, 0, cw, ch);
+        return new Promise(function(resolve){
+          canvas.toBlob(resolve, "image/jpeg", qualities[qi]);
+        }).then(function(blob){
+          if(!blob) throw new Error("encode");
+          if(blob.size <= 340 * 1024) return { blob:blob, width:cw, height:ch };
+          if(qi + 1 < qualities.length) return attempt(si, qi + 1);
+          if(si + 1 < steps.length) return attempt(si + 1, 0);
+          if(blob.size <= 390 * 1024) return { blob:blob, width:cw, height:ch };
+          throw new Error("too big");
+        });
+      }
+      return attempt(0, 0);
+    });
+  }
+  var recorder = null, recChunks = [], recStream = null, recStarted = 0,
+      recTimer = null, recPreviewUrl = null, recBlob = null, recDuration = 0;
+  function recMime(){
+    if(!window.MediaRecorder) return null;
+    var opts = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus", "audio/ogg"];
+    for(var i = 0; i < opts.length; i++)
+      if(MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(opts[i])) return opts[i];
+    return "";
+  }
+  function stopRecTracks(){
+    if(recStream){ recStream.getTracks().forEach(function(t){ t.stop(); }); recStream = null; }
+    if(recTimer){ clearInterval(recTimer); recTimer = null; }
+    var btn = $("dmMicBtn");
+    if(btn) btn.classList.remove("rec");
+  }
+  function hideRecBar(){
+    var bar = $("dmRecBar");
+    if(bar){ bar.classList.remove("show"); bar.innerHTML = ""; }
+    if(recPreviewUrl){ URL.revokeObjectURL(recPreviewUrl); recPreviewUrl = null; }
+    recBlob = null;
+  }
+  function cancelRecording(){
+    if(recorder && recorder.state !== "inactive"){
+      recorder.onstop = null;
+      try{ recorder.stop(); }catch(e){}
+    }
+    recorder = null; recChunks = [];
+    stopRecTracks(); hideRecBar();
+  }
+  function finishRecording(){
+    stopRecTracks();
+    var rawSec = (Date.now() - recStarted) / 1000;
+    recDuration = Math.max(1, Math.round(rawSec));
+    if(rawSec < 0.8 || !recChunks.length){
+      toast("التسجيل قصير كتير 🎤");
+      hideRecBar(); return;
+    }
+    recBlob = new Blob(recChunks, { type:(recorder && recorder.mimeType) || "audio/webm" });
+    recorder = null; recChunks = [];
+    if(recBlob.size > 590 * 1024){
+      toast("التسجيل طويل/كبير كتير، سجّل أقصر 🎤");
+      hideRecBar(); return;
+    }
+    var bar = $("dmRecBar");
+    if(!bar) return;
+    recPreviewUrl = URL.createObjectURL(recBlob);
+    bar.innerHTML = "";
+    var au = document.createElement("audio");
+    au.controls = true; au.src = recPreviewUrl;
+    var sendBtn = document.createElement("button");
+    sendBtn.type = "button"; sendBtn.textContent = "إرسال 🎤";
+    var cancelBtn = document.createElement("button");
+    cancelBtn.type = "button"; cancelBtn.className = "alt"; cancelBtn.textContent = "إلغاء";
+    sendBtn.addEventListener("click", function(){
+      var blob = recBlob, dur = recDuration;
+      hideRecBar();
+      sendMedia("voice", blob, { duration:dur });
+    });
+    cancelBtn.addEventListener("click", hideRecBar);
+    bar.appendChild(au); bar.appendChild(sendBtn); bar.appendChild(cancelBtn);
+    bar.classList.add("show");
+  }
+  function toggleRecording(){
+    if(openGroup){ toast("الصورة والصوت بالرسائل الخاصة بس، مو بالمجموعات 🔒"); return; }
+    if(!openPeer){ toast("افتح محادثة خاصة أولاً 💬"); return; }
+    if(recorder && recorder.state === "recording"){ recorder.stop(); return; }
+    var mime = recMime();
+    if(mime === null || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      toast("التسجيل الصوتي مو مدعوم بهالمتصفح 🎤");
+      return;
+    }
+    hideRecBar();
+    navigator.mediaDevices.getUserMedia({ audio:true }).then(function(stream){
+      recStream = stream; recChunks = [];
+      var opts = { audioBitsPerSecond:32000 };
+      if(mime) opts.mimeType = mime;
+      try{ recorder = new MediaRecorder(stream, opts); }
+      catch(e){ recorder = new MediaRecorder(stream); }
+      recorder.ondataavailable = function(e){ if(e.data && e.data.size) recChunks.push(e.data); };
+      recorder.onstop = finishRecording;
+      recStarted = Date.now();
+      recorder.start();
+      var btn = $("dmMicBtn");
+      if(btn) btn.classList.add("rec");
+      var bar = $("dmRecBar");
+      if(bar){
+        bar.innerHTML = "";
+        var t = document.createElement("span");
+        t.id = "dmRecTime"; t.textContent = "0:00";
+        var hint = document.createElement("span");
+        hint.textContent = "عم تسجّل… كبس 🎤 مرة تانية للإيقاف (أقصى حد دقيقة)";
+        bar.appendChild(t); bar.appendChild(hint);
+        bar.classList.add("show");
+      }
+      recTimer = setInterval(function(){
+        var sec = Math.floor((Date.now() - recStarted) / 1000);
+        var el = $("dmRecTime");
+        if(el) el.textContent = Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2);
+        if(sec >= 60 && recorder && recorder.state === "recording") recorder.stop();
+      }, 250);
+    }).catch(function(){
+      toast("ما قدرنا نوصل للمايك — اسمح للمتصفح/التطبيق بالمايكروفون 🎤");
+    });
+  }
+  function ensureMediaBar(){
+    var view = $("threadView"), inp = $("dmText"), sendBtn = $("dmSend");
+    if(!view || !inp || !sendBtn) return;
+    if(!$("dmPhotoBtn")){
+      var row = inp.parentNode;
+      var photoBtn = document.createElement("button");
+      photoBtn.type = "button"; photoBtn.id = "dmPhotoBtn";
+      photoBtn.className = "dm-media-btn"; photoBtn.textContent = "📷";
+      photoBtn.setAttribute("aria-label", "إرسال صورة");
+      var micBtn = document.createElement("button");
+      micBtn.type = "button"; micBtn.id = "dmMicBtn";
+      micBtn.className = "dm-media-btn"; micBtn.textContent = "🎤";
+      micBtn.setAttribute("aria-label", "رسالة صوتية");
+      var file = document.createElement("input");
+      file.type = "file"; file.id = "dmPhotoFile"; file.accept = "image/*";
+      file.style.display = "none";
+      row.insertBefore(photoBtn, inp);
+      row.insertBefore(micBtn, sendBtn);
+      row.appendChild(file);
+      var bar = document.createElement("div");
+      bar.id = "dmRecBar";
+      var roomBar = view.querySelector(".room-bar");
+      if(roomBar && roomBar.parentNode) roomBar.parentNode.insertBefore(bar, roomBar);
+      else view.appendChild(bar);
+      photoBtn.addEventListener("click", function(){
+        if(openGroup){ toast("الصورة والصوت بالرسائل الخاصة بس، مو بالمجموعات 🔒"); return; }
+        if(!openPeer){ toast("افتح محادثة خاصة أولاً 💬"); return; }
+        file.click();
+      });
+      file.addEventListener("change", function(){
+        var f = file.files && file.files[0];
+        file.value = "";
+        if(!f) return;
+        toast("جارٍ ضغط الصورة 📷…");
+        compressImage(f).then(function(r){
+          return sendMedia("image", r.blob, { width:r.width, height:r.height });
+        }).catch(function(e){
+          toast(e && e.message === "too big"
+            ? "الصورة كبيرة كتير حتى بعد الضغط 📦"
+            : "ما قدرنا نقرأ هالصورة، جرّب صورة تانية 📷");
+        });
+      });
+      micBtn.addEventListener("click", toggleRecording);
+    }
+    var off = !!openGroup;
+    ["dmPhotoBtn", "dmMicBtn"].forEach(function(id){
+      var b = $(id);
+      if(b){
+        b.classList.toggle("off", off);
+        b.title = off ? "بالرسائل الخاصة بس" : "";
+      }
+    });
   }
   function send(){
     var inp = $("dmText"); if(!inp) return;
@@ -33901,6 +34509,144 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+})();
+</script>
+
+
+<style id="hala-salaries-style">
+/* HALA_SALARIES_V1 */
+#halaSalaryPage{position:fixed;inset:0;z-index:120;overflow:auto;padding:16px 16px 40px;
+  background:linear-gradient(180deg,#12082e,#1b0f3d);color:#fff}
+#halaSalaryPage .hs-back{border:none;border-radius:12px;padding:10px 18px;font-family:inherit;
+  font-weight:900;cursor:pointer;background:rgba(255,255,255,.12);color:#fff;min-height:44px}
+#halaSalaryPage h2{margin:16px 0 6px;font-size:26px}
+#halaSalaryPage .hs-sub{opacity:.9;line-height:1.7;margin:0 0 14px}
+#halaSalaryPage .hs-box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+  border-radius:16px;padding:14px;margin:12px 0;line-height:1.9}
+#halaSalaryPage .hs-stats{display:flex;gap:10px;text-align:center}
+#halaSalaryPage .hs-stats div{flex:1;background:rgba(255,255,255,.07);border-radius:14px;padding:12px 4px}
+#halaSalaryPage .hs-stats b{display:block;font-size:21px}
+#halaSalaryPage input[type=month]{width:100%;padding:13px;border-radius:12px;border:1px solid rgba(255,255,255,.25);
+  background:rgba(0,0,0,.35);color:#fff;font-family:inherit;font-size:16px}
+#halaSalaryPage .hs-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;
+  border-bottom:1px solid rgba(255,255,255,.12)}
+</style>
+<script id="hala-salaries">
+/* HALA_SALARIES_V1: أرباحي وراتبي الشهري */
+(function(){
+  "use strict";
+  var SERVER = "https://hala-chat-server-production.up.railway.app";
+  function $(id){ return document.getElementById(id); }
+  function identity(){
+    try{ return JSON.parse(localStorage.getItem("hala-chat-identity-v2") || "{}") || {}; }
+    catch(e){ return {}; }
+  }
+  function token(){ return identity().token || null; }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function fmt(n){ return Number(n || 0).toLocaleString("en"); }
+  function toast(msg){
+    var t = $("toast");
+    if(t){ t.textContent = msg; t.classList.add("show");
+      setTimeout(function(){ t.classList.remove("show"); }, 3200); }
+    else alert(msg);
+  }
+  function api(path){
+    return fetch(SERVER + path, {headers:{Authorization:"Bearer " + token()}})
+      .then(function(r){ return r.json().then(function(j){
+        if(!r.ok || j.ok === false) throw new Error(j.error || r.status); return j; }); });
+  }
+  var period = null, data = null;
+  function levelHTML(lv, kindLabel){
+    if(!data.config.enabled)
+      return "<p class='hs-sub'>💵 نظام الرواتب لسا مو مفعّل من الإدارة — أرباحك الشهرية بتنحسب وبتظهر هون، والراتب بيبدأ بس الإدارة تحدد المستويات وتفعّله.</p>";
+    var out = "";
+    if(lv && lv.level)
+      out += "🏆 مستواك الحالي (" + kindLabel + "): <b>" + esc(lv.level.level) + "</b>" +
+        " · راتب هالمستوى <b>" + fmt(lv.level.salaryCoins) + " كوينز</b> بعد اعتماد الإدارة<br>";
+    else out += "لسا ما وصلت لأول مستوى راتب (" + kindLabel + ").<br>";
+    if(lv && lv.next)
+      out += "التالي: مستوى " + esc(lv.next.level) + " بهدف هدايا " + fmt(lv.next.minGiftCoins) +
+        " — باقيلك <b>" + fmt(lv.remainingToNext) + "</b> قيمة هدايا.";
+    return out;
+  }
+  function render(){
+    var p = $("halaSalaryPage"); if(!p) return;
+    var body = "<button type='button' class='hs-back' id='hsBack'>› رجوع</button>" +
+      "<h2>💵 أرباحي وراتبي الشهري</h2>" +
+      "<p class='hs-sub'>توزيع كل هدية: 🎙️ المضيف 60% (بينزل فوراً برصيدك) · 🏢 الوكالة 20% · 👑 التطبيق 20%." +
+      " الراتب الشهري مكافأة إضافية حسب مستواك، وبيندفع مرة وحدة بعد اعتماد الإدارة.</p>" +
+      "<label>الشهر<input type='month' id='hsMonth' value='" + esc(period || "") + "'></label>";
+    if(!data) body += "<div class='hs-box'>عم نجيب أرباحك من الخادم…</div>";
+    else{
+      var h = data.host || {};
+      body += "<div class='hs-box'><b>🎙️ أرباحي كمضيف — " + esc(data.period) + "</b>" +
+        "<div class='hs-stats' style='margin-top:10px'>" +
+        "<div><b>" + fmt(h.giftCoins) + "</b>قيمة الهدايا الواصلة</div>" +
+        "<div><b>" + fmt(h.hostShare) + "</b>حصتي 60%</div>" +
+        "<div><b>" + fmt(h.count) + "</b>هدية</div></div>" +
+        "<div style='margin-top:10px'>" + levelHTML(h, "مضيف") + "</div></div>";
+      (data.agencies || []).forEach(function(a){
+        body += "<div class='hs-box'><b>🏢 وكالة " + esc(a.name) + "</b>" +
+          (a.isOwner ? " (وكالتك)" : " (إنت عضو فيها)") +
+          "<div class='hs-stats' style='margin-top:10px'>" +
+          "<div><b>" + fmt(a.giftCoins) + "</b>هدايا أعضاء الوكالة</div>" +
+          "<div><b>" + fmt(a.agencyShare) + "</b>حصة الوكالة 20%</div>" +
+          "<div><b>" + fmt(a.count) + "</b>هدية</div></div>" +
+          "<div style='margin-top:10px'>" + levelHTML(a.level, "وكالة") + "</div>";
+        (a.members || []).forEach(function(m){
+          body += "<div class='hs-row'><span>" + esc(m.name) + " · ID " + esc(m.userId) + "</span>" +
+            "<span>هدايا " + fmt(m.giftCoins) + " · حصته " + fmt(m.hostShare) + "</span></div>";
+        });
+        body += "</div>";
+      });
+      if(!(data.agencies || []).length)
+        body += "<div class='hs-box'>لسا ما عندك وكالة ومو منضم لوكالة — حصة الوكالة 20% بتروح للتطبيق، وحصتك 60% ومستواك ما بيتأثروا.</div>";
+      var st = {pending:"⏳ بانتظار اعتماد الإدارة", approved:"✅ اندفع ونزل برصيدك", rejected:"🚫 ما اعتمدته الإدارة"};
+      body += "<div class='hs-box'><b>🧾 رواتبي</b>" +
+        ((data.payouts || []).length ? data.payouts.map(function(x){
+          return "<div class='hs-row'><span>" + esc(x.period) + " · " +
+            (x.kind === "agency" ? "وكالة" : "مضيف") + " · مستوى " + esc(x.level) + "</span>" +
+            "<span><b>" + fmt(x.salaryCoins) + " كوينز</b><br>" + esc(st[x.status] || x.status) + "</span></div>";
+        }).join("") : "<p class='hs-sub'>لسا ما في رواتب مسجلة إلك.</p>") + "</div>";
+    }
+    p.innerHTML = body;
+    $("hsBack").addEventListener("click", function(){ p.remove(); });
+    $("hsMonth").addEventListener("change", function(){
+      period = this.value || null; data = null; render(); load();
+    });
+  }
+  function load(){
+    api("/salaries/me" + (period ? "?period=" + encodeURIComponent(period) : ""))
+      .then(function(j){ data = j; period = j.period; render(); })
+      .catch(function(e){
+        var p = $("halaSalaryPage");
+        if(p) p.innerHTML = "<button type='button' class='hs-back' onclick='document.getElementById(\"halaSalaryPage\").remove()'>› رجوع</button>" +
+          "<div class='hs-box'>تعذر جلب الأرباح من الخادم (" + esc(e.message) + ") — جرّب بعد شوي.</div>";
+      });
+  }
+  function openSalaryPage(){
+    if(!token()){ toast("سجّل دخولك أولاً حتى تشوف أرباحك 💵"); return; }
+    var old = $("halaSalaryPage"); if(old) old.remove();
+    var p = document.createElement("div");
+    p.id = "halaSalaryPage"; p.setAttribute("dir", "rtl");
+    document.body.appendChild(p);
+    data = null; render(); load();
+  }
+  window.halaOpenMySalary = openSalaryPage;
+  function ensureRow(){
+    var list = document.querySelector(".me-list");
+    if(!list || list.querySelector("[data-hala-my-salary]")) return;
+    var b = document.createElement("button");
+    b.className = "me-row"; b.type = "button"; b.setAttribute("data-hala-my-salary", "1");
+    b.innerHTML = '<span class="mr-ic" style="background:linear-gradient(135deg,#b45309,#f59e0b)">💵</span>' +
+      '<span>أرباحي وراتبي الشهري<span class="mr-sub">أرباح الهدايا هالشهر · مستواي · وكالتي · رواتبي</span></span>' +
+      '<span class="mr-end">‹</span>';
+    b.addEventListener("click", openSalaryPage);
+    list.appendChild(b);
+  }
+  ensureRow();
+  setInterval(ensureRow, 3000);
 })();
 </script>
 
@@ -35421,7 +36167,7 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
     if(!songSocket || !songSocket.connected) return;
     songRoomKey = key;
     var idn = identity();
-    songSocket.emit("song-join", { roomId:key, token:idn.token || undefined, name:idn.name || undefined });
+    songSocket.emit("song-join", { roomId:key, token:idn.token || undefined, name:idn.name || undefined, password:(window.HALA_ROOM_PASS ? window.HALA_ROOM_PASS(key) : undefined) });
   }
   setInterval(syncSongRoom, 1500);
   document.addEventListener("visibilitychange", function(){ setTimeout(syncSongRoom, 300); });
