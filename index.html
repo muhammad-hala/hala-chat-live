@@ -14,6 +14,26 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/aa521672b8e61.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/a69c3b3210374.png" />
 <title>حلا شات</title>
+<link rel="preconnect" href="https://hala-chat-server-production.up.railway.app" crossorigin>
+<script>/* HALA_SPEED_V1 */
+(function(){var _si=window.setInterval;
+window.setInterval=function(fn,ms){try{
+ if(typeof fn==='function'&&ms>=1500){
+  var n=(fn.name||'')+' '+String(fn).slice(0,180);
+  var critical=/sync|poll|watchdog|tick|refresh|load|bindPresence|heartbeat|music|rec|timer/i.test(n);
+  var house=/ensure|organize|build|tidy|clean|addCards|decorate|stamp|fixPush|translateStatic/i.test(n);
+  if(house&&!critical) ms=Math.max(ms,8000);
+  var orig=fn;
+  fn=function(){ if(document.hidden&&ms>=1500) return; return orig.apply(this,arguments); };
+ }
+}catch(e){}
+ return _si.apply(window,[fn,ms].concat([].slice.call(arguments,2)));};
+function lazy(root){try{(root||document).querySelectorAll('img:not([loading])').forEach(function(i){i.loading='lazy';i.decoding='async';});}catch(e){}}
+document.addEventListener('DOMContentLoaded',function(){lazy();});
+window.HALA_SPEED_V1=1;})();
+</script>
+<style>img{content-visibility:auto}.room-card,.me-row,.conv-row{content-visibility:auto;contain-intrinsic-size:auto 72px}</style>
+
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
@@ -7084,7 +7104,7 @@
 
 <!-- ============ IMAGE LIGHTBOX ============ -->
 <div class="lightbox hidden" id="imgLightbox">
-  <img id="lightboxImg" alt="صورة مكبّرة من الشات" />
+  <img loading="lazy" decoding="async" id="lightboxImg" alt="صورة مكبّرة من الشات" />
   <button id="lightboxClose" type="button">إغلاق ✕</button>
 </div>
 
@@ -8845,7 +8865,7 @@
   /* ---------- Lobby ---------- */
   function roomCover(cat, hot, cover, roomId){
     cover = safeImgSrc(cover);
-    if(cover) return '<div class="room-cover has-img"><img class="rc-img" src="' + esc(safeImgSrc(cover)) + '" alt="" /><span class="rc-eq"><i></i><i></i><i></i><i></i><i></i></span></div>';
+    if(cover) return '<div class="room-cover has-img"><img loading="lazy" decoding="async" class="rc-img" src="' + esc(safeImgSrc(cover)) + '" alt="" /><span class="rc-eq"><i></i><i></i><i></i><i></i><i></i></span></div>';
     var art = cat==="music" ? "assets/abd9d1238099e.webp" :
               cat==="games" ? "assets/ac54f25236006.webp" :
               cat==="learn" ? "assets/aafab75af945c.jpg" :
@@ -8893,7 +8913,7 @@
       if(!Array.isArray(r.seaters)) r.seaters = [];
       if(!isFinite(Number(r.listeners)) || Number(r.listeners) < 0) r.listeners = 0;
       var faces = [r.host].concat(r.seaters.filter(Boolean)).slice(0,4).map(function(p){
-        if(p.name === ME && myPhoto) return '<span class="f"><img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" /></span>';
+        if(p.name === ME && myPhoto) return '<span class="f"><img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" /></span>';
         return '<span class="f" style="background:'+(p.color || "#7c3aed")+'">'+esc(String(p.name || "؟").charAt(0))+'</span>';
       }).join("");
       var btn = document.createElement("button");
@@ -8997,7 +9017,7 @@
     return '<div class="'+cls+'" data-seat="'+(isHost ? "host" : idx)+'">' +
       (isHost ? CROWN_SVG : "") +
       (typeof rsChairHTML === "function" ? rsChairHTML() : "") +
-      '<div class="ring"><div class="ava framed'+frameCls+'" style="background:linear-gradient(135deg,'+p.color+','+p.color+'cc)">' + (isMe && myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="صورة بروفايلي" />' : esc(p.name.charAt(0))) + '</div></div>' +
+      '<div class="ring"><div class="ava framed'+frameCls+'" style="background:linear-gradient(135deg,'+p.color+','+p.color+'cc)">' + (isMe && myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="صورة بروفايلي" />' : esc(p.name.charAt(0))) + '</div></div>' +
       (muted ? '<span class="muted-ic">'+MIC_OFF_SVG+'</span>' : "") +
       '<div class="sname">💫 '+esc(p.name)+' 💫' + royalBadgeForName(p.name) + '</div>' +
       '<div><span class="seat-hearts">' + fmt(heartsOf(p)) + ' <span class="sh-ic">❤️</span></span></div>' +
@@ -9088,7 +9108,7 @@
         selectedFrame !== "st_frame_top_girl" && selectedFrame !== "st_frame_walaa" &&
         selectedFrame !== "st_frame_agency")) return "";
     return '<span class="chat-ava framed ' + frameObj().cls + '" aria-hidden="true">' +
-      (myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</span>';
+      (myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</span>';
   }
 
   function enterRoom(room, asHost){
@@ -9755,7 +9775,7 @@
     if(row){ row.classList.remove("hidden"); row.style.visibility = "visible"; row.style.opacity = "1"; }
     var host = currentRoom.host;
     var hostAva = host && host.name === ME && myPhoto
-      ? '<span class="ab-ava"><img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" /></span>'
+      ? '<span class="ab-ava"><img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" /></span>'
       : '<span class="ab-ava" style="background:' + (host ? host.color : "#7c3aed") + '">' + esc(host ? host.name.charAt(0) : "ح") + '</span>';
     var agencyLabel = "";
     try{ agencyLabel = roomAgencyName(currentRoom); }catch(e){}
@@ -9785,7 +9805,7 @@
         extra = []; /* بلا وجوه مستمعين وهمية */
       }
       var faces = people.concat(extra.map(function(n){ return person(n, 10); })).slice(0, 6).map(function(p){
-        if(p.name === ME && myPhoto) return '<span class="lr-f"><img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" /></span>';
+        if(p.name === ME && myPhoto) return '<span class="lr-f"><img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" /></span>';
         return '<span class="lr-f" style="background:' + p.color + '">' + esc(p.name.charAt(0)) + '</span>';
       }).join("");
       var st = lampState(currentRoom);
@@ -10008,7 +10028,7 @@
     var podium = order.length ? '<div class="lamp-podium">' + order.map(function(c){
       var r = rankOf(c);
       var ava = c.name === ME && myPhoto
-        ? '<span class="pod-ava"><img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" /></span>'
+        ? '<span class="pod-ava"><img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" /></span>'
         : '<span class="pod-ava" style="background:' + avaColor(c.name) + '">' + esc(c.name.charAt(0)) + '</span>';
       return '<div class="lamp-pod p' + r + '"><div class="pod-rank">' + ["👑 TOP 1","TOP 2","TOP 3"][r - 1] + '</div>' + ava +
         '<div class="pod-name">' + esc(c.name) + (c.name === ME ? " (أنت)" : "") + '</div>' +
@@ -11144,7 +11164,7 @@
     var b = $("entryBanner"); if(!b || !currentRoom) return;
     var t = vipObj(), e = entryObj();
     b.className = "entry-banner " + e.cls;
-    b.innerHTML = '<span class="e-ic">' + e.icon + '</span><div class="e-ava ' + frameObj().cls + '">' + (myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</div><div class="e-txt"><b>' + esc(ME) + ' دخل الغرفة</b>' + royalBadgeHTML() + ' ' + vipBadgeHTML() + ' ' + idChipHTML(ME, myId) + '<span>' + e.name + (t ? ' · ' + t.name : '') + (isOwner() ? ' · أهلاً بالسوبر أدمن 👑' : ' · أهلاً وسهلاً 🌹') + '</span></div><span class="e-ic">🎆</span>';
+    b.innerHTML = '<span class="e-ic">' + e.icon + '</span><div class="e-ava ' + frameObj().cls + '">' + (myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</div><div class="e-txt"><b>' + esc(ME) + ' دخل الغرفة</b>' + royalBadgeHTML() + ' ' + vipBadgeHTML() + ' ' + idChipHTML(ME, myId) + '<span>' + e.name + (t ? ' · ' + t.name : '') + (isOwner() ? ' · أهلاً بالسوبر أدمن 👑' : ' · أهلاً وسهلاً 🌹') + '</span></div><span class="e-ic">🎆</span>';
     b.classList.remove("show"); void b.offsetWidth; b.classList.add("show");
     sysMsg("✨ دخل " + ME + " الغرفة — " + e.name + " (" + (t ? t.name : "") + ", ID: " + myId + ")");
     if(soundOn){ tone(523,0,.12,"sine",.1); tone(784,.1,.12,"sine",.1); tone(1046,.2,.2,"sine",.1); }
@@ -11300,7 +11320,7 @@
         var ownedF = !!ownedFrames[f.id];
         var sel = selectedFrame === f.id;
         var item = document.createElement("div"); item.className = "frame-item" + (sel ? " sel" : "");
-        item.innerHTML = '<div class="frame-preview ' + f.cls + '">' + ((f.id === "st_frame_vip5" || f.id === "st_frame_welcome_lion" || f.id === "st_frame_queen" || f.id === "st_frame_top1" || f.id === "st_frame_top_girl" || f.id === "st_frame_walaa" || f.id === "st_frame_agency") && myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="صورة بروفايلي" />' : 'م') + '</div><div class="fname">' + f.name + '</div><div class="fdesc">' + f.desc + (f.agencyFrame && locked ? '<br>' + agencyFrameLockedText() : f.walaa && locked ? '<br>' + walaaLockedText() : (f.top1 || f.topGirl) && locked ? '<br>' + topFrameLockedText(f.id) : locked ? '<br>🔒 بدو VIP' + f.needVip : '') + '</div>';
+        item.innerHTML = '<div class="frame-preview ' + f.cls + '">' + ((f.id === "st_frame_vip5" || f.id === "st_frame_welcome_lion" || f.id === "st_frame_queen" || f.id === "st_frame_top1" || f.id === "st_frame_top_girl" || f.id === "st_frame_walaa" || f.id === "st_frame_agency") && myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="صورة بروفايلي" />' : 'م') + '</div><div class="fname">' + f.name + '</div><div class="fdesc">' + f.desc + (f.agencyFrame && locked ? '<br>' + agencyFrameLockedText() : f.walaa && locked ? '<br>' + walaaLockedText() : (f.top1 || f.topGirl) && locked ? '<br>' + topFrameLockedText(f.id) : locked ? '<br>🔒 بدو VIP' + f.needVip : '') + '</div>';
         var bb = document.createElement("button"); bb.className = "buy-btn";
         bb.textContent = sel ? "مُختار حالياً ✓" : f.agencyFrame ? (locked ? "🔒 فقط لأصحاب وكالات المضيفين" : "🏢 تفعيل مجاني") : f.walaa ? (locked ? "🔒 خاص بمستخدم واحد فقط" : "🦊 تفعيل مجاني") : f.top1 ? (locked ? "🔒 فقط للمركز الأول" : "🏆 تفعيل مجاني") : f.topGirl ? (locked ? "🔒 فقط لملكة الشحن" : "👑 تفعيل مجاني") : locked ? "🔒 مقفل — VIP" + f.needVip : ownedF ? "استخدم هالإطار" : f.id === "st_frame_welcome_lion" ? "🎁 هدية عند أول دخول" : f.price === 0 ? "تفعيل مجاني" : "شراء " + fmt(f.price) + " عملة";
         bb.disabled = sel;
@@ -11458,7 +11478,7 @@
       var curId = getUserId(name);
       var p = person(name, isMeRow ? 8 : (FRIENDS.filter(function(f){ return f.name===name; })[0] || {}).lvl || 10);
       var row = document.createElement("div"); row.className = "admin-row";
-      row.innerHTML = '<div class="conv-ava" style="background:' + p.color + ';width:40px;height:40px;font-size:16px">' + (isMeRow && myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(name.charAt(0))) + '</div><div class="ar-who">' + esc(name) + (isMeRow ? ' (حسابك)' : '') + '<small>الآيدي الحالي: ' + curId + '</small></div>';
+      row.innerHTML = '<div class="conv-ava" style="background:' + p.color + ';width:40px;height:40px;font-size:16px">' + (isMeRow && myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(name.charAt(0))) + '</div><div class="ar-who">' + esc(name) + (isMeRow ? ' (حسابك)' : '') + '<small>الآيدي الحالي: ' + curId + '</small></div>';
       var input = document.createElement("input");
       input.type = "number"; input.value = curId; input.min = 1; input.style.cssText = "width:96px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:8px;font-weight:800;text-align:center;color:var(--ink)";
       input.setAttribute("aria-label", "آيدي جديد لـ " + name);
@@ -11622,7 +11642,7 @@
         d.setAttribute("aria-label", "المركز " + (i + 1) + ": " + r.name + " — " + (r.valLabel || "نطاق تقريبي"));
         d.innerHTML = '<span class="rank50-num">' + (i + 1) + '</span>' +
           '<span class="conv-ava rank50-ava" style="background:' + avaColor(r.name) + '">' +
-            (r.me && myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(r.name.charAt(0))) + '</span>' +
+            (r.me && myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(r.name.charAt(0))) + '</span>' +
           '<span style="flex:1;min-width:0"><span class="rank50-name" style="display:block">' + esc(r.name) + (r.me ? ' (أنت)' : '') + '</span>' +
           '<span class="rank50-sub" style="display:block">' + cupTier(r.pts).name + ' · المركز ' + (i + 1) + '</span></span>' +
           '<span class="rank50-pts">' + esc(r.valLabel || fmt(r.pts)) + '<small>نقطة كأس</small></span>';
@@ -11674,7 +11694,7 @@
         d.type = "button";
         d.className = "cp-pair-row" + (i === 0 ? " top1" : "") + (c.me ? " me-pair" : "");
         d.setAttribute("aria-label", "ارتباط " + c.a + " و" + c.b + " — المركز " + (i + 1) + " من 50");
-        var aAva = (c.me && myPhoto) ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(c.a.charAt(0));
+        var aAva = (c.me && myPhoto) ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(c.a.charAt(0));
         d.innerHTML =
           '<span class="cpr-rank">' + (i === 0 ? "👑" : (i + 1)) + '</span>' +
           '<span class="cpr-avas"><span class="cpr-ava" style="background:' + avaColor(c.a) + '">' + aAva + '</span>' +
@@ -11716,7 +11736,7 @@
     var partner = person(cpPartner, (FRIENDS.filter(function(f){ return f.name === cpPartner; })[0] || {}).lvl || 20);
     card.innerHTML =
       '<div style="font-weight:900;font-size:16.5px;position:relative;z-index:1">💑 ارتباط CP — ' + l.ring + ' ' + l.name + '</div>' +
-      '<div class="cp-pair"><div style="text-align:center"><div class="cp-ava">' + (myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</div><div style="font-size:12px;font-weight:800;margin-top:5px">' + esc(ME) + ' · ID: ' + myId + '</div></div><span class="cp-heart">💞</span><div style="text-align:center"><div class="cp-ava" style="background:' + partner.color + '">' + esc(cpPartner.charAt(0)) + '</div><div style="font-size:12px;font-weight:800;margin-top:5px">' + esc(cpPartner) + ' · ID: ' + getUserId(cpPartner) + '</div></div></div>' +
+      '<div class="cp-pair"><div style="text-align:center"><div class="cp-ava">' + (myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</div><div style="font-size:12px;font-weight:800;margin-top:5px">' + esc(ME) + ' · ID: ' + myId + '</div></div><span class="cp-heart">💞</span><div style="text-align:center"><div class="cp-ava" style="background:' + partner.color + '">' + esc(cpPartner.charAt(0)) + '</div><div style="font-size:12px;font-weight:800;margin-top:5px">' + esc(cpPartner) + ' · ID: ' + getUserId(cpPartner) + '</div></div></div>' +
       '<div style="position:relative;z-index:1;font-size:13px;line-height:1.8">نقاط القرب: <b>' + fmt(cpPoints) + '</b> · مستوى CP: <b>Lv.' + l.lvl + '</b> · أيام الارتباط: <b>' + cpDays + '</b>' + (l.lvl < 5 ? ' · بعد ' + fmt(l.next - cpPoints) + ' نقطة للمستوى الجاي' : ' · أعلى مستوى أسطوري!') + '</div>' +
       '<div class="lvl-bar" style="background:rgba(255,255,255,.3);margin-top:7px;position:relative;z-index:1"><i style="width:' + pct + '%;background:#fff"></i></div>' +
       '<p style="font-size:12px;opacity:.92;line-height:1.7;position:relative;z-index:1;margin:9px 0 0">بتزيد نقاط القرب بس تبعت هدية لشريكك الـCP، وبتظهر شارة الـCP جنب اسمك بالغرف والدردشة.</p>' +
@@ -11983,7 +12003,7 @@
     var mk = function(p, val){
       if(!p) return;
       var b = document.createElement("button"); b.className = "recip" + (giftTarget === val ? " on" : "");
-      b.innerHTML = '<span class="r-ava" style="background:' + p.color + '">' + (p.name === ME && myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(p.name.charAt(0))) + '</span><span class="r-name">' + esc(p.name) + '</span>';
+      b.innerHTML = '<span class="r-ava" style="background:' + p.color + '">' + (p.name === ME && myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(p.name.charAt(0))) + '</span><span class="r-name">' + esc(p.name) + '</span>';
       b.addEventListener("click", function(){ giftTarget = val; renderTargets(); renderRecipRow(); updateGiftTotal(); });
       row.appendChild(b);
     };
@@ -12031,7 +12051,7 @@
         ? ' <span class="tag">' + esc(myProfileData.flag) + ' ' + esc(myProfileData.country) + '</span>' : '';
     var body = $("userProfileBody"); if(!body) return;
     body.innerHTML =
-      '<div style="text-align:center"><div class="profile-pop-ava framed' + (isMe ? " " + frameObj().cls : "") + '" style="background:linear-gradient(135deg,' + p.color + ',' + p.color + 'cc)">' + ((isMe && myPhoto) ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="صورة بروفايلي" />' : knownUserPhotos[name] ? '<img src="' + esc(safeImgSrc(knownUserPhotos[name])) + '" alt="صورة ' + esc(name) + '" />' : esc(name.charAt(0))) + '</div>' +
+      '<div style="text-align:center"><div class="profile-pop-ava framed' + (isMe ? " " + frameObj().cls : "") + '" style="background:linear-gradient(135deg,' + p.color + ',' + p.color + 'cc)">' + ((isMe && myPhoto) ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="صورة بروفايلي" />' : knownUserPhotos[name] ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(knownUserPhotos[name])) + '" alt="صورة ' + esc(name) + '" />' : esc(name.charAt(0))) + '</div>' +
       '<div style="font-size:19px;font-weight:900">' + esc(name) + (isMe ? adminBadgeHTML() + vipBadgeHTML() + cpBadgeHTML() : (name === OWNER_NAME ? ownerBadgeHTML() : royalBadgeForName(name)) + (typeof vipBadgeFor === "function" ? vipBadgeFor(name) : "")) + '</div>' +
       '<div style="margin-top:5px">' + idChipHTML(name, getUserId(name)) + ' <span class="lvl" data-main-lvl="'+getUserId(name)+'">Lv.' + lvl + '</span>' + countryChip + (agencyName ? ' <span class="tag">🏢 ' + esc(agencyName) + '</span>' : '') + '</div>' +
       '<p class="profile-bio">' + esc(bio) + '</p>' +
@@ -12545,7 +12565,7 @@
     var d = document.createElement("div"); d.className = "conv-item";
     d.style.flexWrap = "wrap"; d.style.color = "#ffffff";
     d.innerHTML = '<div class="conv-ava" style="background:' + p.color + '">' +
-      (img ? '<img src="' + esc(safeImgSrc(img)) + '" alt="صورة ' + esc(name) + '" />' : esc(name.charAt(0))) + '</div>' +
+      (img ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(img)) + '" alt="صورة ' + esc(name) + '" />' : esc(name.charAt(0))) + '</div>' +
       '<div class="ci-body"><div class="ci-name">' + esc(name) + (isMe ? " (أنت)" : "") + royalBadgeForName(name) + ' ' + idChipHTML(name, id) + '</div>' +
       '<div class="ci-last" style="color:#c9bdf5;white-space:normal">حساب · ID: ' + esc(displayIdFor(name, id)) + ' · <span class="lvl" data-main-lvl="' + id + '">Lv.1</span></div></div>';
     var acts = document.createElement("div");
@@ -12618,7 +12638,7 @@
     var d = document.createElement("div"); d.className = "conv-item";
     d.style.flexWrap = "wrap"; d.style.color = "#ffffff";
     d.innerHTML = '<div class="conv-ava" style="background:' + avaColor(r.name) + '">' +
-      (r.cover && validCoverUrl(r.cover) ? '<img src="' + esc(safeImgSrc(r.cover)) + '" alt="صورة غرفة ' + esc(r.name) + '" />' : "🎙️") + '</div>' +
+      (r.cover && validCoverUrl(r.cover) ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(r.cover)) + '" alt="صورة غرفة ' + esc(r.name) + '" />' : "🎙️") + '</div>' +
       '<div class="ci-body"><div class="ci-name">' + esc(r.name) + '</div>' +
       '<div class="ci-last" style="color:#c9bdf5;white-space:normal">غرفة · Room ID: ' + rid + ' · المضيف: ' + esc(r.host ? r.host.name : "—") +
       (r.host ? " (ID: " + getUserId(r.host.name) + ")" : "") +
@@ -12775,7 +12795,7 @@
     var unit = rankMode === "rooms" ? "نقطة كأس" : rankMode === "stars" ? "نقطة" : "عملة دعم";
     function rankVal(r){ return r.valLabel ? esc(r.valLabel) : fmt(r.val); }
     function luxeAva(r){
-      if(r.name === ME && myPhoto) return '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />';
+      if(r.name === ME && myPhoto) return '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />';
       return esc(r.name.charAt(0));
     }
     function luxeGo(r){
@@ -13532,7 +13552,7 @@
     var initial = ME.charAt(0) || "؟";
     ["topAvatar", "profileAva", "photoPickAva"].forEach(function(id){
       var el = $(id); if(!el) return;
-      el.innerHTML = myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="صورة بروفايلي" />' : esc(initial);
+      el.innerHTML = myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="صورة بروفايلي" />' : esc(initial);
     });
     if($("topName")) $("topName").textContent = ME;
     if($("profileNameTxt")) $("profileNameTxt").textContent = ME;
@@ -13687,7 +13707,7 @@
     d.innerHTML = (mine ? myChatAvaHTML() : "") + '<span class="who">' + esc(name) + '</span>' +
       (mine ? adminBadgeHTML() + vipBadgeHTML() : "") +
       (caption ? " " + esc(caption) : "") +
-      '<img class="chat-img" alt="صورة مرسلة في الدردشة" src="' + esc(safeImgSrc(dataUrl)) + '" />';
+      '<img loading="lazy" decoding="async" class="chat-img" alt="صورة مرسلة في الدردشة" src="' + esc(safeImgSrc(dataUrl)) + '" />';
     var img = d.querySelector(".chat-img");
     img.addEventListener("click", function(){ openLightbox(dataUrl); });
     c.appendChild(d);
@@ -13956,7 +13976,7 @@
   function refreshCoverUI(){
     var prev = $("roomCoverPrev"); if(!prev) return;
     if(currentRoom && currentRoom.cover){
-      prev.innerHTML = '<img src="' + esc(safeImgSrc(currentRoom.cover)) + '" alt="الصورة الخارجية للغرفة" />';
+      prev.innerHTML = '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(currentRoom.cover)) + '" alt="الصورة الخارجية للغرفة" />';
       $("roomCoverRemove").classList.remove("hidden");
     } else {
       prev.innerHTML = "<span>🖼️ لسا ما في صورة خارجية — اضغط هون لاختيار صورة من جهازك، أو اختر صورة جاهزة تحت. بتظهر على بطاقة الغرفة باللوبي وبانرها جوا الغرفة</span>";
@@ -13966,7 +13986,7 @@
   function refreshNewCoverUI(){
     var prev = $("newRoomCoverPrev"); if(!prev) return;
     if(pendingRoomCover){
-      prev.innerHTML = '<img src="' + esc(safeImgSrc(pendingRoomCover)) + '" alt="صورة الغرفة الجديدة" />';
+      prev.innerHTML = '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(pendingRoomCover)) + '" alt="صورة الغرفة الجديدة" />';
       $("newRoomCoverRemove").classList.remove("hidden");
     } else {
       prev.innerHTML = "<span>🖼️ اضغط هون لاختيار صورة من جهازك، أو اختر صورة جاهزة تحت — بتظهر على بطاقة غرفتك باللوبي وبانرها جوا الغرفة</span>";
@@ -14268,7 +14288,7 @@
       '<div class="console">' +
         '<aside class="console-side">' +
           '<div class="console-brand"><img loading="lazy" decoding="async" src="assets/aa521672b8e61.png" alt="" /><div><b>حلا شات</b><small>لوحة التحكم · نظام الإدارة</small></div></div>' +
-          '<div class="console-admin"><div class="ca-ava">' + (myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</div>' +
+          '<div class="console-admin"><div class="ca-ava">' + (myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</div>' +
             '<div><b>محمد</b><small>🛡️ سوبر أدمن · ID: 1 · 👑 VIP5</small></div></div>' +
           '<nav class="console-nav" aria-label="أقسام لوحة التحكم">' + ADMIN_TABS.map(function(t){
             return '<button class="' + (adminTab === t[0] ? "on" : "") + '" data-act="tab" data-tab="' + t[0] + '">' + t[1] + "</button>";
@@ -14328,7 +14348,7 @@
       }).join("");
       return '<tr class="portal-row" data-name="' + esc(u.name) + '">' +
         '<td><div class="ut-user"><div class="conv-ava" style="background:' + avaColor(u.name) + ';width:44px;height:44px;font-size:17px;flex:0 0 auto">' +
-          (isMe && myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(u.name.charAt(0))) + "</div>" +
+          (isMe && myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(u.name.charAt(0))) + "</div>" +
           '<div><div class="pr-name">' + esc(u.name) + royalBadgeForName(u.name) + (isMe ? ' <span class="status-chip warn">أنت · سوبر أدمن 🛡️</span>' : "") +
             (isMe ? vipBadgeHTML() : vipBadgeFor(u.name)) +
             (rec.banned ? ' <span class="status-chip bad">محظور 🚫 ' + esc(banRemainingText(rec)) + "</span>" : "") +
@@ -14383,7 +14403,7 @@
       '<p class="hint">تحكم بكل غرف التطبيق: إغلاق، هدايا، رواج، مستمعين، كأس، صورة خارجية وحذف.</p>' +
       rooms.map(function(r){
         return '<div class="portal-row" data-room="' + r.id + '">' +
-          (r.cover ? '<img src="' + esc(safeImgSrc(r.cover)) + '" alt="" style="width:56px;height:44px;object-fit:cover;border-radius:12px;flex:0 0 auto" />'
+          (r.cover ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(r.cover)) + '" alt="" style="width:56px;height:44px;object-fit:cover;border-radius:12px;flex:0 0 auto" />'
                    : '<div style="width:56px;height:44px;border-radius:12px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:22px;background:linear-gradient(135deg,#7c3aed,#ec4899)">🎙️</div>') +
           '<div class="pr-main"><div class="pr-name">' + esc(r.name) +
             (r.closed ? ' <span class="status-chip bad">مغلقة 🔒</span>' : ' <span class="status-chip">مفتوحة</span>') +
@@ -14598,7 +14618,7 @@
           var rec = ua(m);
           return '<div class="portal-row" data-member="' + esc(m) + '">' +
             '<div class="conv-ava" style="background:' + avaColor(m) + ';width:42px;height:42px;font-size:16px;flex:0 0 auto">' +
-              (m === ME && myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(m.charAt(0))) + "</div>" +
+              (m === ME && myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(m.charAt(0))) + "</div>" +
             '<div class="pr-main"><div class="pr-name">' + esc(m) + (m === ag.owner ? ' <span class="status-chip warn">الصاحب 👑</span>' : "") +
               (m === ME ? vipBadgeHTML() : vipBadgeFor(m)) +
               (rec.banned ? ' <span class="status-chip bad">محظور 🚫</span>' : "") + "</div>" +
@@ -15284,7 +15304,7 @@
         (st.rank === 1 ? '<span class="pod-crown" aria-hidden="true">👑</span>' : '<span class="pod-crown" aria-hidden="true" style="opacity:0">👑</span>') +
         '<span class="pod-trophy">' + trophySVG(st.c1, st.c2) +
           '<span class="pod-ava" style="background:linear-gradient(135deg,' + avaColor(r.name) + ',' + avaColor(r.name) + 'cc)">' +
-            (r.me && myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(r.name.charAt(0))) + '</span></span>' +
+            (r.me && myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(r.name.charAt(0))) + '</span></span>' +
         '<span class="pod-top">TOP' + st.rank + '</span>' +
         '<span class="pod-name">' + esc(r.name) + (r.me ? " (أنت)" : "") + '</span>' +
         '<span class="pod-pts">🏆 ' + esc(r.valLabel || fmt(r.pts)) + ' نقطة</span>' +
@@ -15340,7 +15360,7 @@
   }
   function renderMeProfile(){
     var ava = $("meHeroAva");
-    if(ava) ava.innerHTML = myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="صورة بروفايلي" />' : esc(ME.charAt(0));
+    if(ava) ava.innerHTML = myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="صورة بروفايلي" />' : esc(ME.charAt(0));
     if($("meHeroName")) $("meHeroName").textContent = ME;
     if($("meHeroVip")) $("meHeroVip").innerHTML = vipBadgeHTML() + storeChipHTML("medal") + storeChipHTML("title");
     if($("meHeroFlag")) $("meHeroFlag").textContent = myProfileData.flag + " " + myProfileData.country;
@@ -15576,7 +15596,7 @@
   /* ----- Edit profile ----- */
   function renderEditProfile(){
     var ea = $("editAvaImg");
-    if(ea) ea.innerHTML = myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="صورتي الرمزية" />' : esc(ME.charAt(0));
+    if(ea) ea.innerHTML = myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="صورتي الرمزية" />' : esc(ME.charAt(0));
     var nick = $("editNick"); if(nick && document.activeElement !== nick) nick.value = ME;
     if($("editGender")) $("editGender").value = myProfileData.gender;
     var birth = $("editBirth");
@@ -15591,7 +15611,7 @@
     grid.innerHTML = "";
     albumPhotos.forEach(function(src, i){
       var d = document.createElement("div"); d.className = "album-pic";
-      d.innerHTML = '<img src="' + esc(safeImgSrc(src)) + '" alt="صورة من ألبومي" />';
+      d.innerHTML = '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(src)) + '" alt="صورة من ألبومي" />';
       var del = document.createElement("button"); del.type = "button"; del.className = "album-del";
       del.textContent = "✕"; del.setAttribute("aria-label", "حذف هالصورة من الألبوم");
       del.addEventListener("click", function(){
@@ -15683,7 +15703,7 @@
       '<div class="ea-road"></div><div class="ea-trail"></div>' +
       '<div class="ea-vehicle" aria-hidden="true">' + icon + "</div>" + sparks +
       '<div class="ea-plate">' +
-        '<div class="ea-ava ' + frameObj().cls + '">' + (myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + "</div>" +
+        '<div class="ea-ava ' + frameObj().cls + '">' + (myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + "</div>" +
         '<div class="ea-name">' + esc(ME) + adminBadgeHTML() + vipBadgeHTML() + "</div>" +
         '<div class="ea-sub">' + icon + " " + esc(entryName) + " · ID: " + myId + " · دخل الغرفة 🎙️</div>" +
       "</div>" +
@@ -15800,25 +15820,25 @@
     var vars = 'style="--c1:' + prod.c1 + ";--c2:" + prod.c2 + '"';
     if(prod && prod.id === "st_frame_vip5"){
       return '<div class="vip5-prev' + (big ? " big" : "") + '">' +
-        '<span class="vip5-prev-ava">' + (myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : '<span class="vip5-prev-letter">' + esc(ME.charAt(0)) + '</span>') + '</span>' +
+        '<span class="vip5-prev-ava">' + (myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : '<span class="vip5-prev-letter">' + esc(ME.charAt(0)) + '</span>') + '</span>' +
         '<img loading="lazy" decoding="async" class="vip5-frame-img" src="assets/a4fa8266e68cf.png" alt="" aria-hidden="true" ' +
         'onerror="this.onerror=null;this.src=\'https://muhammad-hala.github.io/hala-chat-live/vip5-frame.png\';" /></div>';
     }
     if(prod && prod.id === "st_frame_welcome_lion"){
       return '<div class="lion-prev' + (big ? " big" : "") + '">' +
-        '<span class="lion-prev-ava">' + (myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</span>' +
+        '<span class="lion-prev-ava">' + (myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</span>' +
         '<img loading="lazy" decoding="async" class="lion-frame-img" src="assets/a8b2435bae83b.png" alt="" aria-hidden="true" ' +
         'onerror="this.onerror=null;this.src=\'https://muhammad-hala.github.io/hala-chat-live/welcome-lion-frame.png\';" /></div>';
     }
     if(prod && prod.id === "st_frame_queen"){
       return '<div class="queen-prev' + (big ? " big" : "") + '">' +
-        '<span class="queen-prev-ava">' + (myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</span>' +
+        '<span class="queen-prev-ava">' + (myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</span>' +
         '<img loading="lazy" decoding="async" class="queen-frame-img" src="assets/af9764387de0d.png" alt="" aria-hidden="true" ' +
         'onerror="this.onerror=null;this.src=\'https://muhammad-hala.github.io/hala-chat-live/queen-frame.png\';" /></div>';
     }
     if(prod && prod.id === "st_frame_top1"){
       return '<div class="top1-prev' + (big ? " big" : "") + '">' +
-        '<span class="top1-prev-ava">' + (myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</span>' +
+        '<span class="top1-prev-ava">' + (myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</span>' +
         '<img loading="lazy" decoding="async" class="top1-frame-img" src="assets/a4f78220db9c1.webp" alt="" aria-hidden="true" ' +
         'onerror="this.onerror=null;this.src=\'https://muhammad-hala.github.io/hala-chat-live/top1-frame.webp\';" /></div>';
     }
@@ -15826,7 +15846,7 @@
       return '<div class="topgirl-prev' + (big ? " big" : "") + '">' +
         '<img loading="lazy" decoding="async" class="topgirl-frame-img" src="assets/abd92d8043c8b.webp" alt="" aria-hidden="true" ' +
         'onerror="this.onerror=null;this.src=\'https://muhammad-hala.github.io/hala-chat-live/top-girl-frame.webp\';" />' +
-        '<span class="topgirl-prev-ava">' + (myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</span>' +
+        '<span class="topgirl-prev-ava">' + (myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</span>' +
         '<span class="topgirl-butterfly" aria-hidden="true">🦋</span>' +
         '<span class="topgirl-butterfly b2" aria-hidden="true">🦋</span>' +
         '<span class="topgirl-banner">' + esc(ME) + ' · ID: ' + myId + '</span></div>';
@@ -15835,17 +15855,17 @@
       return '<div class="walaa-prev' + (big ? " big" : "") + '">' +
         '<img loading="lazy" decoding="async" class="walaa-frame-img" src="assets/a5549eff884b3.png" alt="" aria-hidden="true" ' +
         'onerror="this.onerror=null;this.src=\'https://muhammad-hala.github.io/hala-chat-live/walaa-frame.png\';" />' +
-        '<span class="walaa-prev-ava">' + (myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</span></div>';
+        '<span class="walaa-prev-ava">' + (myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</span></div>';
     }
     if(prod && prod.id === "st_frame_agency"){
       return '<div class="agency-prev' + (big ? " big" : "") + '">' +
-        '<span class="agency-prev-ava">' + (myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</span>' +
+        '<span class="agency-prev-ava">' + (myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</span>' +
         '<img loading="lazy" decoding="async" class="agency-frame-img" src="assets/a6a14196a60e7.webp" alt="" aria-hidden="true" ' +
         'onerror="this.onerror=null;this.src=\'https://muhammad-hala.github.io/hala-chat-live/agency-frame.webp\';" /></div>';
     }
     if(cat === "frame" || cat === "profileframe"){
       return '<div class="sp-frame" ' + vars + '><span class="sp-orn" aria-hidden="true">' + prod.icon + '</span>' +
-        '<span class="sp-ava">' + (myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + "</span></div>";
+        '<span class="sp-ava">' + (myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + "</span></div>";
     }
     if(cat === "bubble"){
       return '<div class="sp-bubble" style="background:linear-gradient(120deg,' + prod.c1 + "," + prod.c2 + ')">أهلاً بالكل 🌹 نورتوا الغرفة</div>';
@@ -16332,7 +16352,7 @@
         '<h3>أهلاً فيك بحلا شات، ' + esc(ME) + ' 🦁</h3>' +
         '<p>هديتك وصلت: <b>إطار الأسد الترحيبي</b> الأزرق المتحرك صار ملكك مجاناً وبشكل دائم — حلقة نور ولمعات وتوهج حول صورتك بالبروفايل وعالمايك وبالشات.</p>' +
         '<div class="welcome-gift-stage"><div class="lion-prev big">' +
-          '<span class="lion-prev-ava">' + (myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="صورة بروفايلي" />' : esc(ME.charAt(0))) + '</span>' +
+          '<span class="lion-prev-ava">' + (myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="صورة بروفايلي" />' : esc(ME.charAt(0))) + '</span>' +
           '<img loading="lazy" decoding="async" class="lion-frame-img" src="assets/a8b2435bae83b.png" alt="إطار الأسد الترحيبي" ' +
           'onerror="this.onerror=null;this.src=\'https://muhammad-hala.github.io/hala-chat-live/welcome-lion-frame.png\';" />' +
         '</div></div>' +
@@ -16438,7 +16458,7 @@
     ov.style.setProperty("--lux-c1", prod.c1);
     ov.style.setProperty("--lux-c2", prod.c2);
     if($("luxVehicle")) $("luxVehicle").textContent = prod.icon;
-    if($("luxAva")) $("luxAva").innerHTML = myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0));
+    if($("luxAva")) $("luxAva").innerHTML = myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0));
     if($("luxName")) $("luxName").innerHTML = esc(ME) + adminBadgeHTML() + vipBadgeHTML();
     if($("luxSub")) $("luxSub").textContent = prod.icon + " " + prod.name + " · ID: " + myId + " · دخل الغرفة 🎙️";
     var sparks = $("luxSparks");
@@ -16602,7 +16622,7 @@
       var pct = next ? Math.min(100, Math.round(cpWeekPoints / next.need * 100)) : 100;
       mine.innerHTML =
         '<div class="cp-mine">' +
-        '<div class="cm-pair"><div class="cm-ava">' + (myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</div>' +
+        '<div class="cm-pair"><div class="cm-ava">' + (myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</div>' +
         '<span class="cm-heart" aria-hidden="true">💞</span>' +
         '<div class="cm-ava" style="background:' + avaColor(cpPartner) + '">' + esc(cpPartner.charAt(0)) + '</div></div>' +
         '<div class="cm-names">' + esc(ME) + ' 💞 ' + esc(cpPartner) + '</div>' +
@@ -16706,7 +16726,7 @@
     _applyMyIdentityOrig();
     renderMeProfile(); renderPodium(); renderFavRooms();
     var ea = $("editAvaImg");
-    if(ea) ea.innerHTML = myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="صورتي الرمزية" />' : esc(ME.charAt(0));
+    if(ea) ea.innerHTML = myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="صورتي الرمزية" />' : esc(ME.charAt(0));
     var nick = $("editNick"); if(nick && document.activeElement !== nick) nick.value = ME;
     syncFrameEls();
   };
@@ -20217,7 +20237,7 @@
   function vxToday(){ var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
   function vxMonth(){ var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1); }
   function vxAva(name){
-    if(name === ME && myPhoto) return '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />';
+    if(name === ME && myPhoto) return '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />';
     return esc(name.charAt(0));
   }
   function vxCoinsAdd(n, msg){
@@ -21129,7 +21149,7 @@
   function rsAvaHTML(name, size){
     var g = rsGenderOf(name);
     var inner = (name === ME && myPhoto)
-      ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />'
+      ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />'
       : esc((name || "؟").charAt(0));
     return '<span class="rs-ava" style="background:' + avaColor(name || "ح") +
       (size ? ';width:' + size + 'px;height:' + size + 'px' : '') + '">' + inner +
@@ -21375,7 +21395,7 @@
          ' style="background:linear-gradient(135deg,#7c3aed,#db2777)"');
       hero.innerHTML =
         '<div class="rs-info-photo"' + photoStyle + '>' +
-          (room.cover ? '<img src="' + esc(safeImgSrc(room.cover)) + '" alt="صورة الغرفة" />' :
+          (room.cover ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(room.cover)) + '" alt="صورة الغرفة" />' :
            bg && bg.kind === "ready" ? rsBg(bg.id).emoji : "🎙️") + '</div>' +
         '<div class="rs-info-main"><div class="rs-info-name">' + esc(room.name) + '</div>' +
         '<div style="margin:7px 0 2px"><span class="rs-idline">ID: ' + esc(String(room.roomId || room.id)) +
@@ -21425,7 +21445,7 @@
         '<small>بتظهر ببطاقة الغرفة باللوبي وبمعلومات الغرفة</small></span>');
       var thumb = rsEl("span", "rs-ava");
       thumb.style.background = "linear-gradient(135deg,#7c3aed,#db2777)";
-      thumb.innerHTML = room.cover ? '<img src="' + esc(safeImgSrc(room.cover)) + '" alt="" />' : "🎙️";
+      thumb.innerHTML = room.cover ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(room.cover)) + '" alt="" />' : "🎙️";
       photoRow.appendChild(thumb);
       var photoLabel = rsEl("label", "rs-remove", "تغيير صورة الغرفة");
       photoLabel.setAttribute("for", "rsRoomPhotoInput");
@@ -23353,7 +23373,7 @@
     micBtnEl.title = micBtnEl.getAttribute("aria-label");
     var ava = $("navMiniAva");
     ava.innerHTML = currentRoom.cover
-      ? '<img src="' + esc(safeImgSrc(currentRoom.cover)) + '" alt="" />' : "🎙️";
+      ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(currentRoom.cover)) + '" alt="" />' : "🎙️";
   }
   setInterval(function(){ if(navBrowsing && currentRoom) navUpdateMini(); }, 2000);
 
@@ -25357,7 +25377,7 @@
   }
   function e3dPlateHTML(sub){
     return '<div class="e3d-plate">' +
-      '<div class="e3d-ava ' + frameObj().cls + '">' + (myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</div>' +
+      '<div class="e3d-ava ' + frameObj().cls + '">' + (myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</div>' +
       '<div class="e3d-name">' + esc(ME) + adminBadgeHTML() + vipBadgeHTML() + '</div>' +
       '<div class="e3d-sub">' + sub + '</div>' +
       '<div class="e3d-progress"><i></i></div></div>';
@@ -25826,7 +25846,7 @@
     if(prod && prod.kind === "frame3d"){
       return '<div class="sp-frame frame-st_frame_3d_crown" style="--c1:' + prod.c1 + ';--c2:' + prod.c2 + '">' +
         '<span class="hs-3d-badge">3D 👑</span>' +
-        '<span class="sp-ava">' + (myPhoto ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</span></div>';
+        '<span class="sp-ava">' + (myPhoto ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />' : esc(ME.charAt(0))) + '</span></div>';
     }
     return _storePreviewOrig3d(cat, prod, big);
   };
@@ -26924,8 +26944,8 @@
     row.innerHTML =
       '<div class="conv-ava" style="background:' + avaColor(person.name) + '">' +
         (person.name === ME && myPhoto
-          ? '<img src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />'
-          : photo ? '<img src="' + esc(safeImgSrc(photo)) + '" alt="" />'
+          ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(myPhoto)) + '" alt="" />'
+          : photo ? '<img loading="lazy" decoding="async" src="' + esc(safeImgSrc(photo)) + '" alt="" />'
           : esc(person.name.charAt(0))) + '</div>' +
       '<div class="sr-main"><div class="sr-name">' + esc(person.name) +
         royalBadgeForName(person.name) + '</div>' +
@@ -27808,7 +27828,7 @@
       d.setAttribute("aria-label", "بانر حلا شات");
       d.innerHTML =
         '<button type="button" class="s2-banner-main" id="s2BannerMain" aria-label="' + s2Esc(sl.title) + '">' +
-        (sl.img ? '<img src="' + s2Esc(sl.img) + '" alt="" />' : "") +
+        (sl.img ? '<img loading="lazy" decoding="async" src="' + s2Esc(sl.img) + '" alt="" />' : "") +
         '<span class="s2-shade"></span><span class="s2-banner-txt">' +
         (sl.live ? '<span class="s2-live">● LIVE مباشر</span>' : "") +
         '<b>' + s2Esc(sl.title) + '</b><small>' + s2Esc(sl.sub) + '</small>' +
@@ -29036,7 +29056,7 @@
     }
     function avatarHTML(name){
       if(name === ME && myPhoto && safeImgSrc(myPhoto))
-        return '<span class="s3-ava" style="background:' + avaColor(name) + '"><img src="' + s3Esc(safeImgSrc(myPhoto)) + '" alt="" /></span>';
+        return '<span class="s3-ava" style="background:' + avaColor(name) + '"><img loading="lazy" decoding="async" src="' + s3Esc(safeImgSrc(myPhoto)) + '" alt="" /></span>';
       return '<span class="s3-ava" style="background:' + avaColor(name || "?") + '">' + s3Esc((name || "?").charAt(0)) + '</span>';
     }
     function mediaHTML(p, context){
@@ -29108,7 +29128,7 @@
       if(!draftMedia) return "";
       var preview = "";
       if(draftMedia.kind === "image" && safeImgSrc(draftMedia.src))
-        preview = '<div class="s3-media" style="margin:8px 0;border-radius:16px;overflow:hidden"><img src="' + s3Esc(safeImgSrc(draftMedia.src)) + '" alt="" /></div>';
+        preview = '<div class="s3-media" style="margin:8px 0;border-radius:16px;overflow:hidden"><img loading="lazy" decoding="async" src="' + s3Esc(safeImgSrc(draftMedia.src)) + '" alt="" /></div>';
       else if(draftMedia.kind === "video" && safeVideoSrc(draftMedia.src))
         preview = '<div class="s3-media" style="margin:8px 0;border-radius:16px;overflow:hidden"><video src="' + s3Esc(safeVideoSrc(draftMedia.src)) + '" controls playsinline preload="metadata" muted></video></div>';
       return preview + '<div class="s3-row"><span style="font-size:13px;font-weight:900;color:var(--green)">✓ ' +
@@ -29269,7 +29289,7 @@
     function adPreviewHTML(ad){
       if(!ad) return "";
       return '<div class="s3-ad-preview">' +
-        (safeImgSrc(ad.img) ? '<img src="' + s3Esc(safeImgSrc(ad.img)) + '" alt="" />' : "") +
+        (safeImgSrc(ad.img) ? '<img loading="lazy" decoding="async" src="' + s3Esc(safeImgSrc(ad.img)) + '" alt="" />' : "") +
         '<span class="s3-ad-shade"></span><span class="s3-ad-txt">' +
         '<span class="s3-sponsored">📣 ' + s3Esc(t("sponsored")) + ' · ' + s3Esc(ad.custom ? t("yourAd") : t("halaAd")) + '</span>' +
         '<b>' + s3Esc(ad.title) + '</b><small>' + s3Esc(ad.sub) + '</small>' +
@@ -29765,7 +29785,7 @@
       d.setAttribute("dir", lang() === "ar" ? "rtl" : "ltr");
       d.setAttribute("aria-label", t("sponsored") + ": " + ad.title);
       d.innerHTML = '<button type="button" class="s3-lobby-ad-main" id="stage3AdMain" aria-label="' + s3Esc(ad.title) + '">' +
-        (safeImgSrc(ad.img) ? '<img src="' + s3Esc(safeImgSrc(ad.img)) + '" alt="" />' : "") +
+        (safeImgSrc(ad.img) ? '<img loading="lazy" decoding="async" src="' + s3Esc(safeImgSrc(ad.img)) + '" alt="" />' : "") +
         '<span class="s3-ad-shade"></span><span class="s3-ad-txt">' +
         '<span class="s3-sponsored">📣 ' + s3Esc(t("sponsored")) + ' · ' + s3Esc(ad.custom ? t("yourAd") : t("halaAd")) + '</span>' +
         '<b>' + s3Esc(ad.title) + '</b><small>' + s3Esc(ad.sub) + '</small>' +
@@ -30939,7 +30959,7 @@
       try{var rec=JSON.parse(localStorage.getItem("hala-chat-account-v1")||"{}");photo=rec.photo;}catch(e){}
     }
     if(photo&&/^(data:image\/|https:\/\/)/.test(photo))
-      return '<span class="hog-avatar"><img src="'+esc(photo)+'" alt=""></span>';
+      return '<span class="hog-avatar"><img loading="lazy" decoding="async" src="'+esc(photo)+'" alt=""></span>';
     return '<span class="hog-avatar">'+esc(String(name||"؟").trim().charAt(0)||"؟")+'</span>';
   }
   function carromRulesHtml(){
@@ -36559,5 +36579,24 @@ v.insertBefore(btn,v.firstChild);}
 body:has(#threadView:not(.hidden)) #dmPlusPanel{position:fixed!important;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:61;margin:0!important}
 </style>
 <script>/* HALA_DM_BOTTOM_V1 */window.HALA_DM_BOTTOM_V1=1;(function(){function cap(){var e=document.getElementById('threadSub');if(!e)return;e.textContent=(e.textContent||'').replace(/مستوى\s*(\d+)/,function(m,n){return 'مستوى '+Math.min(100,Math.max(1,parseInt(n,10)||1));});}var e=document.getElementById('threadSub');if(e)new MutationObserver(cap).observe(e,{childList:true,characterData:true,subtree:true});cap();})();</script>
-<script>/*HALA_ROLLBACK_YESTERDAY_V1*/window.HALA_ROLLBACK_YESTERDAY_V1=1;</script></body>
+<script>/*HALA_ROLLBACK_YESTERDAY_V1*/window.HALA_ROLLBACK_YESTERDAY_V1=1;</script>
+<script>/* HALA_DATA_SAVER_V1 */
+(function(){
+"use strict";window.HALA_DATA_SAVER_V1=1;
+var conn=navigator.connection||{},slow=!!conn.saveData||/2g/.test(conn.effectiveType||"");
+if(slow)document.documentElement.classList.add("hala-data-saver");
+/* Dedupe + short-cache repeated GET polling (rooms/rankings/catalog/content). Mutations never cached. */
+var origFetch=window.fetch.bind(window),cache={},inflight={};
+function ttl(u){if(/\/gifts\/catalog|\/content\//.test(u))return slow?300000:60000;if(/\/rankings/.test(u))return 15000;if(/\/rooms(\?|$)/.test(u))return slow?5000:2500;if(/\/games\/stats|\/contests/.test(u))return 10000;return 0}
+window.fetch=function(input,opts){try{var u=typeof input==="string"?input:(input&&input.url)||"";var m=((opts&&opts.method)||(input&&input.method)||"GET").toUpperCase();var t=m==="GET"?ttl(u):0;if(!t)return origFetch(input,opts);var now=Date.now(),c=cache[u];if(c&&now-c.at<t)return Promise.resolve(c.res.clone());if(inflight[u])return inflight[u].then(function(r){return r.clone()});var pr=origFetch(input,opts).then(function(r){if(r&&r.ok)cache[u]={at:Date.now(),res:r.clone()};delete inflight[u];return r},function(e){delete inflight[u];throw e});inflight[u]=pr;return pr.then(function(r){return r.clone()})}catch(e){return origFetch(input,opts)}};
+/* Media only when near screen / opened: lazy images, no video preload, pause offscreen+hidden. */
+function tune(root){try{(root.querySelectorAll?root.querySelectorAll("img,video"):[]).forEach(function(el){if(el.tagName==="IMG"){el.loading="lazy";el.decoding="async";if(!el.fetchPriority)el.fetchPriority="low"}else{if(el.paused&&!el.autoplay)el.preload="none";if(slow){el.autoplay=false;if(el.paused)el.preload="none"}}})}catch(e){}}
+function start(){tune(document);var pending=false;new MutationObserver(function(){if(pending)return;pending=true;setTimeout(function(){pending=false;tune(document)},800)}).observe(document.body,{childList:true,subtree:true});
+if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(v.tagName==="VIDEO"&&!e.isIntersecting&&!v.paused&&!v.dataset.keepPlaying)v.pause()})},{rootMargin:"200px"});setInterval(function(){document.querySelectorAll("video:not([data-io])").forEach(function(v){v.dataset.io=1;io.observe(v)})},4000)}
+document.addEventListener("visibilitychange",function(){if(document.hidden)document.querySelectorAll("video").forEach(function(v){if(!v.paused&&!v.dataset.keepPlaying)v.pause()})});}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+})();
+</script>
+<style>.hala-data-saver video{max-width:100%}img{max-width:100%}</style>
+</body>
 </html>
