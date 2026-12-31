@@ -3560,6 +3560,7 @@
   .bnav-create{ flex:0 0 66px; width:66px; }
   .bnav-create .bn-plus{ width:52px; height:52px; margin-top:-24px; }
   /* بالغرفة بيحلّ الشريط الذهبي محله، وبصفحات الإدارة ما بيظهر */
+  body:has(#viewMessages:not(.hidden)) #bottomNav,
   body:has(#roomView:not(.hidden)) #bottomNav,
   body:has(.portal-page:not(.hidden)) #bottomNav{ display:none; }
   /* الغرفة وشريطها الذهبي على قد الشاشة، والشريط لاصق بالأسفل المرئي */
@@ -5798,7 +5799,7 @@
 
   <!-- ============ MESSAGES VIEW ============ -->
   <div id="viewMessages" class="hidden">
-    <div class="sec-title">💬 رسائلي الخاصة</div>
+    <div class="sec-title"><button class="icon-btn" id="messagesBack" aria-label="رجوع" style="margin-inline-end:8px">›</button>💬 الرسائل</div>
     <div id="convList"></div>
     <div id="threadView" class="hidden">
       <div class="thread-head">
@@ -34812,6 +34813,10 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
 .design-gamepad{display:none!important}
 </style>
 <script>window.HALA_KAITO_SUGGESTIONS_V1=1;</script>
+<script>/* HALA_MESSAGES_NO_BOTTOM_V1 */
+window.HALA_MESSAGES_NO_BOTTOM_V1=1;
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#messagesBack')){var b=document.querySelector('#bottomNav .bnav-btn[data-view="rooms"]');if(b)b.click();}});
+</script>
 </body>
 <!-- ===== Three games 2026-12-20: auction / memory / timing. Separate cards+pages. ===== -->
 <style>
