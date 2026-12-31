@@ -28548,28 +28548,6 @@
     window.halaOpenStage2 = openStage2;
 
     /* --- صف بروفايل جديد بآخر القائمة، بعد صف المرحلة 1 — ترتيب الموجود ما بيتغير --- */
-    var meList2 = document.querySelector(".me-list");
-    if(meList2 && !meList2.querySelector("[data-stage2]")){
-      var row2 = document.createElement("button");
-      row2.className = "me-row"; row2.type = "button"; row2.setAttribute("data-stage2", "1");
-      row2.innerHTML = '<span class="mr-ic" style="background:linear-gradient(135deg,#312e81,#db2777)">📡</span>' +
-        '<span>البانر والثيمات والبث 🆕<span class="mr-sub">بانر اللوبي · ثيمات وأغاني · سجل الألعاب · بث مباشر</span></span><span class="mr-end">‹</span>';
-      row2.addEventListener("click", function(){ openStage2(); });
-      var s1Row = meList2.querySelector("[data-stage1-host]");
-      if(s1Row && s1Row.nextSibling) meList2.insertBefore(row2, s1Row.nextSibling);
-      else if(s1Row) meList2.appendChild(row2);
-      else meList2.insertBefore(row2, meList2.firstChild);
-    }
-    /* --- زر بث بآخر أدوات الغرفة — ترتيب الأدوات الموجودة ما بيتغير --- */
-    var roomTools = $("roomTools");
-    if(roomTools && !$("stage2BcBtn")){
-      var bcBtn = document.createElement("button");
-      bcBtn.className = "tool-btn"; bcBtn.id = "stage2BcBtn"; bcBtn.type = "button";
-      bcBtn.innerHTML = '<span class="tb-ic">📡</span>البث المباشر';
-      bcBtn.addEventListener("click", function(){ openStage2("s2SecBroadcast"); });
-      roomTools.appendChild(bcBtn);
-    }
-
     applyAppTheme();
     renderBanner();
     renderGamesPage();
@@ -32294,7 +32272,6 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
   var list=document.querySelector(".me-list"); if(!list) return;
   var rows=[
    row("data-stage1-host","🎙️","أرباح المضيف والاسترداد 🆕","راتبك ووكالتك ونقاط استردادك وسجل VIP",function(){ if(typeof showView==="function") showView("business"); }),
-   row("data-stage2","📡","البانر والثيمات والبث 🆕","بانر اللوبي · ثيمات وأغاني · سجل الألعاب · بث مباشر",function(){ if(window.halaOpenStage2) window.halaOpenStage2(); }),
    row("data-stage3","📝","المنشورات والفيديو واللغات 🆕","منشورات · فيديو · هاشتاغ · تفاعلات · إعلانات · لغات",function(){ if(window.halaOpenStage3) window.halaOpenStage3(); })
   ];
   if(owner()) rows.unshift(row("data-owner-admin","🛡️","لوحة التحكم الخاصة فيني","تحكم بالألعاب والمستخدمين والشحن",function(){ location.href="admin.html"; }));
@@ -32313,7 +32290,7 @@ var THEME={"royal-roulette":"roulette",roulette:"roulette",slots777:"slots",slot
    صفوف المالك والتحديثات فوق، وحسابي/الخروج بآخر الصفحة ===== */
 (function(){
  var GROUPS=[
-  ["👑 المالك والتحديثات",["[data-owner-admin]","[data-stage1-host]","[data-stage2]","[data-stage3]"]],
+  ["👑 المالك والتحديثات",["[data-owner-admin]","[data-stage1-host]","[data-stage3]"]],
   ["💰 المحفظة والشغل",["#meTopupRow",'[data-vx-go="wealth"]','[data-vx-go="business"]',"[data-restore-policy]","[data-restore-salary]"]],
   ["⭐ مستواي ومزاياي",['[data-vx-go="level"]','[data-vx-go="badges"]','[data-vx-go="vip"]','[data-vx-go="recharge"]','[data-me-go="tasks"]','[data-me-go="store"]',"#me3dRow"]],
   ["👥 اجتماعي وغرفي",['[data-me-go="favorites"]','[data-subpage="friends"]','[data-subpage="fanclub"]','[data-subpage="trophies"]','[data-subpage="cpCard"]']],
@@ -33738,7 +33715,7 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
   display:flex;align-items:center;justify-content:center}
 #dmPhotoFull img{max-width:100vw;max-height:100dvh;object-fit:contain}
 /* HALA_DM_GIFT_V1 */
-.dm-gift-box{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(255,46,154,.25),rgba(124,58,237,.25));border:1.5px solid rgba(253,230,138,.55);text-align:center}
+.dm-gift-box{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 20px;border-radius:10px;background:#1597e5;border:2px solid #7dd3fc;color:#fff;text-align:center;min-width:min(62vw,260px)} .dm-gift-box b{font-size:18px} .dm-gift-box span{font-size:20px;font-weight:900;opacity:1}
 .dm-gift-icon{font-size:40px;line-height:1.1}
 .dm-gift-box span{opacity:.9;font-size:13px}
 #dmGiftSheet{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center}
@@ -33912,8 +33889,8 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
       if(m.gift){ var gb=document.createElement("div"); gb.className="dm-gift-box";
         gb.innerHTML='<div class="dm-gift-icon"></div><b></b><span></span>';
         gb.querySelector(".dm-gift-icon").textContent=m.gift.icon||"🎁";
-        gb.querySelector("b").textContent="هدية: "+(m.gift.name||"هدية")+(m.gift.qty>1?" ×"+m.gift.qty:"");
-        gb.querySelector("span").textContent=(m.gift.value||0).toLocaleString("ar")+" كوينز · +"+(m.gift.diamondsEarned||0).toLocaleString("ar")+" ألماسة 💎";
+        gb.querySelector("b").textContent="إرسال هدية إليك";
+        gb.querySelector("span").textContent="x"+(m.gift.qty||1)+" · "+(m.gift.name||"هدية")+" · "+(m.gift.value||0).toLocaleString("ar")+" كوينز";
         d.appendChild(gb); } /* HALA_DM_GIFT_V1 */
       if(m.media && m.media.id) renderMedia(m, d); /* HALA_DM_MEDIA_V1 */
       if(m.text){
@@ -34234,6 +34211,17 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
       });
       micBtn.addEventListener("click", toggleRecording);
       giftBtn.addEventListener("click", openDmGiftSheet); /* HALA_DM_GIFT_V1 */
+      /* HALA_DM_PANEL_EMOJI_V1 */
+      photoBtn.style.display="none"; giftBtn.style.display="none";
+      var plusBtn=document.createElement("button"); plusBtn.type="button"; plusBtn.id="dmPlusBtn"; plusBtn.className="dm-media-btn"; plusBtn.textContent="+"; plusBtn.setAttribute("aria-label","إرسال هدية أو صورة");
+      var emojiBtn=document.createElement("button"); emojiBtn.type="button"; emojiBtn.id="dmEmojiBtn"; emojiBtn.className="dm-media-btn"; emojiBtn.textContent="😀"; emojiBtn.setAttribute("aria-label","إرسال إيموجي");
+      row.insertBefore(plusBtn,inp); row.insertBefore(emojiBtn,inp);
+      function dmPanel(html){ var old=$("dmPlusPanel"); if(old)old.remove(); var pan=document.createElement("div"); pan.id="dmPlusPanel"; pan.style.cssText="display:flex;gap:18px;justify-content:center;padding:18px 10px;background:#111;border-radius:22px 22px 0 0;margin-top:8px"; pan.innerHTML=html; var rb=view.querySelector(".room-bar"); if(rb&&rb.parentNode)rb.parentNode.insertBefore(pan,rb.nextSibling); else view.appendChild(pan); return pan; }
+      plusBtn.addEventListener("click",function(){ var pan=dmPanel('<button type="button" id="dmPanelPhoto" style="background:#222;color:#fff;border:0;border-radius:18px;padding:18px;font-family:inherit;font-size:30px">🖼️<div style="font-size:15px;margin-top:8px">إرسال صورة</div></button><button type="button" id="dmPanelGift" style="background:#222;color:#fff;border:0;border-radius:18px;padding:18px;font-family:inherit;font-size:30px">🎁<div style="font-size:15px;margin-top:8px">إرسال الهدية</div></button>');
+        pan.querySelector("#dmPanelPhoto").addEventListener("click",function(){pan.remove();photoBtn.click();});
+        pan.querySelector("#dmPanelGift").addEventListener("click",function(){pan.remove();openDmGiftSheet();}); });
+      emojiBtn.addEventListener("click",function(){ var ems=["😀","😂","😍","😘","🥰","😎","🤣","😭","😡","👍","👏","🙏","❤️","💞","🔥","🎉","🌹","👑","💎","🎁","😴","🤔","👋","🫶"]; var pan=dmPanel('<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;width:100%">'+ems.map(function(e){return '<button type="button" class="dm-emoji-pick" style="background:transparent;border:0;font-size:30px;cursor:pointer">'+e+'</button>'}).join("")+'</div>');
+        pan.querySelectorAll(".dm-emoji-pick").forEach(function(b){b.addEventListener("click",function(){inp.value+=b.textContent;inp.focus();pan.remove();});}); });
     }
     var off = !!openGroup;
     ["dmPhotoBtn", "dmMicBtn", "dmGiftBtn"].forEach(function(id){ /* HALA_DM_GIFT_V1 */
@@ -34369,7 +34357,7 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
     var view = $("viewMessages");
     if(view && !view.classList.contains("hidden") && (openPeer || openGroup)) loadThread();
   }, 3000);
-  window.HALA_DM_OPEN = startWith; window.HALA_DM_GIFT_V1 = 1; /* HALA_DM_GIFT_V1 */
+  window.HALA_DM_OPEN = startWith; window.HALA_DM_GIFT_V1 = 1; window.HALA_DM_PANEL_EMOJI_V1=1; window.HALA_DELETE_BANNER_THEMES_BROADCAST_V1=1; /* HALA_DM_GIFT_V1 */
 })();
 </script>
 <!-- HALA_GAMES_RESTORE_OPEN_20261229: zoom-fit kept -->
