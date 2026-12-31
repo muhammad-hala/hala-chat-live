@@ -5550,7 +5550,7 @@
 
   <nav class="main-nav" id="mainNav">
     <button class="nav-tab on" data-view="rooms">🎙️ الغرف</button>
-    <button class="nav-tab hidden" data-view="messages" aria-hidden="true" tabindex="-1">💬 الرسائل <span class="nav-dot hidden" id="unreadDot"></span></button>
+    <button class="nav-tab" data-view="messages">💬 الرسائل <span class="nav-dot hidden" id="unreadDot"></span></button>
     <button class="nav-tab" data-view="shop">🛍️ المتجر</button>
     <button class="nav-tab" data-view="games">🎮 لعبة وفعاليات</button>
     <button class="nav-tab" data-view="tasks">🎡 المهام والحظ</button>
@@ -6388,7 +6388,7 @@
     <button class="bnav-btn on" data-view="rooms"><span class="bn-ic">🎙️</span>الغرف</button>
     <button class="bnav-btn" data-view="games"><span class="bn-ic">🎮</span>لعبة</button>
     <button class="bnav-btn bnav-create" id="bnavCreate" aria-label="أنشئ غرفتك"><span class="bn-plus">+</span>إنشاء</button>
-    <button class="bnav-btn hidden" data-view="messages" aria-hidden="true" tabindex="-1"><span class="bn-ic">💬</span>الرسائل<span class="bnav-dot hidden" id="bnavMsgDot"></span></button>
+    <button class="bnav-btn" data-view="messages"><span class="bn-ic">💬</span>الرسائل<span class="bnav-dot hidden" id="bnavMsgDot"></span></button>
     <button class="bnav-btn" data-view="profile"><span class="bn-ic">👤</span>لي</button>
   </nav>
 <script>
@@ -6622,7 +6622,7 @@
     </div>
     <div class="gold-bar" id="goldBar">
     <button class="bar-btn" id="roomToolsBtn" type="button" aria-label="أدوات الغرفة"><span class="bb-ic">▦</span><span>أدوات</span></button>
-    <button class="bar-btn hidden" id="roomMsgBtn" aria-hidden="true" tabindex="-1" type="button" aria-label="الرسائل"><span class="gb-badge hidden" id="roomMsgBadge">1</span><span class="bb-ic">✉️</span><span>رسائل</span></button>
+    <button class="bar-btn" id="roomMsgBtn" type="button" aria-label="الرسائل"><span class="gb-badge hidden" id="roomMsgBadge">1</span><span class="bb-ic">✉️</span><span>رسائل</span></button>
     <button class="bar-btn" id="roomGamesBtn" type="button" aria-label="ألعاب وفعاليات"><span class="bb-ic">🎮</span><span>ألعاب</span></button>
     <button class="bar-btn gift" id="giftBtn">
       <span class="bb-ic">
@@ -33493,6 +33493,261 @@ button[data-bet="100000"],button[data-hcg-bet="100000"]{opacity:.75}
   document.addEventListener("click", function(){ setTimeout(fixPushStatus, 300); }, true);
 })();
 </script>
+
+<style id="hala-dm-real-style">
+/* HALA_DM_REAL_V1 */
+#groupCreateBox{display:none!important}
+#viewMessages>.sound-hint{display:none!important}
+#dmRealBar{margin:0 0 12px}
+#dmRealBar .dmr-row{display:flex;gap:8px}
+#dmRealBar input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;background:var(--card2);color:var(--ink);padding:11px 12px;font-family:inherit;font-size:15px}
+#dmRealBar button{border:none;border-radius:12px;padding:0 18px;font-family:inherit;font-weight:900;cursor:pointer;background:linear-gradient(90deg,#ff2e9a,#7c3aed);color:#fff;min-height:46px}
+#dmRealBar details{margin-top:10px}
+#dmRealBar summary{cursor:pointer;font-weight:900;padding:8px 2px}
+#dmRealBar .dmr-col{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.dm .dm-meta{display:block;font-size:11px;opacity:.75;margin-top:3px}
+</style>
+<script id="hala-dm-real">
+/* HALA_DM_REAL_V1: رسائل خاصة حقيقية من الخادم — قائمة، تاريخ،
+   غير مقروء، إرسال واستلام. بلا ردود وهمية وبلا محادثات تجريبية. */
+(function(){
+  "use strict";
+  var SERVER = "https://hala-chat-server-production.up.railway.app";
+  function identity(){
+    try{ return JSON.parse(localStorage.getItem("hala-chat-identity-v2") || "{}") || {}; }
+    catch(e){ return {}; }
+  }
+  function token(){ return identity().token || null; }
+  function myId(){ var i = identity(); return String(i.tokenId || i.id || ""); }
+  function $(id){ return document.getElementById(id); }
+  function toast(msg){
+    var t = $("toast");
+    if(!t) return;
+    t.textContent = msg; t.classList.add("show");
+    setTimeout(function(){ t.classList.remove("show"); }, 3000);
+  }
+  function api(path, method, body){
+    var h = { "Content-Type":"application/json" };
+    if(token()) h["Authorization"] = "Bearer " + token();
+    return fetch(SERVER + path, {
+      method: method || "GET", headers: h,
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(j){
+        if(!r.ok || j.ok === false) throw new Error(j.error || ("http " + r.status));
+        return j;
+      });
+    });
+  }
+  var convs = [], totalUnread = 0;
+  var openPeer = null, openGroup = null, lastSig = "";
+
+  function badge(){
+    [["unreadDot"],["bnavMsgDot"],["roomMsgBadge"]].forEach(function(x){
+      var el = $(x[0]); if(!el) return;
+      el.textContent = totalUnread > 99 ? "99+" : String(totalUnread);
+      el.classList.toggle("hidden", totalUnread === 0);
+      el.classList.remove("hala-hidden-clean");
+    });
+  }
+  function timeAr(ts){
+    try{ return new Date(ts).toLocaleTimeString("ar", { hour:"2-digit", minute:"2-digit" }); }
+    catch(e){ return ""; }
+  }
+  function ensureBar(){
+    var view = $("viewMessages"), list = $("convList");
+    if(!view || !list || $("dmRealBar")) return;
+    var bar = document.createElement("div");
+    bar.id = "dmRealBar";
+    bar.innerHTML =
+      '<div class="dmr-row"><input id="dmRealSearch" type="text" maxlength="40" ' +
+      'placeholder="ابحث بالآيدي أو الاسم لبدء محادثة…" />' +
+      '<button type="button" id="dmRealStart">راسل 💬</button></div>' +
+      '<details><summary>👥 مجموعة جديدة</summary><div class="dmr-col">' +
+      '<input id="dmRealGroupName" type="text" maxlength="60" placeholder="اسم المجموعة" />' +
+      '<input id="dmRealGroupMembers" type="text" maxlength="300" placeholder="آيديات الأعضاء، بينهم فاصلة (مثال: 2, 3, 10)" />' +
+      '<button type="button" id="dmRealGroupCreate">إنشاء المجموعة 👥</button></div></details>';
+    view.insertBefore(bar, list);
+    $("dmRealStart").addEventListener("click", function(){
+      var q = ($("dmRealSearch").value || "").trim();
+      if(!q){ toast("اكتب الآيدي أو الاسم أولاً 💬"); return; }
+      startWith(q);
+    });
+    $("dmRealSearch").addEventListener("keydown", function(e){
+      if(e.key === "Enter") $("dmRealStart").click();
+    });
+    $("dmRealGroupCreate").addEventListener("click", function(){
+      var name = ($("dmRealGroupName").value || "").trim();
+      var members = ($("dmRealGroupMembers").value || "").split(/[,،\s]+/).filter(Boolean);
+      if(!name){ toast("اكتب اسم المجموعة أولاً 👥"); return; }
+      if(!token()){ toast("سجّل دخولك أولاً 💬"); return; }
+      api("/groups", "POST", { name:name, memberIds:members }).then(function(j){
+        toast("انعملت مجموعة «" + name + "» 👥");
+        refreshConvs().then(function(){ openThread(null, j.group); });
+      }).catch(function(){ toast("ما انعملت المجموعة، جرّب مرة تانية"); });
+    });
+  }
+  function startWith(q){
+    if(!token()){ toast("سجّل دخولك أولاً 💬"); return; }
+    fetch(SERVER + "/auth/lookup?id=" + encodeURIComponent(q))
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(!j || !j.user){ toast("ما لقيت هالحساب، تأكد من الآيدي"); return; }
+        if(String(j.user.id) === myId()){ toast("هاد حسابك أنت 😄"); return; }
+        openThread(j.user, null);
+      })
+      .catch(function(){ toast("ما قدرنا نوصل للخادم، جرّب مرة تانية"); });
+  }
+  function renderConvs(){
+    ensureBar();
+    var wrap = $("convList"); if(!wrap) return;
+    wrap.innerHTML = "";
+    if(!token()){
+      wrap.innerHTML = '<p class="sound-hint">سجّل دخولك بحسابك لتوصلك رسائلك الخاصة 💬</p>';
+      return;
+    }
+    if(!convs.length){
+      wrap.innerHTML = '<p class="sound-hint">لسا ما عندك محادثات. ابحث فوق بالآيدي أو الاسم وبلّش أول محادثة 💬</p>';
+      return;
+    }
+    convs.forEach(function(c){
+      var isGroup = c.kind === "group";
+      var name = isGroup ? ("👥 " + c.group.name) : c.peer.name;
+      var item = document.createElement("button");
+      item.className = "conv-item"; item.type = "button";
+      var ava = document.createElement("div");
+      ava.className = "conv-ava"; ava.textContent = isGroup ? "👥" : (name.charAt(0) || "؟");
+      var body = document.createElement("div"); body.className = "ci-body";
+      var nm = document.createElement("div"); nm.className = "ci-name";
+      nm.textContent = name + (isGroup ? "" : " · ID: " + (c.peer.displayId || c.peer.id));
+      var last = document.createElement("div"); last.className = "ci-last";
+      last.textContent = c.lastText ? ((c.lastFromMe ? "أنت: " : "") + c.lastText) : "ابدأ المحادثة";
+      body.appendChild(nm); body.appendChild(last);
+      item.appendChild(ava); item.appendChild(body);
+      if(c.unread){
+        var pill = document.createElement("span");
+        pill.className = "unread-pill"; pill.textContent = c.unread;
+        item.appendChild(pill);
+      }
+      item.addEventListener("click", function(){
+        if(isGroup) openThread(null, c.group); else openThread(c.peer, null);
+      });
+      wrap.appendChild(item);
+    });
+  }
+  function refreshConvs(){
+    if(!token()){ badge(); return Promise.resolve(); }
+    return api("/messages/conversations").then(function(j){
+      convs = j.conversations || [];
+      totalUnread = j.totalUnread || 0;
+      badge();
+      var view = $("viewMessages");
+      if(view && !view.classList.contains("hidden") && !openPeer && !openGroup) renderConvs();
+    }).catch(function(){});
+  }
+  function renderMsgs(list){
+    var wrap = $("threadMsgs"); if(!wrap) return;
+    var sig = list.length + ":" + (list.length ? list[list.length - 1].id : "");
+    if(sig === lastSig) return;
+    lastSig = sig;
+    wrap.innerHTML = "";
+    if(!list.length){
+      wrap.innerHTML = '<p class="sound-hint">لسا ما في رسائل هون. اكتب أول رسالة تحت 👇</p>';
+      return;
+    }
+    list.forEach(function(m){
+      var d = document.createElement("div");
+      d.className = "dm " + (String(m.fromId) === myId() ? "me" : "them");
+      var txt = document.createElement("span"); txt.textContent = m.text;
+      var meta = document.createElement("span"); meta.className = "dm-meta";
+      meta.textContent = (openGroup && String(m.fromId) !== myId() ? (m.fromName || "") + " · " : "") + timeAr(m.at);
+      d.appendChild(txt); d.appendChild(meta);
+      wrap.appendChild(d);
+    });
+    wrap.scrollTop = wrap.scrollHeight;
+  }
+  function loadThread(){
+    if(!token() || (!openPeer && !openGroup)) return Promise.resolve();
+    var path = openGroup ? ("/messages?groupId=" + encodeURIComponent(openGroup.id))
+                         : ("/messages?with=" + encodeURIComponent(openPeer.id));
+    return api(path).then(function(j){
+      renderMsgs(j.messages || []);
+      refreshConvs();
+    }).catch(function(){});
+  }
+  function openThread(peer, group){
+    openPeer = peer || null; openGroup = group || null; lastSig = "";
+    var name = group ? ("👥 " + group.name) : peer.name;
+    if($("threadName")) $("threadName").textContent = name;
+    if($("threadSub")) $("threadSub").textContent = group
+      ? ("مجموعة · " + (group.members || []).length + " عضو")
+      : ("ID: " + (peer.displayId || peer.id) + " · مستوى " + (peer.level || 1));
+    if($("threadAva")) $("threadAva").textContent = group ? "👥" : (name.charAt(0) || "؟");
+    if($("convList")) $("convList").classList.add("hidden");
+    if($("dmRealBar")) $("dmRealBar").classList.add("hidden");
+    if($("threadView")) $("threadView").classList.remove("hidden");
+    loadThread();
+  }
+  function closeThread(){
+    openPeer = null; openGroup = null; lastSig = "";
+    if($("threadView")) $("threadView").classList.add("hidden");
+    if($("convList")) $("convList").classList.remove("hidden");
+    if($("dmRealBar")) $("dmRealBar").classList.remove("hidden");
+    refreshConvs().then(renderConvs);
+  }
+  function send(){
+    var inp = $("dmText"); if(!inp) return;
+    var v = inp.value.trim();
+    if(!v || (!openPeer && !openGroup)) return;
+    if(!token()){ toast("سجّل دخولك أولاً 💬"); return; }
+    inp.value = "";
+    var body = openGroup ? { groupId:openGroup.id, text:v } : { toId:openPeer.id, text:v };
+    api("/messages", "POST", body).then(function(){
+      lastSig = ""; loadThread();
+    }).catch(function(e){
+      inp.value = v;
+      toast(e && e.message === "blocked" ? "ما بتقدر تراسل هالحساب (حظر) 🔒"
+        : "ما انبعتت الرسالة، تأكد من النت وجرّب مرة تانية");
+    });
+  }
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    if(t && t.closest && t.closest("#dmSend")){
+      e.preventDefault(); e.stopImmediatePropagation(); send(); return;
+    }
+    if(t && t.closest && t.closest("#threadBack")){
+      e.preventDefault(); e.stopImmediatePropagation(); closeThread(); return;
+    }
+    var nav = t && t.closest ? t.closest('[data-view="messages"],#roomMsgBtn') : null;
+    if(nav){ setTimeout(function(){ ensureBar(); refreshConvs().then(function(){ if(!openPeer && !openGroup) renderConvs(); }); }, 150); return; }
+    var btn = t && t.closest ? t.closest("button") : null;
+    if(btn && /رسالة/.test(btn.textContent || "") && !btn.closest("#viewMessages")){
+      var box = btn.closest(".conv-item,#profileOverlay,.sheet,div");
+      var m = box ? (box.textContent || "").match(/ID:\s*([A-Za-z][A-Za-z0-9_.]*|[0-9]+)/) : null;
+      setTimeout(function(){
+        ensureBar();
+        if(m) startWith(m[1]);
+        else if($("threadName") && $("threadName").textContent.trim() &&
+                $("threadName").textContent.trim() !== "—")
+          startWith($("threadName").textContent.trim());
+      }, 350);
+    }
+  }, true);
+  document.addEventListener("keydown", function(e){
+    if(e.target && e.target.id === "dmText" && e.key === "Enter"){
+      e.preventDefault(); e.stopImmediatePropagation(); send();
+    }
+  }, true);
+  ensureBar();
+  refreshConvs();
+  setInterval(refreshConvs, 5000);
+  setInterval(function(){
+    var view = $("viewMessages");
+    if(view && !view.classList.contains("hidden") && (openPeer || openGroup)) loadThread();
+  }, 3000);
+  window.HALA_DM_OPEN = startWith;
+})();
+</script>
 </body>
 <!-- ===== Three games 2026-12-20: auction / memory / timing. Separate cards+pages. ===== -->
 <style>
@@ -34093,10 +34348,10 @@ button[data-bet="100000"],button[data-hcg-bet="100000"]{opacity:.75}
   function hide(el){ if(el) el.classList.add("hala-hidden-clean"); }
   function clean(){
     /* الرسائل الخاصة غير مكتملة (بلا تسليم حقيقي) — مخفية */
-    document.querySelectorAll('[data-view="messages"],#roomMsgBtn,#unreadDot,#bnavMsgDot,#roomMsgBadge').forEach(hide);
+    /* HALA_DM_REAL_V1: الرسائل الخاصة صارت حقيقية — ما عاد تنخفى */
     document.querySelectorAll("#viewProfile .me-row,#viewProfile .me-menu-item").forEach(function(r){
       var txt = (r.textContent || "").replace(/\s+/g, " ");
-      if(/الرسائل الخاصة|رسائلي|الرسائل ‹/.test(txt) && !/حظر/.test(txt)) hide(r);
+      /* HALA_DM_REAL_V1: صف الرسائل بالبروفايل بيضل ظاهر */
     });
     /* أدوات الإدارة للمالك بس */
     if(!owner()){
@@ -34168,7 +34423,7 @@ button[data-bet="100000"],button[data-hcg-bet="100000"]{opacity:.75}
   }
   document.addEventListener("click", function(e){
     var t = e.target && e.target.closest ? e.target.closest('[data-view="messages"],#roomMsgBtn') : null;
-    if(t){ e.preventDefault(); e.stopPropagation(); toastAr("الرسائل الخاصة قيد التجهيز 💬"); }
+    /* HALA_DM_REAL_V1: كبسة الرسائل بتفتح الرسائل الحقيقية */
     setTimeout(clean, 120);
   }, true);
   /* صورة هدية مكسورة: بتختفي وبيضل البديل 🎁 */
