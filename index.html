@@ -34817,6 +34817,31 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
 window.HALA_MESSAGES_NO_BOTTOM_V1=1;
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#messagesBack')){var b=document.querySelector('#bottomNav .bnav-btn[data-view="rooms"]');if(b)b.click();}});
 </script>
+
+<style id="hala-dm-clean-v1">/* HALA_DM_CLEAN_V1 */
+body:has(#viewMessages:not(.hidden)) #bottomNav{display:none!important}
+#viewMessages:has(#threadView:not(.hidden))>.sec-title,
+#viewMessages:has(#threadView:not(.hidden)) #convList{display:none!important}
+#threadView .thread-head{padding:8px 10px;border-radius:14px;gap:9px}
+#threadView .thread-ava{width:42px!important;height:42px!important;font-size:17px!important;overflow:hidden}
+#threadView .thread-ava img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#threadView .thread-name{font-size:16px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#threadView .thread-sub{font-size:12px!important}
+#threadMsgs{max-height:calc(100dvh - 205px)!important;min-height:180px;padding:10px 2px!important}
+#threadMsgs .dm{max-width:82%!important;padding:8px 11px!important;border-radius:16px!important}
+#threadMsgs .dm-photo{max-width:min(58vw,220px)!important;max-height:240px!important;width:auto;height:auto;object-fit:cover}
+#threadMsgs .dm-gift-box{min-width:min(58vw,220px)!important;padding:12px 16px!important}
+#threadView .room-bar{margin-top:8px!important;padding:6px!important;border-radius:999px!important}
+#threadView .chat-input{display:flex;align-items:center;gap:6px}
+#threadView #dmText{flex:1;min-width:0;height:42px;border-radius:999px;padding:0 14px}
+#threadView .dm-media-btn,#threadView .send-btn{width:40px!important;height:40px!important;flex:none}
+#dmPlusPanel{border-radius:18px!important;padding:14px!important}
+</style>
+<script>/* HALA_DM_CLEAN_V1 */window.HALA_DM_CLEAN_V1=1;
+(function(){function clean(){var v=document.getElementById('viewMessages');if(!v)return;
+ v.querySelectorAll('div').forEach(function(d){if(/ترجمة الرسائل/.test(d.textContent||'')&&d.querySelector('select'))d.style.display='none';});}
+ new MutationObserver(clean).observe(document.body,{childList:true,subtree:true});clean();})();
+</script>
 </body>
 <!-- ===== Three games 2026-12-20: auction / memory / timing. Separate cards+pages. ===== -->
 <style>
