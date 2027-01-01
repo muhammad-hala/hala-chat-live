@@ -1,11 +1,11 @@
 /* HALA_GIFTS_12_NEW_V1 */
-const CACHE='hala-chat-v24-security2-gifts12-20270101'; /* HALA_BAN_FIX6_V1 */
+const CACHE='hala-chat-v25-security-audit4-20270101'; /* HALA_BAN_FIX6_V1 */
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>clients.claim()))});
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
   const u=new URL(e.request.url);
-  const isPage=e.request.mode==='navigate'||u.pathname.endsWith('/')||u.pathname.endsWith('index.html');
+  const isPage=u.pathname.endsWith('/')||u.pathname.endsWith('index.html'); /* AUDIT4: never cache admin/other navigations as index */
   if(isPage){
     /* Pages: always fresh from network, cached copy only as offline fallback */
     e.respondWith(fetch(e.request,{cache:'no-store'}).then(r=>{

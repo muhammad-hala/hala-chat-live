@@ -11239,7 +11239,7 @@
     GIFTS.filter(function(g,i,arr){ return g.type !== "lucky" && arr.findIndex(function(x){ return x.id===g.id||x.name===g.name; })===i; }).forEach(function(g){
       var own = giftInventory[g.id] || 0;
       var item = document.createElement("div"); item.className = "gift-item" + (g.type === "prince_cp" ? " prince-item" : "");
-      item.innerHTML = (g.type === "prince_cp" ? '<span class="gift-prince-badge">CP 💞</span>' : '') + giftThumbHTML(g, false) + '<span class="gname">' + g.name + '</span>' +
+      item.innerHTML = (g.type === "prince_cp" ? '<span class="gift-prince-badge">CP 💞</span>' : '') + giftThumbHTML(g, false) + '<span class="gname">' + esc(g.name) + '</span>' +
         '<span class="gprice">' + COIN_SVG + ' ' + fmt(g.price) + '</span>' +
         (own ? '<span class="own-count">بمخزونك: ' + own + '</span>' : '<span class="own-count" style="color:var(--ink3)">مو موجودة بمخزونك</span>');
       var bb = document.createElement("button");
