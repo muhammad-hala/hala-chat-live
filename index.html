@@ -21056,7 +21056,7 @@
       RS_PATTERNS.forEach(function(p){ st.classList.remove("pattern-" + p.id); });
       st.classList.add("pattern-" + s.pattern);
       if(bg && bg.kind === "custom" && bg.dataUrl){
-        st.style.backgroundImage = 'linear-gradient(rgba(18,6,45,.58),rgba(18,6,45,.8)), url("' + bg.dataUrl + '")';
+        st.style.backgroundImage = 'linear-gradient(rgba(18,6,45,.58),rgba(18,6,45,.8)), url("' + safeImgSrc(bg.dataUrl) + '")';
         st.style.backgroundSize = "cover";
         st.style.backgroundPosition = "center";
         st.classList.add("rs-has-bg");
@@ -21236,7 +21236,7 @@
         (bg && bg.kind === "ready" && rsBg(bg.id) ? (rsBg(bg.id).img
           ? ' style="background-image:url(&quot;' + rsBg(bg.id).img + '&quot;)"'
           : ' style="background:' + rsBg(bg.id).css + '"') :
-         bg && bg.kind === "custom" ? ' style="background-image:url(&quot;' + bg.dataUrl + '&quot;)"' :
+         bg && bg.kind === "custom" ? ' style="background-image:url(&quot;' + esc(safeImgSrc(bg.dataUrl)) + '&quot;)"' :
          ' style="background:linear-gradient(135deg,#7c3aed,#db2777)"');
       hero.innerHTML =
         '<div class="rs-info-photo"' + photoStyle + '>' +
@@ -21932,10 +21932,10 @@
       var screen = rsEl("div", "rs-phone-screen");
       var bg = rsBgActive(s);
       if(bg && bg.kind === "custom") screen.style.background =
-        'linear-gradient(rgba(18,6,45,.45),rgba(18,6,45,.65)), url("' + bg.dataUrl + '") center/cover';
+        'linear-gradient(rgba(18,6,45,.45),rgba(18,6,45,.65)), url("' + safeImgSrc(bg.dataUrl) + '") center/cover';
       else if(bg && bg.kind === "ready" && rsBg(bg.id)) screen.style.background = rsBg(bg.id).img ? 'linear-gradient(rgba(18,6,45,.45),rgba(18,6,45,.65)), url("' + rsBg(bg.id).img + '") center/cover' : rsBg(bg.id).css;
       else if(room.cover) screen.style.background =
-        'linear-gradient(rgba(18,6,45,.45),rgba(18,6,45,.65)), url("' + room.cover + '") center/cover';
+        'linear-gradient(rgba(18,6,45,.45),rgba(18,6,45,.65)), url("' + safeImgSrc(room.cover) + '") center/cover';
       var pts = rsPreviewPositions(rsMicPattern, rsMicCount);
       screen.innerHTML = '<span class="pp-label">معاينة · ' + esc(rsPattern(rsMicPattern).name) + '</span>' +
         pts.map(function(pt, i){
@@ -32703,7 +32703,7 @@ body.hala-profile-clean #viewProfile .aa-btns button{min-height:48px;width:100%}
  $("hfTrophy").onclick=function(){
   api("/casino/"+cur+"/leaderboard").then(function(d){
    if(!d.ok){modal("<h3>🏆 الكأس</h3>لسا ما في أرباح مسجلة — العب أول جولة!");return;}
-   var rows=function(list){return list.length?list.map(function(x,i){return (i+1)+". "+esc(x.name)+" — "+fmt(x.totalWin)+" عملة ("+x.plays+" جولة)";}).join("<br>"):"لسا ما في أرباح مسجلة";};
+   var rows=function(list){return list.length?list.map(function(x,i){return (i+1)+". "+esc(x.name)+" — "+esc(x.totalWinLabel||"نطاق تقريبي")+" ("+x.plays+" جولة)";}).join("<br>"):"لسا ما في أرباح مسجلة";};
    modal("<h3>🏆 كأس "+esc(INFO[cur].name)+"</h3><b>اليومي</b><br>"+rows(d.daily)+"<br><br><b>الأسبوعي</b><br>"+rows(d.weekly));
   }).catch(function(){modal("<h3>🏆 الكأس</h3>الخادم مو متاح هلأ.");});};
  $("hfModalClose").onclick=function(){$("hfModal").classList.remove("open");};
@@ -34173,7 +34173,7 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
   try{localStorage.setItem("hala-three-muted",muted?"1":"0");}catch(e){}};
  $("htCup").onclick=function(){api("/casino/"+cur+"/leaderboard").then(function(d){
   function rows(list){return list&&list.length?list.map(function(x,i){
-   return '<div class="row" style="display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid #2c1c5e"><span>'+(i+1)+'. '+x.name+'</span><b>'+fmt(x.totalWin)+'</b></div>';}).join("")
+   return '<div class="row" style="display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid #2c1c5e"><span>'+(i+1)+'. '+esc(x.name)+'</span><b>'+esc(x.totalWinLabel||"نطاق تقريبي")+'</b></div>';}).join("")
    :"ما في نتائج بعد — العب أول جولة واصنع أول رقم!";}
   modal("<h3>🏆 أبطال "+INFO[cur].name+"</h3><b>اليوم</b>"+rows(d.daily)+"<br><b>آخر أسبوع</b>"+rows(d.weekly));
  }).catch(function(){modal("لوحة الصدارة مو متاحة هلأ");});};
