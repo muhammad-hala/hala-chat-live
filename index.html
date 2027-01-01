@@ -9466,8 +9466,7 @@
       return;
     }
     if(!toAll && toPerson.name === ME){ toast("ما فيك تهدي حالك 🎁"); sndError(); return; }
-    if(!useInventory && !freeGifts &&
-       !confirmPurchase("إرسال هدية «" + selGift.name + "»" + (qty > 1 ? " ×" + qty : "") + " إلى " + (toAll ? "الجميع" : toPerson.name), totalPrice)) return;
+    /* HALA_GIFT_ONE_TAP_V1: إرسال الهدية بكبسة وحدة فوراً، بلا كبسة تأكيد تانية */
     var invServerPaid = false;
     function proceedGift(){
     if(useInventory && !invServerPaid) giftInventory[selGift.id] -= needCount;
@@ -33919,6 +33918,7 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
 
 <script>/*HALA_EXACT_11_GIFTS_V1*/window.HALA_EXACT_11_GIFTS_V1=1;</script><script>/*HALA_GIFTS_PRICE_10000_V1*/window.HALA_GIFTS_PRICE_10000_V1=1;</script><script>/* HALA_GIFT_ROOM_FIX_V1 */window.HALA_GIFT_ROOM_FIX_V1=1;</script>
 <script>/* HALA_REMOVE_LAMP_V1 */window.HALA_REMOVE_LAMP_V1=1;try{localStorage.removeItem("hala-chat-lamp-v1")}catch(e){}</script>
+<script>/*HALA_GIFT_ONE_TAP_V1*/window.HALA_GIFT_ONE_TAP_V1=1;</script>
 </body>
 <!-- ===== Three games 2026-12-20: auction / memory / timing. Separate cards+pages. ===== -->
 <style>
