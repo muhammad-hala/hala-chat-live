@@ -7146,26 +7146,7 @@
   function person(name, lvl){ return { name:name, lvl:lvl, color:avaColor(name), muted:false, speaking:false }; }
 
   var CATS = { chat:"دردشة", music:"موسيقى وغناء", games:"ألعاب وتحديات", learn:"ثقافة وتعلم" };
-  var rooms = [
-    { id:1, name:"سهرة الشام 🌙 أغاني ودردشة", cat:"music", hot:true, listeners:0,
-      host:person("أم فادي",42),
-      seaters:[person("أبو فهد",35), person("سارة",28), person("يوسف",19), person("ليان",31), person("عمر",15), null, person("نور الهدى",22), null] },
-    { id:2, name:"قهوة الصباح ☕ سوالف وضحك", cat:"chat", hot:false, listeners:0,
-      host:person("خالد",27),
-      seaters:[person("رنا",24), person("زياد",12), null, person("مريم",33), person("طارق",9), null, person("هيا",18), null] },
-    { id:3, name:"تحدي المعلومات 🏆 مين الأذكى؟", cat:"games", hot:true, listeners:0,
-      host:person("كابتن سمير",51),
-      seaters:[person("ليث",21), person("داني",17), person("فرح",26), null, person("وسيم",14), person("جنى",29), null, person("باسل",11)] },
-    { id:4, name:"طرب أصيل 🎵 عود وقانون", cat:"music", hot:false, listeners:0,
-      host:person("أستاذ وائل",47),
-      seaters:[person("سامر",20), null, person("ريم",25), person("جاد",16), null, person("لينا",30), null, null] },
-    { id:5, name:"نقاشات ثقافية 📚 كتب وأفكار", cat:"learn", hot:false, listeners:0,
-      host:person("د. هبة",38),
-      seaters:[person("أنس",23), person("سلمى",27), null, person("فارس",13), person("آية",19), null, null, null] },
-    { id:6, name:"لمة الأصدقاء ❤️ تعارف وسوالف", cat:"chat", hot:false, listeners:0,
-      host:person("نور",34),
-      seaters:[person("كريم",18), person("دعاء",21), person("حسن",10), null, person("شام",26), person("رامي",15), null, person("تالا",20)] }
-  ];
+  var rooms = [] /* HALA_INSPECT_FIX2_V1: no seeded demo rooms, real server rooms only */;
 
   var CHAT_POOL = [
     "أهلاً بالكل 👋 نورتوا الغرفة", "الصوت واضح؟ سامعينني منيح؟",
@@ -10413,8 +10394,8 @@
   /* ---------- Moods ---------- */
   var MOODS = { night:"🌙 سهرة", fun:"😂 ضحك ووناسة", tarab:"🎵 طرب", calm:"🌿 روقان", hype:"🔥 حماس" };
   var moodFilter = "all";
-  rooms[0].mood = "night"; rooms[1].mood = "fun"; rooms[2].mood = "hype";
-  rooms[3].mood = "tarab"; rooms[4].mood = "calm"; rooms[5].mood = "fun";
+  /* HALA_INSPECT_FIX2_V1: rooms start empty (server registry fills them) */
+  ["night","fun","hype","tarab","calm","fun"].forEach(function(m,i){ if(rooms[i]) rooms[i].mood = m; });
   $("moodChips").addEventListener("click", function(e){
     var b = e.target.closest(".chip"); if(!b) return;
     this.querySelectorAll(".chip").forEach(function(c){ c.classList.remove("on"); });
@@ -10447,7 +10428,7 @@
      آيدي فريد خاص فيه، وآيديات الغرف ما بتتصادم مع آيديات الحسابات حتى
      البحث بالآيدي يلاقي صاحباً واحداً بس. */
   var myId = myAccountId || 0;
-  var userIds = { "محمد":1, "أم فادي":2, "خالد":3, "سارة":4, "كابتن سمير":5, "نور":6, "د. هبة":7, "يوسف":8, "ليان":9, "عمر":10, "رنا":11, "زياد":12, "مريم":13, "هيا":14, "ليث":15, "فرح":16 };
+  var userIds = { "محمد":1 } /* HALA_INSPECT_FIX2_V1: demo ID map removed (was stealing real IDs 2-16) */;
   var knownUserPhotos = {};   // صور حسابات حقيقية وصلت من بحث الخادم/الغرف الحية
   var USER_IDS_LS_KEY = "hala-chat-user-ids-v1";
   function normalizeIdDigits(value){
@@ -10496,8 +10477,10 @@
   (function restoreUserIds(){
     var saved = lsReadJSON(USER_IDS_LS_KEY);
     if(!saved || typeof saved !== "object") return;
+    var _demoIds = {"أم فادي":2,"خالد":3,"سارة":4,"كابتن سمير":5,"نور":6,"د. هبة":7,"يوسف":8,"ليان":9,"عمر":10,"رنا":11,"زياد":12,"مريم":13,"هيا":14,"ليث":15,"فرح":16};
     Object.keys(saved).forEach(function(n){
       var v = Number(saved[n]);
+      if(_demoIds[n] === v) return; /* HALA_INSPECT_FIX2_V1: آيدي تجريبي محفوظ */
       if(n === ME || !v || v < 1) return;   // آيدي حسابي من هويتي المحفوظة، مو من هون
       if(n === OWNER_NAME && !isOwner() && v !== OWNER_ID) return;
       if(n === OWNER_NAME && isOwner() && ME !== OWNER_NAME) return;
@@ -11002,14 +10985,7 @@
   var giftsSentCount = 0;
 
   /* ---------- Friends & following ---------- */
-  var FRIENDS = [
-    { name:"أم فادي", lvl:42, bio:"مضيفة سهرة الشام 🌙 أغاني ودردشة كل ليلة" },
-    { name:"خالد", lvl:27, bio:"قهوة الصباح وسوالف خفيفة ☕" },
-    { name:"سارة", lvl:28, bio:"بحب الطرب الأصيل والعود 🎵" },
-    { name:"كابتن سمير", lvl:51, bio:"تحديات معلومات وجوائز 🏆" },
-    { name:"نور", lvl:34, bio:"لمة الأصدقاء دايماً مفتوحة ❤️" },
-    { name:"د. هبة", lvl:38, bio:"نقاشات كتب وأفكار 📚" }
-  ];
+  var FRIENDS = [] /* HALA_INSPECT_FIX2_V1: no seeded demo friends */;
   var following = {}; // name -> true
   function renderFriends(){
     var wrap = $("friendsList"); wrap.innerHTML = "";
@@ -11034,20 +11010,8 @@
   }
 
   /* ---------- Private messages ---------- */
-  var DM_REPLIES = ["أهلاً فيك! كيفك؟ 🌹","تمام، وأنت؟ نورت","ههههه 😂","إن شاء الله، بنحكي بالغرفة الليلة","أوكي، اتفقنا 👍","شكراً إلك يا غالي"];
-  var conversations = [
-    { name:"أم فادي", lvl:42, unread:2, msgs:[
-      { from:"them", text:"محمد أهلاً فيك! الليلة في سهرة خاصة، لا تتأخر 🌙" },
-      { from:"them", text:"وجهز حالك، بدنا نغني سوا" } ] },
-    { name:"سارة", lvl:28, unread:1, msgs:[
-      { from:"me", text:"سارة، سمعتِ أغنية مبارح بالغرفة؟" },
-      { from:"them", text:"إيه! كانت بتجنن 🎵" } ] },
-    { name:"خالد", lvl:27, unread:0, msgs:[
-      { from:"them", text:"بكرا قهوة الصباح على الموعد ☕" } ] },
-    { name:"نور", lvl:34, unread:0, msgs:[
-      { from:"me", text:"نور، شكراً على الاستضافة الحلوة" },
-      { from:"them", text:"أي وقت يا غالي، الغرفة غرفتك ❤️" } ] }
-  ];
+  var DM_REPLIES = []; /* HALA_INSPECT_FIX2_V1: no fake auto-replies, real DMs only */
+  var conversations = [] /* HALA_INSPECT_FIX2_V1: no seeded demo conversations, real DMs only */;
   if(!isOwner()) conversations = [];   // حساب جديد: ما بيورث رسائل محمد
   var openConv = null;
   function totalUnread(){ return conversations.reduce(function(s,c){ return s + c.unread; }, 0); }
@@ -11104,7 +11068,7 @@
     inp.value = ""; renderThread();
     var c = openConv;
     setTimeout(function(){
-      if(openConv !== c) return;
+      if(openConv !== c || !DM_REPLIES.length) return; /* HALA_INSPECT_FIX2_V1 */
       var reply = DM_REPLIES[Math.floor(Math.random() * DM_REPLIES.length)];
       c.msgs.push({ from:"them", text:reply });
       renderThread(); sndJoin();
@@ -12032,11 +11996,7 @@
     box.innerHTML = '<div class="gift-log" style="max-height:none">' + chargeLog.slice().reverse().map(function(e){ return "• " + esc(e); }).join("<br>") + "</div>";
   }
   /* ---------- Agencies system ---------- */
-  var AGENCIES = [
-    { id:"agc1", name:"وكالة نجوم الشام", owner:"أم فادي", members:["أم فادي","سارة","يوسف","ليان"], points:18450 },
-    { id:"agc2", name:"وكالة الأساطير", owner:"كابتن سمير", members:["كابتن سمير","ليث","فرح","وسيم"], points:15230 },
-    { id:"agc3", name:"وكالة القهوة والطرب", owner:"خالد", members:["خالد","رنا","مريم"], points:9870 }
-  ];
+  var AGENCIES = [] /* HALA_INSPECT_FIX2_V1: no seeded demo agencies */;
   var myAgencyId = null;
   function agencyOf(name){
     var ag = AGENCIES.filter(function(x){ return x.members.indexOf(name) !== -1; })[0];
@@ -18080,8 +18040,8 @@
         if(!data || data.app !== "hala-chat") throw new Error("bad backup");
         if(Array.isArray(data.reports)) saveReports(data.reports);
         if(Array.isArray(data.blocked)) lsSet("hala-blocked-v1", data.blocked);
-        if(Array.isArray(data.conversations)){ conversations = data.conversations; saveConversationsLocal(); renderConvs(); }
-        if(Array.isArray(data.agencies) && data.agencies.length){ AGENCIES = data.agencies; myAgencyId = data.myAgencyId || null; renderAgencies(); }
+        if(Array.isArray(data.conversations)){ conversations = data.conversations.filter(function(c){return c&&(c.id||c.peerId||c.userId||["أم فادي","خالد","سارة","كابتن سمير","نور","د. هبة"].indexOf(c.name)===-1);}); /* HALA_INSPECT_FIX2_V1 */ saveConversationsLocal(); renderConvs(); }
+        if(Array.isArray(data.agencies) && data.agencies.length){ AGENCIES = data.agencies.filter(function(a){return a&&["agc1","agc2","agc3"].indexOf(String(a.id))===-1;}); /* HALA_INSPECT_FIX2_V1 */ myAgencyId = data.myAgencyId || null; renderAgencies(); }
         backupMsg("استرجعت النسخة الاحتياطية ✓ (البلاغات والحظر والرسائل والوكالات)");
         toast("استرجعت النسخة الاحتياطية ✓");
         logAdmin("استرجاع نسخة احتياطية");
@@ -18238,7 +18198,8 @@
   (function loadAgenciesLocal(){
     var saved = lsGet("hala-agencies-v1", null);
     if(saved && saved.id === myAccountId && Array.isArray(saved.agencies) && saved.agencies.length){
-      AGENCIES = saved.agencies;
+      /* HALA_INSPECT_FIX2_V1: وكالات تجريبية محفوظة على الجهاز ما بترجع */
+      AGENCIES = saved.agencies.filter(function(a){ return a && ["agc1","agc2","agc3","agc4"].indexOf(String(a.id)) === -1; });
       myAgencyId = saved.myAgencyId || null;
     }
   })();
@@ -18254,7 +18215,11 @@
   (function loadConversationsLocal(){
     var saved = lsGet("hala-convs-v1", null);
     if(saved && saved.id === myAccountId && Array.isArray(saved.conversations) && saved.conversations.length){
-      conversations = saved.conversations;
+      /* HALA_INSPECT_FIX2_V1: محادثات تجريبية محفوظة (بلا آيدي حقيقي) ما بترجع */
+      var _demoNames = ["أم فادي","خالد","سارة","كابتن سمير","نور","د. هبة"];
+      conversations = saved.conversations.filter(function(c){
+        return c && (c.id || c.peerId || c.userId || _demoNames.indexOf(c.name) === -1);
+      });
     }
   })();
   var convSyncTimer = null;
@@ -18448,7 +18413,7 @@
     serverTry("/agencies", "GET", null).then(function(data){
       var list = data && (Array.isArray(data) ? data : data.agencies);
       if(!Array.isArray(list) || !list.length) return;
-      AGENCIES = list.filter(function(ag){ return ag && typeof ag.name === "string"; }).map(function(ag){
+      AGENCIES = list.filter(function(ag){ return ag && typeof ag.name === "string" && ["agc1","agc2","agc3"].indexOf(String(ag.id))===-1; }) /* HALA_INSPECT_FIX2_V1 */.map(function(ag){
         return { id: String(ag.id || ag.name), name: ag.name.slice(0, 40),
                  owner: String(ag.owner || "").slice(0, 24),
                  members: Array.isArray(ag.members) ? ag.members.map(function(m){ return String(m).slice(0, 24); }) : [],
@@ -33953,8 +33918,9 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
   function enable(){
     if(!tok()){setStatus('سجّل دخولك أولاً، بعدين فعّل الإشعارات.');return;}
     btn.disabled=true;setStatus('عم فعّل…');
-    var done=function(ok,msg){btn.disabled=false;refresh();setStatus(msg);
-      try{localStorage.setItem('hala-push-on',ok?'1':'0');}catch(e){}};
+    var done=function(ok,msg){btn.disabled=false;
+      try{localStorage.setItem('hala-push-on',ok?'1':'0');}catch(e){}
+      refresh();setStatus(msg);}; /* HALA_INSPECT_FIX2_V1 */
     if(isApk){
       try{window.HalaAndroid.requestNotifications(tok());}catch(e){}
       var tries=0;(function poll(){var on=false;try{on=window.HalaAndroid.notificationsEnabled()==='1';}catch(e){}
@@ -34015,7 +33981,6 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
   setInterval(build,3000);
 })();
 </script>
-</body>
 <!-- ===== Three games 2026-12-20: auction / memory / timing. Separate cards+pages. ===== -->
 <style>
 #halaThree{position:fixed;inset:0;z-index:141;display:none;overflow-y:auto;background:radial-gradient(120% 55% at 50% 0,#241056,#0c0722 55%,#07031a);color:#fff;font-family:inherit}
@@ -35244,4 +35209,6 @@ body:has(#threadView:not(.hidden)) #dmPlusPanel{position:fixed!important;left:10
 </style>
 <script>/* HALA_DM_BOTTOM_V1 */window.HALA_DM_BOTTOM_V1=1;(function(){function cap(){var e=document.getElementById('threadSub');if(!e)return;var t=(e.textContent||'').replace(/مستوى\s*(\d+)/,function(m,n){return 'مستوى '+Math.min(100,Math.max(1,parseInt(n,10)||1));});if(t!==e.textContent)e.textContent=t;}var e=document.getElementById('threadSub');if(e)new MutationObserver(cap).observe(e,{childList:true,characterData:true,subtree:true});cap();})();</script>
 <script>/* HALA_EXACT_20261229_ADDITIONS_V1 */window.HALA_EXACT_20261229_ADDITIONS_V1=1;</script>
+<script>/*HALA_INSPECT_FIX2_V1*/window.HALA_INSPECT_FIX2_V1=1;</script>
+</body>
 </html>
