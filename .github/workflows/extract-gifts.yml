@@ -1,0 +1,24 @@
+name: extract-gifts
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract gifts.zip into gifts/
+        run: |
+          set -e
+          mkdir -p gifts /tmp/gx
+          unzip -o gifts.zip -d /tmp/gx
+          find /tmp/gx -type f \( -name 'gift-*.mp4' -o -name 'gift-*.jpg' \) -exec cp -f {} gifts/ \;
+          for i in $(seq 12 23); do test -s "gifts/gift-$i.mp4"; test -s "gifts/gift-$i.jpg"; done
+          ls -l gifts/gift-1*.mp4 gifts/gift-2*.mp4
+          rm gifts.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gifts gifts.zip
+          git commit -m "gifts12-23: extract gifts/ 24 files"
+          git push
