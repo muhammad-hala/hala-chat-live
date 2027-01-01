@@ -13,9 +13,9 @@ jobs:
           set -e
           mkdir -p gifts /tmp/gx
           unzip -o gifts.zip -d /tmp/gx
-          find /tmp/gx -type f \( -name 'gift-*.mp4' -o -name 'gift-*.jpg' \) -exec cp -f {} gifts/ \;
-          for i in $(seq 12 23); do test -s "gifts/gift-$i.mp4"; test -s "gifts/gift-$i.jpg"; done
-          ls -l gifts/gift-1*.mp4 gifts/gift-2*.mp4
+          find /tmp/gx -type f \( -name 'gift-*.mp4' -o -name '*.jpg' \) -exec cp -f {} gifts/ \;
+          for i in $(seq 12 23); do test -s "gifts/gift-$i.mp4"; test -s "gifts/$i.jpg"; done
+          ls -l gifts/gift-1*.mp4 gifts/gift-2*.mp4 gifts/1*.jpg gifts/2*.jpg
           rm gifts.zip
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
