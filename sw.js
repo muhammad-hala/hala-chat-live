@@ -1,4 +1,4 @@
-const CACHE='hala-chat-v16-iphone-pwa-20261231';
+const CACHE='hala-chat-v17-push-20270101';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>clients.claim()))});
 self.addEventListener('fetch',e=>{
