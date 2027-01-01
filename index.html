@@ -17624,28 +17624,7 @@
       }).slice(0, 30);
     }
   })();
-  (function injectNotifPermBtn(){
-    var view = $("viewNotifications"); if(!view) return;
-    var btn = document.createElement("button");
-    btn.className = "btn-ghost"; btn.type = "button"; btn.style.cssText = "width:100%;margin-bottom:12px;min-height:3rem";
-    function label(){
-      if(!("Notification" in window)) btn.textContent = "🔔 هالمتصفح ما بيدعم إشعارات المتصفح";
-      else if(Notification.permission === "granted") btn.textContent = "🔔 إشعارات المتصفح مفعّلة ✓";
-      else if(Notification.permission === "denied") btn.textContent = "🔔 إشعارات المتصفح محظورة من إعدادات المتصفح";
-      else btn.textContent = "🔔 فعّل إشعارات المتصفح";
-    }
-    label();
-    btn.addEventListener("click", function(){
-      if(!("Notification" in window)){ toast("هالمتصفح ما بيدعم الإشعارات"); return; }
-      Notification.requestPermission().then(function(p){
-        label();
-        if(p === "granted"){ toast("تفعّلت إشعارات المتصفح 🔔"); browserNotify("حلا شات 🎙️", "صارت إشعارات المتصفح شغالة."); }
-        else toast("ما تفعّلت الإشعارات — فيك تفعّلها من إعدادات المتصفح");
-      }).catch(function(){});
-    });
-    var list = $("notifList");
-    if(list) view.insertBefore(btn, list); else view.appendChild(btn);
-  })();
+  /* HALA_PUSH_FIX_V1: old permission-only button removed */
 
   /* ----- رفع اليد وطلب المايك بموافقة المضيف ----- */
   var handQueues = {};   // roomKey -> [{name, at, mine}]
@@ -33920,7 +33899,7 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
 <script>/* HALA_REMOVE_LAMP_V1 */window.HALA_REMOVE_LAMP_V1=1;try{localStorage.removeItem("hala-chat-lamp-v1")}catch(e){}</script>
 <script>/*HALA_GIFT_ONE_TAP_V1*/window.HALA_GIFT_ONE_TAP_V1=1;</script>
 <script>
-/* HALA_PUSH_READD_V1 — تفعيل إشعارات الدفع: رسالة خاصة بتوصلك والتطبيق مسكر */
+/* HALA_PUSH_FIX_V1 HALA_PUSH_READD_V1 — تفعيل إشعارات الدفع: رسالة خاصة بتوصلك والتطبيق مسكر */
 (function(){
   var SERVER="https://hala-chat-server-production.up.railway.app";
   function tok(){var ks=['hala-chat-account-v1','hala-chat-identity-v2'];
@@ -33930,7 +33909,8 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
         for(var k in c)if(c[k]&&typeof c[k]==='object')st.push(c[k]);}}catch(e){}}return '';}
   function api(path,body){return fetch(SERVER+path,{method:'POST',
     headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok()},
-    body:JSON.stringify(body||{})}).then(function(r){return r.json();});}
+    body:JSON.stringify(body||{})}).then(function(r){return r.json().catch(function(){return{ok:false};})
+      .then(function(j){if(!r.ok||!j||j.ok===false)throw new Error((j&&j.error)||('server '+r.status));return j;});});}
   function b64uToBytes(s){var pad='='.repeat((4-s.length%4)%4);
     var raw=atob((s+pad).replace(/-/g,'+').replace(/_/g,'/'));
     var out=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out;}
@@ -33943,9 +33923,10 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
       btn.textContent=on?'🔔 الإشعارات مفعّلة':'🔔 فعّل الإشعارات';return;}
     if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
       setStatus('هالمتصفح ما بيدعم الإشعارات. جرّب كروم أو تطبيق حلا شات.');btn.disabled=true;return;}
-    if(Notification.permission==='granted'){setStatus('الإشعارات مفعّلة ✓ بتوصلك الرسائل والتطبيق مسكر.');
-      btn.textContent='🔔 الإشعارات مفعّلة';}
-    else if(Notification.permission==='denied'){setStatus('الإشعارات محظورة من إعدادات المتصفح. فعّلها من إعدادات الموقع.');
+    if(Notification.permission==='granted'){var on=false;try{on=localStorage.getItem('hala-push-on')==='1';}catch(e){}
+      setStatus(on?'الإشعارات مفعّلة ✓ بتوصلك الرسائل والتطبيق مسكر.':'الإذن معطى، كبس «فعّل الإشعارات» حتى يكتمل الاشتراك.');
+      btn.textContent=on?'🔔 الإشعارات مفعّلة':'🔔 فعّل الإشعارات';}
+    else if(Notification.permission==='denied'){setStatus('الإشعارات محظورة. من كروم: ⋮ ← إعدادات الموقع ← الإشعارات ← اسمح، بعدين ارجع وكبس فعّل.');
       btn.textContent='🔔 فعّل الإشعارات';}
     else{setStatus('فعّل الإشعارات حتى توصلك الرسائل الخاصة والتطبيق مسكر.');
       btn.textContent='🔔 فعّل الإشعارات';}
@@ -33956,28 +33937,35 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
       .then(function(reg){
         return fetch(SERVER+'/push/key').then(function(r){return r.json();}).then(function(k){
           if(!k.ok||!k.publicKey)throw new Error('no key');
+          var keyBytes=b64uToBytes(k.publicKey);
           return reg.pushManager.getSubscription().then(function(ex){
+            if(ex){var cur=ex.options&&ex.options.applicationServerKey;
+              var same=cur&&new Uint8Array(cur).length===keyBytes.length&&
+                new Uint8Array(cur).every(function(v,i){return v===keyBytes[i];});
+              if(same)return ex;
+              return ex.unsubscribe().then(function(){return null;});}
+            return null;}).then(function(ex){
             if(ex)return ex;
-            return reg.pushManager.subscribe({userVisibleOnly:true,
-              applicationServerKey:b64uToBytes(k.publicKey)});});
+            return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes});});
         });})
       .then(function(sub){return api('/push/subscribe',{subscription:sub.toJSON()});});
   }
   function enable(){
     if(!tok()){setStatus('سجّل دخولك أولاً، بعدين فعّل الإشعارات.');return;}
     btn.disabled=true;setStatus('عم فعّل…');
-    var done=function(ok,msg){btn.disabled=false;setStatus(msg);refresh();
+    var done=function(ok,msg){btn.disabled=false;refresh();setStatus(msg);
       try{localStorage.setItem('hala-push-on',ok?'1':'0');}catch(e){}};
     if(isApk){
       try{window.HalaAndroid.requestNotifications(tok());}catch(e){}
-      setTimeout(function(){var on=false;try{on=window.HalaAndroid.notificationsEnabled()==='1';}catch(e){}
-        done(on,on?'الإشعارات مفعّلة ✓':'اسمح بالإشعارات من نافذة النظام وبعدين ارجع.');},1200);
+      var tries=0;(function poll(){var on=false;try{on=window.HalaAndroid.notificationsEnabled()==='1';}catch(e){}
+        if(on||++tries>25){done(on,on?'الإشعارات مفعّلة ✓':'ما انعطى إذن. من إعدادات التلفون ← التطبيقات ← حلا شات ← الإشعارات ← اسمح، بعدين ارجع وكبس فعّل.');return;}
+        setTimeout(poll,600);})();
       return;
     }
     Notification.requestPermission().then(function(p){
-      if(p!=='granted'){done(false,'ما انعطى إذن الإشعارات.');return;}
+      if(p!=='granted'){done(false,'ما انعطى الإذن. من كروم: ⋮ ← إعدادات الموقع ← الإشعارات ← اسمح، بعدين ارجع وكبس فعّل.');return;}
       return subscribeWeb().then(function(){done(true,'الإشعارات مفعّلة ✓');});
-    }).catch(function(){done(false,'صار خطأ بالتفعيل، جرّب مرة تانية.');});
+    }).catch(function(e){done(false,'ما صارت: '+((e&&e.name)||'')+' '+((e&&e.message)||e)+' — سكر التطبيق وافتحه وكبس فعّل مرة تانية.');});
   }
   function build(){
     var host=document.getElementById('viewNotifications');
