@@ -19146,6 +19146,13 @@
       else if(currentRoom && (!liveJoined || liveRoomKey !== liveKeyFor(currentRoom)))
         liveJoinRoom(currentRoom);
     });
+    liveSocket.on("account-banned", function(d){ /* HALA_BAN_FIX_V1 */
+      toast("🚫 حسابك محظور حالياً" + (d&&d.banUntil ? " حتى " + new Date(d.banUntil).toLocaleString("ar") : ""));
+      try{ sndError(); }catch(e){}
+      liveJoined = false;
+      try{ if(currentRoom) leaveRoom(); }catch(e){}
+      try{ liveLeaveCleanup(); }catch(e){}
+    });
     liveSocket.on("balance-update", function(d){
       if(window.HALA_ON_BALANCE_UPDATE) window.HALA_ON_BALANCE_UPDATE(d);
     });
