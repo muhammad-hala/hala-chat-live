@@ -8337,7 +8337,10 @@
       node.setAttribute("playsinline", ""); node.preload = "auto";
       node.addEventListener("ended", finish);
       node.addEventListener("error", finish);
-      node.addEventListener("canplay", function(){ node.play().catch(function(){}); });
+      node.addEventListener("canplay", function(){
+        var pr = node.play();
+        if(pr && pr.catch) pr.catch(function(){ node.muted = true; node.play().catch(function(){}); });
+      });
     }
     node.className = "tg-media"; node.src = media; /* التحميل بيبلّش هون بس */
     var cap = document.createElement("div"); cap.className = "tg-cap";
@@ -19448,6 +19451,16 @@
     liveSocket.on("gift", function(gv){
       if(!currentRoom || !liveJoined) return;
       if(gv.from === liveSocket.id) return;
+      /* HALA_GIFT_ROOM_FIX_V1: المرسل بيشوف الفيديو محلياً بعد الدفع،
+         وبث الخادم بيرجعله بنفس giftTxId — بلا هالسطر بيشتغل مرتين */
+      if(gv.from && String(gv.from).indexOf("server:") === 0 &&
+         typeof serverAccountId === "function" &&
+         String(gv.from).slice(7) === String(serverAccountId())) return;
+      if(gv.giftTxId){
+        window.__halaSeenGiftTx = window.__halaSeenGiftTx || {};
+        if(window.__halaSeenGiftTx[gv.giftTxId]) return;
+        window.__halaSeenGiftTx[gv.giftTxId] = 1;
+      }
       var fromName = gv.fromName || "ضيف";
       var toName = gv.to || (currentRoom.host ? currentRoom.host.name : "المضيف");
       var g = GIFTS.filter(function(x){ return x.id === gv.gift; })[0];
@@ -33981,7 +33994,8 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
 })();
 </script>
 
-<script>/*HALA_EXACT_11_GIFTS_V1*/window.HALA_EXACT_11_GIFTS_V1=1;</script><script>/*HALA_GIFTS_PRICE_10000_V1*/window.HALA_GIFTS_PRICE_10000_V1=1;</script></body>
+<script>/*HALA_EXACT_11_GIFTS_V1*/window.HALA_EXACT_11_GIFTS_V1=1;</script><script>/*HALA_GIFTS_PRICE_10000_V1*/window.HALA_GIFTS_PRICE_10000_V1=1;</script><script>/* HALA_GIFT_ROOM_FIX_V1 */window.HALA_GIFT_ROOM_FIX_V1=1;</script>
+</body>
 <!-- ===== Three games 2026-12-20: auction / memory / timing. Separate cards+pages. ===== -->
 <style>
 #halaThree{position:fixed;inset:0;z-index:141;display:none;overflow-y:auto;background:radial-gradient(120% 55% at 50% 0,#241056,#0c0722 55%,#07031a);color:#fff;font-family:inherit}
