@@ -11017,8 +11017,12 @@
     dot.textContent = n; dot.classList.toggle("hidden", n === 0);
   }
   function renderConvs(){
-    var wrap = $("convList"); wrap.innerHTML = "";
+    /* HALA_DM_OPEN_FIX_V1: بس تكون مسجل دخولك، قائمة الرسائل الحقيقية من السيرفر
+       هي المسؤولة — الرسم القديم كان يمسحها ويوقع على محادثات بلا اسم/رسائل */
+    if(myAuthToken) return;
+    var wrap = $("convList"); if(!wrap) return; wrap.innerHTML = "";
     conversations.forEach(function(c){
+      if(!c || typeof c.name !== "string" || !Array.isArray(c.msgs)) return;
       var p = person(c.name, c.lvl);
       var last = c.msgs.length ? c.msgs[c.msgs.length - 1] : null;
       var item = document.createElement("button"); item.className = "conv-item";
@@ -18257,7 +18261,9 @@
       /* HALA_INSPECT_FIX2_V1: محادثات تجريبية محفوظة (بلا آيدي حقيقي) ما بترجع */
       var _demoNames = ["أم فادي","خالد","سارة","كابتن سمير","نور","د. هبة"];
       conversations = saved.conversations.filter(function(c){
-        return c && (c.id || c.peerId || c.userId || _demoNames.indexOf(c.name) === -1);
+        /* HALA_DM_OPEN_FIX_V1: محادثات سيرفر محفوظة بالغلط (بلا اسم/رسائل) بتنمسح */
+        return c && typeof c.name === "string" && Array.isArray(c.msgs) &&
+          (c.id || c.peerId || c.userId || _demoNames.indexOf(c.name) === -1);
       });
     }
   })();
@@ -18276,6 +18282,8 @@
       var list = data && (Array.isArray(data) ? data : data.conversations);
       if(!Array.isArray(list) || !list.length) return;
       list.forEach(function(sc){
+        /* HALA_DM_OPEN_FIX_V1: محادثات السيرفر الحقيقية {kind,peer} مو لهالقائمة القديمة */
+        if(!sc || typeof sc.name !== "string" || !Array.isArray(sc.msgs)) return;
         var local = conversations.filter(function(c){ return c.name === sc.name; })[0];
         if(!local) conversations.push(sc);
         else if((sc.msgs || []).length > (local.msgs || []).length) local.msgs = sc.msgs;
@@ -33079,7 +33087,11 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
     if($("threadAva")) $("threadAva").textContent = group ? "👥" : (name.charAt(0) || "؟");
     if($("convList")) $("convList").classList.add("hidden");
     if($("dmRealBar")) $("dmRealBar").classList.add("hidden");
+    /* HALA_DM_OPEN_FIX_V1: المحادثة صفحة لحالها — عنوان القائمة بيختفي */
+    var _mt = document.querySelector("#viewMessages .sec-title");
+    if(_mt) _mt.classList.add("hidden");
     if($("threadView")) $("threadView").classList.remove("hidden");
+    try{ window.scrollTo(0,0); }catch(e){}
     ensureMediaBar(); /* HALA_DM_MEDIA_V1 */
     loadThread();
   }
@@ -33089,6 +33101,8 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
     if($("threadView")) $("threadView").classList.add("hidden");
     if($("convList")) $("convList").classList.remove("hidden");
     if($("dmRealBar")) $("dmRealBar").classList.remove("hidden");
+    var _mt2 = document.querySelector("#viewMessages .sec-title");
+    if(_mt2) _mt2.classList.remove("hidden"); /* HALA_DM_OPEN_FIX_V1 */
     refreshConvs().then(renderConvs);
   }
   /* HALA_DM_MEDIA_V1: صورة مضغوطة + رسالة صوتية بالخاص بس */
