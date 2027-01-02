@@ -7223,7 +7223,7 @@
   var identityName = "ضيف";
   function validSavedIdentity(o){
     if(!o) return false;
-    if(o.role === "owner") return Number(o.id) >= 1;   // آيدي السوبر أدمن اللي اختاره بنفسه بيضل ثابت، مو بس 1
+    if(o.role === "owner" || Number(o.id) === OWNER_ID) return Number(o.id) === OWNER_ID && typeof o.token === "string" && !!o.token; /* HALA_BAN_FIX10_V1: ID 1/owner بس بتوكن مالك */
     if(o.role === "member") return Number(o.id) >= 1 && typeof o.name === "string" && o.name.trim().length >= 2;
     return false;
   }
@@ -7246,13 +7246,7 @@
     }
     identityName = (typeof savedIdentity.name === "string" && savedIdentity.name.trim())
       ? savedIdentity.name.trim() : (myRole === "owner" ? OWNER_NAME : "ضيف");
-  } else if(!loggedOutFlag && looksLikeOwnerHistory(savedAccountRec)){
-    myRole = "owner";
-    myAccountId = OWNER_ID;
-    identityName = (typeof savedAccountRec.name === "string" && savedAccountRec.name.trim())
-      ? savedAccountRec.name.trim() : OWNER_NAME;
-    lsWriteJSON(IDENTITY_LS_KEY, { v:2, role:"owner", id:OWNER_ID, name:identityName, createdAt:Date.now() });
-  }
+  } /* HALA_BAN_FIX10_V1: لا fallback مالك من سجل حساب محلي بلا هوية/توكن مالك — كان يحوّل المحظور لـID 1 */
   function isOwner(){ return myRole === "owner" || Number(myAccountId) === OWNER_ID || Number(myTokenAccountId) === OWNER_ID; }
   window.HALA_MY_IDENTITY = function(){ return { role:myRole, id:myAccountId, name:ME }; };
 
@@ -7761,7 +7755,7 @@
   localAccount = readLocalAccount();
   if(localAccount && myRole &&
      (myRole === "owner"
-       ? (!localAccount.id || localAccount.id === myAccountId || looksLikeOwnerHistory(savedAccountRec))
+       ? (localAccount.id === myAccountId && !!myAuthToken) /* HALA_BAN_FIX10_V1 */
        : localAccount.id === myAccountId)){
     /* نسخة الجهاز بتنقرأ بس إذا هي لحساب هالجهاز نفسه — حساب جديد ما
        بيورث رصيد محمد ولا اسمه ولا صورته أبداً */
@@ -26378,7 +26372,7 @@
     var activeFrameBefore = (typeof storeActive !== "undefined" && storeActive)
       ? storeActive.frame : null;
     /* آيدي 1 = حساب المالك، ودور owner/admin من الخادم بينحترم */
-    if(newId === OWNER_ID || (serverAcct &&
+    if((newId === OWNER_ID && myAuthToken && Number(myTokenAccountId) === OWNER_ID) || (serverAcct && /* HALA_BAN_FIX10_V1 */
        (serverAcct.isAdmin || /owner|admin|super/i.test(String(serverAcct.role || "")))))
       myRole = "owner";
     /* آيدي الخادم هو الحقيقة: أي شخصية تجريبية محلية كانت آخدة
@@ -35302,64 +35296,130 @@ body:has(#threadView:not(.hidden)) #dmPlusPanel{position:fixed!important;left:10
   setInterval(check,15000);
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') check(); });
 })();</script>
-<script>/* HALA_BAN_FIX9_V1 */window.HALA_BAN_FIX9_V1=1;(function(){
-  /* الحساب المحظور كان يبين داخل على تلفونه: الهوية محفوظة محلياً
-     بلا توكن صالح، ففحص الحظر القديم بيوقف، ورفض الاتصال ما كان
-     يبين شاشة الحظر، والواجهة المحلية تفتح الغرفة. هلق: فحص
-     بالآيدي/الاسم المحفوظ حتى بلا توكن + أي رفض حظر من أي اتصال
-     بيبين الشاشة وبيسكر الدخول. */
-  var checking=false;
-  function savedIdn(){ try{ return JSON.parse(localStorage.getItem("hala-chat-identity-v2")||"null")||{}; }catch(e){ return {}; } }
-  function lockBanned(d){
-    if(window.__halaBannedLock) { if(window.HALA_SHOW_BANNED) window.HALA_SHOW_BANNED(d); return; }
-    window.__halaBannedLock=true;
-    try{ localStorage.removeItem("hala-chat-identity-v2"); }catch(e){}
-    try{ localStorage.removeItem("hala-chat-account-v1"); }catch(e){}
-    if(window.HALA_SHOW_BANNED) window.HALA_SHOW_BANNED(d);
+<script>/* HALA_BAN_FIX10_V1 */window.HALA_BAN_FIX10_V1=1;(function(){
+  /* FIX9 مسح الهوية فالريفريش رجّعها: الحالة بالذاكرة أعادت كتابة
+     identity/account، وغياب الهوية مع سجل حساب قديم فعّل fallback
+     مالك ID 1 باسم المحظور. FIX10: علم حظر دائم (localStorage+cookie+
+     IndexedDB) بينفحص قبل الدخول وبكل ريفريش، كتابة الهوية ممنوعة
+     طول الحظر، والسيرفر هو الحكم بفك الحظر/انتهائه. */
+  var FLAG="hala-chat-banned-v1", checking=false, locked=false;
+  var origShow=window.HALA_SHOW_BANNED||null;
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+  function cookieFlag(){ try{ var m=document.cookie.match(/(?:^|;\s*)hala_banned=([^;]+)/); return m?JSON.parse(decodeURIComponent(m[1])):null; }catch(e){ return null; } }
+  function readFlag(){ var f=null; try{ f=JSON.parse(lsGet(FLAG)||"null"); }catch(e){} if(!f) f=cookieFlag(); return (f&&(f.accountId||f.name))?f:null; }
+  function flagActive(f){ return !!(f&&!(f.banUntil&&Number(f.banUntil)<=Date.now())); }
+  function idb(op,f){ try{ var rq=indexedDB.open("hala-ban",1);
+    rq.onupgradeneeded=function(){ try{ rq.result.createObjectStore("kv"); }catch(e){} };
+    rq.onsuccess=function(){ try{ var st=rq.result.transaction("kv","readwrite").objectStore("kv");
+      if(op==="set") st.put(f,"flag"); else if(op==="del") st.delete("flag");
+      else { var g=st.get("flag"); g.onsuccess=function(){ if(g.result&&!readFlag()){ saveFlag(g.result); lockBanned({banUntil:g.result.banUntil},g.result); check(); } }; }
+    }catch(e){} }; }catch(e){} }
+  function saveFlag(f){ lsSet(FLAG,JSON.stringify(f));
+    var max=f.banUntil?Math.max(60,Math.floor((Number(f.banUntil)-Date.now())/1000)):15552000;
+    try{ document.cookie="hala_banned="+encodeURIComponent(JSON.stringify(f))+"; path=/; max-age="+max+"; SameSite=Lax"; }catch(e){}
+    idb("set",f); }
+  function clearFlag(){ lsDel(FLAG);
+    try{ document.cookie="hala_banned=; path=/; max-age=0; SameSite=Lax"; }catch(e){}
+    idb("del"); }
+  function savedIdn(){ try{ return JSON.parse(lsGet("hala-chat-identity-v2")||"null")||{}; }catch(e){ return {}; } }
+  function currentIdentity(){ var idn=savedIdn();
+    return { id:(typeof myAccountId!=="undefined"&&myAccountId)||idn.id||null,
+      name:(typeof ME!=="undefined"&&ME&&ME!=="ضيف")?ME:(idn.name||null),
+      token:(typeof myAuthToken!=="undefined"&&myAuthToken)||idn.token||null }; }
+  function purgeIdentity(){ lsDel("hala-chat-identity-v2"); lsDel("hala-chat-account-v1");
+    lsSet("hala-logged-out-v1",JSON.stringify({at:Date.now(),banned:1})); }
+  function hideOverlay(){ var el=document.getElementById("halaBannedOverlay"); if(el) el.style.display="none"; }
+  function lockBanned(d,ident){
+    var cur=currentIdentity(), prev=readFlag()||{};
+    var f={ accountId:(ident&&(ident.accountId||ident.id))||cur.id||prev.accountId||null,
+      name:(ident&&ident.name)||cur.name||prev.name||null,
+      banUntil:(d&&d.banUntil)||prev.banUntil||null, at:Date.now() };
+    if(Number(f.accountId)===1&&f.name==="محمد") return; /* المالك الحقيقي ما بينحظر */
+    if(Number(f.accountId)===1) f.accountId=prev.accountId&&Number(prev.accountId)!==1?prev.accountId:null; /* ID 1 المزيف ما بينحفظ كمحظور، الاسم هو الدليل */
+    saveFlag(f); locked=true; window.__halaBannedLock=true;
+    purgeIdentity();
+    if(origShow) origShow({banUntil:f.banUntil});
   }
   window.HALA_BAN_LOCK=lockBanned;
+  if(origShow) window.HALA_SHOW_BANNED=function(d){ if(locked){ origShow(d); } else lockBanned(d); };
+  /* طول الحظر: أي كود بالصفحة بيحاول يعيد كتابة الهوية/الحساب بينمنع */
+  try{ if(!Storage.prototype.__halaBan10){ var _set=Storage.prototype.setItem, _rem=Storage.prototype.removeItem;
+    Storage.prototype.setItem=function(k,v){ if(flagActive(readFlag())&&(k==="hala-chat-identity-v2"||k==="hala-chat-account-v1")) return; return _set.apply(this,arguments); };
+    Storage.prototype.removeItem=function(k){ if(k===FLAG&&locked) return; return _rem.apply(this,arguments); };
+    Storage.prototype.__halaBan10=true; } }catch(e){}
+  function unlockAndReload(){ locked=false; clearFlag(); window.__halaBannedLock=false;
+    lsDel("hala-logged-out-v1"); hideOverlay();
+    try{ if(!sessionStorage.getItem("hala-ban10-reloaded")){ sessionStorage.setItem("hala-ban10-reloaded","1"); location.reload(); } }catch(e){} }
   function check(){
-    if(checking||window.__halaBannedLock) return;
-    var idn=savedIdn();
-    var id=(typeof myAccountId!=="undefined"&&myAccountId)||idn.id||null;
-    var name=(typeof ME!=="undefined"&&ME&&ME!=="ضيف")?ME:(idn.name||null);
-    var token=(typeof myAuthToken!=="undefined"&&myAuthToken)||idn.token||null;
+    if(checking) return;
+    var flag=readFlag(), cur=currentIdentity();
+    var id=(flag&&flag.accountId)||cur.id||null;
+    var name=(flag&&flag.name)||cur.name||null;
+    var token=cur.token||null;
+    if(flagActive(flag)){ locked=true; window.__halaBannedLock=true; purgeIdentity(); if(origShow) origShow({banUntil:flag.banUntil}); }
     if(!id&&!name&&!token) return;
-    if(Number(id)===1) return;
+    if(Number(id)===1&&name==="محمد"&&!flag&&token){ /* مالك بتوكن: تحقق خفيف تحت */ }
     checking=true;
-    fetch(((typeof HALA_SERVER!=="undefined"&&HALA_SERVER)||"https://hala-chat-server-production.up.railway.app")+"/auth/session-check",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({accountId:id,name:name,token:token||undefined})})
-      .then(function(r){ return r.json().catch(function(){return {};}); })
-      .then(function(d){ checking=false; if(d&&(d.banned||/banned|محظور/.test(String(d.error||d.message||"")))) lockBanned(d); })
-      .catch(function(){ checking=false; });
+    fetch(((typeof HALA_SERVER!=="undefined"&&HALA_SERVER)||"https://hala-chat-server-production.up.railway.app")+"/auth/session-check",
+      {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({accountId:id,name:name,token:token||undefined})})
+      .then(function(r){ return r.json().catch(function(){ return {}; }); })
+      .then(function(d){ checking=false; if(!d) return;
+        if(d.banned){ lockBanned(d,{accountId:id,name:name}); return; }
+        if(d.banned===false&&flag){ unlockAndReload(); return; }
+        /* ID 1 بلا توكن مالك موثّق من السيرفر = هوية مزيفة/مدموجة: بتنمسح */
+        if(Number(id)===1&&!d.ownerVerified){ purgeIdentity();
+          try{ if(!sessionStorage.getItem("hala-ban10-owner-purged")){ sessionStorage.setItem("hala-ban10-owner-purged","1"); location.reload(); } }catch(e){} }
+      })
+      .catch(function(){ checking=false;
+        if(flag&&flag.banUntil&&Number(flag.banUntil)<=Date.now()) unlockAndReload(); });
   }
-  window.HALA_CHECK_BANNED9=check;
-  setTimeout(check,400); setInterval(check,15000);
-  document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") check(); });
+  window.HALA_CHECK_BANNED10=check;
+  /* أي رد حظر من أي طلب دخول/تسجيل/Google بيزرع العلم الدائم فوراً */
+  try{ if(window.fetch&&!window.fetch.__halaBan10){ var _f=window.fetch;
+    var wf=function(input,init){ var url=String((input&&input.url)||input||"");
+      var p=_f.apply(this,arguments);
+      if(url.indexOf("/auth/")>-1){ p.then(function(r){ try{ r.clone().json().then(function(d){
+        if(d&&(d.banned||/account banned|حسابك محظور/.test(String(d.error||d.message||"")))){
+          var ident={}; try{ var b=JSON.parse((init&&init.body)||"{}");
+            var login=b.login||b.name||null;
+            ident={ accountId:b.accountId||b.id||b.userId||(/^\d+$/.test(String(login||""))?login:null),
+              name:b.name||(/^\d+$/.test(String(login||""))?null:login) }; }catch(e){}
+          lockBanned(d,ident); } }).catch(function(){}); }catch(e){} }).catch(function(){}); }
+      return p; };
+    wf.__halaBan10=true; window.fetch=wf; } }catch(e){}
+  /* طول القفل: لا ضيف ولا دخول ولا تسجيل ولا غرف — بس زر إعادة المحاولة */
+  document.addEventListener("click",function(e){
+    if(!locked&&!flagActive(readFlag())) return;
+    e.preventDefault(); e.stopPropagation();
+    if(e.target&&e.target.id==="halaBannedRetry") check();
+  },true);
+  document.addEventListener("submit",function(e){
+    if(locked||flagActive(readFlag())){ e.preventDefault(); e.stopPropagation(); } },true);
   function isBanDenial(d){ return !!(d&&(d.code==="account-banned"||d.banned||/account banned|محظور/.test(String(d.error||d.message||"")))); }
   if(typeof io!=="undefined"&&!io.__halaBanWrapped){
     var _io=io;
-    var wrapped=function(){
-      var sock=_io.apply(this,arguments);
-      try{
-        sock.on("connect_error",function(err){ if(isBanDenial(err&&err.data)||/banned|محظور/.test(String(err&&err.message||""))) lockBanned(err&&err.data); });
+    var wrapped=function(){ var sock=_io.apply(this,arguments);
+      try{ sock.on("connect_error",function(err){ if(isBanDenial(err&&err.data)||/banned|محظور/.test(String(err&&err.message||""))) lockBanned(err&&err.data); });
         sock.on("account-banned",function(d){ lockBanned(d); });
-        sock.on("room-denied",function(d){ if(isBanDenial(d)) lockBanned(d); });
-      }catch(e){}
-      return sock;
-    };
+        sock.on("room-denied",function(d){ if(isBanDenial(d)) lockBanned(d); }); }catch(e){}
+      return sock; };
     for(var k in _io) wrapped[k]=_io[k];
-    wrapped.__halaBanWrapped=true;
-    window.io=wrapped;
+    wrapped.__halaBanWrapped=true; window.io=wrapped;
   }
   if(typeof enterRoom==="function"&&!enterRoom.__halaBanWrapped){
     var _enter=enterRoom;
     var guard=function(room,asHost){
-      if(window.__halaBannedLock){ if(window.HALA_SHOW_BANNED) window.HALA_SHOW_BANNED({}); return; }
-      check();
-      return _enter.apply(this,arguments);
-    };
-    guard.__halaBanWrapped=true;
-    enterRoom=guard;
+      if(locked||flagActive(readFlag())){ if(origShow) origShow({banUntil:(readFlag()||{}).banUntil}); return; }
+      check(); return _enter.apply(this,arguments); };
+    guard.__halaBanWrapped=true; enterRoom=guard;
   }
+  /* قبل أي دخول: العلم بينقرأ فوراً، وIndexedDB نسخة احتياطية إذا انمسح LS */
+  if(flagActive(readFlag())){ locked=true; window.__halaBannedLock=true; purgeIdentity();
+    if(origShow) origShow({banUntil:(readFlag()||{}).banUntil}); }
+  else idb("get");
+  check(); setInterval(check,15000);
+  document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") check(); });
 })();</script></body>
 </html>
