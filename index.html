@@ -33968,11 +33968,18 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
     var done=function(ok,msg){btn.disabled=false;
       try{localStorage.setItem('hala-push-on',ok?'1':'0');}catch(e){}
       refresh();setStatus(msg);}; /* HALA_INSPECT_FIX2_V1 */
-    if(isApk){
-      try{window.HalaAndroid.requestNotifications(tok());}catch(e){}
-      var tries=0;(function poll(){var on=false;try{on=window.HalaAndroid.notificationsEnabled()==='1';}catch(e){}
-        if(on||++tries>25){done(on,on?'الإشعارات مفعّلة ✓':'ما انعطى إذن. من إعدادات التلفون ← التطبيقات ← حلا شات ← الإشعارات ← اسمح، بعدين ارجع وكبس فعّل.');return;}
-        setTimeout(poll,600);})();
+    if(isApk){ /* HALA_NOTIF_FIX_V1 */
+      api('/push/subscribe',{apk:true}).catch(function(){});api('/push/token',{}).then(function(r){
+        try{window.HalaAndroid.requestNotifications((r&&r.token)||tok());}catch(e){}
+        var tries=0;(function poll(){var on=false,st='';try{on=window.HalaAndroid.notificationsEnabled()==='1';}catch(e){}
+          try{st=window.HalaAndroid.notificationsState?String(window.HalaAndroid.notificationsState()):'';}catch(e){}
+          if(on){done(true,'الإشعارات مفعّلة ✓');return;}
+          if(++tries>100){var perm=st.split(',')[1];
+            done(false,perm==='0'?'الإذن مطفي من التلفون. من إعدادات التلفون ← التطبيقات ← حلا شات ← الإشعارات ← اسمح، بعدين ارجع وكبس فعّل.':
+              st?'ما اكتمل التفعيل. سكر التطبيق وافتحه وكبس فعّل مرة تانية.':
+              'نسخة التطبيق قديمة. ثبّت أحدث نسخة حلا شات وبعدين كبس فعّل.');return;}
+          setTimeout(poll,600);})();
+      }).catch(function(){done(false,'ما صارت: تأكد إنك مسجل دخولك وجرّب مرة تانية.');});
       return;
     }
     Notification.requestPermission().then(function(p){
@@ -34019,7 +34026,7 @@ body{padding-bottom:calc(var(--nav-h,66px) + env(safe-area-inset-bottom,0px) + 1
     build();
     var on=false;try{on=localStorage.getItem('hala-push-on')==='1';}catch(e){}
     if(!on||!tok())return;
-    if(isApk){try{window.HalaAndroid.requestNotifications(tok());}catch(e){}return;}
+    if(isApk){api('/push/subscribe',{apk:true}).catch(function(){});api('/push/token',{}).then(function(r){try{window.HalaAndroid.requestNotifications((r&&r.token)||tok());}catch(e){}}).catch(function(){});return;} /* HALA_NOTIF_FIX_V1 */
     if('Notification' in window&&Notification.permission==='granted')
       subscribeWeb().catch(function(){});
   }
