@@ -35302,5 +35302,64 @@ body:has(#threadView:not(.hidden)) #dmPlusPanel{position:fixed!important;left:10
   setInterval(check,15000);
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') check(); });
 })();</script>
-<script>/* HALA_BAN_FIX7_V1 */window.HALA_BAN_FIX7_V1=1;</script></body>
+<script>/* HALA_BAN_FIX9_V1 */window.HALA_BAN_FIX9_V1=1;(function(){
+  /* الحساب المحظور كان يبين داخل على تلفونه: الهوية محفوظة محلياً
+     بلا توكن صالح، ففحص الحظر القديم بيوقف، ورفض الاتصال ما كان
+     يبين شاشة الحظر، والواجهة المحلية تفتح الغرفة. هلق: فحص
+     بالآيدي/الاسم المحفوظ حتى بلا توكن + أي رفض حظر من أي اتصال
+     بيبين الشاشة وبيسكر الدخول. */
+  var checking=false;
+  function savedIdn(){ try{ return JSON.parse(localStorage.getItem("hala-chat-identity-v2")||"null")||{}; }catch(e){ return {}; } }
+  function lockBanned(d){
+    if(window.__halaBannedLock) { if(window.HALA_SHOW_BANNED) window.HALA_SHOW_BANNED(d); return; }
+    window.__halaBannedLock=true;
+    try{ localStorage.removeItem("hala-chat-identity-v2"); }catch(e){}
+    try{ localStorage.removeItem("hala-chat-account-v1"); }catch(e){}
+    if(window.HALA_SHOW_BANNED) window.HALA_SHOW_BANNED(d);
+  }
+  window.HALA_BAN_LOCK=lockBanned;
+  function check(){
+    if(checking||window.__halaBannedLock) return;
+    var idn=savedIdn();
+    var id=(typeof myAccountId!=="undefined"&&myAccountId)||idn.id||null;
+    var name=(typeof ME!=="undefined"&&ME&&ME!=="ضيف")?ME:(idn.name||null);
+    var token=(typeof myAuthToken!=="undefined"&&myAuthToken)||idn.token||null;
+    if(!id&&!name&&!token) return;
+    if(Number(id)===1) return;
+    checking=true;
+    fetch(((typeof HALA_SERVER!=="undefined"&&HALA_SERVER)||"https://hala-chat-server-production.up.railway.app")+"/auth/session-check",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({accountId:id,name:name,token:token||undefined})})
+      .then(function(r){ return r.json().catch(function(){return {};}); })
+      .then(function(d){ checking=false; if(d&&(d.banned||/banned|محظور/.test(String(d.error||d.message||"")))) lockBanned(d); })
+      .catch(function(){ checking=false; });
+  }
+  window.HALA_CHECK_BANNED9=check;
+  setTimeout(check,400); setInterval(check,15000);
+  document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") check(); });
+  function isBanDenial(d){ return !!(d&&(d.code==="account-banned"||d.banned||/account banned|محظور/.test(String(d.error||d.message||"")))); }
+  if(typeof io!=="undefined"&&!io.__halaBanWrapped){
+    var _io=io;
+    var wrapped=function(){
+      var sock=_io.apply(this,arguments);
+      try{
+        sock.on("connect_error",function(err){ if(isBanDenial(err&&err.data)||/banned|محظور/.test(String(err&&err.message||""))) lockBanned(err&&err.data); });
+        sock.on("account-banned",function(d){ lockBanned(d); });
+        sock.on("room-denied",function(d){ if(isBanDenial(d)) lockBanned(d); });
+      }catch(e){}
+      return sock;
+    };
+    for(var k in _io) wrapped[k]=_io[k];
+    wrapped.__halaBanWrapped=true;
+    window.io=wrapped;
+  }
+  if(typeof enterRoom==="function"&&!enterRoom.__halaBanWrapped){
+    var _enter=enterRoom;
+    var guard=function(room,asHost){
+      if(window.__halaBannedLock){ if(window.HALA_SHOW_BANNED) window.HALA_SHOW_BANNED({}); return; }
+      check();
+      return _enter.apply(this,arguments);
+    };
+    guard.__halaBanWrapped=true;
+    enterRoom=guard;
+  }
+})();</script></body>
 </html>
